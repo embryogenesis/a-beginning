@@ -8,7 +8,7 @@ import { PALETTE } from '../draw/paper.js';
 import { makeRng } from '../draw/rng.js';
 import { HARD_BY_ID } from '../data/hard.js';
 import { FACTOIDS } from '../data/factoids.js';
-import { VOICES_UI } from './text.js';
+import { VOICES_UI, FORCES_UI } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -505,4 +505,41 @@ export function makeMarker(container, onOpen) {
     show() { b.hidden = false; },
     dim(on) { b.classList.toggle('read', !!on); },
   };
+}
+
+// ------------------------------------------------------------ the layer of forces
+
+/** What these arrows are (the note that comes once per session and stays reachable from the line under the hint). */
+export function forcesNoteBody(body, { onOff }) {
+  for (const t of FORCES_UI.note) body.appendChild(el('p', null, t));
+  const row = el('div', 'vpanel-row');
+  const o = el('button', 'btn', FORCES_UI.offButton);
+  o.type = 'button';
+  o.addEventListener('click', onOff);
+  row.appendChild(o);
+  body.appendChild(row);
+}
+
+/** The card of one arrow: its name, what he reads there, the crayon line's standing, the setting, how well this placement is attested,
+ *  his words, where present-day embryology stands (only where the data has it), the source. */
+export function forceCardBody(body, f) {
+  body.appendChild(el('p', null, f.says));
+  if (f.directed === false) body.appendChild(el('p', null, FORCES_UI.noDirection));
+  if (f.approximate) body.appendChild(el('p', null, FORCES_UI.notDrawn));
+  const tag = el('p', 'vstanding');
+  tag.appendChild(crayonMark(26, 14));
+  tag.appendChild(document.createTextNode(FORCES_UI.cardStanding));
+  body.appendChild(tag);
+  body.appendChild(el('h3', null, 'Setting'));
+  body.appendChild(el('p', null, FORCES_UI.setting));
+  body.appendChild(el('h3', null, 'How we know'));
+  body.appendChild(el('p', null, f.directed === false && f.attested === 'figure' ? FORCES_UI.attestedLineFigure : FORCES_UI.attested[f.attested]));
+  body.appendChild(el('h3', null, FORCES_UI.hisWords));
+  for (const w of f.words) body.appendChild(el('blockquote', 'vquote', w));
+  if (f.today) {
+    body.appendChild(el('h3', null, FORCES_UI.today));
+    body.appendChild(el('p', null, f.today));
+  }
+  body.appendChild(el('h3', null, 'Source'));
+  body.appendChild(el('p', 'src', f.source));
 }

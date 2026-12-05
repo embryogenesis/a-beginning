@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Pretty permalinks: the path is the chapter, the anchor is what the viewer set by hand.
-//   /4-meeting/#part=2&t=41&clock=hours&zoom=1&voices=1
+//   /4-meeting/#part=2&t=41&clock=hours&zoom=1&voices=1&forces=1
 // The site root is found from document.baseURI, so the page works at any sub-path, and a chapter directory made by
 // tools/gen-pages.mjs (which adds <base href="../">) finds the same root. Every URL written here is absolute: a <base>
 // changes how relative URLs and a bare "#..." resolve.
@@ -9,7 +9,7 @@
 import { CHAPTERS } from '../scenes/index.js';
 
 /** Keys the shell owns in the anchor; a scene's own state keys must not use them. */
-export const ANCHOR_KEYS = ['part', 't', 'clock', 'zoom', 'voices', 'age'];
+export const ANCHOR_KEYS = ['part', 't', 'clock', 'zoom', 'voices', 'forces', 'age'];
 
 /** The site root as a URL (the directory of the page, or the <base>). Taken once, before the first pushState: without a
  *  <base>, document.baseURI follows the address, and the root would move with it. */
@@ -49,7 +49,7 @@ export function addressOf(chapter, pairs, search = '') {
 /** The query as it is kept in a pretty address: the developer flags stay; the old form's own keys and the one-shot openers (card, panel) do not. */
 export function keptSearch(search = location.search) {
   const q = new URLSearchParams(search);
-  for (const k of ['scene', 't', 'clock', 'rung', 'layer', 'voice', 'card', 'panel']) q.delete(k);
+  for (const k of ['scene', 't', 'clock', 'rung', 'layer', 'forces', 'voice', 'card', 'panel']) q.delete(k);
   const s = q.toString();
   return s ? '?' + s : '';
 }

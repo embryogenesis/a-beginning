@@ -6,7 +6,7 @@
 //       pause, read the address, load that address afresh and compare scene id, time, clock, rung, the words of
 //       "In words" and the canvas
 //   (c) editing only the anchor applies without a reload     (d) #part=2 opens the second scene of a chapter
-//   (e) ?scene=s3&nodialog=1 leaves the address alone         (f) voices=1 round-trips
+//   (e) ?scene=s3&nodialog=1 leaves the address alone         (f) voices=1 round-trips         (h) forces=1 round-trips and restores the same picture in c8
 //   (g) the same pages served under a sub-path (/womb/3-the-egg/): the root is found from <base>, pushState stays below it
 // How the canvas is compared: both canvases are read back, the md5 of the full pixels is compared, and if it differs
 // both are reduced to 160x100 luminance and the mean absolute difference (0..255) must stay below 1.0 (a single
@@ -276,6 +276,42 @@ export default async (page, shot) => {
     if (id === 'c9') await shot('permalink-restored-c9' + (phone ? '-phone' : ''));
   }
   console.log('(b) ok: ' + results.filter((r) => r.exact).length + ' of ' + results.length + ' identical to the pixel');
+  // ---------------------------------------------------------------- (h) the layer of forces round-trips in c8, and restores the same picture
+  {
+    await load('/8-first-form/?nodialog=1');
+    await page.click('#b-pause'); // the link opened it paused: this resumes
+    await settle(800);
+    await sim(PRE.c8);
+    await page.click('#t-forces');
+    await settle(300);
+    await ev(() => { const w = window.womb; if (w.panel.isOpen()) w.panel.hide(); });
+    await clickIf('#b-closer');
+    await clickIf('#b-closer'); // the disc from the back
+    await settle(700);
+    await ev(() => { const i = window.womb.S.inst; i.s = 6.1; });
+    await page.keyboard.press('Tab').catch(() => {});
+    if (!(await ev(() => window.womb.S.paused))) await page.click('#b-pause');
+    await settle(300);
+    const hrefH = await ev(() => location.href);
+    const uh = new URL(hrefH);
+    assert(/(^|[#&])forces=1(&|$)/.test(uh.hash), '(h) forces=1 is in the anchor: ' + uh.hash);
+    assert(!uh.search.includes('forces'), '(h) no forces= in the query');
+    const nA = await ev(() => window.womb.S.fItems.length);
+    assert(nA > 0, '(h) arrows are drawn in c8 before the reload');
+    const a = await snapshot();
+    await load(uh.pathname + uh.search + uh.hash);
+    assert(await ev(() => window.womb.S.forces), '(h) the layer is on after loading the address');
+    assert((await ev(() => document.getElementById('t-forces').getAttribute('aria-pressed'))) === 'true', '(h) the switch shows on');
+    assert((await ev(() => window.womb.S.fItems.length)) === nA, '(h) the same arrows after the reload');
+    const b = await snapshot();
+    ['id', 'clock', 'rung', 'strip', 'words'].forEach((k) => assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), `(h) ${k} differs: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`));
+    assert(md5(a.full) === md5(b.full), '(h) the restored picture is identical to the pixel');
+    await shot('permalink-forces-c8' + (phone ? '-phone' : ''));
+    await page.click('#t-forces');
+    await settle(300);
+    assert(!/forces=1/.test(await ev(() => location.hash)), '(h) turning it off takes forces=1 away');
+    console.log('(h) ok: forces=1 round-trips and restores the same picture in c8');
+  }
   // the two pictures to look at: a restored permalink (the last scene opened above is c13)
   await shot(`permalink-restored-${page.viewportSize().width < 500 ? 'phone' : 'desktop'}`);
 };
