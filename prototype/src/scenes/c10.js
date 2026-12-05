@@ -57,7 +57,7 @@ import { smoothstep } from '../draw/rng.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
-import { bodyAt, drawBody, drawFaceFront, drawPlate, drawPeriphery, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
+import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, drawPeriphery, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
 
 const TAU = Math.PI * 2;
 const U = 10; // world units per millimetre
@@ -503,7 +503,7 @@ const SCENE = {
         }
 
         // ---- the face from the front: in free paper beside the child, joined to the head by a thin line (screen pixels)
-        this._ff = null;
+        this._ff = null; this._ffBox = null;
         if (faceL > 0.15) {
           e.screen(() => {
             const f = e.free, Rpx = portL ? Math.min(f.w * 0.2, f.h * 0.22, 70) : Math.min(f.w * 0.17, f.h * 0.3, 150);
@@ -512,7 +512,7 @@ const SCENE = {
             h.stroke([[c[0] + Rpx * 0.95, c[1] - Rpx * 0.1], [hs[0] - B.headR * U * sc * 0.9, hs[1] + B.headR * U * sc * 0.2]], { key: 'ff.lead', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.5 * faceL, smooth: false });
             const ff = drawFaceFront(e, c, Rpx, B.S, 'ff');
             h.label('from the front', c[0], c[1] - Rpx * 1.12 - 6, { key: 'l.front', size: 12, align: 'center', alpha: 0.85 * faceL });
-            this._ff = ff;
+            this._ff = ff; this._ffBox = { c, R: Rpx };
           });
         }
 
@@ -731,11 +731,57 @@ const SCENE = {
       // brain, the limb buds, the cord). World units; the shell draws them. Only on the body rung, where the body is large enough to read them.
       forces(e) {
         const id = SCENE.rungs[e.view.rungIndex]?.id;
+        if (id === 'face') return this.facePlaced(e);
+        if (id === 'hand') return this.handPlaced(e);
         if (id !== 'body') return [];
         const G = this.G(e), S = G.B.S, bp = bodyPlacers(G.B, G.W);
-        const P = { 'force.A25.c10': bp.A25, 'force.A39.c10': bp.A39, 'force.A28': bp.A28, 'force.A36': bp.A36, 'force.A40': bp.A40, 'force.A34': bp.A34, 'force.A30': bp.A30 };
-        if (e.width < 560) for (const k of ['force.A39.c10', 'force.A36', 'force.A30']) delete P[k]; // a phone shows the best-placed few: the body is small
-        return placeForces('c10', id, S, P).map((it) => ({ ...it, alpha: it.alpha * (this.la[1] > 0.5 ? 1 : this.la[1] * 2) }));
+        const P = { 'force.A25.c10': bp.A25, 'force.A39.c10': bp.A39, 'force.A28': bp.A28, 'force.A36': bp.A36, 'force.A40': bp.A40, 'force.A34': bp.A34, 'force.A30': bp.A30,
+          'force.A33': bp.A33, 'force.A37': bp.A37, 'force.A46': bp.A46, 'force.A47': bp.A47, 'force.A48': bp.A48 };
+        if (e.width < 560) for (const k of ['force.A39.c10', 'force.A36', 'force.A30', 'force.A33', 'force.A37', 'force.A46', 'force.A47', 'force.A48']) delete P[k]; // a phone shows the best-placed few, and no thin mark: the body is small
+        const k = this.la[1] > 0.5 ? 1 : this.la[1] * 2;
+        const items = placeForces('c10', id, S, P);
+        // crowding: when more than about eight signs would lie on the body, the thin marks fade (the best-attested stay)
+        const crowd = items.length > 8 ? 0.55 : 1;
+        return items.map((it) => ({ ...it, alpha: it.alpha * k * (it.thin ? crowd : 1) }));
+      },
+
+      // The face rung: the face from the front is drawn in screen pixels (this._ffBox, this._ff, set by draw); the marks are placed on its features and
+      // converted to the world, so that they move with it. A27: the face squeezed between the forebrain above and the heart below (a pair, top and chin); A31: the
+      // strand between the eyes holds them apart (a pair along the eye line); A32: the eye vesicles bulge out to the sides.
+      facePlaced(e) {
+        const B = this._ffBox, ff = this._ff;
+        if (!B || !ff) return [];
+        const S = this.G(e).B.S, { c, R } = B, Wd = (x, y) => e.toWorld(x, y);
+        const sep = (ff.eyeR[0] - ff.eyeL[0]) / 2, ey = ff.eyeL[1], er = 0.095 * R;
+        const P = {
+          'force.A27': () => [{ from: Wd(c[0] + 0.5 * R, c[1] - 1.55 * R), to: Wd(c[0] + 0.5 * R, c[1] + 1.62 * R), reach: 0.17 }],
+          'force.A31': () => [{ from: Wd(ff.eyeL[0] + er * 1.5, ey), to: Wd(ff.eyeR[0] - er * 1.5, ey) }],
+          'force.A32': () => [-1, 1].map((sg) => ({ from: Wd(c[0] + sg * (sep + er * 1.2), ey), to: Wd(c[0] + sg * (sep + er * 3.1), ey) })),
+        };
+        const k = this.la[2] > 0.5 ? 1 : this.la[2] * 2;
+        return placeForces('c10', 'face', S, P).map((it) => ({ ...it, alpha: it.alpha * k }));
+      },
+
+      // The hand rung: A41, growth arrows on the free border of the hand and foot plates, at the tips of the digit rays (the plates are drawn in world units
+      // at G.handC, G.footC, G.plateR with the shapes of handParams).
+      handPlaced(e) {
+        const G = this.G(e), S = G.B.S;
+        if (this.la[3] < 0.1) return [];
+        const one = (C, foot) => {
+          const parm = handParams(S, foot);
+          if (foot) parm.len *= 0.8;
+          const R = G.plateR, Rp = R * 0.46, mid = -Math.PI / 2, sp = parm.spread / (parm.ndig - 1 || 1);
+          const lf = foot ? [1.0, 0.92, 0.82, 0.72, 0.62] : [0.72, 0.92, 1.0, 0.93, 0.76];
+          const out = [];
+          for (let j = 0; j < parm.ndig; j++) {
+            const a = mid - parm.spread / 2 + j * sp, rim = Rp * (0.8 + 0.25 * Math.cos(a - mid)) + R * parm.len * lf[j];
+            out.push({ from: [C[0] + Math.cos(a) * rim * 0.82, C[1] + Math.sin(a) * rim * 0.82], to: [C[0] + Math.cos(a) * (rim + R * 0.2), C[1] + Math.sin(a) * (rim + R * 0.2)] });
+          }
+          return out;
+        };
+        const P = { 'force.A41': () => [...one(G.handC, false), ...one(G.footC, true)] };
+        const k = this.la[3] > 0.5 ? 1 : this.la[3] * 2;
+        return placeForces('c10', 'hand', S, P).map((it) => ({ ...it, alpha: it.alpha * k }));
       },
 
       describe(e) {

@@ -726,7 +726,7 @@ export function start() {
     panel.show('force', f.id, f.name, (body) => ui.forceCardBody(body, f));
   }
   /** One sentence for each arrow on show, for "In words". */
-  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => FORCES_UI.wordsLead + f.name + '. ' + f.says.split(/(?<=\.) /)[0]).join(' ') : '');
+  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => (f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead) + f.name + '. ' + f.says.split(/(?<=\.) /)[0]).join(' ') : '');
   const describeAll = () => { const t = S.inst.describe(env), w = forcesWords(); return w ? `${t} ${w}` : t; };
   $('t-forces').textContent = FORCES_UI.switchLabel;
   $('t-forces').title = FORCES_UI.switchTitle;

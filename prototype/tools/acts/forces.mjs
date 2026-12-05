@@ -93,6 +93,61 @@ export default async (page, shot) => {
   assert((await ev(() => window.womb.S.fItems.length)) > 0, 'arrows in the cut across at stage 9');
   await shot(`forces-${tag}c8-section`);
 
+  // the hint line says where to hold
+  assert((await page.textContent('#forces-text')).includes('Hold one for more details.'), 'the hint line says: Hold one for more details.');
+  assert(!(await page.textContent('#forces-text')).includes('Hold one to ask'), 'the old hint is gone');
+
+  // the data holds a line without a head and a thin mark, each drawn at its stage
+  const kinds = await ev(async () => { const m = await import('/src/data/forces.js'); return { und: m.FORCES.filter((f) => f.directed === false).map((f) => f.id), thin: m.FORCES.filter((f) => f.approximate).map((f) => f.id), thinNoPlace: m.FORCES.filter((f) => f.approximate && !f.placed).map((f) => f.id) }; });
+  assert(kinds.und.length >= 4 && kinds.thin.length >= 8, `lines without a head (${kinds.und.length}) and thin marks (${kinds.thin.length}) are in the data`);
+  assert(kinds.thinNoPlace.length === 0, 'every thin mark names the landmarks it was placed from');
+  const hold = async (it) => {
+    const m = await ev((it) => { const w = window.womb, path = [it.from, ...(it.via || []), it.to], p = path.length > 2 ? path[Math.floor(path.length / 2)] : [(it.from[0] + it.to[0]) / 2, (it.from[1] + it.to[1]) / 2], q = w.env.toScreen(p[0], p[1]); return { x: q[0], y: q[1] }; }, it);
+    await page.mouse.move(m.x, m.y); await page.mouse.down(); await page.waitForTimeout(750); await page.mouse.up(); await settle();
+  };
+  const show = async (sc, rung, set) => {
+    await ev((a) => { const w = window.womb; if (w.S.scene.id !== a.sc) w.goScene(a.sc, { instant: true }); }, { sc });
+    await settle(700);
+    await ev((a) => { const w = window.womb, i = w.S.inst; Object.assign(i, a.set); i.dragAt = a.sc === 'c8' ? 1e9 : -99; if (i.setSpans) i.setSpans(w.env); w.view.set(w.S.scene, a.rung, i, true); i.update(1, w.env); Object.assign(i, a.set); }, { sc, rung, set });
+    await settle(700);
+    await ev((a) => { const w = window.womb, i = w.S.inst; Object.assign(i, a.set); i.update(1, w.env); Object.assign(i, a.set); }, { sc, set });
+    await settle(500);
+  };
+  // c8, the body inside its sac at stage 11: the body stalk, a line without a head
+  await show('c8', 1, { s: 11 });
+  const und = await ev(() => window.womb.S.fItems.find((it) => it.id === 'force.A50'));
+  assert(und && und.directed === false, 'the body stalk (A50) is drawn at stage 11 as a line without a head');
+  await shot(`forces-${tag}c8-line`);
+  await hold(und);
+  assert(await ev(() => window.womb.panel.kind === 'force'), 'a hold on the line opens its card');
+  const c1 = await page.textContent('#panel');
+  assert(c1.includes('He names this force here but gives it no direction, so it is drawn as a line.'), 'the card of a line says he gives no direction');
+  assert(!c1.includes('not drawn here'), 'a line on a drawn part does not claim the part is missing');
+  await shot(`forces-${tag}card-line`);
+  await page.click('#panel .close');
+  // c8, the cut across at stage 11.5: a thin arrow for the side wall, and the legend rows
+  await show('c8', 3, { s: 11.5 });
+  const thin = await ev(() => window.womb.S.fItems.find((it) => it.id === 'force.A38'));
+  assert(thin && thin.thin === true, 'the side wall (A38) is drawn at stage 11.5 as a thin mark');
+  await shot(`forces-${tag}c8-thin`);
+  await hold(thin);
+  const c2 = await page.textContent('#panel');
+  assert(c2.includes('The part this concerns is not drawn here; the thin line marks roughly where it lies.'), 'the card of a thin line says the part is not drawn');
+  assert(!c2.includes('gives it no direction'), 'a thin arrow with a direction does not say he gives none');
+  await shot(`forces-${tag}card-thin`);
+  await page.click('#panel .close');
+  await page.click('#t-words');
+  await settle(500);
+  const w2 = await page.textContent('#panel .words-text');
+  assert(w2.includes('A thin line for a part not drawn here'), 'In words describes a thin line');
+  await page.click('#panel .close');
+  // c10, the body at stage 12: the corrosion fields at the mouth and the tail, thin lines without a head
+  await show('c10', 1, { D: 29.5 });
+  const both = await ev(() => window.womb.S.fItems.filter((it) => it.id === 'force.A47' && it.directed === false && it.thin));
+  assert(both.length === (phone ? 0 : 2), phone ? 'a phone leaves the thin marks off the small body' : 'two thin lines without a head (mouth, tail end) at stage 12');
+  await shot(`forces-${tag}c10-b12`);
+  await show('c8', 2, { s: 6.05 });
+
   // off again: the picture is the same as before
   await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; w.view.set(w.S.scene, 2, i, true); i.update(0, w.env); });
   await settle(600);

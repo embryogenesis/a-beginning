@@ -1154,6 +1154,11 @@ const scene = {
             { kind: 'GP', from: [B.x + sg * hw(0.6, 0.42), Y(0.62)], to: [B.x + sg * hw(0.36, 0.4), Y(0.3)] },
             { kind: 'RES', from: [B.x + sg * hw(0.4, 0.93), Y(0.38)], to: [B.x + sg * hw(0.72, 0.93), Y(0.72)] },
           ]);
+          // A15 (stage 6, thin: the node and rod are not drawn here): the top layer rolls in and tailward at the node (a curved arrow down the midline from its
+          // middle, toward the tail)
+          P['force.A15'] = () => [{ kind: 'BEND', from: [B.x, Y(0.5)], via: [[B.x + 5 * k, Y(0.6)]], to: [B.x, Y(0.74)] }];
+          // A18 (stage 6, thin, no direction): the corrosion field in the pit's floor, a short line across the midline at the tail end
+          P['force.A18'] = () => { const v = 0.93, w = hw(v, 0.32); return [{ kind: 'CORR', from: [B.x - w, Y(v)], to: [B.x + w, Y(v)] }]; };
           // A19 (stages 8 to 10): the borders of the groove roll in toward the midline (a curved arrow on each side)
           P['force.A19'] = () => {
             const vTop = V(GROOVE_TOP, s), vEnd = V(GROOVE_END, s), fwF = V(FOLDW, s), v = lerp(vTop, vEnd, 0.4), w = Math.max(fwF * halfW(v), 3 * k);
@@ -1170,6 +1175,8 @@ const scene = {
           P['force.A19.c8s'] = () => [-1, 1].map((sg) => ({ kind: 'BEND', from: X(sg * 0.5, pl.neural[1] - 0.1), via: [X(sg * 0.3, pl.neural[1] - 0.2)], to: X(sg * 0.06, pl.neural[1] - 0.1) }));
           // A20 (stage 9): nutrients along the side tissue toward the disc, from the chorionic cavity (a flow from outside the side plate to the body cavity)
           P['force.A20'] = () => [-1, 1].map((sg) => ({ kind: 'FLOW', from: X(sg * G.Hw * 1.28, pl.coel[1] * 0.9 - 0.1), to: X(sg * (pl.coel[0] + 0.1), pl.coel[1] - 0.04) }));
+          // A38 (stages 11 and 12, thin): the amniotic fluid draws the lateral body wall toward the midline (a curved arrow from each side wall, beside the somites)
+          P['force.A38'] = () => [-1, 1].map((sg) => ({ kind: 'BEND', from: X(sg * (pl.som[0] + 0.4), pl.som[1] + 0.2), via: [X(sg * (pl.som[0] + 0.3), pl.som[1] + 0.16)], to: X(sg * (pl.som[0] + 0.16), pl.som[1] + 0.2) }));
           // A21 (stage 10): fluid pressure in the body cavities (free arrowheads outward from each cavity)
           P['force.A21'] = () => [-1, 1].flatMap((sg) => [-0.9, 0, 0.9].map((a) => ({ kind: 'FP', from: X(sg * (pl.coel[0] + Math.cos(a) * 0.04), pl.coel[1] + Math.sin(a) * 0.04), to: X(sg * (pl.coel[0] + Math.cos(a) * 0.14), pl.coel[1] + Math.sin(a) * 0.14) })));
           // A24 (stages 11 and 12): the somite's covering holds it in (a pair above and below each somite)
@@ -1181,6 +1188,16 @@ const scene = {
           P['force.A12.c8'] = () => {
             const G = this.geomA(e, s), st = G.stalk.slice().reverse().map((q) => [A.x + q[0], A.y + q[1]]);
             return [{ kind: 'FLOW', from: st[0], via: st.slice(1, -1), to: st[st.length - 1] }];
+          };
+          // A50 (stages 10 to 12, no direction): a line along the body stalk, the length of the drawn stalk
+          P['force.A50'] = () => {
+            const G = this.geomA(e, s), st = G.stalk.map((q) => [A.x + q[0], A.y + q[1]]);
+            return [{ kind: 'FLOW', from: st[1], via: st.slice(2, -2), to: st[st.length - 2] }];
+          };
+          // A13 (stages 6 to 8): matter through the yolk sac's wall, a short arrow across it from outside to in, on the sac's lower right
+          P['force.A13'] = () => {
+            const G = this.geomA(e, s), c = [A.x + G.yc[0], A.y + G.yc[1]], a = 0.55, d = [Math.cos(a), Math.sin(a)];
+            return [{ kind: 'FLOW', from: [c[0] + d[0] * G.yr * 1.5, c[1] + d[1] * G.yr * 1.5], to: [c[0] + d[0] * G.yr * 0.78, c[1] + d[1] * G.yr * 0.78] }];
           };
         } else if (id === 'side') {
           F = this.alpha(e, 'D');

@@ -3,6 +3,8 @@
 // The layer of forces: the signs, drawn in the crayon hand (the school's line, ultramarine; see README, "The layer of forces").
 // One drawing function for every scene. A scene's forces(env) returns items in its own world units:
 //   { id, from:[x,y], to:[x,y], via?:[[x,y]...], kind, spread?, alpha }
+// placeForces adds two flags from the arrow's data: `directed` (false: a force he names without a direction, drawn as a plain line, no head) and
+// `thin` (the data's `approximate`: a part the drawing does not show, placed roughly, drawn as a thin, lighter mark; the head stays where the note gives a direction).
 // `id` is the arrow's id in src/data/forces.js. The shell draws them over the picture after the scene has drawn, in the same world
 // transform; nothing here reads the clock or Math.random (the dashes of a flow run on env.t, which stands still while paused, and
 // stand still under reduced motion).
@@ -30,7 +32,7 @@ export function placeForces(sceneId, viewId, value, placers) {
     if (a < 0.02) continue;
     const fn = placers[f.id];
     if (!fn) continue;
-    for (const it of fn(a) || []) out.push({ kind: f.kind, ...it, id: f.id, alpha: a });
+    for (const it of fn(a) || []) out.push({ kind: f.kind, ...it, id: f.id, alpha: a, directed: f.directed !== false, thin: !!f.approximate });
   }
   return out;
 }
@@ -62,11 +64,11 @@ export function drawForces(env, items) {
   const h = env.hand, sc = Math.max(1e-6, env.view.scale), px = (n) => n / sc;
   const phase = env.reduced || env.still ? 0 : (env.t * 0.16) % 1;
   const base = { standing: 'lineage', tag: false, crayon: PALETTE.layer };
-  let n = 0;
+  let n = 0, wf = 1, hf = 1; // wf: the stick's thickness factor of the item being drawn (thin marks: finer); hf: its arrowhead factor
   const compact = env.width < 560, WT = compact ? 0.3 : 0.4; // the crayon is 5.4 px wide at weight 1: arrows are drawn with a finer stick of it
-  const line = (key, pts, o = {}) => h.stroke(pts, { ...base, key: `fo.${key}`, smooth: false, ...o, weight: (o.weight ?? 1.15) * WT });
+  const line = (key, pts, o = {}) => h.stroke(pts, { ...base, key: `fo.${key}`, smooth: false, ...o, weight: (o.weight ?? 1.15) * WT * wf });
   const head = (key, tip, dir, len, o = {}) => {
-    const hl = Math.max(px(5), Math.min(px(len * (compact ? 0.8 : 1)), o.max ?? 1e9));
+    const hl = Math.max(px(5 * hf), Math.min(px(len * hf * (compact ? 0.8 : 1)), o.max ?? 1e9));
     for (const s of [-1, 1]) {
       const d = rot(dir, Math.PI + s * 0.5);
       line(`${key}${s}`, [tip, [tip[0] + d[0] * hl, tip[1] + d[1] * hl]], { alpha: o.alpha, weight: o.weight ?? 1.3 });
@@ -80,9 +82,15 @@ export function drawForces(env, items) {
     head(key, pts[k - 1], unit(pts[k - 2], pts[k - 1]), o.head ?? 14, { alpha: o.alpha, weight: o.weight, max: L * 0.45 });
   };
   for (const it of items) {
-    const a = 0.92 * it.alpha, key = `${it.id}.${n++}`, pts = pathOf(it);
+    const thin = !!it.thin;
+    wf = thin ? 0.34 : 1; hf = thin ? 0.7 : 1;
+    const a = (thin ? 0.66 : 0.92) * it.alpha, key = `${it.id}.${n++}`, pts = pathOf(it);
     const L = lengthOf(pts);
     if (L <= 0) continue;
+    if (it.directed === false) { // a force he names without a direction: a line along the structure or between the two places, no head
+      line(key, pts, { alpha: a, weight: 1.35, smooth: pts.length > 2 });
+      continue;
+    }
     if (it.kind === 'FLOW') {
       arrow(key, pts, { alpha: a * 0.85, weight: 1.1, smooth: !!it.via });
       const d0 = unit(pts[0], pts[1]);
@@ -106,8 +114,13 @@ export function drawForces(env, items) {
       arrow(key, pts, { alpha: a, weight: 2.1, head: 16, smooth: !!it.via });
     } else if (it.kind === 'RES') {
       const A = it.from, B = it.to, M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], d = unit(A, B), g = Math.min(px(5), L * 0.06);
-      arrow(`${key}a`, [A, [M[0] - d[0] * g, M[1] - d[1] * g]], { alpha: a, weight: 1.35, head: 13 });
-      arrow(`${key}b`, [B, [M[0] + d[0] * g, M[1] + d[1] * g]], { alpha: a, weight: 1.35, head: 13 });
+      if (it.reach) { // `reach`: each arrow covers this fraction of the span only (a pair that presses from the two ends, with a wide gap between)
+        arrow(`${key}a`, [A, [A[0] + (B[0] - A[0]) * it.reach, A[1] + (B[1] - A[1]) * it.reach]], { alpha: a, weight: 1.35, head: 13 });
+        arrow(`${key}b`, [B, [B[0] + (A[0] - B[0]) * it.reach, B[1] + (A[1] - B[1]) * it.reach]], { alpha: a, weight: 1.35, head: 13 });
+      } else {
+        arrow(`${key}a`, [A, [M[0] - d[0] * g, M[1] - d[1] * g]], { alpha: a, weight: 1.35, head: 13 });
+        arrow(`${key}b`, [B, [M[0] + d[0] * g, M[1] + d[1] * g]], { alpha: a, weight: 1.35, head: 13 });
+      }
     } else if (it.kind === 'BEND') {
       arrow(key, pts, { alpha: a, weight: 1.5, head: 15, smooth: pts.length > 2 });
     }
@@ -116,7 +129,9 @@ export function drawForces(env, items) {
 
 /** The legend: a row for each kind on show, at the lower right of the free area, in screen pixels. */
 export function drawForcesLegend(env, items, words) {
-  const kinds = FORCE_KINDS.filter((k) => items.some((it) => it.kind === k));
+  const kinds = FORCE_KINDS.filter((k) => items.some((it) => it.kind === k && it.directed !== false && !it.thin));
+  if (items.some((it) => it.directed === false)) kinds.push('NODIR');
+  if (items.some((it) => it.thin)) kinds.push('THIN');
   if (!kinds.length) return;
   const h = env.hand;
   env.screen((g, f) => {
@@ -124,11 +139,12 @@ export function drawForcesLegend(env, items, words) {
     const x1 = f.x1 - 10, y0 = f.y1 - 10 - kinds.length * rowH;
     kinds.forEach((k, i) => {
       const y = y0 + i * rowH + rowH * 0.5, xs = x1 - 44;
-      const sample = { FLOW: [[xs, y], [xs + 34, y]], FP: [[xs + 6, y], [xs + 30, y]], GP: [[xs, y], [xs + 34, y]], PULL: [[xs, y], [xs + 34, y]], RES: [[xs - 2, y], [xs + 36, y]], BEND: [[xs, y + 5], [xs + 17, y - 5], [xs + 34, y + 5]] }[k];
+      const sample = { FLOW: [[xs, y], [xs + 34, y]], FP: [[xs + 6, y], [xs + 30, y]], GP: [[xs, y], [xs + 34, y]], PULL: [[xs, y], [xs + 34, y]], RES: [[xs - 2, y], [xs + 36, y]], BEND: [[xs, y + 5], [xs + 17, y - 5], [xs + 34, y + 5]], NODIR: [[xs, y], [xs + 34, y]], THIN: [[xs, y], [xs + 34, y]] }[k];
       const kind = k === 'GP' ? { from: sample[0], to: sample[1] } : { from: sample[0], to: sample[sample.length - 1], via: sample.length > 2 ? sample.slice(1, -1) : undefined };
+      const flags = k === 'NODIR' ? { kind: 'GP', directed: false } : k === 'THIN' ? { kind: 'FP', thin: true } : { kind: k };
       const saved = { scale: env.view.scale };
       void saved;
-      drawSigns(env, h, { ...kind, kind: k, id: 'legend.' + k, alpha: 1 });
+      drawSigns(env, h, { ...kind, ...flags, id: 'legend.' + k, alpha: 1 });
       h.label(words[k], xs - 8, y + 4, { key: 'fo.lg.' + k, size, align: 'right', color: PALETTE.layer, alpha: 0.95 });
     });
   });

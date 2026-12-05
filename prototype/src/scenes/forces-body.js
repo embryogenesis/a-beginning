@@ -3,7 +3,9 @@
 // Where the arrows of the layer of forces stand on the body from the side (shared by c8's side view and c10's body rung). Everything is
 // anchored to the places the drawing itself uses (figures-body.js: bodyAt): the neural tube's line, the measured heart, liver and brain,
 // the limb buds, the cord. `B` is a bodyAt() result (its own units: millimetres in c10, chord units in c8), `W` maps a point of B to the
-// world. Directions are those of corpus note 45 (arrow table, section 3); nothing is added to them.
+// world. Directions are those of corpus note 45 (arrow table, section 3); nothing is added to them. Placers marked "thin" stand for a part this
+// drawing does not show (data: `approximate: true`): they are derived from the measured places (the neural tube's line, mouth, rump, heart, liver,
+// gut, mesonephric ridge, cord's root) and are rough.
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
@@ -75,5 +77,51 @@ export function bodyPlacers(B, W) {
     { kind: 'PULL', from: P(add(brain, [0, -1], br * 1.15)), to: P(add(brain, [0, -1], br * 1.15 + 0.11 * Lb)) },
     { kind: 'PULL', from: P(add(heart, [0, 1], hr * 0.4)), to: P(add(heart, [0, 1], hr * 0.4 + 0.14 * Lb)) },
   ];
+  // ---- thin placers: the part is not drawn, the place is derived (src/data/forces.js `placed`)
+  const dorsalN = (k) => { // the outward normal of the neural tube's line at index k, on the back side (away from the heart)
+    k = Math.max(1, Math.min(nt.length - 2, k));
+    const t = unit(nt[k - 1], nt[k + 1]);
+    let n = [-t[1], t[0]];
+    if ((heart[0] - nt[k][0]) * n[0] + (heart[1] - nt[k][1]) * n[1] > 0) n = [-n[0], -n[1]];
+    return { p: nt[k], n, w: nt[k][2] };
+  };
+  // A33: fluid pressed out of the neural tube: free arrowheads outward on both sides of the tube's line, at two places along the trunk
+  out.A33 = () => {
+    const items = [];
+    for (const f of [0.5]) {
+      const d = dorsalN(Math.round(f * (nt.length - 1)));
+      for (const sg of [1, -1]) items.push({ kind: 'FP', from: P(add(d.p, d.n, sg * (d.w * 0.5 + 0.012 * Lb))), to: P(add(d.p, d.n, sg * (d.w * 0.5 + 0.06 * Lb))) });
+    }
+    return items;
+  };
+  // A37: the body wall grows fast over the back and over the heart and the liver: growth arrows outward there
+  out.A37 = () => {
+    const d = dorsalN(Math.round(0.28 * (nt.length - 1))), items = [{ kind: 'GP', from: P(add(d.p, d.n, d.w * 0.5 + 0.03 * Lb)), to: P(add(d.p, d.n, d.w * 0.5 + 0.11 * Lb)) }];
+    const dh = dorsalN(Math.round(0.6 * (nt.length - 1))), v = [-dh.n[0], -dh.n[1]];
+    items.push({ kind: 'GP', from: P(add(heart, v, hr * 0.8)), to: P(add(heart, v, hr * 0.8 + 0.09 * Lb)) });
+    return items;
+  };
+  // A46: waste fluid of the young kidney toward the urogenital sinus (near the cord's root): from the mesonephric ridge toward the root
+  out.A46 = () => {
+    const k = B.m.meta || B.m.meso;
+    if (!k) return [];
+    const cb = B.cordBase, from = k.c, to = [lerp(from[0], cb[0], 0.7), lerp(from[1], cb[1], 0.7)];
+    return [{ kind: 'FLOW', from: P(from), to: P(to) }];
+  };
+  // A47 (no direction): a short line across the membrane at the mouth and at the tail end
+  out.A47 = () => {
+    const seg = (c, out) => { const o = unit(out, c), t = [-o[1], o[0]], l = 0.04 * Lb; return { kind: 'GP', from: P(add(c, t, -l)), to: P(add(c, t, l)) }; };
+    const items = [];
+    if (B.lm.mouth) items.push(seg([B.lm.mouth[0], B.lm.mouth[1]], brain));
+    items.push(seg(B.rump, heart));
+    return items;
+  };
+  // A48: the gut widens, fluid moves from its lining into the tissue outside: from inside the measured gut outward at three places
+  out.A48 = () => {
+    const g = B.m.gut;
+    if (!g) return [];
+    const c = Math.cos(g.ang), s = Math.sin(g.ang), at = (th, f) => { const x = Math.cos(th) * g.a * f, y = Math.sin(th) * g.b * f; return [g.c[0] + x * c - y * s, g.c[1] + x * s + y * c]; };
+    return [0.5, 3.6].map((th) => ({ kind: 'FLOW', from: P(at(th, 0.4)), to: P(at(th, 0.98)) }));
+  };
   return out;
 }

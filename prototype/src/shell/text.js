@@ -68,7 +68,7 @@ export const VOICES_UI = {
 export const FORCES_UI = {
   switchLabel: 'Forces',
   switchTitle: 'Arrows for the forces that one anatomist, Erich Blechschmidt, read in preserved embryos. Off until you turn it on.',
-  line: 'Arrows: one anatomist’s reading of preserved embryos, not measurements. Hold one to ask.',
+  line: 'Arrows: one anatomist’s reading of preserved embryos, not measurements. Hold one for more details.',
   aboutButton: 'About these arrows',
   noteTitle: 'About these arrows',
   note: [
@@ -77,6 +77,7 @@ export const FORCES_UI = {
     'Today’s embryology accepts that mechanical forces help close the neural tube.',
     'It explains much else by signals between cells, has not tested some of his readings, and contradicts a few, such as his denial that the human embryo goes through gastrulation.',
     'The names and the arrows are his; each card says whether he drew the arrow for this stage and view, only described it in words, or whether we placed it from a neighbouring stage. Where exactly an arrow sits on our drawing is our placing.',
+    'A line without a head marks a force he names but gives no direction. A thin line marks a part that this drawing does not show, placed roughly where it lies.',
   ],
   offButton: 'Turn the arrows off',
   legendTitle: 'The signs',
@@ -87,7 +88,11 @@ export const FORCES_UI = {
     PULL: 'growth pull',
     RES: 'slower growth, a restraint',
     BEND: 'a bend that results',
+    NODIR: 'a force he names without a direction',
+    THIN: 'thin: a part not drawn here, placed roughly',
   },
+  noDirection: 'He names this force here but gives it no direction, so it is drawn as a line.',
+  notDrawn: 'The part this concerns is not drawn here; the thin line marks roughly where it lies.',
   cardStanding: 'Drawn in the crayon line: one author’s reading',
   setting: 'Erich Blechschmidt’s reading of series of sections through preserved embryos; the forces are inferred from shapes, not measured in living embryos',
   attested: {
@@ -95,7 +100,10 @@ export const FORCES_UI = {
     words: 'He describes this in words for this stage. He draws no arrow for it in a figure of this stage and view.',
     transferred: 'We placed this arrow from a neighbouring stage or view; he does not show it here.',
   },
+  attestedLineFigure: 'He shows this in a figure of his for this stage and view, We read the words under his figure, not the figure itself, and set the line on the parts those words name.',
   hisWords: 'His words',
   today: 'Where present-day embryology stands',
   wordsLead: 'An arrow, one author’s reading: ',
+  wordsLeadLine: 'A line without a head, one author’s reading: ',
+  wordsLeadThin: 'A thin line for a part not drawn here, one author’s reading: ',
 };

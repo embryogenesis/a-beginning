@@ -337,16 +337,16 @@ crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, ne
 
 **The layer of forces (experimental, branch blechschmidt-forces)** (off by default; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
 
-What it is: arrows for the growth movements, "fluid" flows and restraints that Erich Blechschmidt read from series of sections through preserved
+What it is: arrows, and two kinds of line, for the growth movements, "fluid" flows and restraints that Erich Blechschmidt read from series of sections through preserved
 embryos (corpus note 45: his arrow table by stage, the grade of each placement, the standing). One author's reading, inferred from shapes, never a
 measurement; the "lineage" standing: crayon, ultramarine, over the picture only when the viewer turns the layer on, never in the ink or pencil hands.
 
 - *Data.* `FORCES`, one entry per arrow placed: `id` (`force.A25`, a second placement `force.A25.c10`), `arrow` (the note's block), `scene`, `view` (rung
   ids), `range` + `unit` (`hour` c6, `day` c7, `stage` c8 and c10; c10 counts a stage from its start to just before the next) + `ramp` (it fades in and out
-  by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND), `name` (at most six words), `says` (his reading, in plain words), `attested`
+  by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND; CORR for A18), `directed: false` (he names the force here but gives it no direction: a line without a head), `approximate: true` (the part is not drawn in this scene: a thin, lighter mark placed roughly) with `placed` (the landmarks the rough place was derived from), `name` (at most six words), `says` (his reading, in plain words), `attested`
   (`figure` he shows it at this stage and view | `words` he describes it | `transferred` we placed it from a neighbour; as note 45 section 4 grades the
-  placement; none is `transferred` so far), `words` (his own words, verbatim from the note, at most two sentences), `today` (where present-day embryology
-  stands, only where the note gives it), `source`. Nothing is added that the note does not hold; an arrow without a direction in the note is not drawn.
+  placement), `words` (his own words, verbatim from the note, at most two sentences), `today` (where present-day embryology
+  stands, only where the note gives it), `source`. Nothing is added that the note does not hold; a direction is never invented: where the note gives none, the mark is a line without a head, and where it gives no force (A05, the zona) nothing is drawn.
 - *The scene method.* `forces(env) -> [{id, from:[x,y], to:[x,y], via?:[[x,y]...], kind, spread?, alpha}]` in the scene's own world units, anchored to the places the
   scene draws with (c8: the disc's outline, groove, `sectionPlaces`, the stalk of `geomA`, the side view's `bodyAt`; c10: `bodyAt`'s neural tube, heart,
   head, limb buds, cord; c7: `implantGeometry`; c6: the cells `drawEarlyConceptus` returned), so that the arrows move with the drawing.
@@ -354,11 +354,19 @@ measurement; the "lineage" standing: crayon, ultramarine, over the picture only 
 - *The signs* (his key, note 45 section 2d): FLOW a tailed arrow with dashes running along it (on `env.t`: still while paused and under reduced motion);
   FP a small free arrowhead (fluid pressure); GP an arrow with a bar at its tail, fanning with `spread` (growth, faster than its surroundings);
   PULL a thick arrow (growth pull); RES two arrows toward each other from `from` and from `to` (slower growth, a restraint), with the BEND
-  arrow where the note gives the bend that results; BEND a curved arrow along `via`. His outlined arrow (main direction of growth) is not used. A small
-  legend of the signs on show stands at the lower right of the picture.
+  arrow where the note gives the bend that results; BEND a curved arrow along `via`. His outlined arrow (main direction of growth) is not used. Two marks are ours:
+  a **line without a head**, in the crayon colour and weight of the arrows, for a force he names without a direction (`directed: false`: A02, A18, A47, A50), and
+  a **thin line** (weight 0.34 of the arrows', lighter, smaller head where it has one) for a part the drawing does not show (`approximate: true`: A15, A18, A33,
+  A37, A38, A46, A47, A48), placed roughly from the landmarks named in `placed` (c10 body: neural tube's line, mouth, rump, heart, liver, gut, mesonephric ridge,
+  cord's root; c8: the disc's outline and midline, `sectionPlaces`). `placeForces` adds `directed` and `thin` to each item; a RES item may carry `reach` (a pair that
+  presses from its two ends). Their cards say "He names this force here but gives it no direction, so it is drawn as a line." and "The part this concerns is not drawn
+  here; the thin line marks roughly where it lies." On c10's body rung the thin marks fade when more than about eight signs lie on the body and are left out on a
+  phone. A small legend of the signs on show stands at the lower right of the picture, with the rows "a force he names without a direction" and "thin: a part not
+  drawn here, placed roughly". c10's face rung carries A27, A31, A32 (placed on the front face's features, kept by `draw` in `_ffBox`/`_ff` and converted to the
+  world), the hand rung A41 (the digit rays of the two plates, from `handParams`).
 - *Behaviour.* The switch "Forces" in the top bar, after Voices, only in scenes that have `forces(env)` (c6, c7, c8, c10); `aria-pressed`; independent of Voices. The
   address: `forces=1` in the anchor, `&forces=1` in the query (`?scene=c8&forces=1&rung=plan...`), written by the switch in both forms. On: the arrows
-  over the picture, a line under the hint (a row of its own, taken out of the free area) with the button "About these arrows" (the note, five sentences,
+  over the picture, a line under the hint (a row of its own, taken out of the free area) with the button "About these arrows" (the note, six sentences,
   comes once per session from the switch), a hold on an arrow (or on its name in "In words") opens its card (name, what he reads, "Drawn in the crayon
   line: one author's reading", Setting, How we know, His words, where present-day embryology stands, Source), and "In words" gains a sentence per
   arrow on show. Off: nothing is drawn, nothing is asked of the scene, the same pixels and texts as without the layer (checked by comparing the canvas with the `main`

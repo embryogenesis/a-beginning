@@ -524,6 +524,8 @@ export function forcesNoteBody(body, { onOff }) {
  *  his words, where present-day embryology stands (only where the data has it), the source. */
 export function forceCardBody(body, f) {
   body.appendChild(el('p', null, f.says));
+  if (f.directed === false) body.appendChild(el('p', null, FORCES_UI.noDirection));
+  if (f.approximate) body.appendChild(el('p', null, FORCES_UI.notDrawn));
   const tag = el('p', 'vstanding');
   tag.appendChild(crayonMark(26, 14));
   tag.appendChild(document.createTextNode(FORCES_UI.cardStanding));
@@ -531,7 +533,7 @@ export function forceCardBody(body, f) {
   body.appendChild(el('h3', null, 'Setting'));
   body.appendChild(el('p', null, FORCES_UI.setting));
   body.appendChild(el('h3', null, 'How we know'));
-  body.appendChild(el('p', null, FORCES_UI.attested[f.attested]));
+  body.appendChild(el('p', null, f.directed === false && f.attested === 'figure' ? FORCES_UI.attestedLineFigure : FORCES_UI.attested[f.attested]));
   body.appendChild(el('h3', null, FORCES_UI.hisWords));
   for (const w of f.words) body.appendChild(el('blockquote', 'vquote', w));
   if (f.today) {

@@ -541,6 +541,11 @@ export default {
               { kind: 'FLOW', from: [x + 0.2 * r, y + 0.04 * r], via: [[x + 0.5 * r, y + 0.22 * r]], to: [x + 0.82 * r, y + 0.3 * r] },
             ];
           },
+          // A02 (no direction): a line along the outer skin of each early cell, over its upper side (he names the surface outgrowing the volume)
+          'force.A02': () => eo.cells.slice(0, 2).map((c) => {
+            const [x, y] = c.c, r = c.r * 1.03, pt = (d) => { const a = (d * Math.PI) / 180; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; };
+            return { from: pt(-150), via: [pt(-125), pt(-100), pt(-75), pt(-50)], to: pt(-30) };
+          }),
           // A03: the two cells press on each other (free arrowheads toward each other), matter along their shared skin (a flow)
           'force.A03': () => {
             if (!c1 || !c2 || eo.cells.length !== 2) return [];

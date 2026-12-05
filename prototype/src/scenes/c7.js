@@ -964,6 +964,8 @@ const SCENE = {
           'force.A08': () => [{ kind: 'RES', from: X(-am * 1.5, floor0(0) + 5), to: X(am * 1.5, floor0(0) + 5) }, { kind: 'GP', from: X(0, epiTop0 + G.epi * 0.4), to: X(0, epiTop0 - Math.max(30, G.dw * 0.32)), spread: 70 }],
           // A09: fluid from the cells beside it into the new space over the disc
           'force.A09': () => [-1, 1].map((sg) => ({ kind: 'FLOW', from: X(sg * G.dw * 0.46, floor0(0) - G.am - G.epi * 0.9), to: X(sg * G.dw * 0.1, floor0(0) - G.am * 0.5) })),
+          // A10 (placed from the neighbouring stage): fluid pressure of the new space over the disc, free arrowheads pressing on the amnion's roof
+          'force.A10': () => [-1, 0, 1].map((k) => ({ from: X(k * am * 0.8, floor0(0) - G.am * 0.75), to: X(k * am * 0.8, floor0(0) + 2) })),
           // A11: fluid pressure in the new cavity (free arrowheads pressing outward in the loose tissue round it)
           'force.A11': () => [-155, -120, -90, -60, -25].map((d) => { const a = (d * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { kind: 'FP', from: X(c * G.ac * 0.45, G.cyc + s * G.bc * 0.45), to: X(c * G.ac * 0.8, G.cyc + s * G.bc * 0.8) }; }),
           // A12: matter along the connecting stalk from the outer wall to the disc
