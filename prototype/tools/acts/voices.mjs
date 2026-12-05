@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The layer of voices, scene by scene. Turns the layer on at the start (the switch in the top bar; the note on what
+// the voices are comes once), walks all sixteen scenes with it on and in each: steps to another voice, opens the card
+// of a voice with a real hold, opens "All voices here" and a voice from it, and saves one picture
+// (shots/voices-<id>.png, shots/voices-phone-<id>.png on a phone). Checks that the margin never overlaps the picture's
+// area, the strip, the band, the age and size column, the marker or the controls. Also checks the rules of change:
+// no voice changes by itself while paused, and not more often than every 20 seconds.
+//   node tools/shot.mjs --url "?scene=c0&nodialog=1" --script tools/acts/voices.mjs --out shots/voices-end.png
+//   node tools/shot.mjs --url "?scene=c0&nodialog=1" --size 390x844 --script tools/acts/voices.mjs --out shots/voices-phone-end.png
+// VOICES_ONLY=c11,c12 limits the scenes.
+
+const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
+
+// where to look at each scene (seconds into it), as in walk.mjs
+const PIC = { c0: 14, s1: 30, s2: 60, s3: 5, s4: 36, s5: 10, s6: 14, s7: 95, c6: 120, c7: 200, c8: 200, c9: 120, c10: 200, c11: 300, c12: 40, c13: 100 };
+
+export default async (page, shot) => {
+  const vp = page.viewportSize();
+  const phone = vp.width < 500;
+  const only = (process.env.VOICES_ONLY || '').split(',').filter(Boolean);
+  const name = (id) => `voices-${phone ? 'phone-' : ''}${id}`;
+  const ev = (f, a) => page.evaluate(f, a);
+  const settle = (ms = 300) => page.waitForTimeout(ms);
+  const voiceId = () => ev(() => document.getElementById('voice-text').dataset.id ?? null);
+
+  assert(await ev(() => !window.womb.S.layer), 'the layer is off at the start');
+  assert(!(await page.isVisible('#voices')), 'no voices margin while the layer is off');
+
+  // the switch: Voices in the top bar; the note comes once
+  assert(await page.isVisible('#t-voices'), 'the switch is in the top bar');
+  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'false', 'the switch starts off');
+  await page.click('#t-voices');
+  await settle();
+  assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on');
+  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'true', 'the switch shows it is on');
+  assert(await ev(() => location.search.includes('layer=voices')), 'the address bar says layer=voices');
+  assert(await page.isVisible('#panel'), 'the note on what the voices are opens the first time');
+  assert((await page.textContent('#panel h2')) === 'What these voices are', 'the note has its title');
+  const noteText = await page.textContent('#panel .body');
+  for (const need of ['therapy sessions', 'named the stage beforehand', 'Nobody can say whether', 'not evidence', 'about 60 painful']) assert(noteText.includes(need), 'the note says: ' + need);
+  await shot(name('note'));
+  await page.keyboard.press('Escape');
+  await page.click('#v-about');
+  assert((await page.textContent('#panel h2')) === 'What these voices are', 'the note stays reachable from the layer\'s panel');
+  await page.keyboard.press('Escape');
+  await page.click('#t-voices');
+  assert(!(await ev(() => window.womb.S.layer)), 'the switch turns it off');
+  assert(!(await page.isVisible('#voices')), 'the margin is gone');
+  await page.click('#t-voices');
+  await settle();
+  assert(!(await page.isVisible('#panel')), 'the note does not come a second time in the session');
+
+  const ids = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+  const rects = () => ev(() => {
+    const r = (sel) => { const e = document.querySelector(sel); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
+    const { env, S } = window.womb;
+    return { v: r('#voices'), meta: r('#meta'), marker: r('#markers .marker'), controls: r('#controls'), threshold: r('#threshold'), strip: env.regions.strip, band: env.regions.band, free: { x0: env.free.x0, y0: env.free.y0, x1: env.free.x1, y1: env.free.y1 }, geom: S.v.geom && { x: S.v.geom.x, y: S.v.geom.y, w: S.v.geom.w, h: S.v.geom.h }, regions: env.regions.voices };
+  });
+  const hit = (a, b) => a && b && a.x0 < b.x1 - 1 && a.x1 > b.x0 + 1 && a.y0 < b.y1 - 1 && a.y1 > b.y0 + 1;
+
+  for (const id of ids) {
+    if (only.length && !only.includes(id)) continue;
+    await ev(([i, s]) => { window.womb.goScene(i); window.womb.simulate(s); }, [id, PIC[id]]);
+    await settle(500);
+    assert(await ev(() => window.womb.S.layer), `${id}: the layer persists between scenes`);
+    assert(await page.isVisible('#voices'), `${id}: the margin shows`);
+    const list = await ev((i) => window.womb.S.v.list.map((v) => v.id), id);
+    const n = await ev(() => window.womb.S.v.list.length);
+
+    // the margin keeps out of everything else
+    const R = await rects();
+    assert(R.regions, `${id}: the margin is a region`);
+    assert(!hit(R.v, { x0: R.free.x0, y0: R.free.y0, x1: R.free.x1, y1: R.free.y1 }), `${id}: the margin does not overlap the picture's area ${JSON.stringify(R.v)} ${JSON.stringify(R.free)}`);
+    assert(R.v.y1 <= R.strip.y0 + 1, `${id}: the margin ends above the strip's row`);
+    for (const k of ['meta', 'marker', 'controls', 'threshold']) assert(!hit(R.v, R[k]), `${id}: the margin does not overlap ${k}`);
+    if (R.geom) assert(R.geom.x >= R.v.x0 - 1 && R.geom.x + R.geom.w <= R.v.x1 + 1 && R.geom.y >= R.v.y0 - 1 && R.geom.y + R.geom.h <= R.v.y1 + 1, `${id}: the statement is inside the margin`);
+
+    if (n === 0) {
+      assert(await page.isVisible('#voice-none'), `${id}: a scene without statements says so`);
+    } else {
+      assert(!!(await voiceId()), `${id}: a voice shows`);
+      // another voice, and back
+      if (n > 1) {
+        const a = await voiceId();
+        await page.click('#v-next');
+        await settle(200);
+        const b = await voiceId();
+        assert(a !== b, `${id}: "Another voice" changes the voice`);
+        await page.click('#v-back');
+        await settle(200);
+        assert((await voiceId()) === a, `${id}: the back button returns`);
+        await page.keyboard.press('v');
+        await settle(200);
+        assert((await voiceId()) === b, `${id}: the key v steps on`);
+        await page.keyboard.press('Shift+V');
+        await settle(200);
+        assert((await voiceId()) === a, `${id}: Shift+V steps back`);
+      } else {
+        assert(await ev(() => document.getElementById('v-next').disabled), `${id}: one voice only: no "Another voice"`);
+      }
+      // a real hold on the voice opens its card
+      const bb = await ev(() => { const b = document.getElementById('voice-text').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + Math.min(b.height / 2, 20) }; });
+      await page.mouse.move(bb.x, bb.y);
+      await page.mouse.down();
+      await page.waitForTimeout(700);
+      await page.mouse.up();
+      await settle(150);
+      assert(await page.isVisible('#panel'), `${id}: a hold on the voice opens its card`);
+      assert((await page.textContent('#panel h2')) === 'A voice', `${id}: the card is a voice card`);
+      const card = await page.textContent('#panel .body');
+      for (const need of ['Who speaks', 'Where it is from', 'corpus note 40']) assert(card.includes(need), `${id}: the card has "${need}"`);
+      const lang = await ev((i) => window.womb.S.v.list[window.womb.S.v.i].lang, id);
+      if (lang === 'de') assert(card.includes('Original, in German'), `${id}: a translated voice shows its original in the card`);
+      await page.keyboard.press('Escape');
+      // Enter on the focused voice opens it too
+      await page.focus('#voice-text');
+      await page.keyboard.press('Enter');
+      assert(await page.isVisible('#panel'), `${id}: Enter on the voice opens its card`);
+      await page.keyboard.press('Escape');
+    }
+    // All voices here
+    await page.click('#v-all');
+    assert((await page.textContent('#panel h2')) === 'All voices here', `${id}: the panel "All voices here" opens`);
+    const items = await page.$$('#panel .vitem');
+    assert(items.length === n, `${id}: the panel lists every statement of the scene (${items.length} of ${n})`);
+    if (items.length) {
+      await items[0].click();
+      assert((await page.textContent('#panel h2')) === 'A voice', `${id}: a statement in the list opens`);
+      await page.keyboard.press('Escape');
+    } else await page.keyboard.press('Escape');
+    // "In words" carries the voice, marked as a voice
+    if (n) {
+      await page.click('#t-words');
+      assert((await page.textContent('#panel .words-voice')).startsWith('A voice, shown beside the picture'), `${id}: In words includes the voice, marked as a voice`);
+      await page.keyboard.press('Escape');
+    }
+    await settle(300);
+    await shot(name(id));
+  }
+
+  // the rules of change, in c12: a moment that changes brings a new voice only when not paused and not within 20 seconds
+  if (!only.length || only.includes('c12')) {
+    await ev(() => { window.womb.goScene('c12'); window.womb.simulate(1); });
+    await settle(300);
+    const first = await voiceId();
+    assert(first === 'voice.12.1', 'c12 at the onset shows the first voice of the onset: ' + first);
+    await page.click('#b-pause');
+    await ev(() => { const i = window.womb.S.inst; i.stage = 2; i.q = 0.9; });
+    await page.waitForTimeout(500);
+    assert((await voiceId()) === first, 'a paused scene does not change its voice by itself');
+    await page.click('#b-pause');
+    await page.waitForTimeout(600);
+    const second = await voiceId();
+    assert(second !== first && (await ev(() => window.womb.S.v.list[window.womb.S.v.i].phase)) === 'emergence', 'the moment changed: the voice of the emergence comes: ' + second);
+    await ev(() => { const i = window.womb.S.inst; i.q = 0.3; });
+    await page.waitForTimeout(700);
+    assert((await voiceId()) === second, 'a voice does not change again within 20 seconds');
+    await ev(() => { window.womb.S.vWall += 25; });
+    await page.waitForTimeout(500);
+    assert((await voiceId()) !== second, 'after 20 seconds the next moment brings its voice');
+  }
+};

@@ -1,0 +1,391 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+# Decisions
+
+Decisions taken by the project owner, newest last. What is still undecided is
+in [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md). The reasoning behind each question
+is in `VISION.md`, `LITERATURE-REVIEW.md`, `IDEAS.md` and `TECHNOLOGY.md`.
+
+## 2026-11-29 — answers to the thirteen opening questions
+
+| # | question | decision |
+| --- | --- | --- |
+| 1 | The name | **"Womb Surround" stays as a working title; ask the holders of the lineage before going public.** Superseded 2026-12-04: the project is named "A Beginning" (see the end of this file). |
+| 2 | Witness or re-experience | **Witness.** Third person, present eyes, the undisturbed sequence first. First-person exploration belongs to the session. |
+| 3 | Who it is for first | **Client and practitioner together, and groups.** Solitary use is supported and designed defensively. |
+| 4 | The rotating egg | **The body's version is the main scene** (few sperm; the egg in its cloud circling slowly, carried by the tube). **The dish scene is shown separately as "what was filmed"**; van der Wal's reading goes in the register. |
+| 5 | The opening scene | **A drawn sagittal cross-section of intercourse, anatomical and unerotic, as chapter 1 — not the first screen, and skippable.** |
+| 6 | Where the journey ends | **At the end of the first hour**: breath, cord, placenta, skin to skin, the breast. |
+| 7 | Which readings are shown | **Biology always; each lineage a layer the user turns on; spiritual and cosmological readings off by default; difficult material a further step inside any layer.** |
+| 8 | Who draws | **Nobody draws.** The piece only *renders* to look hand-drawn; possibly as an optional filter over a plain rendering. |
+| 9 | How much first | **One chapter to a finished standard: the meeting of sperm and egg through the first day.** |
+| 10 | Sound | **Silent by default. An opt-in layer later: the mother's heartbeat, her voice, and the mumbled surroundings** — the world outside as it reaches the womb. |
+| 11 | Languages | **English and German from the start, as one global choice the user makes for the interface — not shown side by side.** *(Revised 2026-11-30: English first, German later.)* Built so that further languages can be added. |
+| 12 | Relation to the earlier prototypes | **Start entirely fresh.** |
+| 13 | Smaller matters | **Our own list of stations**, not Terry's twelve. **The user can mark their own history.** **No printable set of plates.** **Permalinks to a specific zoom, angle and point in time are in, if technologically feasible once the full design exists.** **No commits for now.** |
+
+The readings of decisions 8, 11, 12 and 13 given below — the look as a
+switchable final pass, textures generated or openly licensed, `library/` and
+`models/` still shared, quotations in the interface language with the original
+one step away, permalinks carrying nothing personal — were confirmed by the
+project owner on the same day.
+
+### What follows from them
+
+**From 8 — nobody draws.**
+
+- The illustrator, the authored plates and the paper-first experiment (E0)
+  fall away. Of the four directions for the look, the sketchbook (L2) is out
+  and the hybrid (L4) loses its authored plates. What remains is procedural:
+  ink line and wash over forms (L1), brush dabs on forms (L3), or both by
+  epoch.
+- The risk named in the technology survey now carries the whole look: a shader
+  imitating watercolour tends to look like one. The look therefore has to be
+  judged early, on a screen, by eye — the lesson of the game prototype stands
+  unchanged. The paper-first experiment is replaced by a **look-first**
+  experiment: one still frame of one subject rendered several ways and looked
+  at, before anything else is built.
+- "Optional filter" is taken to mean: the scene has a plain, legible rendering
+  underneath, and the hand-drawn look is a final pass that can be switched
+  off. This has uses beyond taste: the plain rendering is
+  the accessible and reduced-motion version, the version that survives a video
+  call, and the one a machine can check.
+- Material inputs to a procedural look — a paper grain, the shape of a brush
+  mark — still have to come from somewhere. They are either generated or taken
+  from openly licensed scans; nobody is commissioned.
+- The idea that the drawing hand shows the standing of a claim (firm ink for
+  measured, pencil for inferred, crayon for a lineage's reading) survives as a
+  set of procedural line styles.
+- The lineage's own picture vocabulary (Evertz's catalogue, children's
+  drawings) can inform shapes and colours but is not redrawn by hand.
+
+**From 12 — entirely fresh.**
+
+- No code, types or tooling are taken over from `atlas/`, `game/` or
+  `corpus/`. Their lessons are carried as lessons
+  (`research/prior-work-and-models.md` §2).
+- `library/` (the extracted texts) and `models/` (the mirrored datasets) are
+  source material shared by all three prototypes and remain in use.
+- The literature records stay in `../womb-surround-corpus/` as this project's
+  own package.
+
+**From 11 — one global language.** *(Revised 2026-11-30: English first; the two-language consequences below apply when German is added.)*
+
+- Every piece of interface text and every register entry exists in English and
+  German.
+- Quotations: the reading protocol keeps each quotation in its original
+  language with a gloss. In the interface a quotation is shown in the user's
+  language; where that is a translation it is marked as one and the original
+  is one step away.
+
+**From 13 — marking one's own history; permalinks.**
+
+- A user may mark their own history (for example: caesarean, IVF, born early,
+  a twin, adopted) so that the piece offers the matching path. The marks are
+  stored on the device only, can be changed or cleared at any time, and are
+  never required.
+- A permalink carries a place in the piece — time, zoom, angle, which layers
+  are on, language — and **nothing about the person**: no history marks, no
+  notes, no stated intention. A link sent by a practitioner must open the same
+  view for anyone.
+- Printable plates and moment cards are dropped.
+
+**From 10 — sound.** *(Revised 2026-11-30, "after the outside review" point 5: the layer leads with what reaches the child — the mother's voice, her body's sounds, other voices, the surroundings; the heartbeat is no longer the first strand.)*
+
+- The sound layer is opt-in and comes later than the first chapter. It has
+  three strands that can be switched separately: heartbeat, the mother's
+  voice, and muffled surroundings. Each is a reconstruction and is labelled as
+  one.
+
+**From 6 — the first hour.**
+
+- The chapters "Arrival" (first breath, cord, placenta, skin to skin, finding
+  the breast) are in scope. The crying baby and the carried first year
+  (Renggli, Janus) are out of the journey itself and may be referred to from
+  the register.
+
+**From 9 — the first chapter.**
+
+- The first thing built is the meeting of sperm and egg through the first day
+  (chapters 2–5 of `TIMELINE.md`, with chapter 1 as its skippable prelude).
+  It depends on none of the 3D datasets and exercises every hard problem: two
+  tempi, the look, the register, the pacing, the two languages, permalinks.
+
+## 2026-11-30 — the child includes its periphery
+
+Stated by the project owner as a view the project follows: **the placenta,
+the amniotic sac, the membranes and the cord are part of the child.** Changes
+in them are as relevant as changes in the embryo or fetus, even though these
+parts of the body die at birth.
+
+### What follows
+
+- "The size of the child", "the growth of the child" and any zoom or scale
+  that "follows the child" mean the whole — centre and periphery — unless a
+  sentence says "the embryo proper" or "the fetus".
+- Every chapter from implantation to birth shows what the periphery is doing,
+  not only the centre; in days 7–13 the periphery is where nearly all the
+  growth is (`research/journey-fact-sheet-chapters-0-and-6-13.md` §2).
+- Birth and Arrival include the end of that part of the body: the cord
+  finishing, the placenta and membranes born. `post.placenta` is a moment of
+  the child's, not only of the mother's third stage.
+- Standing: the common origin from the fertilised egg is textbook consensus
+  and is drawn as biology. The words "the child's own body" and "dies at
+  birth" are van der Wal's reading, adopted here; where the piece says them
+  it says whose words they are. The picture must still not draw tissue
+  continuity that is not there.
+- Research: sizes and changes of placenta, sac, membranes, yolk sac and cord
+  by week are to be gathered (corpus note 31).
+
+## 2026-11-30 — after the outside review
+
+The project owner's answer to `research/review-deepseek-2026-11-30.md`, in
+the owner's words where quoted.
+
+1. **Interactivity is the point.** "There are already video journeys and
+   books with 2D, the interactive element is what makes this unique." A film
+   or a document is therefore not the first product; whatever is released
+   first is something the hand does something in.
+2. **The review's proposals are accepted, with one exception** ("agree with
+   the proposals, except the 'no intercourse scene'"). *(Narrowed by the
+   owner later the same day: see the table below — three proposals remain
+   accepted.)*
+3. **The intercourse scene stays.** "It's what makes this realistic and
+   slightly controversial, which is ok." It is not taken off the critical
+   path. Decision 5 stands as it was: drawn, sagittal, anatomical, unerotic,
+   chapter 1, not the first screen, skippable.
+4. **Someone who is pregnant while using the piece is not specifically
+   covered, "and that's fine."** No separate path or screen is designed for
+   that case; the general first screen stands.
+5. **Sound and the outside world.** The womb is "not a drum" but also "not
+   isolated from its environment": prenatal psychology holds that the baby
+   can perceive contact with its mother and with third parties from outside.
+   The sound layer therefore leads with what reaches the child — the
+   mother's voice, her body's sounds, other voices and the surroundings —
+   and the piece shows contact from outside (a hand on the belly, a voice
+   addressed to the child) as part of the journey. Standing: that sound and
+   other voices reach the uterus is measured (corpus note 32 §8); that the
+   child *perceives contact* with particular people is a claim of prenatal
+   psychology and is shown as such until corpus note 34 has looked at the
+   evidence.
+
+**Addendum to point 5, after corpus note 34.** The evidence was read the
+same day. What stands as biology: the uterus is full of sound, outside
+voices arrive muffled and the mother's own voice strongest; fetuses move
+more while the mother strokes her belly (weeks 21–33 from the last period,
+one laboratory, 23 fetuses, blind coding); light on the belly draws eye and
+head movements from week 26, and what passes the wall is dim and red
+(modelled only); the taste of her food is in the fluid and is learned; her
+position, her speaking and her state change the child's within seconds to
+minutes; newborns know her voice and things heard often before birth. What
+stays the lineage's reading, shown with its name: that the child knows
+*whose* hand or voice it is, seeks the father's hands, feels addressed or
+takes in feelings as feelings. Against it stand two findings: newborns show
+no preference for the father's voice, and the one study of the father's
+touch (abstract only) reports no father-specific effect. The contact
+practices (haptonomy, bonding analysis, prenatal singing) have no
+controlled study of the child. In one sentence: the child measurably
+**responds** to contact from outside; that it knows **who** has not been
+shown. Caption wording for both layers is drafted in note 34 §13.
+
+### Which proposals of the review hold — corrected by the owner the same day
+
+The owner corrected the session's first reading: "no scanned marks, English
+language first, no printed material, focus on 'natural birth' with IVF
+secondary, not a smaller first release but staying with the previous
+suggestion there."
+
+| proposal of the review | touches | outcome |
+| --- | --- | --- |
+| a much smaller first release (one page, the egg alone) | decision 9 | **rejected.** The first thing built stays the first chapter as already proposed: the meeting of sperm and egg through the first day, with the intercourse scene as its skippable chapter 1 (`research/first-chapter-storyboard-options.md`) |
+| the owner's scanned pencil, brush and paper marks as the texture library | decision 8 | **rejected.** Decision 8 stands as it was: nobody draws; textures are generated or openly licensed |
+| printed cards, a printed scale strip | decision 13 | **rejected.** No printed material |
+| one language first | decision 11 | **English first.** German follows later; the piece is still built so that languages can be added |
+| paths | decisions 3, 13 | **the natural course first** — conception in the body and birth without intervention as the main line; the IVF/ICSI path is secondary and comes later (corpus note 33 holds its facts) |
+| flat (2D) drawing first, chosen for what an AI assistant can reliably build and debug | `TECHNOLOGY.md` §2 | **rejected** as a rule for the whole piece (owner, later the same day: "discard the flat drawing first idea"); **reconsidered on 2026-12-03**: flat drawing is fine for the stages where too little data exists to model in three dimensions — see the entry "flat where the data is thin, interactive where it matters" |
+| "the hole in the paper": where nothing has been seen, the drawing stops and the paper shows | `IDEAS.md` §5 | **rejected** (owner, same message). How the not-known is drawn stays with `IDEAS.md` §5; the number of line styles is the storyboard's decision 5 and is open |
+| the dish and the body as two pictures side by side, "both real, in different places" | decision 4 | accepted; not corrected |
+| a public corrections log as the way others contribute | — | accepted; not corrected |
+| the fact sheet published alongside the piece | — | accepted as an accompaniment (point 1); not corrected |
+| a neutral public title until the lineage has been asked | decision 1 | not addressed; decision 1 stands (working title, ask before going public) |
+| session mode, permalinks and history marks postponed | decisions 3, 13 | not addressed; they stay decided, and are not part of the first chapter's first build |
+| a practitioner colleague looking at each step | — | the owner's to judge |
+
+Decision 11 is hereby revised (English first). Decisions 8, 9 and 13 are
+confirmed against the review. Of the review's ideas, three remain accepted:
+the dish and the body side by side, a public corrections log, and the fact
+sheet published alongside the piece.
+
+## 2026-12-03 — factoids along the journey
+
+Stated by the project owner: along the way the reading "identified certain
+common narratives that turned out to be not biologically accurate (like
+sperm count that reaches the egg, as only one example). These factoids will
+be interesting to share with the user, at the relevant stage of the
+journeys."
+
+### What follows
+
+- The common stories and what was found instead are part of the piece, each
+  shown at the stage of the journey where it belongs — not gathered on a
+  separate page only.
+- This settles the journey-wide half of the "gamified" question (storyboard
+  decision 4) in favour of the thread the storyboard called "the stories one
+  arrived with": content the viewer meets along the way, the same for
+  everyone, nothing stored, nothing counted.
+- Source and upkeep: the entries come from `CORRECTIONS.md` and the corpus
+  notes; the catalogue placed by stage is `FACTOIDS.md`. A factoid carries
+  its setting and standing like every other statement (in a dish, in mice,
+  measured in women, not known).
+- The tone rules already decided apply: the story is told kindly, never as
+  the viewer's mistake; no new myth is put in the old one's place. (The
+  session first added that loss and risk factoids would be "offered, not
+  shown unasked"; the owner overruled that the same day — next entry.)
+
+## 2026-12-03 — say it once, then do not be shy
+
+Stated by the project owner: "rework safety-and-ethics: present loss and risk
+figures and other difficult elements; we want to present a dialog before the
+journey starts to warn that it might bring up difficult emotions, that
+people should ideally not do it alone, etc — but we don't want to be shy
+later during the journey."
+
+### What follows
+
+- **One dialog before the journey** carries the warning: difficult emotions
+  may come up; ideally not alone; what the journey contains; what to do if
+  it becomes too much. Its answers are "begin" and "not now".
+- **After it, the piece is not shy.** Loss and risk figures, interventions,
+  the parents' meeting and the other hard parts are shown at their stage,
+  plainly, like everything else. No yes / no / not now question before each
+  hard passage; no separate "difficult" layer; no repeated warnings.
+- **Decision 7 is revised in one clause.** "Difficult material a further
+  step inside any layer" no longer holds. The rest of decision 7 stands:
+  biology always; each lineage a layer the viewer turns on; spiritual and
+  cosmological readings off by default.
+- **What stays, because it is not shyness:** the witness position (decision
+  2); the pause that is always there and never resumes by itself; the plain
+  line saying what a scene shows; no blame of parents and no verdict on
+  anyone's own conception or birth; setting and standing on every
+  statement; the intercourse scene skippable (decision 5).
+- `SAFETY-AND-ETHICS.md` §1–§4 are rewritten accordingly; `FACTOIDS.md`
+  shows loss and risk factoids at their stage, marked "difficult" for the
+  designer's eye only.
+
+## 2026-12-03 — flat where the data is thin, interactive where it matters
+
+Stated by the project owner: "I reconsidered: 2D is fine for the steps of
+the journey where 3D modeling would be too difficult because too little data
+is available. Not the whole journey needs to be interactive, only the
+important moments."
+
+### What follows
+
+- **The form may differ by stage.** Where measured shapes exist, a stage can
+  be modelled in three dimensions; where they do not, it is drawn flat. The
+  piece does not have to be one continuous 3D scene.
+- **Interactivity is concentrated.** The important moments are interactive;
+  the stretches between them may simply be shown — a drawn passage that
+  plays, pauses and can be stepped through. Point 1 of "after the outside
+  review" (interactivity is what makes the piece unique) stands for those
+  moments; it no longer means every part responds to the hand.
+- **Where the data is thin** (from `research/prior-work-and-models.md` §4.4
+  and the two fact sheets): no measured shape exists for anything before day
+  15–17 after fertilisation — the whole first chapter, the days in the tube,
+  hatching and implantation; nor for the pregnant uterus week by week, the
+  sequence of birth, or the first hour. Measured shapes exist from the third
+  week on (the embryo stages), for the fetus in mid and late pregnancy, and
+  for the term uterus, a placental lobe and the adult organs. This is the
+  session's reading of which stages fall on which side; the owner did not
+  list them.
+- **Consequence for the first build, to confirm:** the first chapter —
+  sperm and egg through the first day — rests on no three-dimensional data
+  at all, so by this decision it may be drawn flat, with its important
+  moments interactive.
+- **Which moments are "important"** is not yet listed. The candidates are
+  the highlighted moments of `TIMELINE.md`; for the first chapter the
+  storyboard's scenes carry them (being carried; the egg in its cloud; the
+  arrival of a few; the crossing; the touch and joining; the first pulse).
+- `TECHNOLOGY.md`'s stack and look questions are narrowed by this, not
+  answered: the look experiment now has to cover a flat drawn scene as well
+  as a rendered 3D one, and the two have to sit together.
+
+## 2026-12-03 — the traumatic material is included
+
+Asked whether "not shy" was meant to include the atrocity imagery of Grof's
+sources, the project owner answered: "yes, include this and other 'typical'
+traumatic interventions/experiences."
+
+### What follows
+
+- **Grof's imagery is in**, the violent material of the third matrix
+  included. The earlier rule "elemental images only; never the atrocity
+  material" is reversed.
+- **The traumatic interventions and experiences the field typically names
+  are in**, each at its stage: before and around conception, in the womb, in
+  labour and birth, and in the first hour. The catalogue is
+  `DIFFICULT-EXPERIENCES.md`; what each intervention physically is comes
+  from obstetric sources (corpus note 35).
+- **How it is carried** — the session's reading, to be corrected if wrong:
+  the interventions and events themselves are biology and obstetrics and are
+  shown in the main line; what a lineage says they *mean* or leave behind,
+  and the images reported in regression and in Grof's sessions, are shown in
+  that lineage's layer, in its own words, with the standing they have
+  (`claimed`, `reported`). Grof's imagery is presented as reports of adults
+  in LSD and breathwork sessions, not as what a child lives through.
+- **Unchanged:** the witness position — the piece describes and shows, it
+  does not put the viewer through it (decision 2); no blame of parents; no
+  claim that a prenatal or birth event causes an adult trait
+  (`SAFETY-AND-ETHICS.md` §5), so Grof's and Janov's links to adult
+  character and illness stay out; short quotation with locator, since the
+  texts are in copyright.
+- *(Answered the same day — next entry: nothing of it is drawn.)*
+
+## 2026-12-03 — the pictures show the ideal case; the hard things are named
+
+Stated by the project owner: "the journey in images and 3D models is the
+'ideal case' with no trauma. The stages name potentially harmful experiences
+but don't draw them in imagery."
+
+### What follows
+
+- **Everything drawn or modelled is the undisturbed course**: conception in
+  the body, an unharmed pregnancy, a birth without intervention, a first
+  hour without separation. This is what the lineage calls the blueprint.
+- **The potentially harmful experiences are named, in words, at the stage
+  where they belong** — loss, interventions, complications, separation, the
+  experiences prenatal psychology calls traumatic, Grof's imagery — with
+  their figures and their standing. They are not pictured: no drawn forceps,
+  no drawn operation, no drawn incubator, no drawn violence.
+- This fixes how the two decisions before it are carried: "not shy" is a
+  rule for the text; the picture stays with the ideal case.
+- It also settles the form of the paths for now: a person born by caesarean
+  or conceived in the laboratory reads their history named at its stage,
+  beside the picture of the undisturbed course. Separate drawn paths
+  (`TIMELINE.md`, "Paths through the same timeline") are not built. Whether
+  the laboratory conception, which is not a harm, is ever drawn stays with
+  the earlier decision: secondary and later.
+- **A wording duty that follows** (the session's addition, from
+  `SAFETY-AND-ETHICS.md`): because the picture shows only one course, the
+  text must not call it the "normal" or the "right" one, and must not present
+  another course as what the viewer missed.
+
+## 2026-12-04 — the name is "A Beginning"
+
+- The project is renamed from the working title "Womb Surround" to **"A Beginning"**; its directory is `a-beginning/`. This replaces
+  decision 1 of 2026-11-29. The subtitle that goes with it: "From conception to the first hour after birth."
+- The literature corpus keeps its name, **Womb Surround Corpus**, and its directory `womb-surround-corpus/`.
+- "Womb surround" in these documents from now on means only Castellino's practice, never this project. Dated research notes written
+  before the change have had the project's name replaced; quotations and the outside review of 2026-11-30 are left as written.
+- The question of asking the holders of the lineage for the name falls away. Whether to tell them of the piece, and of the use of
+  Castellino's exercise as the model for the centring text, stays open (`OPEN-QUESTIONS.md` 1).
+
+## 2026-12-04 — outlines traced from the NIH and Virtual Human Embryo models may be shipped
+
+- Outlines traced from the NIH 3D Carnegie embryo meshes and from the Virtual Human Embryo project behind them may be shipped in the
+  prototype. The owner's reason: the project derives facts (the shape of a specimen at a stage) and does not reuse the images.
+- The CC BY credit is still given, in the card's source line and in the module that holds the outlines.
+- Widened the same day to **all datasets** under `models/` (de Bakker 2016 and the others): outlines and positions measured or
+  traced from them may be shipped as plain coordinates. The datasets' own files, images and renderings are not shipped. Each
+  dataset's credit is given as its licence asks.
+
