@@ -84,6 +84,11 @@ export function schoolTag() {
   return s;
 }
 
+/** The small mark of a voice that is a sentence invented by us: a dotted outline round the word "invented". */
+export function inventedBadge() {
+  return el('span', 'vinv', VOICES_UI.inventedMark);
+}
+
 // ------------------------------------------------------------------- panel
 
 export function makePanel() {
@@ -268,11 +273,12 @@ export function wordsBody(body, text, elements, onCard, voiceText = '') {
   return { p, vp };
 }
 
-/** The words that stand for the voice on show, marked as a voice (for "In words"). */
+/** The words that stand for the voice on show, marked as a voice (for "In words"); an invented one says so first. */
 export function voiceWords(v) {
   if (!v) return '';
   const shown = v.lang === 'de' ? v.gloss : v.text;
-  return `A voice, shown beside the picture, said by ${v.speakerWords} (words from a session, not a finding about the child): ${shown}${v.lang === 'de' ? ' (translated from German)' : ''}`;
+  if (v.invented) return `A voice, shown beside the picture, invented by us, not a quotation. ${shown} ${cap(v.speakerWords)}. Not a finding about the child.`;
+  return `A voice, shown beside the picture, said by ${v.speakerWords} (words as the source gives them, not a finding about the child): ${shown}${v.lang === 'de' ? ' (translated from German)' : ''}`;
 }
 
 // ------------------------------------------------------------ the voices
@@ -293,13 +299,15 @@ export function layerNoteBody(body, { onAll, onOff }) {
   body.appendChild(row);
 }
 
-/** The card of one voice: the whole statement, the original if translated, who speaks, the setting, who placed it, the source. */
+/** The card of one voice: the whole statement, the original if translated, who speaks, the setting, who placed it, the source.
+ *  An invented one says so at the top, shows the passage it rests on ("What the source tells:", with its English gloss if there is one,
+ *  otherwise the original marked as German) and then the same lines. */
 export function voiceCardBody(body, v) {
   const tag = el('p', 'vstanding');
-  tag.appendChild(crayonMark(26, 14));
-  tag.appendChild(document.createTextNode(VOICES_UI.cardStanding));
+  if (v.invented) tag.appendChild(inventedBadge()); else tag.appendChild(crayonMark(26, 14));
+  tag.appendChild(document.createTextNode(v.invented ? VOICES_UI.cardStandingInvented : VOICES_UI.cardStanding));
   body.appendChild(tag);
-  const q = el('blockquote', 'vquote', shownText(v));
+  const q = el('blockquote', v.invented ? 'vquote invented' : 'vquote', shownText(v));
   body.appendChild(q);
   if (v.lang === 'de') {
     body.appendChild(el('p', 'note', `Translated from German: the English is the gloss given with the quotation.`));
@@ -307,6 +315,13 @@ export function voiceCardBody(body, v) {
     const o = el('p', 'vorig', v.text);
     o.lang = 'de';
     body.appendChild(o);
+  }
+  if (v.invented) {
+    body.appendChild(el('h3', null, VOICES_UI.whatSourceTells));
+    if (v.basisLang === 'de') body.appendChild(el('p', 'note', VOICES_UI.basisGerman));
+    const bq = el('blockquote', 'vbasis', v.basis);
+    if (v.basisLang === 'de') bq.lang = 'de';
+    body.appendChild(bq);
   }
   body.appendChild(el('h3', null, 'Who speaks'));
   body.appendChild(el('p', null, cap(v.speakerWords)));
@@ -320,7 +335,7 @@ export function voiceCardBody(body, v) {
     body.appendChild(el('h3', null, 'Who placed it at this stage'));
     body.appendChild(rich(el('p'), v.assignedBy));
   }
-  body.appendChild(el('h3', null, 'Where it is from'));
+  body.appendChild(el('h3', null, v.invented ? 'Where the passage is from' : 'Where it is from'));
   body.appendChild(el('p', null, v.who));
   body.appendChild(rich(el('p', 'src'), v.source));
 }
@@ -343,6 +358,7 @@ export function voicesBody(body, { list, thin, currentId, onOpen, onNote, onOff 
     b.type = 'button';
     if (v.id === currentId) b.setAttribute('aria-current', 'true');
     const t = shownText(v);
+    if (v.invented) b.appendChild(inventedBadge());
     b.appendChild(document.createTextNode(t.length > 100 ? t.slice(0, 98).trimEnd() + '…' : t));
     b.appendChild(el('span', 'vwho', cap(v.speakerWords)));
     b.addEventListener('click', () => onOpen(v));

@@ -8,7 +8,7 @@ export const DIALOG = {
   paragraphs: [
     'This is a journey from conception to the first hour after birth, drawn as far as it is known, for adults. It is not therapy and not medical advice.',
     'It may bring up strong feelings — about your own beginning, or about pregnancies and children in your life. It does not hold back: it shows how often a beginning does not continue, what can happen at a birth, and what is not known. Strong feelings are a reason to go slowly or to stop, not something to push through.',
-    'There is also an optional layer, Voices, with words that adults said in therapy sessions when they went back to the beginning of their lives. Many of them are painful and some are violent. It stays off until you turn it on.',
+    'There is also an optional layer, Voices, with words that people said or wrote about their own beginnings: adults in therapy sessions, when they went back to the beginning of their lives, and also dreams, small children’s words as their parents passed them on, and some people’s own accounts. A few of the sentences are ones we wrote ourselves from what a source tells of a person; they are marked as invented. Many of the voices are painful and some are violent. It stays off until you turn it on.',
     'Extra care applies if you are in crisis now, recently bereaved of a child or a pregnancy, pregnant after a loss, in fertility treatment, or have a history of psychosis or dissociation.',
     'Keep a notebook and a pen nearby, and write down what comes up as you go: which emotions arise, which memories, which images. You can talk them through later with your therapist.',
     'If you can, do not make it alone: look at it with someone — a practitioner, a partner, a friend — or at least with someone reachable today. You can pause at any moment, and nothing will go on without you. If it becomes too much: pause, look up, feet on the floor, speak to someone.',
@@ -32,19 +32,21 @@ export const CENTRE_UI = {
 
 export const REST_NOTE = 'A resting place; not a moment in the story.';
 
-// The layer of voices: things adults said in regression sessions (src/data/voices.js). Plain words; the substance is
-// taken from the "How the statements were made" and "Cautions" sections of the corpus note on which the data rests.
+// The layer of voices: things people said or wrote about their own beginnings, and sentences invented by us, marked (src/data/voices.js).
+// Plain words; the substance is taken from the "How the statements were made" and "Cautions" sections of the corpus notes on which the
+// data rests.
 export const VOICES_UI = {
   switchLabel: 'Voices',
-  switchTitle: 'Words adults said in therapy sessions when they went back to their beginnings. Off until you turn it on.',
+  switchTitle: 'Words people said or wrote about their beginnings, and a few sentences we wrote ourselves, marked as invented. Off until you turn it on.',
   noteTitle: 'What these voices are',
   note: [
-    'These are things adults said in therapy sessions, when they went back, in imagination or in memory, to the beginning of their own lives. The therapists worked in different ways: body psychotherapy, primal therapy, sessions with LSD or with breathing, guided imagery and relaxation.',
+    'These are things people said or wrote about their own beginnings. Most are from therapy sessions, when adults went back, in imagination or in memory, to the beginning of their own lives; some are dreams, some are the words of small children as their parents or practitioners passed them on, and some are people’s own written accounts or talks. The therapists worked in different ways: body psychotherapy, primal therapy, sessions with LSD or with breathing, guided imagery and relaxation.',
     'In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterwards. So the stage was usually the therapist’s, not something the person found.',
     'Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.',
-    'They are not evidence of what an embryo, a fetus or a newborn goes through. They show what an adult said in a session, and which stage someone gave it.',
-    'More of them are painful than pleasant, because that is what the books hold. By the count of the person who gathered them, about 28 of the 99 are expansive or pleasant, about 10 mixed and about 60 painful. The proportion follows the schools, and the authors chose their most vivid cases; it is no count of how beginnings go.',
-    'One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting.',
+    'They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.',
+    'Some of the voices are sentences we wrote ourselves. Where a source tells what one person went through but gives none of their own words, we put it into a few plain first-person words that hold only what the source tells. Each is marked “invented” wherever it shows, and its card shows the passage it rests on. These are not quotations; nobody said them.',
+    'More of them are painful than pleasant, because that is what the books hold. By the count of the person who gathered the first 99, about 28 were expansive or pleasant, about 10 mixed and about 60 painful. The 162 added later were not counted this way; they come from more kinds of source and include many pleasant ones, especially from small children. The proportion follows the schools, and the authors chose their most vivid cases; it is no count of how beginnings go.',
+    'One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.',
   ],
   another: 'Another voice',
   back: 'Previous voice',
@@ -57,10 +59,16 @@ export const VOICES_UI = {
   about_: 'About',
   translated: 'translated from German',
   holdHint: 'Hold it, or press Enter, for the whole statement.',
+  holdHintInvented: 'Hold it, or press Enter, for the passage it rests on.',
+  inventedMark: 'invented',
+  inventedWords: 'Invented by us. Not a quotation.',
+  whatSourceTells: 'What the source tells:',
+  basisGerman: 'In German, as the source has it. No English translation is held.',
   schoolsReading: 'a school’s reading',
   schoolsReadingLong: 'A school’s reading, not a finding about the child',
   cardTitle: 'A voice',
-  cardStanding: 'An adult’s words in a session. Not a finding about the child.',
+  cardStanding: 'Someone’s words, as the source gives them. Not a finding about the child.',
+  cardStandingInvented: 'Invented by us, from what a source tells of one person. Not a quotation, and not a finding about the child.',
 };
 
 // The layer of forces (experimental): the arrows of one anatomist's reading (src/data/forces.js). Plain words; the substance is taken from

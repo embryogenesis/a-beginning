@@ -20,7 +20,7 @@ import { layoutStrip, drawStrip, stripValue, stripReadout } from './strip.js';
 import { ageWords, sizeWords, sizeStrip, drawBand, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
 import { voicesForScene, VOICE_BY_ID, VOICE_THIN } from '../data/voices.js';
-import { orderVoices, hasPhase, fitText, shownText, SIZES } from './voices.js';
+import { orderVoices, fitText, shownText, SIZES } from './voices.js';
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30; // fixed step for the address-bar fast-forward
@@ -492,8 +492,8 @@ export function start() {
 
 
   // ---------------------------------------------------------- the voices
-  // A layer, off by default: things adults said in regression sessions (src/data/voices.js), one at a time in a margin
-  // of their own, written in the crayon hand. Nothing here ever draws into the free area.
+  // A layer, off by default: things people said or wrote about their beginnings, and sentences invented by us, marked (src/data/voices.js),
+  // one at a time in a margin of their own, written in the crayon hand. Nothing here ever draws into the free area.
   const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const voiceKey = () => {
     try { return (S.inst && S.inst.voiceMoment && S.inst.voiceMoment(env)) || null; } catch (e) { console.error(e); return null; }
@@ -517,6 +517,7 @@ export function start() {
     if (!on) {
       if (['voices', 'voice', 'layer'].includes(panel.kind)) panel.hide();
       S.v.geom = null;
+      S.v.sceneId = null; // turning the layer on again brings a new random voice
     }
     layout();
     if (on) {
@@ -527,14 +528,26 @@ export function start() {
     if (!fromUrl) flushAddress();
   }
 
-  /** A voice for the scene as it is now (on entering, on turning the layer on, after a seek). */
+  /** The scene's voices in a random order (in a still picture: in the note's order, so that a picture can be repeated). */
+  function shuffledVoices(sceneId) {
+    const l = [...orderVoices(sceneId, null)];
+    if (env.still) return l;
+    for (let k = l.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [l[k], l[j]] = [l[j], l[k]];
+    }
+    return l;
+  }
+
+  /** A voice of the chapter, picked at random (on entering, on turning the layer on). A seek within the scene keeps the voice. */
   function startVoices() {
     if (!S.layer || !S.scene || S.mode !== 'scene') return;
-    const key = voiceKey();
-    S.v.list = orderVoices(S.scene.id, key);
+    if (S.v.sceneId === S.scene.id && S.v.list.length) { showVoice(); return; }
+    S.v.sceneId = S.scene.id;
+    S.v.list = shuffledVoices(S.scene.id);
     S.v.i = 0;
-    S.v.moment = key;
-    S.v.changedAt = S.vWall - 1e6;
+    S.v.moment = null;
+    S.v.changedAt = S.vWall;
     S.v.fade = reduced || env.still || seeking ? 1 : 0;
     S.v.fadeRate = 0.4; // about two and a half seconds
     showVoice();
@@ -544,42 +557,42 @@ export function start() {
   function pickVoice(which) {
     if (which == null || !S.layer) return;
     let i = S.v.list.findIndex((v) => v.id === which);
-    if (i < 0 && /^\d+$/.test(which)) i = Math.min(S.v.list.length - 1, Math.max(0, Number(which) - 1));
+    if (i < 0 && /^\d+$/.test(which)) { // a number counts in the note's order, whatever the shuffle
+      const inOrder = orderVoices(S.scene.id, null);
+      const v = inOrder[Math.min(inOrder.length - 1, Math.max(0, Number(which) - 1))];
+      i = S.v.list.indexOf(v);
+    }
     if (i < 0) return;
     S.v.i = i;
     S.v.fade = 1;
     showVoice();
   }
 
-  /** "Another voice" and back: the viewer's hand. A voice stays until this, or until the scene's moment changes. */
-  function stepVoice(dir) {
-    if (!S.layer || S.mode !== 'scene' || !S.v.list.length) return;
+  /** "Another voice" and back: the viewer's hand. The list is in a random order, so the next one is a random one
+   *  that has not been shown yet; when all have been shown the list is shuffled again. */
+  function stepVoice(dir, slow = false) {
+    if (!S.layer || S.mode !== 'scene' || S.v.list.length < 2) return;
     const n = S.v.list.length;
-    S.v.i = (S.v.i + dir + n) % n;
+    if (dir > 0 && S.v.i === n - 1 && !env.still) {
+      const cur = currentVoice();
+      S.v.list = shuffledVoices(S.scene.id);
+      if (S.v.list[0] === cur) S.v.list.push(S.v.list.shift());
+      S.v.i = 0;
+    } else S.v.i = (S.v.i + dir + n) % n;
     S.v.changedAt = S.vWall;
-    S.v.fade = reduced || env.still ? 1 : 0.1;
-    S.v.fadeRate = 2.5;
+    S.v.fade = reduced || env.still ? 1 : slow ? 0 : 0.1;
+    S.v.fadeRate = slow ? 0.4 : 2.5;
     showVoice();
   }
 
-  /** The voices' own clock and fade. A scene's moment changing brings the next matching voice, slowly, never more often
-   *  than every 20 seconds and never while paused or behind the dialog. */
+  /** The voices' own clock and fade. While the layer is open another random voice of the chapter comes every 20 seconds,
+   *  slowly; never while paused or behind a dialog. */
   function tickVoices(dt) {
     S.vWall += dt;
     if (S.layer && S.v.fade < 1) S.v.fade = reduced ? 1 : Math.min(1, S.v.fade + dt * S.v.fadeRate);
-    if (!S.layer || S.mode !== 'scene' || S.paused || S.modal) return;
-    const key = voiceKey();
-    if (key == null || key === S.v.moment) return;
+    if (!S.layer || S.mode !== 'scene' || S.paused || S.modal || env.still) return;
     if (S.vWall - S.v.changedAt < 20) return;
-    S.v.moment = key;
-    const cur = currentVoice();
-    if (!hasPhase(S.scene.id, key) || (cur && cur.phase === key)) return;
-    S.v.list = orderVoices(S.scene.id, key);
-    S.v.i = 0;
-    S.v.changedAt = S.vWall;
-    S.v.fade = reduced ? 1 : 0;
-    S.v.fadeRate = 0.4;
-    showVoice();
+    stepVoice(1, true);
   }
 
   /** Fill the margin's words for the voice on show and set the statement in the box. */
@@ -599,14 +612,20 @@ export function start() {
       const de = v.lang === 'de';
       $('voice-lang').hidden = !de;
       $('voice-lang').textContent = VOICES_UI.translated;
-      $('voice-who').textContent = cap1(v.speakerWords);
+      const who = $('voice-who');
+      who.textContent = '';
+      if (v.invented) who.appendChild(ui.inventedBadge()); // the small mark: an invented sentence is told apart at first sight
+      who.appendChild(document.createTextNode(cap1(v.speakerWords)));
       $('voice-moment').textContent = '';
       const lab = document.createElement('span');
       lab.className = 'lab';
       lab.textContent = 'Placed at: ';
       $('voice-moment').append(lab, document.createTextNode(v.moment));
       t.dataset.id = v.id;
-      t.setAttribute('aria-label', `${shownText(v)}${de ? ' (translated from German)' : ''}. Said by ${v.speakerWords}. Placed at ${v.moment}. ${VOICES_UI.holdHint}`);
+      if (v.invented) t.dataset.invented = '1'; else delete t.dataset.invented;
+      t.setAttribute('aria-label', v.invented
+        ? `Invented by us, not a quotation: ${shownText(v)}. ${cap1(v.speakerWords)}. Placed at ${v.moment}. ${VOICES_UI.holdHintInvented}`
+        : `${shownText(v)}${de ? ' (translated from German)' : ''}. Said by ${v.speakerWords}. Placed at ${v.moment}. ${VOICES_UI.holdHint}`);
     } else $('voice-lang').hidden = true;
     S.v.cache = null;
     layout(); // in a row the margin is as tall as this voice needs, and the free area follows
@@ -656,6 +675,11 @@ export function start() {
       }
       ctx.globalAlpha = S.v.fade * S.v.fade;
       ctx.drawImage(S.v.cache, g.x, g.y, g.w, g.h);
+      if (v.invented) {
+        // the "invented" hand (dotted pencil) under the statement: the picture's own sign for what we made up
+        const yy = g.y + g.h - 1;
+        drawStroke(ctx, rngFor(env.seed, 'voice-invented', v.id), [[g.x + 2, yy], [g.x + g.w / 2, yy + 1], [g.x + g.w - 2, yy]], { standing: 'invented', scale: 1, tag: false, alpha: S.v.fade * S.v.fade, weight: 0.9 });
+      }
     }
     ctx.restore();
     const fade = String(Math.round(S.v.fade * 100) / 100);

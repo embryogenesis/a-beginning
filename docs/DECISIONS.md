@@ -389,3 +389,9 @@ but don't draw them in imagery."
   traced from them may be shipped as plain coordinates. The datasets' own files, images and renderings are not shipped. Each
   dataset's credit is given as its licence asks.
 
+
+## 2026-12-05 — voices may include sentences invented by us
+
+- Voices may include sentences invented by us from a narrated experience in a source; each is marked as invented and shows the passage it rests on. Said by the owner.
+- The rules for such a sentence (corpus note 46): first person, in English, at most 35 words, plain spoken words; every feeling, image and event in it is in the passage; no added fact, physiology, interpretation or moral; a hard thing is neither smoothed away nor added; one concrete person, never a generalisation.
+- Where it shows: the who-line reads "Invented by us, after …" with a small dotted mark, in the strip beside the picture, in the list of voices and on the card, and in the words read aloud; the card shows "What the source tells:" with the passage and the source line. A verbatim voice never carries the mark. Corpus note 46 holds the 162 entries added to note 40's 99 (130 verbatim, 32 invented); `tools/verify-voices.mjs` fails when an invented voice's passage is not in the note or the note does not mark it invented.

@@ -4,7 +4,9 @@
 // of a voice with a real hold, opens "All voices here" and a voice from it, and saves one picture
 // (shots/voices-<id>.png, shots/voices-phone-<id>.png on a phone). Checks that the margin never overlaps the picture's
 // area, the strip, the band, the age and size column, the marker or the controls. Also checks the rules of change:
-// no voice changes by itself while paused, and not more often than every 20 seconds.
+// a voice of the chapter comes at random, another one by itself every 20 seconds, never while paused. Also: an invented voice shows its mark in the
+// strip, the list and the card (and its card shows the passage it rests on), and a verbatim voice never does; a small child's
+// second-hand voice and the longest lists are saved as pictures (shots/voices[-phone]-invented-*.png, -second-hand-*, -list-*).
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1" --script tools/acts/voices.mjs --out shots/voices-end.png
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1" --size 390x844 --script tools/acts/voices.mjs --out shots/voices-phone-end.png
 // VOICES_ONLY=c11,c12 limits the scenes.
@@ -37,7 +39,7 @@ export default async (page, shot) => {
   assert(await page.isVisible('#panel'), 'the note on what the voices are opens the first time');
   assert((await page.textContent('#panel h2')) === 'What these voices are', 'the note has its title');
   const noteText = await page.textContent('#panel .body');
-  for (const need of ['therapy sessions', 'named the stage beforehand', 'Nobody can say whether', 'not evidence', 'about 60 painful']) assert(noteText.includes(need), 'the note says: ' + need);
+  for (const need of ['therapy sessions', 'dreams', 'small children', 'named the stage beforehand', 'Nobody can say whether', 'not evidence', 'sentences we wrote ourselves', 'invented', 'nobody said them', 'about 60 painful']) assert(noteText.includes(need), 'the note says: ' + need);
   await shot(name('note'));
   await page.keyboard.press('Escape');
   await page.click('#v-about');
@@ -49,6 +51,47 @@ export default async (page, shot) => {
   await page.click('#t-voices');
   await settle();
   assert(!(await page.isVisible('#panel')), 'the note does not come a second time in the session');
+
+  // an invented voice, a verbatim one and a small child's second-hand one, in c0: the strip, the card, the mark
+  {
+    await ev(() => { window.womb.goScene('c0'); window.womb.simulate(14); });
+    await settle(500);
+    const find = async (test) => {
+      const n = await ev(() => window.womb.S.v.list.length);
+      for (let k = 0; k < n; k++) {
+        if (await ev((t) => { const v = window.womb.S.v.list[window.womb.S.v.i]; return t === 'inv' ? !!v.invented : t === 'sh' ? v.speaker === 'second-hand' && !v.invented : !v.invented && v.speaker !== 'second-hand'; }, test)) return true;
+        await page.click('#v-next'); await settle(120);
+      }
+      return false;
+    };
+    // verbatim: no mark anywhere
+    assert(await find('verb'), 'c0 has a verbatim voice');
+    assert((await page.$$('#voice-who .vinv')).length === 0 && !(await ev(() => document.getElementById('voice-text').dataset.invented)), 'a verbatim voice has no mark in the strip');
+    await page.focus('#voice-text'); await page.keyboard.press('Enter');
+    assert((await page.$$('#panel .vinv')).length === 0 && !(await page.textContent('#panel .body')).includes('What the source tells'), "a verbatim voice's card has no mark and no basis");
+    await page.keyboard.press('Escape');
+    // invented
+    assert(await find('inv'), 'c0 has an invented voice');
+    const iv = await ev(() => { const v = window.womb.S.v.list[window.womb.S.v.i]; return { id: v.id, basis: v.basis, who: v.speakerWords, text: v.text }; });
+    assert(await page.isVisible('#voice-who .vinv'), 'an invented voice shows its mark in the strip');
+    assert((await page.textContent('#voice-who')).includes('Invented by us, after'), 'the strip\'s who-line says "Invented by us, after ..."');
+    assert((await page.getAttribute('#voice-text', 'aria-label')).startsWith('Invented by us, not a quotation:'), 'the aria text of an invented voice says so first');
+    await shot(name('invented-strip'));
+    await page.focus('#voice-text'); await page.keyboard.press('Enter');
+    assert(await page.isVisible('#panel .vstanding .vinv'), 'the card of an invented voice shows the mark');
+    const body = await page.textContent('#panel .body');
+    assert(body.includes('What the source tells:') && body.includes(iv.basis.slice(0, 40)) && body.includes('Invented by us, after'), 'the card shows what the source tells (the basis) and the who-line');
+    assert(body.includes('corpus note 46'), 'the card names the source note');
+    await shot(name('invented-card'));
+    await page.keyboard.press('Escape');
+    // a small child's second-hand voice
+    assert(await find('sh'), 'c0 has a second-hand voice');
+    assert((await page.textContent('#voice-who')).length > 8 && (await page.$$('#voice-who .vinv')).length === 0, 'a second-hand voice has its who-line and no mark');
+    await shot(name('second-hand-strip'));
+    await page.focus('#voice-text'); await page.keyboard.press('Enter');
+    await shot(name('second-hand-card'));
+    await page.keyboard.press('Escape');
+  }
 
   const ids = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
   const rects = () => ev(() => {
@@ -108,7 +151,12 @@ export default async (page, shot) => {
       assert(await page.isVisible('#panel'), `${id}: a hold on the voice opens its card`);
       assert((await page.textContent('#panel h2')) === 'A voice', `${id}: the card is a voice card`);
       const card = await page.textContent('#panel .body');
-      for (const need of ['Who speaks', 'Where it is from', 'corpus note 40']) assert(card.includes(need), `${id}: the card has "${need}"`);
+      for (const need of ['Who speaks', 'Setting']) assert(card.includes(need), `${id}: the card has "${need}"`);
+      assert(/Where (it|the passage) is from/.test(card) && /corpus note (40|46)/.test(card), `${id}: the card says where it is from`);
+      const inv = await ev(() => !!window.womb.S.v.list[window.womb.S.v.i].invented);
+      assert((await page.$$('#panel .vstanding .vinv')).length === (inv ? 1 : 0), `${id}: the card's mark of an invented voice shows exactly when the voice is invented`);
+      assert(inv === (await ev(() => document.getElementById('voice-text').dataset.invented === '1')) && (await page.$$('#voice-who .vinv')).length === (inv ? 1 : 0), `${id}: the strip's mark shows exactly when the voice is invented`);
+      if (inv) assert(card.includes('What the source tells:'), `${id}: an invented voice's card shows the passage it rests on`);
       const lang = await ev((i) => window.womb.S.v.list[window.womb.S.v.i].lang, id);
       if (lang === 'de') assert(card.includes('Original, in German'), `${id}: a translated voice shows its original in the card`);
       await page.keyboard.press('Escape');
@@ -123,6 +171,9 @@ export default async (page, shot) => {
     assert((await page.textContent('#panel h2')) === 'All voices here', `${id}: the panel "All voices here" opens`);
     const items = await page.$$('#panel .vitem');
     assert(items.length === n, `${id}: the panel lists every statement of the scene (${items.length} of ${n})`);
+    const nInv = await ev(() => window.womb.S.v.list.filter((v) => v.invented).length);
+    assert((await page.$$('#panel .vitem .vinv')).length === nInv, `${id}: the list marks exactly the invented voices (${nInv})`);
+    if (n >= 50) await shot(`voices-${phone ? 'phone-' : ''}list-${id}`);
     if (items.length) {
       await items[0].click();
       assert((await page.textContent('#panel h2')) === 'A voice', `${id}: a statement in the list opens`);
@@ -131,32 +182,46 @@ export default async (page, shot) => {
     // "In words" carries the voice, marked as a voice
     if (n) {
       await page.click('#t-words');
-      assert((await page.textContent('#panel .words-voice')).startsWith('A voice, shown beside the picture'), `${id}: In words includes the voice, marked as a voice`);
+      const wv = await page.textContent('#panel .words-voice');
+      assert(wv.startsWith('A voice, shown beside the picture'), `${id}: In words includes the voice, marked as a voice`);
+      const curInv = await ev(() => !!window.womb.S.v.list[window.womb.S.v.i].invented);
+      assert(wv.includes('invented by us, not a quotation') === curInv, `${id}: In words says "invented by us" exactly when the voice is invented`);
       await page.keyboard.press('Escape');
     }
     await settle(300);
     await shot(name(id));
   }
 
-  // the rules of change, in c12: a moment that changes brings a new voice only when not paused and not within 20 seconds
+  // the rules of change, in c12: a random voice on entering; by itself another one every 20 seconds, never while paused
   if (!only.length || only.includes('c12')) {
-    await ev(() => { window.womb.goScene('c12'); window.womb.simulate(1); });
-    await settle(300);
+    const firsts = new Set();
+    for (let k = 0; k < 6; k++) {
+      await ev(() => { window.womb.goScene('c0'); });
+      await settle(150);
+      await ev(() => { window.womb.goScene('c12'); window.womb.simulate(1); });
+      await settle(250);
+      firsts.add(await voiceId());
+    }
+    assert(firsts.size > 1, 'entering c12 six times shows more than one first voice (random): ' + [...firsts].join(','));
     const first = await voiceId();
-    assert(first === 'voice.12.1', 'c12 at the onset shows the first voice of the onset: ' + first);
+    await page.waitForTimeout(700);
+    assert((await voiceId()) === first, 'a voice does not change by itself within 20 seconds');
     await page.click('#b-pause');
-    await ev(() => { const i = window.womb.S.inst; i.stage = 2; i.q = 0.9; });
+    await ev(() => { window.womb.S.vWall += 25; });
     await page.waitForTimeout(500);
     assert((await voiceId()) === first, 'a paused scene does not change its voice by itself');
     await page.click('#b-pause');
     await page.waitForTimeout(600);
     const second = await voiceId();
-    assert(second !== first && (await ev(() => window.womb.S.v.list[window.womb.S.v.i].phase)) === 'emergence', 'the moment changed: the voice of the emergence comes: ' + second);
-    await ev(() => { const i = window.womb.S.inst; i.q = 0.3; });
+    assert(second !== first, 'after 20 seconds another voice comes by itself: ' + second);
     await page.waitForTimeout(700);
-    assert((await voiceId()) === second, 'a voice does not change again within 20 seconds');
+    assert((await voiceId()) === second, 'and stays for the next 20 seconds');
     await ev(() => { window.womb.S.vWall += 25; });
     await page.waitForTimeout(500);
-    assert((await voiceId()) !== second, 'after 20 seconds the next moment brings its voice');
+    assert((await voiceId()) !== second, 'after 20 more seconds the next one comes');
+    // off and on again: a voice shows (a new draw)
+    await page.click('#t-voices'); await settle(200);
+    await page.click('#t-voices'); await settle(300);
+    assert(!!(await voiceId()), 'turning the layer on again shows a voice');
   }
 };

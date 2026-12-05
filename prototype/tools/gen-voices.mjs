@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// Builds src/data/voices.js from corpus note 40 (regression statements by stage). The statements are copied
-// character for character; this script only cuts them out of the note, attaches the moment, the phase and the
-// scene, and writes the data file. The check that every text and gloss occurs in the note is tools/verify-voices.mjs.
+// Builds src/data/voices.js from corpus note 40 (regression statements by stage) and corpus note 46 (more voices by
+// stage, and voices invented by us). The statements are copied character for character; this script only cuts them out
+// of the notes, attaches the moment, the phase and the scene, and writes the data file. The 99 voices of note 40 come
+// first, in the note's order, and keep their ids; note 46's entries follow and continue the numbering per chapter. The
+// check that every text, gloss and basis occurs in the notes is tools/verify-voices.mjs.
 //
-//   node tools/gen-voices.mjs [path-to-note-40]      writes src/data/voices.js
+//   node tools/gen-voices.mjs [path-to-note-40 [path-to-note-46]]      writes src/data/voices.js
 //
-// The note is outside this folder (../../womb-surround-corpus/notes/40-regression-statements-by-stage.md).
+// The notes are outside this folder (../../womb-surround-corpus/notes/).
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const NOTE = process.argv[2] ?? path.resolve(here, '../../../womb-surround-corpus/notes/40-regression-statements-by-stage.md');
+const NOTE46 = process.argv[3] ?? path.resolve(here, '../../../womb-surround-corpus/notes/46-more-voices-by-stage-and-invented-voices.md');
 const OUT = path.resolve(here, '../src/data/voices.js');
 // Where the note gives a statement no setting (or assigner) of its own, the method of its source, as the note's section
 // "How the statements were made" gives it.
@@ -162,7 +165,7 @@ const WORDS = {
   client: 'a client, in regression',
   'author-self': 'the therapist, of his or her own regression',
   paraphrase: 'a therapist, retelling what clients say',
-  'second-hand': 'a physician’s own regression, told second-hand',
+  'second-hand': 'a small child’s words, as an adult reported them',
 };
 
 // Plain words for who speaks, where "a client, in regression" would say too much or too little. Everything else gets the
@@ -301,25 +304,321 @@ for (const r of raw) {
   lastBySrc[src] = { chapter: r.chapter, _setting: settingRes, _assigned: assignedRes, _place: place, notRegression };
 }
 
+// ---------------------------------------------------------------- note 46: more voices, and voices invented by us
+// Moments, phases and scenes of note 46's entries, in the note's order per chapter: [moment, phase, scene, the first 24 characters of
+// the entry's text (a guard: the table and the note must agree)]. Phases are those a scene's voiceMoment can return where it has one
+// (s2 start | way | waiting, c7 wall | implanting, c11 floating | cord | crowding, c12 onset | opening | canal | emergence, c13 breath |
+// cord | held); elsewhere they only group, as those of note 40 do.
+const M46 = {
+  0: [
+    ["choosing, or not choosing, the family", "before", "c0", "I know for myself, there"],
+    ["choosing hardship before birth", "before", "c0", "Yes, I choose to have th"],
+    ["choosing the parents, and waiting", "before", "c0", "I chose my Mommy and Dad"],
+    ["watching the mother from the sky, going first", "before", "c0", "were both watching you f"],
+    ["playing on the clouds, then called down", "before", "c0", "Before I was born, I was"],
+    ["choosing the mother, a friend turns back", "before", "c0", "I was watching my mother"],
+    ["choosing a lonely mother", "before", "c0", "She looked lonely, so I "],
+    ["being asked what kind of child to be", "before", "c0", "I was asked, “Do you wan"],
+    ["being delivered to the mother’s womb", "before", "c0", "Before long I knew I wou"],
+    ["forgetting where one comes from", "before", "c0", "“Tell me about God. I’m "],
+    ["never having asked to be born", "before", "c0", "Why was I born when I ne"],
+    ["cloud seven before conception", "before", "c0", "I was on “Cloud Seven”, "],
+    ["cloud seven before conception", "before", "c0", "The whole time it is fun"],
+    ["deciding for life", "before", "c0", "„So könnte ich ins Leben"],
+  ],
+  1: [
+    ["the mother’s reason for conceiving", "intercourse", "s1", "I had the keen sense tha"],
+    ["being conceived by a drunken father", "intercourse", "s1", "Ich bin sicher von einem"],
+  ],
+  2: [
+    ["the sperm sets off", "start", "s2", "I had the feeling of bei"],
+    ["recognising oneself as a sperm", "way", "s2", "After some time I was ab"],
+    ["the sperm race", "way", "s2", "I was swimming against a"],
+    ["racing toward the egg", "way", "s2", "I’ve gotta get there fas"],
+  ],
+  3: [
+    ["the egg rolling down the tube", "tube", "s3", "I am having fun, rolling"],
+    ["the perfect round", "leaving", "s3", "It’s so right … I can’t "],
+  ],
+  4: [
+    ["meeting the egg, as sperm and as egg", "meeting", "s4", "Als Samenzelle bin ich v"],
+    ["swimmers around the egg", "meeting", "s4", "Suddenly little swimmers"],
+    ["the egg opens its arms", "meeting", "s4", "I experienced the egg op"],
+    ["two eggs, which way", "meeting", "s4", "Oh-oh, there’s two of th"],
+    ["the egg, and a mother who finds it hard to accept", "meeting", "s4", "In the reconstruction of"],
+  ],
+  5: [
+    ["the race ends in fusion", "joining", "s6", "The excitement of this r"],
+    ["the crash into the egg", "joining", "s6", "But I just keep going an"],
+    ["arriving unasked", "joining", "s6", "Ob Ihr wollt oder nicht,"],
+    ["the sperm’s side of conception", "joining", "s6", "Auf der väterlichen Seit"],
+    ["flying into life with joy", "joining", "s6", "when I experienced my co"],
+    ["dropping through", "joining", "s6", "I am a ball of light, dr"],
+    ["a painted conception", "joining", "s6", "I painted my conception "],
+  ],
+  6: [
+    ["the first cells", "tube", "c6", "In a condensed and accel"],
+    ["hesitating in the tube", "pause", "c6", "I experience the fertili"],
+    ["multiplying", "tube", "c6", "I begin to multiply, fee"],
+    ["dividing", "tube", "c6", "I head right towards it "],
+    ["frozen embryos as siblings", "tube", "c6", "Ich habe fünf Brüder und"],
+  ],
+  7: [
+    ["the lining, a grave", "wall", "c7", "I went along this trail "],
+    ["implanting, fed in a great-grandmother’s lap", "implanting", "c7", "I felt like I I was nest"],
+    ["implanting in a tight space", "implanting", "c7", "especially my head felt "],
+    ["implanting, a bargain with the mother", "implanting", "c7", "I'll be small and go in "],
+    ["implantation, felt safe", "implanting", "c7", "When I had a profound ex"],
+    ["implantation, a soap bubble and putti", "implanting", "c7", "I sit in a soap bubble. "],
+    ["implantation, a golf ball in Ireland", "implanting", "c7", "My egg journey: a golf b"],
+    ["implantation, a flower meadow", "implanting", "c7", "The funnel and the stake"],
+    ["implantation, pressing for space", "implanting", "c7", "Ich will da heraus, ich "],
+    ["implantation, smothered", "implanting", "c7", "But when I hit implantat"],
+    ["implantation, clinging to the wall, a twin lost", "implanting", "c7", "Panic, fear. My twin bro"],
+  ],
+  8: [
+    ["tissues and organs forming", "form", "c8", "There were numerous task"],
+    ["first light and sound", "form", "c8", "Als ich erst drei oder v"],
+    ["pressure in the fluid", "form", "c8", "Die Druckveränderungen d"],
+  ],
+  9: [
+    ["being unwanted from the beginning", "discovery", "c9", "From the beginning of my"],
+    ["the mother’s anger at the news", "discovery", "c9", "du warst wütend!"],
+    ["arriving sooner than planned", "discovery", "c9", "I had a feeling, though "],
+    ["a mother undecided whether to keep the child", "discovery", "c9", "Meine Mama war unentschi"],
+    ["feeling the mother not want her", "discovery", "c9", "Oh, ich kann das so deut"],
+    ["seeing that the mother wanted to end the pregnancy", "attempt", "c9", "Ich verletzte mich nicht"],
+    ["the mother wanting to end the pregnancy", "attempt", "c9", "As I saw my mother pregn"],
+    ["the mother’s rejection felt as an attempt to kill", "attempt", "c9", "As a fetus in the womb, "],
+    ["feeling unwanted in the womb", "discovery", "c9", "I’m in my mother’s womb."],
+    ["a mother who would rather have had a tumour", "discovery", "c9", "My mother would have pre"],
+    ["surviving a termination", "attempt", "c9", "Der Gedanke ist so schre"],
+    ["fleeing into the corner of the womb", "attempt", "c9", "In my painting I flee in"],
+    ["a fire-breathing dragon at the cervix", "attempt", "c9", "I am a fetus, attacked b"],
+    ["the mother tried to end the pregnancy, learned later", "attempt", "c9", "during her entire pregna"],
+    ["learning that the mother tried to end the pregnancy", "attempt", "c9", "I was still, at the age "],
+    ["compassion for a mother who did not want the child", "discovery", "c9", "I was hearing my mother’"],
+    ["saying “my beloved mother” after the pregnancy was nearly ended", "attempt", "c9", "Since then, I can tender"],
+  ],
+  10: [
+    ["fear in the toes, an attempt to end the pregnancy", "attempt", "c10", "Meine eingewachsenen Näg"],
+  ],
+  11: [
+    ["dark, warm, floating", "floating", "c11", "It was dark. Warm. Float"],
+    ["wanting to stay in the dark warmth", "floating", "c11", "It was dark and warm ins"],
+    ["dancing in the womb", "floating", "c11", "I was dancing in your tu"],
+    ["the sound of the mother’s blood", "floating", "c11", "When I was in your tummy"],
+    ["growing in the egg", "floating", "c11", "He said, “An egg gets tu"],
+    ["a good womb, floating", "floating", "c11", "Then the experience deep"],
+    ["the colour and warmth of the womb", "floating", "c11", "The intrauterine paradis"],
+    ["in the womb, in green water", "floating", "c11", "I was in complete darkne"],
+    ["a red satin field", "floating", "c11", "I saw a large, red field"],
+    ["seeing out through the belly button", "floating", "c11", "I know this place, ‘caus"],
+    ["seeing the sunset from inside", "floating", "c11", "When I was in your tummy"],
+    ["the cord, as a snake", "cord", "c11", "There was a snake in the"],
+    ["not enough food in the womb", "cord", "c11", "an experience of not rec"],
+    ["a twin, while the parents fight", "twin", "c11", "They fought and fought, "],
+    ["a twin lost, being left alone", "twin", "c11", "It was a terrible pain t"],
+    ["the child who took on caring for the mother", "mother", "c11", "my experience in the wom"],
+    ["held like a baby", "mother", "c11", "My grief, anger and desp"],
+    ["staying still for the mother", "mother", "c11", "Because you said ‘It hur"],
+    ["the needle at ten weeks", "mother", "c11", "Why did you do that? A n"],
+    ["a car stops hard, the baby is flung around", "mother", "c11", "I hear a car engine. The"],
+    ["the heat that would not stop", "mother", "c11", "It is getting hotter. I "],
+    ["floating toward a light in the mother’s crisis", "mother", "c11", "I float. I can’t feel my"],
+    ["in the womb, crying for the mother", "mother", "c11", "When I returned to my ut"],
+    ["a voice from the future in the womb", "mother", "c11", "I heard my thoughts from"],
+    ["the mother’s heartbreak while carrying", "mother", "c11", "I also felt the emotions"],
+    ["hands around her own neck", "mother", "c11", "Oh my God, I put my hand"],
+    ["nausea in the womb", "mother", "c11", "Ich habe mich als Ungebo"],
+    ["exposed in the womb with no way out", "mother", "c11", "Ich war als Ungeborenes "],
+    ["quiet in the womb, then a jolt", "crowding", "c11", "ein Gefühl, als seien al"],
+    ["the mother’s body closing in", "crowding", "c11", "Der Leib meiner Mutter k"],
+    ["tight in the amniotic sac", "crowding", "c11", "Es ist wie in der Frucht"],
+    ["huddling still in the womb", "crowding", "c11", "My mother did not want m"],
+  ],
+  12: [
+    ["a calm start, then pressure", "onset", "c12", "I experienced at first a"],
+    ["the waters break", "onset", "c12", "When I was born, I peed "],
+    ["not wanting to leave", "onset", "c12", "I was born two weeks lat"],
+    ["in the dark, pushing, wanting out", "onset", "c12", "Ich bin im Mutterschoß. "],
+    ["wanting out and not being able to", "opening", "c12", "Ich spüre, ich will raus"],
+    ["stuck, head first, upside down", "canal", "c12", "Ich stecke in einem ganz"],
+    ["saying no to the passage", "canal", "c12", "Sie haben nicht das Rech"],
+    ["pressed through a crack in the rock", "canal", "c12", "I was pressed with incre"],
+    ["the cord around the throat", "canal", "c12", "the umbilical cord had w"],
+    ["the whole birth, with the breath failing", "canal", "c12", "Ich durchlebte plötzlich"],
+    ["labour pressure in a dream", "canal", "c12", "Ich stehe vor einem Bahn"],
+    ["being angry in the birth", "canal", "c12", "I was angry. I was hurti"],
+    ["head out, shoulders stuck", "canal", "c12", "my head was out, my shou"],
+    ["stuck in a narrow place", "canal", "c12", "My head was stuck somewh"],
+    ["falling into a narrow black hole", "canal", "c12", "It was dark and my heart"],
+    ["coming out head first through doors", "canal", "c12", "I came out with my head "],
+    ["tearing, caught during the birth", "canal", "c12", "he shouted, “Something t"],
+    ["stuck in the tunnel, at play", "canal", "c12", "“I'm stuck.” … And he sa"],
+    ["stuck in the rocket, the cord", "canal", "c12", "“The astronaut was glued"],
+    ["the guilt of a big baby", "canal", "c12", "I almost killed her, but"],
+    ["the tunnel, then clear light", "emergence", "c12", "Then the battle suddenly"],
+    ["swimming under water, something around the head", "emergence", "c12", "I was swimming under wat"],
+    ["out of the dark into the light", "emergence", "c12", "It hurts, I am suffocati"],
+    ["getting out and being born", "emergence", "c12", "Ich konnte atmen; ich ko"],
+    ["the doctor beckons", "emergence", "c12", "The Doctor motioned me t"],
+    ["coming out, free", "interventions", "c12", "Each time he moved out o"],
+    ["caesarean: scissors and a slap", "interventions", "c12", "When I was in Mommy’s tu"],
+    ["pulled out against his wish, caesarean", "interventions", "c12", "I’m being pulled, jerked"],
+    ["the head pulled in a caesarean", "interventions", "c12", "bury his head in Karen’s"],
+    ["not wanting to come out, forceps and caesarean", "interventions", "c12", "“The blood wanted to sta"],
+    ["refusing to be turned before birth", "interventions", "c12", "Als Otto dies hörte, fin"],
+    ["drugs and forceps, a fight", "interventions", "c12", "I was really overwhelmed"],
+  ],
+  13: [
+    ["the shock of being struck", "breath", "c13", "I dreamt that I was a sm"],
+    ["born dead, a first whimper", "breath", "c13", "I was born dead. I did n"],
+    ["first sight, the trough", "breath", "c13", "The first thing I ever s"],
+    ["bright and cold, the mother’s face", "breath", "c13", "My head hurt when I was "],
+    ["blinding light and many people", "breath", "c13", "When I came out of Mommy"],
+    ["something stuck in the throat", "breath", "c13", "I pooped in Mommy’s tumm"],
+    ["out of the womb into blinding light", "breath", "c13", "I came out of the womb i"],
+    ["screaming after birth what could not be screamed before", "breath", "c13", "Ich konnte damals nicht "],
+    ["joy of being alive", "breath", "c13", "Die Freude war überwälti"],
+    ["umbilical shock", "cord", "c13", "When she made contact wi"],
+    ["first cries, then being held", "held", "c13", "die ersten kläglichen La"],
+    ["a hand laid on, and the gift of life", "held", "c13", "and in a flash I felt ve"],
+    ["left alone after birth, wanting to be held", "held", "c13", "After the difficult jour"],
+    ["finally held by the mother", "held", "c13", "After a very long time, "],
+    ["welcomed as a newborn", "held", "c13", "I, a newborn baby boy, a"],
+    ["held, womb and newborn together", "held", "c13", "I am again a newborn bab"],
+    ["outside, cold, not welcomed", "held", "c13", "Jetzt bin ich draußen. I"],
+    ["pushed out, and nobody caring", "held", "c13", "I was pushed out of the "],
+    ["a cold room, set aside", "held", "c13", "I'm in a room and it fee"],
+    ["shunted aside while the mother was cared for", "held", "c13", "Very old feelings came u"],
+    ["taken to one side while the mother is cared for", "held", "c13", "I could feel my mother w"],
+    ["the incubator, no touch", "held", "c13", "the sense of anxiety, of"],
+    ["the incubator too hot", "held", "c13", "I was thrown into an inc"],
+    ["separated from the mother for ten days", "held", "c13", "I was separated from my "],
+    ["separated in an incubator", "held", "c13", "After birth I was separa"],
+    ["scared, not wanting to leave the mother", "held", "c13", "he said, “I was scared! "],
+    ["wanting back inside", "held", "c13", "“I just want to stay on "],
+  ],
+};
+
+const lines46 = fs.readFileSync(NOTE46, 'utf8').split('\n');
+// the sources table: id -> the name shown for the source
+const SRC46 = {};
+{
+  let on = false;
+  for (const l of lines46) {
+    if (/^## Sources read/.test(l)) { on = true; continue; }
+    if (on && /^## /.test(l)) break;
+    if (!on || !l.startsWith('| ')) continue;
+    const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim().replace(/\\\|/g, '|'));
+    if (c[0] === 'id' || /^-+:?$/.test(c[0])) continue;
+    SRC46[c[0]] = { who: c[1] };
+  }
+}
+const raw46 = [];
+{
+  let ch = null;
+  for (let i = 0; i < lines46.length; i++) {
+    const m = /^## (\d+) /.exec(lines46[i]);
+    if (m) { ch = Number(m[1]); continue; }
+    if (/^## /.test(lines46[i])) { ch = null; continue; }
+    if (ch == null || !lines46[i].startsWith('> ')) continue;
+    const b = { chapter: ch, line: i + 1, text: lines46[i].slice(2), gloss: null, invented: false, basis: null, basisLang: null };
+    let j = i + 1;
+    while (lines46[j] === '') j++;
+    for (;;) {
+      const l = lines46[j];
+      let mm;
+      if (l.startsWith('gloss: ')) b.gloss = l.slice(7);
+      else if (l === 'kind: invented (ours)') b.invented = true;
+      else if ((mm = /^basis(?: \((\w+)\))?: (.*)$/.exec(l))) { b.basis = mm[2]; b.basisLang = mm[1] ?? 'en'; }
+      else break;
+      j++;
+    }
+    const loc = /^— ([A-Z0-9-]+): (.*)$/.exec(lines46[j]);
+    if (!loc) throw new Error(`note 46 line ${j + 1}: no source line`);
+    b.sid = loc[1]; b.source = loc[2]; j++;
+    if (!lines46[j].startsWith('speaker: ')) throw new Error(`note 46 line ${j + 1}: no speaker line`);
+    for (const p of lines46[j].split(' · ')) {
+      let mm;
+      if ((mm = /^speaker: ([abcs])( \(not a regression\))?$/.exec(p))) { b.code = mm[1]; b.notRegression = !!mm[2]; }
+      else if ((mm = /^in plain words: (.*)$/.exec(p))) b.words = mm[1];
+      else if ((mm = /^setting: (.*)$/.exec(p))) b.setting = mm[1];
+      else if ((mm = /^assigned by: (.*)$/.exec(p))) b.assigned = mm[1];
+      else if ((mm = /^quality \(mine\): (.*)$/.exec(p))) b.quality = mm[1];
+      else throw new Error(`note 46 line ${j + 1}: unknown speaker field "${p.slice(0, 30)}"`);
+    }
+    if (b.invented && !/^warrant: .*invented-after-narration/.test(lines46[j + 1] ?? '')) throw new Error(`note 46 line ${j + 1}: an invented entry without its warrant line`);
+    if (b.invented && !b.basis) throw new Error(`note 46 line ${i + 1}: invented without a basis`);
+    raw46.push(b);
+  }
+}
+const SPEAKER46 = { a: 'client', b: 'paraphrase', c: 'author-self', s: 'second-hand' };
+const n46 = {};
+for (const r of raw46) {
+  const n = (byChapter[r.chapter] = (byChapter[r.chapter] ?? 0) + 1);
+  const k = (n46[r.chapter] = (n46[r.chapter] ?? 0) + 1);
+  const mo = M46[r.chapter]?.[k - 1];
+  if (!mo) throw new Error(`no moment for note 46, chapter ${r.chapter}, entry ${k}`);
+  if (!r.text.startsWith(mo[3])) throw new Error(`note 46 chapter ${r.chapter} entry ${k}: the table says "${mo[3]}", the note has "${r.text.slice(0, 24)}"`);
+  if (!SRC46[r.sid]) throw new Error(`note 46: unknown source ${r.sid}`);
+  const tidy = (t) => { let o = cap(clean(curly(t))); if (o && !/[.!?”)]$/.test(o)) o += '.'; return o; };
+  const v = {
+    id: `voice.${r.chapter}.${n}`,
+    chapter: r.chapter,
+    scenes: [mo[2]],
+    moment: mo[0],
+    phase: mo[1],
+    text: r.text,
+    lang: r.gloss ? 'de' : 'en',
+    ...(r.gloss ? { gloss: r.gloss } : {}),
+    ...(r.invented ? { invented: true, basis: r.basis, basisLang: r.basisLang } : {}),
+    speaker: r.invented ? 'invented' : SPEAKER46[r.code],
+    speakerWords: r.words,
+    ...(r.notRegression ? { notRegression: true } : {}),
+    setting: r.setting ? tidy(r.setting) : null,
+    assignedBy: r.assigned ? cap(clean(curly(r.assigned))).replace(/\.$/, '') : null,
+    quality: r.quality ? clean(r.quality) : null,
+    who: SRC46[r.sid].who,
+    source: `${r.source}; corpus note 46`,
+  };
+  voices.push(v);
+}
+for (const [c, list] of Object.entries(M46)) if (list.length !== (n46[c] ?? 0)) throw new Error(`note 46 chapter ${c}: the table has ${list.length} entries, the note ${n46[c] ?? 0}`);
+
 // ---------------------------------------------------------------- write
 const q = (s) => JSON.stringify(s);
 const field = (k, v) => `    ${k}: ${q(v)},`;
+// counts per scene, and numbers in words, for the remarks on thin stages (so that they never say a stale number)
+const cnt = {};
+for (const v of voices) for (const sc of v.scenes) cnt[sc] = (cnt[sc] ?? 0) + 1;
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+const w = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''));
+const W = (n) => cap(w(n));
+
 let js = `// SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// GENERATED by tools/gen-voices.mjs from the corpus note on regression statements by stage; do not edit by hand.
-// Check with tools/verify-voices.mjs (every text and gloss must occur in the note, character for character).
+// GENERATED by tools/gen-voices.mjs from two corpus notes (regression statements by stage; more voices by stage, and voices
+// invented by us); do not edit by hand. Check with tools/verify-voices.mjs (every text, gloss and basis must occur in its note,
+// character for character; every invented voice must be marked invented in the note).
 //
-// What these are: things adults said in therapy sessions when they went back, in imagination or in memory, to the
-// beginning of their lives. They are not evidence of what an egg, sperm, embryo, fetus or newborn experiences.
+// What these are: things people said or wrote about their own beginnings: adults in therapy sessions when they went back, in
+// imagination or in memory, to the beginning of their lives; dreams; small children's words as their parents or practitioners
+// passed them on; some people's own written accounts and talks. And sentences invented by us, in first-person words, after a
+// source's narrated account of one person's experience (marked, and with the passage they rest on). They are not evidence of
+// what an egg, sperm, embryo, fetus or newborn experiences.
 //
-//   id        voice.<chapter>.<n>, n counting from 1 in the note's order within the chapter
+//   id        voice.<chapter>.<n>, n counting from 1 within the chapter, first the entries of note 40 in its order, then those of note 46
 //   chapter   0..13 (CHAPTERS in src/scenes/index.js)
 //   scenes    the scene id(s) the statement belongs to (chapters 4 and 5 have two scenes each)
 //   moment    plain words for what the statement speaks of (shown under the voice)
 //   phase     the key a scene's voiceMoment(env) can return so that the matching voices come first
-//   text      verbatim, in the language it was written in; lang 'en' | 'de'
+//   text      verbatim, in the language it was written in; lang 'en' | 'de'. For an invented voice: our sentence, in English
 //   gloss     the note's English gloss, verbatim, when the original is not English
-//   speaker   'client' | 'author-self' | 'paraphrase' | 'second-hand'; speakerWords says it in plain words
+//   invented  true for a sentence invented by us; then basis is the narrated passage it rests on, verbatim, in basisLang
+//   speaker   'client' | 'author-self' | 'paraphrase' | 'second-hand' | 'invented'; speakerWords says it in plain words
 //   setting   the method and what is said about the person, as the note gives it
 //   assignedBy who placed it at this stage, where the note says
 //   quality   the note-writer's own label (not the source's); kept for the maker, not shown
@@ -342,20 +641,21 @@ export const voicesForChapter = (n) => VOICES.filter((v) => v.chapter === n);
 
 /** The note's own remarks on stages with few statements, by scene id (shown in the panel "All voices here"). */
 export const VOICE_THIN = {
-  c0: 'Only therapists’ retellings are held for this stage, no client’s own words.',
-  s1: 'Only three are held. Two are of forced sex; the third is not from a regression but a small child’s remark.',
-  s3: 'Four are held: two a client’s own words, two a therapist’s retellings.',
-  s7: 'None of the statements held speaks of this scene. The four of this chapter speak of the joining, in the scene before.',
-  c6: 'Three are held. One is a physician’s own regression, told second-hand, and one a retelling of the same.',
-  c7: 'Every source held reports this stage as painful, apart from one retelling that names a warm kind of uterus.',
-  c8: 'Only one statement is held, from one LSD session.',
-  c9: 'Four are held, all painful, three of them retellings; one is not from a regression.',
-  c10: 'Only two are held, both from one woman’s regression.',
-  c13: 'Seven are held. The arrivals in these books are cold, rough or lonely; the one warm one is an imagined, corrective birth, not offered as a memory.',
+  c0: 'Few are an adult’s own words about coming in: most are therapists’ retellings, or small children’s words as their parents or a doctor reported them. Some of the sentences are ours, invented from such retellings and marked.',
+  s1: '${W(cnt.s1)} are held. Two are of forced sex; one is a small child’s remark, not from a regression; one is a woman’s inference about a drunken father; one is a sentence we invented from a workshop account.',
+  s3: '${W(cnt.s3)} are held: two a client’s own words, two a therapist’s retellings, one a seven-year-old’s words in a play session, and one sentence we invented from a therapist’s report.',
+  s7: 'None of the statements held speaks of this scene. The ${w(cnt.s6)} of this chapter speak of the joining, in the scene before.',
+  c6: '${W(cnt.c6)} are held. One is a physician’s own regression, told second-hand, and one a retelling of the same; the others are a client’s own words, an LSD account, a boy’s words in a play session, a small boy’s words after a dream, and two sentences we invented from retellings.',
+  c7: '${W(cnt.c7)} are held. They differ: some are painful, some safe, fed or easy. Four are sentences we invented from case reports.',
+  c8: '${W(cnt.c8)} are held: two from one psychiatrist’s LSD session, and two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression.',
+  c9: '${W(cnt.c9)} are held, almost all painful; two, from one woman’s written testimony, are of making peace with a mother who tried to end the pregnancy. Four are sentences we invented from case reports.',
+  c10: '${W(cnt.c10)} are held: two from one woman’s regression and one from a woman’s written report after constellation sessions.',
+  c13: '${W(cnt.c13)} are held. Many arrivals are cold, rough or lonely; some are warm: being held, being welcomed, the joy of being alive. Five are sentences we invented from case reports.',
 };
 `;
 fs.writeFileSync(OUT, js);
 
 const per = {};
 for (const v of voices) for (const s of v.scenes) per[s] = (per[s] ?? 0) + 1;
-console.log(`${voices.length} statements; per scene ${JSON.stringify(per)}`);
+const nInv = voices.filter((v) => v.invented).length;
+console.log(`${voices.length} statements (${nInv} invented); per scene ${JSON.stringify(per)}`);

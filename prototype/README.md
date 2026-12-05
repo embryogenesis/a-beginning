@@ -46,7 +46,7 @@ read those when in doubt.
    | `specimen` | measured on preserved specimens (which shrink in fixing) | the same pencil, with *preserved specimens* written beside it |
    | `invented` | our tempo, path, colour, number | dotted pencil |
    | `unseen` | nobody has seen it | white paper, thin outline, the words *nobody has seen this* |
-   | `lineage` | a school's reading, or words adults said in sessions (the layer of voices is off by default) | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
+   | `lineage` | a school's reading, or words people said or wrote about their beginnings, and sentences invented by us, marked (the layer of voices is off by default) | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
 
    Nothing drawn claims more than the weakest thing it shows.
 4. **The pictures show the ideal course; hard things are named in words,
@@ -86,13 +86,13 @@ reproduced exactly.
                          meta.js (age words, size words and strip, the band), voices.js (order and fit of the voices)
     0-before/ … 13-arrival/   one directory per chapter, each an index.html with <base href="../"> (generated; keep them in the tree)
     tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
-                         gen-voices.mjs and verify-voices.mjs (the data of the voices, and the check that it is verbatim)
+                         gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked)
     src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put, for state()/restore()), s1.js .. s7.js (chapters 1-5), c0.js and
                          c6.js .. c13.js (placeholders of the other chapters), placeholder.js, figures.js, figures2.js,
                          hands.js and figuresheet.js (dev test sheets)
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
-                         voices.js (the 99 regression statements, generated; voicesForScene, voicesForChapter)
+                         voices.js (the 261 voices: 99 regression statements of note 40 and 162 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
                          run it also with --size 390x844), keys.mjs (keyboard only), journey, panels, play,
@@ -306,19 +306,35 @@ block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit
 
 **The layer of voices** (off by default; `src/data/voices.js`, `src/shell/voices.js`)
 
-What it is: things adults said in regression sessions (corpus note 40: 99 statements, verbatim, with locators). Never evidence of what a
-child goes through; the layer says so in its own note, and every statement is marked with who says it. It is the "lineage" standing:
-crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, never drawn into the picture.
+What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds 99 statements
+said in regression sessions (verbatim, with locators); corpus note 46 adds 162 (130 verbatim, 32 invented): constellation work, primal
+therapy and breathwork, dreams, small children's words as their parents or practitioners reported them (speaker `second-hand`),
+artists' and authors' own accounts, practitioners telling of their own births. Per chapter, old / new verbatim / new invented:
+0: 6/10/4 · 1: 3/1/1 · 2: 7/4/0 · 3: 4/1/1 · 4: 4/2/3 · 5: 4/5/2 · 6: 3/3/2 · 7: 4/7/4 · 8: 1/3/0 · 9: 4/13/4 · 10: 2/1/0 · 11: 22/28/4 ·
+12: 28/30/2 · 13: 7/22/5. Never evidence of what a child goes through; the layer says so in its own note, and every statement is marked
+with who says it. It is the "lineage" standing: crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, never drawn
+into the picture.
 
-- *Data.* `VOICES`, one object per statement: `id` (`voice.<chapter>.<n>`), `chapter` (0-13), `scenes` (scene ids; chapter 4 is s4/s5, 5 is
+- *Data.* `VOICES`, one object per statement: `id` (`voice.<chapter>.<n>`; the 99 of note 40 keep theirs, in order, and those of note 46
+  continue the numbering per chapter: ids are used in addresses), `chapter` (0-13), `scenes` (scene ids; chapter 4 is s4/s5, 5 is
   s6, s7 has none), `moment` (plain words, shown under the voice), `phase` (the key a scene's `voiceMoment` can return), `text`
-  (verbatim, original language), `lang`, `gloss` (the note's English gloss, verbatim; the margin shows the gloss with "translated from
-  German" and the card has the original), `speaker` (`client` | `author-self` | `paraphrase` | `second-hand`) and `speakerWords` (the words
-  shown: "a client, in regression", "the therapist, of his own regression", "a therapist, retelling what clients say" ...), `notRegression`,
-  `setting`, `assignedBy` (who placed it at this stage), `quality` (the note-writer's own label; not shown), `who`, `source`.
-  Helpers: `voicesForScene(id)`, `voicesForChapter(n)`, `VOICE_BY_ID`, `VOICE_THIN` (the note's own remarks on stages with few statements).
-  The file is generated: `node tools/gen-voices.mjs` writes it from the note; `node tools/verify-voices.mjs` checks that every `text` and
-  `gloss` occurs in the note character for character and that every blockquote of the note is one voice. Do not edit a quotation.
+  (verbatim, original language; for an invented voice our sentence, in English), `lang`, `gloss` (the note's English gloss, verbatim; the
+  margin shows the gloss with "translated from German" and the card has the original), `speaker` (`client` | `author-self` | `paraphrase` |
+  `second-hand` | `invented`) and `speakerWords` (the words shown: "a client, in regression", "a two-year-old boy, as his mother told it",
+  "Invented by us, after a therapist's account of a client" ...), `notRegression` (dreams, children's statements, autobiographies, talks),
+  `setting`, `assignedBy` (who placed it at this stage), `quality` (the note-writer's own label; not shown), `who`, `source`. An invented voice
+  also has `invented: true`, `basis` (the narrated passage it rests on, verbatim, in `basisLang`, `en` | `de`; no English gloss of a German basis is held).
+  Helpers: `voicesForScene(id)`, `voicesForChapter(n)`, `VOICE_BY_ID`, `VOICE_THIN` (remarks on stages with few statements; the counts in them are
+  computed). The file is generated: `node tools/gen-voices.mjs` writes it from the two notes (the moments, phases and scenes of note 46's
+  entries are the table `M46` in that script, guarded by the first words of each text); `node tools/verify-voices.mjs` checks that every verbatim
+  `text` and `gloss` occurs in its note character for character, that every invented voice's basis occurs in note 46 and its text stands there
+  under `kind: invented (ours)`, that no verbatim voice does, that every blockquote of either note is one voice, and that ids run on. Do not
+  edit a quotation, and never present an invented sentence as one.
+- *Invented voices.* Marked wherever a voice shows, so that one is told from a quotation at first sight: the who-line reads "Invented by us, after
+  ..." with a small dotted outline round the word "invented" (`.vinv`) in the strip beside the picture, in the list "All voices here" and at the
+  top of the card; a dotted pencil line (the `invented` hand) runs under the statement in the strip; the aria text and "In words" begin "Invented
+  by us, not a quotation" / "A voice ..., invented by us, not a quotation"; the card shows "What the source tells:" with the basis (a German one
+  marked as German) and the source line. A verbatim voice never carries any of these.
 - *The hook.* A scene may have `voiceMoment(env) -> string | null`, a key that voices carry in `phase`: c7 `wall | implanting`, c11
   `floating | cord | crowding` (voices also carry `twin`, `mother`), c12 `onset | opening | canal | emergence`, c13 `breath | cord | held`,
   s2 `start | way | waiting`. The voices of the scene come in the note's order with those of the current phase first, then the rest; nothing is
@@ -327,13 +343,14 @@ crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, ne
   in the session). The first time it is turned on the note "What these voices are" opens; it stays reachable from "About these". One
   voice at a time, written on the canvas in crayon handwriting, wrapped to the margin in the largest size that fits (a long one is cut with
   "..." and whole in the card); under it who speaks and what it is placed at. "Another voice" and the back button, or the key `v` and
-  `Shift+V`, move by hand. A voice stays until the viewer changes it or the scene's moment changes; then the next matching voice fades in,
-  never more often than every 20 seconds and never while paused. A hold on the voice, or Enter, opens its card; "All voices here" lists the
-  scene's statements by moment (and says so where there are few); "In words" carries the voice, marked as a voice.
+  `Shift+V`, move by hand. Turning the layer on, entering a chapter and "Another voice" each show a voice of the chapter picked at random
+  (none twice until all have been shown); while the layer is open another random one fades in every 20 seconds, never while paused or
+  behind a dialog. In a still picture (`still=1`) the order is the note's, so that a picture can be repeated. A hold on the voice, or Enter, opens its card; "All voices here" lists the
+  scene's statements by moment (and says so where there are few); "In words" carries the voice, marked as a voice (or as invented).
 - *Marks elsewhere.* Entries of "What can be hard here" and stories with `lineage: true`, and the `reading` parts of hard entries, carry the
   crayon mark and the words "a school's reading".
-- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; one sentence about the layer is in the dialog before the
-  journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
+- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer, among them that some voices
+  are invented and marked, are in the dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
 
 **The layer of forces (experimental, branch blechschmidt-forces)** (off by default; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
 
