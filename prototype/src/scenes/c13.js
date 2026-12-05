@@ -408,7 +408,6 @@ const SCENE = {
           h.blob(P_IN[0], P_IN[1], PL_R * 0.95, PL_R * 0.95 * 0.55, { key: 'pin', standing: 'unseen', irregular: 0.03, n: 16, tag: false, alpha: inA });
           if (v.span < 1500) {
             h.label('the placenta, still inside her', P_IN[0], P_IN[1] + PL_R * 0.52 + inv(40), { key: 'lab.pin1', size: 12, align: 'center', alpha: inA * 0.95, color: '#6f675c' });
-            h.label('nobody has seen this', P_IN[0], P_IN[1] + PL_R * 0.52 + inv(55), { key: 'lab.pin2', size: 12, align: 'center', alpha: inA * 0.95, color: '#6f675c' });
           }
         }
         // ---- the placenta and its membranes, once they are out in the open, on the bed
