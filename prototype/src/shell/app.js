@@ -8,7 +8,8 @@
 import { readParams } from './params.js';
 import { View } from './view.js';
 import * as ui from './ui.js';
-import { DIALOG, ARRIVAL, VOICES_UI, CENTRE_UI } from './text.js';
+import { DIALOG, ARRIVAL, VOICES_UI, CENTRE_UI, FORCES_UI } from './text.js';
+import { drawForces, drawForcesLegend, forceElements, forcesOnShow } from '../draw/forces.js';
 import { MEDITATION } from '../data/meditation.js';
 import { createHand, drawTapRing, drawStroke, drawLabel, crayonTextCanvas } from '../draw/hand.js';
 import { drawGround, drawGrain, PALETTE } from '../draw/paper.js';
@@ -56,6 +57,9 @@ export function start() {
     strip: null, // the time strip a scene drew this frame: {spec, L}
     layer: false, // the layer of voices (off by default; the viewer's switch, kept for the session)
     layerNoteShown: false, // the note on what the voices are has been shown this session
+    forces: false, // the layer of forces (experimental; off by default; kept for the session)
+    forcesNoteShown: false, // the note "About these arrows" has been shown this session
+    fItems: [], // the arrows drawn in the last frame
     vWall: 0, // wall seconds, paused or not: the voices' own clock
     v: { list: [], i: 0, moment: null, changedAt: -1e9, fade: 1, fadeRate: 0.4, geom: null, cache: null }, // the voice on show
     touched: false, // the viewer has changed something by hand in this scene (clock, zoom, strip, drag, action): the address then carries the scene's own state
@@ -180,6 +184,17 @@ export function start() {
       : { x0: insets.left, y0: insets.top, x1: W - insets.right, y1: H - insets.bottom };
     // the margin of the voices: a column at the left (wide screens) or a row above the strip (phones, narrow windows),
     // taken out of the free area so that a voice never touches the drawing
+    // the layer of forces: one line under the hint (a row of its own, taken out of the free area)
+    const fOn = sceneOn && S.forces && !!(S.inst && S.inst.forces);
+    const fl = $('forces-line');
+    if (fl.hidden === fOn) fl.hidden = !fOn;
+    if (fOn) {
+      const fh = phone ? 34 : 22;
+      fl.style.left = (phone ? 8 : 48) + 'px';
+      fl.style.top = freeTarget.y0 + 2 + 'px';
+      fl.style.maxWidth = Math.max(160, right - (phone ? 8 : 48) - 8) + 'px';
+      freeTarget.y0 += fh;
+    }
     let vRect = null;
     if (sceneOn && S.layer) {
       if (W >= 1000) {
@@ -279,6 +294,7 @@ export function start() {
     env.t = 0;
     setClock(clock ?? scene.defaultClock);
     S.inst = scene.create(env);
+    $('t-forces').hidden = !S.inst.forces; // the switch shows only in scenes that have arrows
     const rungIndex = typeof rung === 'number' ? Math.max(0, Math.min(scene.rungs.length - 1, rung)) : Math.max(0, scene.rungs.findIndex((r) => r.id === rung));
     view.rung = scene.rungs[0];
     view.set(scene, rung == null ? scene.defaultRung : rungIndex, S.inst, instant);
@@ -676,6 +692,49 @@ export function start() {
     vt.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const v = currentVoice(); if (v) openVoice(v); } });
   }
 
+  // ---------------------------------------------------------- the forces
+  // A second layer, off by default (experimental): arrows of one anatomist's reading, placed by each scene's forces(env) in its own
+  // world units and drawn over the picture in the crayon hand (src/draw/forces.js, data in src/data/forces.js).
+  const hasForces = () => !!(S.mode === 'scene' && S.inst && S.inst.forces);
+  const forcesNow = () => {
+    if (!S.forces || !hasForces()) return [];
+    try { return S.inst.forces(env) || []; } catch (e) { console.error(e); return []; }
+  };
+  function setForces(on, { fromUrl = false } = {}) {
+    if (S.forces === on) return;
+    S.forces = on;
+    $('t-forces').setAttribute('aria-pressed', String(on));
+    if (!A.pretty) {
+      try {
+        const u = new URL(location.href);
+        if (on) u.searchParams.set('forces', '1'); else u.searchParams.delete('forces');
+        history.replaceState(null, '', u.href);
+      } catch (e) { /* the address bar is a convenience */ }
+    }
+    if (!on && ['force', 'forcesnote'].includes(panel.kind)) panel.hide();
+    if (!on) S.fItems = [];
+    layout();
+    if (on && !fromUrl && !S.forcesNoteShown && hasForces()) openForcesNote();
+    refreshWords();
+    if (!fromUrl) flushAddress();
+  }
+  function openForcesNote() {
+    S.forcesNoteShown = true;
+    panel.show('forcesnote', 'forcesnote', FORCES_UI.noteTitle, (body) => ui.forcesNoteBody(body, { onOff: () => setForces(false) }));
+  }
+  function openForce(f) {
+    panel.show('force', f.id, f.name, (body) => ui.forceCardBody(body, f));
+  }
+  /** One sentence for each arrow on show, for "In words". */
+  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => FORCES_UI.wordsLead + f.name + '. ' + f.says.split(/(?<=\.) /)[0]).join(' ') : '');
+  const describeAll = () => { const t = S.inst.describe(env), w = forcesWords(); return w ? `${t} ${w}` : t; };
+  $('t-forces').textContent = FORCES_UI.switchLabel;
+  $('t-forces').title = FORCES_UI.switchTitle;
+  $('forces-text').textContent = FORCES_UI.line;
+  $('f-about').textContent = FORCES_UI.aboutButton;
+  $('t-forces').addEventListener('click', () => setForces(!S.forces));
+  $('f-about').addEventListener('click', () => (panel.kind === 'forcesnote' ? panel.hide() : openForcesNote()));
+
   function refreshControls() {
     if (!S.scene) return;
     const n = S.scene.rungs.length;
@@ -840,9 +899,13 @@ export function start() {
 
   // -------------------------------------------------------------- panels
   function elements() {
-    try { return S.inst.elements(env) ?? []; } catch (e) { console.error(e); return []; }
+    try {
+      const list = S.inst.elements(env) ?? [];
+      return S.forces && S.inst.forces ? list.concat(forceElements(forcesNow())) : list; // the arrows lie on top
+    } catch (e) { console.error(e); return []; }
   }
   function openCard(e) {
+    if (e.force) { openForce(e.force); return; }
     panel.show('card', e.id, e.label, (body) => ui.cardBody(body, e));
   }
   function openFactoid(f) {
@@ -867,7 +930,7 @@ export function start() {
   let wordsEl = null, wordsVoiceEl = null, wordsText = '', wordsVoice = '';
   const voiceText = () => (S.layer ? ui.voiceWords(currentVoice()) : '');
   function openWords(focus) {
-    wordsText = S.scene ? S.inst.describe(env) : '';
+    wordsText = S.scene ? describeAll() : '';
     wordsVoice = voiceText();
     panel.show('words', 'words', 'In words', (body) => {
       const w = ui.wordsBody(body, wordsText, elements(), openCard, wordsVoice);
@@ -878,7 +941,7 @@ export function start() {
   }
   function refreshWords() {
     if (panel.kind !== 'words' || !wordsEl) return;
-    const t = S.inst.describe(env);
+    const t = describeAll();
     if (t !== wordsText) { wordsText = t; wordsEl.textContent = t; }
     const vt = voiceText();
     if (vt !== wordsVoice) {
@@ -904,6 +967,11 @@ export function start() {
     return c;
   }
 
+  function segDist(x, y, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+    return Math.hypot(x - (a[0] + t * dx), y - (a[1] + t * dy));
+  }
   function hitTest(sx, sy) {
     const [x, y] = toWorld(sx, sy);
     const slop = 14 / env.view.scale;
@@ -916,6 +984,7 @@ export function start() {
       else if (s.type === 'ring') { const d = Math.hypot(x - s.x, y - s.y); hit = d >= s.r0 - slop && d <= s.r1 + slop; }
       else if (s.type === 'rect') hit = x >= s.x0 - slop && x <= s.x1 + slop && y >= s.y0 - slop && y <= s.y1 + slop;
       else if (s.type === 'poly') hit = (s.polys ?? [s.pts]).some((p) => inPoly(p, x, y));
+      else if (s.type === 'paths') hit = s.paths.some((p) => { for (let k = 1; k < p.length; k++) if (segDist(x, y, p[k - 1], p[k]) <= s.r + slop) return true; return false; });
       if (hit) return list[i];
     }
     return null;
@@ -1167,7 +1236,10 @@ export function start() {
       env.hand.begin();
       S.strip = null;
       try { S.inst.draw(ctx, env); } catch (err) { console.error(err); }
+      S.fItems = forcesNow(); // the layer of forces over the picture, in the same world transform
+      if (S.fItems.length) { try { drawForces(env, S.fItems); } catch (err) { console.error(err); } }
       ctx.restore();
+      if (S.fItems.length) { try { drawForcesLegend(env, S.fItems, FORCES_UI.signs); } catch (err) { console.error(err); } }
       syncStripKey();
       drawScaleBar();
       if (S.mode === 'scene' && S.inst.band) {
@@ -1222,6 +1294,7 @@ export function start() {
     // a scene that opens by itself on another rung: the default rung is written once the opening has happened
     if (view.rungIndex !== sc.defaultRung || (sc.opening && S.openingDone)) pairs.push(['zoom', view.rungIndex]);
     if (S.layer) pairs.push(['voices', 1]);
+    if (S.forces && hasForces()) pairs.push(['forces', 1]);
     if (S.conv === 'ga') pairs.push(['age', 'ga']);
     if (S.touched && S.inst.state) {
       let st = {};
@@ -1282,6 +1355,7 @@ export function start() {
       S.touched = Object.keys(st).length > 0 || clock != null || (zoom != null && zoom !== openingRung);
       if (pause || a.t != null) setPaused(true);
       setLayer(a.voices === '1', { fromUrl: true });
+      setForces(a.forces === '1', { fromUrl: true });
       simulate(t, S.touched && Object.keys(st).length ? st : null);
       settle();
       refreshControls();
@@ -1336,6 +1410,7 @@ export function start() {
     enter(P.scene, { rung: queryRung, clock: P.clock ?? undefined });
     setPaused(S.paused);
     if (P.layer) setLayer(true, { fromUrl: true });
+    if (P.forces) setForces(true, { fromUrl: true });
     if (P.t > 0) simulate(P.t);
     settle();
     refreshControls();
@@ -1351,6 +1426,7 @@ export function start() {
   } else if (P.nodialog) {
     goScene('s3', { rung: queryRung });
     if (P.layer) setLayer(true, { fromUrl: true });
+    if (P.forces) setForces(true, { fromUrl: true });
   } else {
     showArrival();
     if (P.t > 0) simulate(P.t);

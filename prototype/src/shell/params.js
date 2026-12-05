@@ -14,6 +14,7 @@
 // card    an element id of the scene, or a factoid id: opens its card (card=voice: the voice on show)
 // panel   words | legend | hard | stories | voices | note | centre: opens that panel (voices = "All voices here", note = what the voices are, centre = the centring meditation)
 // layer   voices = the layer of voices is on (it is off by default; the viewer's switch writes it here too)
+// forces  1 = the layer of forces (arrows, experimental) is on (off by default; the switch writes it here too)
 // voice   a voice id (voice.12.3) or a number from 1: which voice of the scene shows first (with layer=voices)
 
 export function readParams(search = location.search) {
@@ -31,6 +32,7 @@ export function readParams(search = location.search) {
     card: q.get('card'),
     panel: q.get('panel'),
     layer: q.get('layer') === 'voices',
+    forces: q.get('forces') === '1',
     voice: q.get('voice'),
   };
 }

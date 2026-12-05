@@ -62,6 +62,10 @@ const { VOICES } = await import(path.resolve(import.meta.dirname, '../src/data/v
 // the statements themselves (text, gloss) are quotations and are never edited; the words around them are ours
 for (const v of VOICES) for (const k of ['moment', 'speakerWords', 'setting', 'assignedBy', 'who', 'source']) if (v[k]) check(`${v.id}.${k}`, v[k]);
 
+// the layer of forces (experimental): the words around his quotations (the quotations themselves are never edited)
+const { FORCES } = await import(path.resolve(import.meta.dirname, '../src/data/forces.js'));
+for (const f of FORCES) for (const k of ['name', 'says', 'today', 'source']) if (f[k]) check(`${f.id}.${k}`, f[k]);
+
 const root = path.resolve(import.meta.dirname, '..');
 for (const f of [...walk(path.join(root, 'src')).filter((x) => x.endsWith('.js') && !/src\/data\//.test(x)), path.join(root, 'index.html')]) {
   const src = fs.readFileSync(f, 'utf8');

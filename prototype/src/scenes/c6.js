@@ -56,6 +56,7 @@ import { smoothstep } from '../draw/rng.js';
 import { ZONA_R } from './figures.js';
 import { drawEarlyConceptus, drawEarlyScaled, ZONA_IN } from './figures-early.js';
 import { hardIdsForChapter } from '../data/hard.js';
+import { placeForces } from '../draw/forces.js';
 
 // ---- the days, in hours after injection (dish medians) ---------------------
 const T_FROM = 20;
@@ -523,6 +524,45 @@ export default {
 
       state() { return { ...grab(this, ['T']), r: this.reached ? 1 : 0 }; },
       restore(s) { put(this, s, { T: [T_FROM, T_TO] }); this.dragAt = -99; this.reached = !!(s.r | 0) || this.T >= T_END; },
+
+      // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the dish rungs and to the
+      // hour, placed on the cells the figure has just drawn (this.eo: centres and radii). World units; the shell draws them.
+      forces(e) {
+        const id = ['both', 'dish', 'inside', 'tube'][e.view.rungIndex], eo = this.eo;
+        if (!eo || !(e.view.settled || e.reduced || e.still) || (id !== 'dish' && id !== 'inside')) return [];
+        const T = this.T, c1 = eo.cells[0], c2 = eo.cells[1];
+        const P = {
+          // A01: the circuit of the one cell: from its outer skin toward the nucleus, and back (two flows)
+          'force.A01': () => {
+            if (!c1 || eo.cells.length !== 1) return [];
+            const [x, y] = c1.c, r = c1.r;
+            return [
+              { kind: 'FLOW', from: [x - 0.82 * r, y - 0.28 * r], via: [[x - 0.55 * r, y - 0.2 * r]], to: [x - 0.2 * r, y - 0.02 * r] },
+              { kind: 'FLOW', from: [x + 0.2 * r, y + 0.04 * r], via: [[x + 0.5 * r, y + 0.22 * r]], to: [x + 0.82 * r, y + 0.3 * r] },
+            ];
+          },
+          // A03: the two cells press on each other (free arrowheads toward each other), matter along their shared skin (a flow)
+          'force.A03': () => {
+            if (!c1 || !c2 || eo.cells.length !== 2) return [];
+            const m = [(c1.c[0] + c2.c[0]) / 2, (c1.c[1] + c2.c[1]) / 2], d = [c2.c[0] - c1.c[0], c2.c[1] - c1.c[1]], l = Math.hypot(d[0], d[1]) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]];
+            const at = (a, b) => [m[0] + u[0] * a * l + n[0] * b * l, m[1] + u[1] * a * l + n[1] * b * l];
+            return [
+              { kind: 'FP', from: at(-0.85, 0.62), to: at(-0.14, 0.62) },
+              { kind: 'FP', from: at(0.85, 0.62), to: at(0.14, 0.62) },
+              { kind: 'FP', from: at(-0.85, -0.62), to: at(-0.14, -0.62) },
+              { kind: 'FP', from: at(0.85, -0.62), to: at(0.14, -0.62) },
+              { kind: 'FLOW', from: at(0.0, 0.5), to: at(0.0, -0.5) },
+            ];
+          },
+          // A04: fluid pressure of the cavity on the cells of the thin side, away from the inner cells (free arrowheads outward)
+          'force.A04': () => {
+            if (!eo.cavity || !eo.icm) return [];
+            const [cx, cy] = eo.cavity.c, r = Math.max(eo.cavity.r, 17), base = Math.atan2(cy - eo.icm.c[1], cx - eo.icm.c[0]);
+            return [-0.9, -0.3, 0.3, 0.9].map((da) => { const a = base + da; return { kind: 'FP', from: [cx + Math.cos(a) * r * 0.4, cy + Math.sin(a) * r * 0.4], to: [cx + Math.cos(a) * r * 1.35, cy + Math.sin(a) * r * 1.35] }; });
+          },
+        };
+        return placeForces('c6', id, T, P);
+      },
 
       describe(e) {
         const G = this.G(e), T = G.T, r = e.view.rungIndex;

@@ -63,6 +63,7 @@ import {
   drawStroma, drawGland, implantGeometry, EPI_W, EPI_H,
 } from './figures-early.js';
 import { hardIdsForChapter } from '../data/hard.js';
+import { placeForces } from '../draw/forces.js';
 
 const TAU = Math.PI * 2;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -947,6 +948,28 @@ const SCENE = {
         this.placing = false;
         this.mark = Number.isFinite(s.mx) && Number.isFinite(s.my) && Number.isFinite(s.ma) && s.ma < 14 ? { x: s.mx, y: s.my, at: this.life - Math.max(0, s.ma) } : null;
         this.reached = !!(s.r | 0) || this.D >= D1 - 0.02;
+      },
+
+      // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the rung shown and to the
+      // day, placed on the child's own geometry (implantGeometry: the cavity, the thick wall, the disc stack, the stalk). World units; the shell draws them.
+      forces(e) {
+        const id = SCENE.rungs[e.view.rungIndex]?.id, S = this.S(e), D = S.D;
+        if (D < 7 || !(e.view.settled || e.reduced || e.still)) return [];
+        const G = implantGeometry(D, S.a, S.b), ox = SX + S.cx, oy = SY + S.cy, X = (u, y) => [ox + u, oy + y];
+        const floor0 = (u) => G.botY(u) - 0.8, epiTop0 = floor0(0) - G.am - G.epi, am = G.aw / 2;
+        const P = {
+          // A07: substance from the breaking-down lining into the thick outer wall of the egg
+          'force.A07': () => [-1, 1].map((sg) => { const wallMid = G.cyc + G.bc + (S.b - G.cyc - G.bc) * 0.5; return { kind: 'FLOW', from: X(sg * S.a * 0.36, S.b + 0.2 * S.b + 25), to: X(sg * S.a * 0.36, wallMid) }; }),
+          // A08: the amnion holds the disc back (a pair along the amnion's roof); the upper layer grows, bulging toward the yolk-sac side (growth arrows fanning up)
+          'force.A08': () => [{ kind: 'RES', from: X(-am * 1.5, floor0(0) + 5), to: X(am * 1.5, floor0(0) + 5) }, { kind: 'GP', from: X(0, epiTop0 + G.epi * 0.4), to: X(0, epiTop0 - Math.max(30, G.dw * 0.32)), spread: 70 }],
+          // A09: fluid from the cells beside it into the new space over the disc
+          'force.A09': () => [-1, 1].map((sg) => ({ kind: 'FLOW', from: X(sg * G.dw * 0.46, floor0(0) - G.am - G.epi * 0.9), to: X(sg * G.dw * 0.1, floor0(0) - G.am * 0.5) })),
+          // A11: fluid pressure in the new cavity (free arrowheads pressing outward in the loose tissue round it)
+          'force.A11': () => [-155, -120, -90, -60, -25].map((d) => { const a = (d * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return { kind: 'FP', from: X(c * G.ac * 0.45, G.cyc + s * G.bc * 0.45), to: X(c * G.ac * 0.8, G.cyc + s * G.bc * 0.8) }; }),
+          // A12: matter along the connecting stalk from the outer wall to the disc
+          'force.A12': () => { const u1 = G.aw * 0.5 * 0.9, ws = 64, um = u1 + ws / 2, ym = (G.botY(um) + G.wallY(um)) / 2; return [{ kind: 'FLOW', from: X(u1 + ws + 22, ym + 4), via: [X(um, ym)], to: X(u1 - 6, ym - 2) }]; },
+        };
+        return placeForces('c7', id, D, P);
       },
 
       describe(e) {

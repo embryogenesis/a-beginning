@@ -69,7 +69,9 @@ import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
 import { drawDorsalDetail, drawSection, sectionGeom, sectionPlaces, drawSide, sideLayout, sideBase, sideBackAt, drawInnerA, drawVillus } from './figures-form.js';
-import { CREDIT as NIH_CREDIT } from './figures-body.js';
+import { CREDIT as NIH_CREDIT, bodyAt } from './figures-body.js';
+import { placeForces } from '../draw/forces.js';
+import { bodyPlacers } from './forces-body.js';
 
 const TAU = Math.PI * 2;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -1137,6 +1139,60 @@ const scene = {
 
       state() { return { ...grab(this, ['s']), r: this.reached ? 1 : 0 }; },
       restore(s) { put(this, s, { s: [S_MIN, S_MAX] }); this.dragAt = -99; this.reached = !!(s.r | 0) || this.s >= S_MAX - 0.005; },
+
+      // ---------------------------------------------------------------- the layer of forces (experimental; README, "The layer of forces")
+      // The arrows of src/data/forces.js that belong to the rung shown and to the stage on the strip, placed on the drawing's own places (the same
+      // variables draw uses), so that they move with the drawing. World units; the shell draws them.
+      forces(e) {
+        const id = this.rungId(e), s = this.s, Ly = layout(e), P = {};
+        let F = 0;
+        if (id === 'plan') {
+          F = this.alpha(e, 'B');
+          const B = Ly.B, L = B.L, k = L / 270, halfW = this.outlineB(L, s), Y = (v) => B.y - L / 2 + v * L, hw = (v, f) => halfW(v) * f;
+          // A14 (stage 6): the dome grows headward on each side of the midline (growth arrows, bar at their tails); the edges hold back (a converging pair at each margin)
+          P['force.A14'] = () => [-1, 1].flatMap((sg) => [
+            { kind: 'GP', from: [B.x + sg * hw(0.6, 0.42), Y(0.62)], to: [B.x + sg * hw(0.36, 0.4), Y(0.3)] },
+            { kind: 'RES', from: [B.x + sg * hw(0.4, 0.93), Y(0.38)], to: [B.x + sg * hw(0.72, 0.93), Y(0.72)] },
+          ]);
+          // A19 (stages 8 to 10): the borders of the groove roll in toward the midline (a curved arrow on each side)
+          P['force.A19'] = () => {
+            const vTop = V(GROOVE_TOP, s), vEnd = V(GROOVE_END, s), fwF = V(FOLDW, s), v = lerp(vTop, vEnd, 0.4), w = Math.max(fwF * halfW(v), 3 * k);
+            return [-1, 1].map((sg) => ({ kind: 'BEND', from: [B.x + sg * (w + 13 * k), Y(v)], via: [[B.x + sg * (w * 0.7 + 6 * k), Y(v) - 7 * k]], to: [B.x + sg * Math.max(1.5 * k, w * 0.15), Y(v)] }));
+          };
+          // A24 (stages 11 and 12): the short branches of the aortae hold the skin down between the somites, at the tail end of the row (converging pairs beside the tube)
+          P['force.A24'] = () => { const v = 0.6; return [-1, 1].map((sg) => ({ kind: 'RES', from: [B.x + sg * hw(v, 0.3), Y(v) - 11 * k], to: [B.x + sg * hw(v, 0.3), Y(v) + 11 * k] })); };
+        } else if (id === 'section') {
+          F = this.alpha(e, 'C');
+          const C = Ly.C, U = C.W / 2, pl = sectionPlaces(s, Ly.portrait), G = pl.G, X = (x, y) => [C.x + x * U, C.y + y * U];
+          // A16 (stage 8): the slow rod holds back the surface layer over it (a pair across the middle, in the layer)
+          P['force.A16'] = () => [{ kind: 'RES', from: X(-0.4, pl.neural[1] - 0.01), to: X(0.4, pl.neural[1] - 0.01) }];
+          // A19 (stages 9 and 10): the borders of the groove roll in toward the midline (a curved arrow over the groove from each side)
+          P['force.A19.c8s'] = () => [-1, 1].map((sg) => ({ kind: 'BEND', from: X(sg * 0.5, pl.neural[1] - 0.1), via: [X(sg * 0.3, pl.neural[1] - 0.2)], to: X(sg * 0.06, pl.neural[1] - 0.1) }));
+          // A20 (stage 9): nutrients along the side tissue toward the disc, from the chorionic cavity (a flow from outside the side plate to the body cavity)
+          P['force.A20'] = () => [-1, 1].map((sg) => ({ kind: 'FLOW', from: X(sg * G.Hw * 1.28, pl.coel[1] * 0.9 - 0.1), to: X(sg * (pl.coel[0] + 0.1), pl.coel[1] - 0.04) }));
+          // A21 (stage 10): fluid pressure in the body cavities (free arrowheads outward from each cavity)
+          P['force.A21'] = () => [-1, 1].flatMap((sg) => [-0.9, 0, 0.9].map((a) => ({ kind: 'FP', from: X(sg * (pl.coel[0] + Math.cos(a) * 0.04), pl.coel[1] + Math.sin(a) * 0.04), to: X(sg * (pl.coel[0] + Math.cos(a) * 0.14), pl.coel[1] + Math.sin(a) * 0.14) })));
+          // A24 (stages 11 and 12): the somite's covering holds it in (a pair above and below each somite)
+          P['force.A24.c8s'] = () => [-1, 1].map((sg) => ({ kind: 'RES', from: X(sg * pl.som[0], pl.som[1] - pl.sr - 0.12), to: X(sg * pl.som[0], pl.som[1] + pl.sr + 0.12) }));
+        } else if (id === 'body' || id === 'whole') {
+          F = this.alpha(e, 'A');
+          const A = Ly.A;
+          // A12 (stages 6 to 8): flow from the outer wall along the connecting stalk to the disc
+          P['force.A12.c8'] = () => {
+            const G = this.geomA(e, s), st = G.stalk.slice().reverse().map((q) => [A.x + q[0], A.y + q[1]]);
+            return [{ kind: 'FLOW', from: st[0], via: st.slice(1, -1), to: st[st.length - 1] }];
+          };
+        } else if (id === 'side') {
+          F = this.alpha(e, 'D');
+          const D = Ly.D, Bf = bodyAt(Math.max(11, Math.min(13, s)), null, 1), b = sideBase(s);
+          const cx = Bf.outline[0][0] - b.outline[0][0], cy = Bf.outline[0][1] - b.outline[0][1]; // the side view's centring (chord units)
+          const W = (p) => [D.x + (p[0] - cx) * D.L, D.y + (p[1] - cy) * D.L];
+          const bp = bodyPlacers(Bf, W);
+          P['force.A25.c8'] = bp.A25; P['force.A39.c8'] = bp.A39;
+        }
+        if (F < 0.05) return [];
+        return placeForces('c8', id, s, P).map((it) => ({ ...it, alpha: it.alpha * F }));
+      },
 
       describe(e) {
         const s = this.s, k = Math.round(s);

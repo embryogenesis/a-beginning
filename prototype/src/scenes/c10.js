@@ -55,6 +55,8 @@ import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
 import { hardIdsForChapter } from '../data/hard.js';
+import { placeForces } from '../draw/forces.js';
+import { bodyPlacers } from './forces-body.js';
 import { bodyAt, drawBody, drawFaceFront, drawPlate, drawPeriphery, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
 
 const TAU = Math.PI * 2;
@@ -722,6 +724,18 @@ const SCENE = {
         this.dent = { a: Number.isFinite(s.dentA) ? s.dentA : 0, depth: Number.isFinite(s.dentD) ? Math.max(0, s.dentD) : 0, held: false };
         if (Number.isFinite(s.dentAge)) this.touchedAt = this.life - Math.max(0, s.dentAge);
         this.reached = !!(s.r | 0) || this.D >= D1 - 0.01;
+      },
+
+      // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the body rung and to the
+      // stage the line stands at, placed on the places the body is drawn with (bodyAt: the neural tube's line, the measured heart, liver and
+      // brain, the limb buds, the cord). World units; the shell draws them. Only on the body rung, where the body is large enough to read them.
+      forces(e) {
+        const id = SCENE.rungs[e.view.rungIndex]?.id;
+        if (id !== 'body') return [];
+        const G = this.G(e), S = G.B.S, bp = bodyPlacers(G.B, G.W);
+        const P = { 'force.A25.c10': bp.A25, 'force.A39.c10': bp.A39, 'force.A28': bp.A28, 'force.A36': bp.A36, 'force.A40': bp.A40, 'force.A34': bp.A34, 'force.A30': bp.A30 };
+        if (e.width < 560) for (const k of ['force.A39.c10', 'force.A36', 'force.A30']) delete P[k]; // a phone shows the best-placed few: the body is small
+        return placeForces('c10', id, S, P).map((it) => ({ ...it, alpha: it.alpha * (this.la[1] > 0.5 ? 1 : this.la[1] * 2) }));
       },
 
       describe(e) {

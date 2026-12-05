@@ -202,4 +202,28 @@ export default async (page, shot) => {
   await page.waitForTimeout(200);
   assert(!(await page.evaluate(() => window.womb.S.layer)), 'Space on the switch turns the layer off again');
   assert(!(await visible('#voices')), 'the margin is gone');
+
+  // the layer of forces (experimental): the switch comes after Voices in the Tab order, Enter turns it on, the note comes up, Space turns it off
+  await page.evaluate(() => { window.womb.goScene('c8'); window.womb.simulate(3); });
+  await page.waitForTimeout(300);
+  assert(await visible('#t-forces'), 'the Forces switch is in the top bar in c8');
+  assert(!(await page.evaluate(() => window.womb.S.forces)), 'the layer of forces starts off');
+  await page.focus('#t-voices');
+  await key('Tab');
+  assert((await focused()).startsWith('t-forces'), 'Tab from Voices reaches Forces: ' + (await focused()));
+  await key('Enter');
+  await page.waitForTimeout(300);
+  assert(await page.evaluate(() => window.womb.S.forces), 'Enter on the switch turns the layer of forces on');
+  assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch says it is on');
+  assert((await page.textContent('#panel h2')) === 'About these arrows', 'the note "About these arrows" comes up');
+  await key('Escape');
+  await page.focus('#f-about');
+  await key('Enter');
+  assert((await page.textContent('#panel h2')) === 'About these arrows', 'Enter on "About these arrows" opens the note again');
+  await key('Escape');
+  await page.focus('#t-forces');
+  await key('Space');
+  await page.waitForTimeout(200);
+  assert(!(await page.evaluate(() => window.womb.S.forces)), 'Space on the switch turns the layer of forces off again');
+  assert(!(await visible('#forces-line')), 'the line under the hint is gone');
 };
