@@ -93,6 +93,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #clock-sentence { font-style: italic; font-size: 14px; color: #4a4239; max-width: 260px; line-height: 1.3; }
 #controls .grow { flex: 1; }
 #b-pause { min-width: 100px; margin-left: auto; }
+#b-pause[aria-pressed="false"] { background: color-mix(in srgb, var(--brick) 80%, #fff); color: #fff7e8; border-color: var(--ink); } /* Pause: the Resume colour, slightly lighter */
 #b-pause[aria-pressed="true"] { background: var(--brick); color: #fff7e8; border-color: var(--ink); }
 
 /* the layer of voices: a margin of its own beside the picture (a column on a wide screen, a row above the strip on a
