@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The chapter "Reflection" (no number, after chapter 13): the chip, its address, the page, the claims and who says them, the
+// lines on what a beginning needs (set apart from the claims: in general before the contents, by stage after the patterns), the
 // links to the chapters, the way in by address (the dialog is not bypassed), the keyboard, and leaving and coming back.
 //   node tools/shot.mjs --url "?x=1" --script tools/acts/reflection.mjs --out shots/reflection-end.png
 //   node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/reflection.mjs --out shots/reflection-phone-end.png
@@ -96,29 +97,52 @@ export default async (page, shot) => {
   const order = await ev(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     const how = document.querySelector('.rhow');
-    return { howTop: r('.rhow').top, howBottom: r('.rhow').bottom, firstList: r('.claims').top, details: !!how.closest('details'), toc: r('.rtoc').top, ps: how.querySelectorAll('p').length, vis: getComputedStyle(how).display };
+    return { howTop: r('.rhow').top, howBottom: r('.rhow').bottom, firstList: r('.rsec .claims').top, gen: r('.rgen').top, genBottom: r('.rgen').bottom, details: !!how.closest('details'), toc: r('.rtoc').top, ps: how.querySelectorAll('p').length, vis: getComputedStyle(how).display };
   });
   assert(order.vis !== 'none' && !order.details, 'How to read this is shown and cannot be folded');
-  assert(order.howBottom <= order.toc && order.toc < order.firstList, 'How to read this comes before the contents and the lists');
+  assert(order.howBottom <= order.gen && order.genBottom <= order.toc && order.toc < order.firstList, 'How to read this, then what a beginning needs, then the contents, then the lists');
   assert(order.ps === REFLECTION.howToRead.length, 'every how-to-read sentence is there');
   const howText = await page.textContent('.rhow');
   for (const t of REFLECTION.howToRead) assert(howText.includes(t), 'how-to-read text: ' + t.slice(0, 40));
   const introText = await page.textContent('.rintro');
   for (const t of REFLECTION.intro) assert(introText.includes(t), 'intro text: ' + t.slice(0, 40));
+  assert(REFLECTION.intro.length === 3 && (await ev(() => document.querySelectorAll('.rintro p').length)) === 3, 'the opening has three paragraphs');
+  assert(introText.includes('We are all responsible.'), 'the opening says it: We are all responsible.');
+  const closingFirst = await ev(() => document.querySelector('.rclosing p').textContent);
+  assert(closingFirst === REFLECTION.closing[0] && closingFirst.startsWith('Sills does not read a life off its beginning'), 'the new closing paragraph comes first');
+
+  // ---- what a beginning needs, in general: after How to read this, before the contents, no chapter link
+  assert(REFLECTION.needs.length === 12, '12 general needs in the data');
+  const gen = await ev(() => { const g = document.querySelector('.rgen'); return { h: g.querySelector('h2').textContent, n: g.querySelectorAll('.claim.need').length, link: !!g.querySelector('.tochap'), prev: g.previousElementSibling.className, next: g.nextElementSibling.className, who: [...g.querySelectorAll('.claim.need')].map((c) => ({ st: c.querySelector('.stmt').textContent, by: c.querySelector('.who .by').textContent, open: c.querySelector('details').open, kind: c.querySelector('.who .kind').textContent })), bg: getComputedStyle(g.querySelector('.claim.need')).backgroundColor, bgp: getComputedStyle(document.querySelector('.rsec .claim')).backgroundColor }; });
+  assert(gen.h === 'What a beginning needs' && gen.n === 12 && !gen.link && gen.prev === 'rhow' && gen.next === 'rtoc', 'the general needs: title, 12 lines, no chapter link, between How to read this and the contents: ' + JSON.stringify({ ...gen, who: 0 }));
+  gen.who.forEach((w, i) => assert(!w.open && w.st === REFLECTION.needs[i].text && w.by === REFLECTION.needs[i].who && w.kind === 'what it needs', 'general need ' + i + ': text and who show unopened'));
+  assert(gen.bg !== gen.bgp, 'a need has its own tint: ' + gen.bg + ' vs ' + gen.bgp);
+  assert(REFLECTION.needs.slice(-2).every((n) => /does not break|can still be given|was not given/.test(n.text)), 'the two lines on what fails early and what can still be given come last');
+  await ev(() => document.querySelector('.rintro').scrollIntoView());
+  await ev(() => { document.getElementById('reflection').scrollTop += 0; });
+  await ev(() => document.querySelector('.rgen').scrollIntoView({ block: 'start' }));
+  await settle(150);
+  await shot(name('needs-general'));
+  await ev(() => { const r = document.getElementById('reflection'); r.scrollTop = 0; });
+  await settle(150);
+  await shot(name('needs-top'));
 
   // ---- every section with its item count; who without opening
-  let nItems = 0;
+  let nItems = 0, nNeeds = 0;
   for (const s of REFLECTION.sections) {
-    const got = await ev((id) => { const sec = document.getElementById(id); return sec ? { n: sec.querySelectorAll('.claim').length, h: sec.querySelector('h2').textContent, lead: sec.querySelector('.lead').textContent, link: (sec.querySelector('.tochap') || {}).textContent ?? null, toc: !!document.querySelector(`.rtoc a[data-section="${id}"]`) } : null; }, s.id);
+    const got = await ev((id) => { const sec = document.getElementById(id); return sec ? { n: sec.querySelectorAll('.claim:not(.need)').length, nn: sec.querySelectorAll('.claim.need').length, h: sec.querySelector('h2').textContent, lead: sec.querySelector('.lead').textContent, link: (sec.querySelector('.tochap') || {}).textContent ?? null, toc: !!document.querySelector(`.rtoc a[data-section="${id}"]`) } : null; }, s.id);
     assert(got, 'section present: ' + s.id);
     assert(got.n === s.items.length, `${s.id}: ${s.items.length} items, got ${got.n}`);
+    assert(got.nn === s.needs.length, `${s.id}: ${s.needs.length} needs, got ${got.nn}`);
+    nNeeds += s.needs.length;
     assert(got.h === s.title && got.lead === s.lead, `${s.id}: title and lead`);
     assert(got.toc, `${s.id}: in the contents`);
     assert(s.chapter == null ? got.link === null : got.link === `to chapter ${s.chapter}`, `${s.id}: link to its chapter: ${got.link}`);
     nItems += s.items.length;
   }
-  assert(nItems === 111, '111 items');
-  const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims, .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
+  assert(nItems === 131, '131 items');
+  assert(nNeeds === 13 && nNeeds + REFLECTION.needs.length === 25, '13 needs by stage and 12 in general');
+  const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims:not(.needs), .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
   assert(lastKinds, 'the resources come last, under their label');
   const nres = await ev(() => document.querySelectorAll('.reslab').length);
   assert(nres === REFLECTION.sections.filter((s) => s.items.some((i) => i.kind === 'resource')).length, 'a label for each section that has resources: ' + nres);
@@ -128,7 +152,7 @@ export default async (page, shot) => {
 
   const whoCheck = await ev(() => {
     const out = [];
-    for (const sec of document.querySelectorAll('.rsec')) for (const c of sec.querySelectorAll('.claim')) {
+    for (const sec of document.querySelectorAll('.rsec')) for (const c of sec.querySelectorAll('.claim:not(.need)')) {
       const d = c.querySelector('details'), w = c.querySelector('.who .by'), r = w.getBoundingClientRect();
       out.push({ open: d.open, who: w.textContent, shown: r.width > 0 && r.height > 0 && w.closest('summary') !== null, st: c.querySelector('.stmt').textContent });
     }
@@ -151,28 +175,57 @@ export default async (page, shot) => {
   // ---- opening one: quotation, research, source
   const withResearch = flat.findIndex((it) => it.research && it.quote && it.quoteLang === 'en');
   const ri = withResearch;
-  await ev((i) => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; document.querySelectorAll('.claim details')[i].scrollIntoView({ block: 'center' }); }, ri);
-  const sumSel = (i) => ev((k) => { const s = document.querySelectorAll('.claim summary')[k]; const r = s.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, i);
+  await ev((i) => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; document.querySelectorAll('.claim:not(.need) details')[i].scrollIntoView({ block: 'center' }); }, ri);
+  const sumSel = (i) => ev((k) => { const s = document.querySelectorAll('.claim:not(.need) summary')[k]; const r = s.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, i);
   const p1 = await sumSel(ri);
   await page.mouse.click(p1.x, p1.y);
   await settle(150);
-  const opened = await ev((i) => { const c = document.querySelectorAll('.claim')[i]; return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, research: (c.querySelector('.rresearch') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent), vis: c.querySelector('.more').getBoundingClientRect().height > 0 }; }, ri);
+  const opened = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, research: (c.querySelector('.rresearch') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent), vis: c.querySelector('.more').getBoundingClientRect().height > 0 }; }, ri);
   const it = flat[ri];
   assert(opened.open && opened.vis, 'a click opens the item');
   assert(opened.q === it.quote && opened.src === it.source && opened.research === it.research, 'quotation, research and source show');
   assert(opened.h4.includes('What research shows and does not'), 'the research under its plain label');
   await shot(name('opened'));
+  await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });
+
+  // ---- needs by stage: under their own label, after the patterns and after the "went well" lines
+  for (const s of REFLECTION.sections.filter((x) => x.needs.length)) {
+    const o = await ev((id) => {
+      const sec = document.getElementById(id);
+      const kids = [...sec.children].map((e) => e.className + (e.tagName === 'H3' ? ':' + e.textContent : ''));
+      const lab = sec.querySelector('.needlab'), ul = sec.querySelector('.claims.needs');
+      const lastPlain = [...sec.querySelectorAll('.claims:not(.needs)')].pop();
+      return { kids, label: lab && lab.textContent, after: !!lab && lastPlain.getBoundingClientRect().bottom <= lab.getBoundingClientRect().top && lab.getBoundingClientRect().bottom <= ul.getBoundingClientRect().top, n: ul.querySelectorAll('.claim.need').length, res: !!sec.querySelector('.reslab'), resBeforeNeeds: !sec.querySelector('.reslab') || sec.querySelector('.claims.res').getBoundingClientRect().bottom <= lab.getBoundingClientRect().top, shown: [...ul.querySelectorAll('.claim.need')].map((c) => ({ st: c.querySelector('.stmt').textContent, by: c.querySelector('.who .by').textContent, w: c.querySelector('.who .by').getBoundingClientRect().width })) };
+    }, s.id);
+    assert(o.label === 'What this time needs from those around it' && o.after && o.resBeforeNeeds && o.n === s.needs.length, `${s.id}: needs under their label after the patterns and the went-well lines: ` + JSON.stringify(o.kids));
+    o.shown.forEach((w, i) => assert(w.w > 0 && w.st === s.needs[i].text && w.by === s.needs[i].who, `${s.id}.needs[${i}]: text and who show unopened`));
+  }
+  assert((await ev(() => document.querySelectorAll('.needlab').length)) === REFLECTION.sections.filter((x) => x.needs.length).length, 'one label per section with needs');
+  await scrollSection('s-13');
+  await settle(150);
+  await shot(name('arrival'));
+  await ev(() => { const l = document.querySelector('#s-13 .needlab'), r = document.getElementById('reflection'); r.scrollTop += l.getBoundingClientRect().top - r.getBoundingClientRect().top - 70; });
+  await settle(150);
+  await shot(name('arrival-needs'));
+  const ni = await ev(() => { const c = document.querySelector('#s-13 .claim.need summary'); const r = c.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; });
+  await page.mouse.click(ni.x, ni.y);
+  await settle(150);
+  const nopen = await ev(() => { const c = document.querySelector('#s-13 .claim.need'); return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, research: !!c.querySelector('.rresearch') }; });
+  assert(nopen.open && nopen.q === REFLECTION.sections.find((x) => x.id === 's-13').needs[0].quote && nopen.src === REFLECTION.sections.find((x) => x.id === 's-13').needs[0].source && !nopen.research, 'an opened need shows its quotation and source');
+  await shot(name('need-opened'));
+  await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });
+  assert(await ev(() => document.querySelector('.rtoc a').dataset.section) === 's-needs', 'the contents begin with What a beginning needs');
 
   // ---- a German quotation: the gloss, the original marked as German
   const di = flat.findIndex((x) => x.quoteLang === 'de');
-  await ev((i) => { document.querySelectorAll('.claim details')[i].scrollIntoView({ block: 'start' }); }, di);
+  await ev((i) => { document.querySelectorAll('.claim:not(.need) details')[i].scrollIntoView({ block: 'start' }); }, di);
   const p2 = await sumSel(di);
   await page.mouse.click(p2.x, p2.y);
   await settle(150);
-  const de = await ev((i) => { const c = document.querySelectorAll('.claim')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, di);
+  const de = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, di);
   assert(de.q === flat[di].quoteGloss && de.orig === flat[di].quote && de.lang === 'de', 'a German quotation shows its gloss and the original marked German');
   assert(de.note.startsWith('Translated from German') && de.h4.includes('Original, in German'), 'it says so');
-  await ev((i) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('.claim')[i]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 30; }, di);
+  await ev((i) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('.claim:not(.need)')[i]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 30; }, di);
   await settle(100);
   await shot(name('german'));
   await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });

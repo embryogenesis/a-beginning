@@ -380,6 +380,7 @@ const M46 = {
     ["tissues and organs forming", "form", "c8", "There were numerous task"],
     ["first light and sound", "form", "c8", "Als ich erst drei oder v"],
     ["pressure in the fluid", "form", "c8", "Die Druckveränderungen d"],
+    ["the stages of one’s own life, looked at later", "form", "c8", "When I look at the embryol"],
   ],
   9: [
     ["being unwanted from the beginning", "discovery", "c9", "From the beginning of my"],
@@ -647,7 +648,7 @@ export const VOICE_THIN = {
   s7: 'None of the statements held speaks of this scene. The ${w(cnt.s6)} of this chapter speak of the joining, in the scene before.',
   c6: '${W(cnt.c6)} are held. One is a physician’s own regression, told second-hand, and one a retelling of the same; the others are a client’s own words, an LSD account, a boy’s words in a play session, a small boy’s words after a dream, and two sentences we invented from retellings.',
   c7: '${W(cnt.c7)} are held. They differ: some are painful, some safe, fed or easy. Four are sentences we invented from case reports.',
-  c8: '${W(cnt.c8)} are held: two from one psychiatrist’s LSD session, and two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression.',
+  c8: '${W(cnt.c8)} are held: two from one psychiatrist’s LSD session, two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression, and one from R. D. Laing, writing about himself, as Sills quotes him.',
   c9: '${W(cnt.c9)} are held, almost all painful; two, from one woman’s written testimony, are of making peace with a mother who tried to end the pregnancy. Four are sentences we invented from case reports.',
   c10: '${W(cnt.c10)} are held: two from one woman’s regression and one from a woman’s written report after constellation sessions.',
   c13: '${W(cnt.c13)} are held. Many arrivals are cold, rough or lonely; some are warm: being held, being welcomed, the joy of being alive. Five are sentences we invented from case reports.',

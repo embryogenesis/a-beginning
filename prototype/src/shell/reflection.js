@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The page "Reflection": HTML, not a drawing. Title, how to read it, a table of contents, one section per stage (or
+// The page "Reflection": HTML, not a drawing. Title, how to read it, what a beginning needs (Sills: lines set apart from the
+// patterns), a table of contents, one section per stage (or
 // circumstance), each with its lead sentence and a list of what schools say can come back later in life. Every line shows who
 // says it, always; opening it shows the quotation, what research shows and does not, and where it is from. The words around the
 // data are in text.js (REFLECTION_UI), the data in src/data/reflection.js. The shell (app.js) owns the address and the mode.
@@ -17,6 +18,7 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   root.setAttribute('aria-label', T.regionLabel);
   const page = el('div', 'rpage');
   const chapterOf = (n) => chapters.find((c) => c.n === n);
+  const secEls = new Map(); // section id -> element, in the order of the page
 
   page.appendChild(el('h1', null, data.title));
   const intro = el('div', 'rintro');
@@ -32,12 +34,36 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   data.howToRead.forEach((p) => how.appendChild(el('p', null, p)));
   page.appendChild(how);
 
+  // what a beginning needs, in general: set apart from the patterns, before the contents; no chapter link
+  if (data.needs.length) {
+    const nd = el('section', 'rgen');
+    nd.id = 's-needs';
+    nd.setAttribute('aria-labelledby', 'h-s-needs');
+    const nh = el('h2', null, T.needsTitle);
+    nh.id = 'h-s-needs';
+    nh.tabIndex = -1;
+    nd.appendChild(nh);
+    nd.appendChild(list(data.needs, 'needs'));
+    page.appendChild(nd);
+    secEls.set('s-needs', nd);
+  }
+
   // the contents: the stages in order, chapter numbers as on the ribbon; the school's four steps under Birth
   const nav = el('nav', 'rtoc');
   nav.setAttribute('aria-label', T.contentsLabel);
   nav.appendChild(el('h2', null, T.contents));
   const top = el('ul');
   let sub = null, lastChapter = null;
+  if (data.needs.length) {
+    const a = el('a', null, T.needsTitle);
+    a.href = hrefOfSection('s-needs');
+    a.dataset.section = 's-needs';
+    a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onSection('s-needs'); });
+    const li = el('li');
+    li.appendChild(el('span', 'n'));
+    li.appendChild(a);
+    top.appendChild(li);
+  }
   for (const s of data.sections) {
     const a = el('a', null, s.title);
     a.href = hrefOfSection(s.id);
@@ -69,7 +95,6 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   page.appendChild(nav);
 
   // the sections
-  const secEls = new Map();
   for (const s of data.sections) {
     const sec = el('section', 'rsec');
     sec.id = s.id;
@@ -98,6 +123,10 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
       sec.appendChild(el('h3', 'reslab', T.resourceLabel));
       sec.appendChild(list(res, 'res'));
     }
+    if (s.needs.length) {
+      sec.appendChild(el('h3', 'needlab', T.needsLabel));
+      sec.appendChild(list(s.needs, 'needs'));
+    }
     page.appendChild(sec);
     secEls.set(s.id, sec);
   }
@@ -116,20 +145,21 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
 
   function list(items, cls) {
     const ul = el('ul', 'claims' + (cls ? ' ' + cls : ''));
-    for (const it of items) ul.appendChild(claim(it));
+    for (const it of items) ul.appendChild(claim(it, cls === 'needs'));
     return ul;
   }
 
   /** One line: the statement and, directly with it, who says it; opened, the quotation, what research shows, the source. */
-  function claim(it) {
-    const li = el('li', 'claim');
+  function claim(it, isNeed = false) {
+    const li = el('li', isNeed ? 'claim need' : 'claim');
     const d = el('details');
     const sm = el('summary');
     sm.appendChild(el('span', 'stmt', it.text));
     const who = el('span', 'who');
     who.appendChild(crayonMark(20, 11));
     who.appendChild(el('span', 'by', it.who));
-    if (it.kind !== 'resource' && T.kinds[it.kind]) who.appendChild(el('span', 'kind', T.kinds[it.kind]));
+    if (isNeed) who.appendChild(el('span', 'kind', T.needKind));
+    else if (it.kind !== 'resource' && T.kinds[it.kind]) who.appendChild(el('span', 'kind', T.kinds[it.kind]));
     sm.appendChild(who);
     d.appendChild(sm);
     const more = el('div', 'more');

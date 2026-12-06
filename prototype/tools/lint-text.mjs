@@ -70,7 +70,10 @@ for (const f of FORCES) for (const k of ['name', 'says', 'today', 'source']) if 
 const { REFLECTION } = await import(path.resolve(import.meta.dirname, '../src/data/reflection.js'));
 for (const k of ['title']) check(`reflection.${k}`, REFLECTION[k]);
 for (const k of ['intro', 'howToRead', 'closing', 'sources']) REFLECTION[k].forEach((t, i) => check(`reflection.${k}[${i}]`, t));
+const needLint = (where, n) => { for (const k of ['text', 'who', 'source']) check(`${where}.${k}`, n[k]); };
+REFLECTION.needs.forEach((n, i) => needLint(`reflection.needs[${i}]`, n));
 for (const s of REFLECTION.sections) {
+  s.needs.forEach((n, i) => needLint(`reflection.${s.id}.needs[${i}]`, n));
   for (const k of ['title', 'lead']) check(`reflection.${s.id}.${k}`, s[k]);
   s.items.forEach((it, i) => { for (const k of ['text', 'who', 'source', 'research']) if (it[k]) check(`reflection.${s.id}[${i}].${k}`, it[k]); });
 }

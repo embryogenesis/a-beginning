@@ -369,6 +369,15 @@ body.reflecting :is(#t-words, #t-legend, #t-stories, #t-hard, #t-voices, #t-forc
 .rworks[open] summary { text-decoration-style: solid; color: var(--ink); }
 .rworks ol { margin: 6px 0 0; padding-left: 1.6em; font-size: 13.5px; line-height: 1.5; color: #3a3128; }
 .rworks li { margin: 0 0 7px; }
+/* What a beginning needs from those around it (Sills): set apart from the patterns by a tint and a brick rule at the side, and by the words "what it needs" in place of the kind */
+.rgen { margin: 26px 0 8px; }
+.rgen h2 { margin: 0 0 8px; font-weight: normal; font-style: italic; font-size: 20px; outline: none; }
+.needlab { margin: 22px 0 0; padding: 4px 0 6px; font-size: 14px; font-weight: normal; font-style: italic; color: var(--soft); }
+.claims.needs { margin-bottom: 6px; }
+.claim.need { background: var(--paper-hi); border-left: 3px solid var(--brick); padding-left: 12px; }
+.claim.need + .claim.need { border-top-color: var(--soft); }
+.claim.need summary::after { right: 8px; }
+.claim.need .rq { border-left-color: var(--brick); }
 @media (max-width: 700px) {
   #reflection { padding: 10px 16px max(40px, env(safe-area-inset-bottom)); }
   .rpage { font-size: 16.5px; }
