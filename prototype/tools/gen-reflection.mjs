@@ -3,7 +3,7 @@
 // Builds src/data/reflection.js from tools/data/reflection.json, the compiled text of the chapter "Reflection" (title, intro,
 // how to read it, general needs, 27 sections with their items and needs, closing words, list of works). The text rests on corpus
 // note 48 (entries H01-H111; every item names its entry in `note48`), corpus note 49 (Sills, entries S01-S59; every item or
-// need from it names its entry in `note49`) and corpus note 50 (Harms, entries T01-T..; `note50`). This script copies the text as it is and checks its shape; the check
+// need from it names its entry in `note49`), corpus note 50 (Harms, entries T01-T..; `note50`) and corpus note 51 (Ruppert, Frühes Trauma, entries R01-R09; `note51`). This script copies the text as it is and checks its shape; the check
 // that every quotation stands in the note is tools/verify-reflection.mjs.
 //
 //   node tools/gen-reflection.mjs      writes src/data/reflection.js
@@ -19,14 +19,14 @@ const j = JSON.parse(fs.readFileSync(IN, 'utf8'));
 const KINDS = ['relating', 'behaviour', 'body', 'struggle', 'sentence', 'resource'];
 const ITEM_KEYS = ['text', 'kind', 'who', 'quote', 'quoteLang', 'quoteGloss', 'source', 'research'];
 const NEED_KEYS = ['text', 'who', 'quote', 'source'];
-const noteOf = (it) => [it.note48, it.note49, it.note50].filter(Boolean).length === 1 ? (it.note48 ? 'note48' : it.note49 ? 'note49' : 'note50') : null;
+const noteOf = (it) => [it.note48, it.note49, it.note50, it.note51].filter(Boolean).length === 1 ? (it.note48 ? 'note48' : it.note49 ? 'note49' : it.note50 ? 'note50' : 'note51') : null;
 const checkNeed = (where, n) => {
   for (const key of NEED_KEYS) if (typeof n[key] !== 'string' || !n[key]) bad.push(`${where}.${key} missing`);
-  if (!/^S\d{2}$/.test(n.note49 ?? '') && !/^T\d{2,3}(, T\d{2,3})*$/.test(n.note50 ?? '')) bad.push(`${where}: a need names its entry in note 49 (S01 ...) or note 50 (T01 ...)`);
-  if (n.note49 && n.note50) bad.push(`${where}: both note49 and note50`);
+  if (!/^S\d{2}$/.test(n.note49 ?? '') && !/^T\d{2,3}(, T\d{2,3})*$/.test(n.note50 ?? '') && !/^R\d{2}$/.test(n.note51 ?? '')) bad.push(`${where}: a need names its entry in note 49 (S01 ...), note 50 (T01 ...) or note 51 (R01 ...)`);
+  if ([n.note49, n.note50, n.note51].filter(Boolean).length > 1) bad.push(`${where}: more than one of note49, note50, note51`);
   if (n.quoteLang && !['en', 'de'].includes(n.quoteLang)) bad.push(`${where}: quoteLang`);
   if ((n.quoteLang === 'de') !== !!n.quoteGloss) bad.push(`${where}: a German quotation has its English gloss, and only it`);
-  for (const key of Object.keys(n)) if (!['text', 'who', 'quote', 'quoteLang', 'quoteGloss', 'source', 'note49', 'note50'].includes(key)) bad.push(`${where}: unknown field ${key}`);
+  for (const key of Object.keys(n)) if (!['text', 'who', 'quote', 'quoteLang', 'quoteGloss', 'source', 'note49', 'note50', 'note51'].includes(key)) bad.push(`${where}: unknown field ${key}`);
 };
 const bad = [];
 const ids = new Set(['s-needs']); // the general needs section's own address
@@ -38,7 +38,7 @@ for (const s of j.sections) {
   for (const [k, it] of s.items.entries()) {
     if (!KINDS.includes(it.kind)) bad.push(`${s.id}[${k}].kind ${it.kind}`);
     for (const key of ITEM_KEYS) if (typeof it[key] !== 'string') bad.push(`${s.id}[${k}].${key} missing`);
-    if (!it.text || !it.who || !it.source || !noteOf(it)) bad.push(`${s.id}[${k}]: text, who, source and exactly one of note48 / note49 / note50 are required`);
+    if (!it.text || !it.who || !it.source || !noteOf(it)) bad.push(`${s.id}[${k}]: text, who, source and exactly one of note48 / note49 / note50 / note51 are required`);
     if (it.quote && !['en', 'de'].includes(it.quoteLang)) bad.push(`${s.id}[${k}]: quoteLang`);
     if (it.quoteLang === 'de' && !it.quoteGloss) bad.push(`${s.id}[${k}]: a German quotation needs its English gloss`);
   }
@@ -69,9 +69,9 @@ const out = `// SPDX-License-Identifier: AGPL-3.0-or-later
 //                           needs[] (what this time needs from those around it; may be empty)
 //   item   text (the statement), kind (relating | behaviour | body | struggle | sentence | resource), who (the author or school: always
 //          shown with the statement), quote + quoteLang ('en' | 'de') + quoteGloss (the English of a German quotation), source,
-//          research (one line on what research shows and does not, or ''), note48, note49 or note50 (the entry id in corpus note 48, 49 or 50)
-//   need   a line on what a beginning needs from those around it and whose it is to give, from Sills (note 49) or Harms (note 50): text, who (always
-//          shown with it), quote (+ quoteLang 'de' and quoteGloss when German), source, note49 or note50. .needs[] at the top is the general list (before the contents); a section's needs[]
+//          research (one line on what research shows and does not, or ''), note48, note49, note50 or note51 (the entry id in corpus note 48, 49, 50 or 51)
+//   need   a line on what a beginning needs from those around it and whose it is to give, from Sills (note 49), Harms (note 50) or Ruppert (note 51): text, who (always
+//          shown with it), quote (+ quoteLang 'de' and quoteGloss when German), source, note49, note50 or note51. .needs[] at the top is the general list (before the contents); a section's needs[]
 //          is shown under the section's patterns. A need is an author's statement, not a claim about later life.
 //
 // ${j.sections.length} sections, ${n} items, ${nn} needs (${j.needs.length} general).

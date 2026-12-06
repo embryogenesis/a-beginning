@@ -87,14 +87,14 @@ reproduced exactly.
     0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with <base href="../"> (generated; keep them in the tree)
     tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
                          gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked),
-                         gen-reflection.mjs and verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against corpus notes 48 and 49)
+                         gen-reflection.mjs and verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against corpus notes 48 to 51)
     src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put, for state()/restore()), s1.js .. s7.js (chapters 1-5), c0.js and
                          c6.js .. c13.js (placeholders of the other chapters), placeholder.js, figures.js, figures2.js,
                          hands.js and figuresheet.js (dev test sheets)
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
-                         voices.js (the 263 voices: 99 regression statements of note 40 and 164 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
-                         reflection.js (the chapter "Reflection": 27 sections, 141 lines and 55 lines on what a beginning needs; generated; see its section),
+                         voices.js (the 264 voices: 99 regression statements of note 40 and 165 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
+                         reflection.js (the chapter "Reflection": 27 sections, 143 lines and 60 lines on what a beginning needs; generated; see its section),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
                          run it also with --size 390x844), keys.mjs (keyboard only), journey, panels, play,
@@ -309,11 +309,11 @@ block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit
 **The layer of voices** (off by default; `src/data/voices.js`, `src/shell/voices.js`)
 
 What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds 99 statements
-said in regression sessions (verbatim, with locators); corpus note 46 adds 164 (132 verbatim, 32 invented): constellation work, primal
+said in regression sessions (verbatim, with locators); corpus note 46 adds 165 (133 verbatim, 32 invented): constellation work, primal
 therapy and breathwork, dreams, small children's words as their parents or practitioners reported them (speaker `second-hand`),
 artists' and authors' own accounts, practitioners telling of their own births. Per chapter, old / new verbatim / new invented:
 0: 6/10/4 · 1: 3/1/1 · 2: 7/4/0 · 3: 4/1/1 · 4: 4/2/3 · 5: 4/5/2 · 6: 3/3/2 · 7: 4/7/4 · 8: 1/3/0 · 9: 4/13/4 · 10: 2/1/0 · 11: 22/28/4 ·
-12: 28/30/2 · 13: 7/22/5. Never evidence of what a child goes through; the layer says so in its own note, and every statement is marked
+12: 28/30/2 · 13: 7/23/5. Never evidence of what a child goes through; the layer says so in its own note, and every statement is marked
 with who says it. It is the "lineage" standing: crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, never drawn
 into the picture.
 
@@ -416,20 +416,20 @@ the picture only when the viewer turns the layer on, never in the ink or pencil 
 **The chapter "Reflection"** (no number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in `index.html`)
 
 What it is: a page after chapter 13 that lists what schools of prenatal and birth psychology say can repeat later in life when a stage
-was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 141 lines.
+was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 143 lines.
 Every line is a school's claim, never a finding about the child; it shows who says it (always), and opening it shows the quotation (a German
 one with its English gloss and the original marked German), what research shows and does not where there is a line on it, and the source.
 What a well-met passage is said to leave comes last in each section, under its own label. "How to read this" stands before the lists and cannot be folded.
 
-Besides the patterns the page holds a different kind of line: **needs**, from Franklyn Sills, *Being and Becoming* (2009; corpus note 49, entries S01 to S59) and from Thomas Harms (*Emotionelle Erste Hilfe*, 2016; *Körperpsychotherapie mit Säuglingen und Eltern*, ed., 2016; *Verkörperte Bindung*, 2026; corpus note 50, entries T01 and on; his lines are German with an English gloss): what a
+Besides the patterns the page holds a different kind of line: **needs**, from Franklyn Sills, *Being and Becoming* (2009; corpus note 49, entries S01 to S59) and from Thomas Harms (*Emotionelle Erste Hilfe*, 2016; *Körperpsychotherapie mit Säuglingen und Eltern*, ed., 2016; *Verkörperte Bindung*, 2026; corpus note 50, entries T01 and on; his lines are German with an English gloss) and from Franz Ruppert with 15 co-authors (*Frühes Trauma*, 2014; corpus note 51, entries R01 and on; the same): what a
 beginning needs from those around it, and whose it is to give (the mother's own holding, the partner, the carers, the society; Sills after Lake and Winnicott). They are
 authors' statements, not claims about later life, and they are shown apart: 20 general needs in a section "What a beginning needs" after the contents and before the stages (the first entry of the contents; no chapter link; the two lines that what fails early does not break a person's being and that what was not given can still be
-given later come last), and 35 stage needs (The parents 1, The first day 1, Hatching 1, Found 1, The womb 6, When labour begins 1, Entering the pelvis 1, Down and turning 1, Head out, then body 2, Forceps and vacuum 1, Caesarean 3, Arrival 14, Born early 2) inside their section, after the patterns and after
+given later come last), and 40 stage needs (Before 1, The parents 2, The first day 1, Hatching 1, Found 1, The womb 6, When labour begins 2, Entering the pelvis 1, Down and turning 1, Head out, then body 2, Forceps and vacuum 1, Caesarean 4, Arrival 14, Born early 2, Adoption 1) inside their section, after the patterns and after
 "Where it went well, or was met later", under the small label "What this time needs from those around it". A need shows its text and who says it (the school's blue),
 always; opening it shows the quotation and the source. A need has its own look: a tinted ground (`--paper-hi`), a brick rule at its left edge, and the words "what it
 needs" where a pattern has its kind. The opening has three paragraphs (the second and third, from Sills, say who holds a beginning and what it needs; "We are all
 responsible" stands there), and the closing words begin with Sills's: what fails early hides a person's being and a new holding can still reach it. 20 further
-lines from note 49 stand among the patterns in their sections (The womb 7, Arrival 3, Found 2, Down the tube 2, Entering the pelvis 1, Across all stages 5), and 10 from note 50 (The womb 1, Entering the pelvis 1, Pain relief 1, Forceps and vacuum 1, Caesarean 1, Arrival 2, Across all stages 3). The closing words are Sills's, then Harms's (what fails a beginning is a widespread social deafness, not a private matter), then the older two.
+lines from note 49 stand among the patterns in their sections (The womb 7, Arrival 3, Found 2, Down the tube 2, Entering the pelvis 1, Across all stages 5), and 10 from note 50 (The womb 1, Entering the pelvis 1, Pain relief 1, Forceps and vacuum 1, Caesarean 1, Arrival 2, Across all stages 3), and 2 from note 51 (Ruppert, *Frühes Trauma*, 2014, with 15 co-authors; entries R01 to R09; German with an English gloss: Before 1, Not being wanted 1). The closing words are Sills's, then Harms's (what fails a beginning is a widespread social deafness, not a private matter), then the older two.
 
 - *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER` or `CHAPTERS` changes, so the
   walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting` hides the tools (In words, The hands, Stories, What can be
@@ -441,13 +441,13 @@ lines from note 49 stand among the patterns in their sections (The womb 7, Arriv
   data), and `?scene=reflection` (with the same anchor). The anchor follows the section in view or the one chosen (`replaceState`; leaving to a chapter and Back
   returns to it). The dialog "Before you begin" comes first for either address (`nodialog=1` skips it, as everywhere). Each section with a chapter has the link
   "to chapter N".
-- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48, 49 and 50; a line names its entry in `note48`, `note49` or `note50` (a line from two entries joins them: "T17, T52"); a section's `needs[]` and the
-  top-level `needs[]` hold the needs: `{text, who, quote, [quoteLang, quoteGloss,] source, note49 | note50}`; a German need shows as a German pattern does) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js`
+- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48, 49, 50 and 51; a line names its entry in `note48`, `note49`, `note50` or `note51` (a line from two entries joins them: "T17, T52"); a section's `needs[]` and the
+  top-level `needs[]` hold the needs: `{text, who, quote, [quoteLang, quoteGloss,] source, note49 | note50 | note51}`; a German need shows as a German pattern does) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js`
   (generated; do not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in the note character for character
-  (whitespace normalised) and that every `note48` entry exists (note 48), and the same for every `note49` line or need against note 49 and every `note50` line or need against note 50 (quotation and gloss, every joined entry id); a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
+  (whitespace normalised) and that every `note48` entry exists (note 48), and the same for every `note49` line or need against note 49 and every `note50` line or need against note 50 (quotation and gloss, every joined entry id), and every `note51` line or need against note 51 (the German quotation only; its gloss is ours); a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
   words around the quotations.
 - *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): also the general needs (20, after the contents), the stage needs under their label after the
-  patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (141 lines, 55 needs) and the three-paragraph opening; the walk ends with a visit.
+  patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (143 lines, 60 needs) and the three-paragraph opening; the walk ends with a visit.
 
 **The centring meditation** (`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`)
 

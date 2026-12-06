@@ -233,6 +233,17 @@
      "note48": "H05"
     },
     {
+     "text": "Conceived after the parents lost a child: feeling never good enough, sometimes of being the wrong sex, or searching all one’s life for a sibling nobody spoke of. Some were given the dead child’s name.",
+     "kind": "struggle",
+     "who": "Thorsheim; Schulte, in Ruppert 2014",
+     "quote": "Diese Klienten kämpfen oft mit einem Gefühl, nicht gut genug zu sein.",
+     "quoteLang": "de",
+     "quoteGloss": "These clients often struggle with a feeling of not being good enough.",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 2 (Marta Thorsheim), section 2.6 “Zeugung als Ersatzkind” (extract L1062); also ch. 10 (Cordula Schulte), section 10.6 (L2133)",
+     "research": "",
+     "note51": "R01"
+    },
+    {
      "text": "Where this is met, the authors speak of a grateful sense of being “meant to be”.",
      "kind": "resource",
      "who": "Linn and Emerson",
@@ -244,7 +255,17 @@
      "note48": "H06"
     }
    ],
-   "needs": []
+   "needs": [
+    {
+     "text": "After a stillbirth, parents need to see their child, say goodbye and grieve; Schulte holds that otherwise the next child is carried by a mother who cannot open to it. Into the 1980s clinics “disposed of” such children. Vera was advised against a burial, and her daughter was sent to pathology.",
+     "who": "Schulte, in Ruppert 2014",
+     "quote": "Von einer Bestattung rieten sie ab, damit die Mutter dieses Ereignis besser verarbeiten könne. So wurde das Kind »entsorgt«.",
+     "quoteLang": "de",
+     "quoteGloss": "They advised against a burial, so that the mother could better come to terms with what had happened. So the child was “disposed of”.",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 10 (Cordula Schulte), section 10.4 “Fehl- und Totgeburten in der Familie”, case “Vera” (extract L2101)",
+     "note51": "R02"
+    }
+   ]
   },
   {
    "id": "s-1",
@@ -329,6 +350,15 @@
      "quoteGloss": "Transgenerational rejection of the parents’ relationship by their families of origin",
      "source": "Thomas Harms, Verkörperte Bindung. Frühes Trauma heilen, Emotionen regulieren, Beziehungsfähigkeit stärken (Kösel-Verlag, 2026), Kapitel IV Physiologie der Bindungsverletzung, section “Frühe Blutungen und Ungewissheit, ob das Ungeborene überleben wird” (extract L558)",
      "note50": "T57"
+    },
+    {
+     "text": "No child should come into being unwanted. Ruppert: no man may press a pregnancy on a woman who does not want it, and no woman may use a pregnancy to make a man commit or stay.",
+     "who": "Ruppert",
+     "quote": "Kein Kind sollte ungewollt entstehen. … Männer dürfen Frauen keine Schwangerschaften aufdrängen, wenn diese das nicht wünschen.",
+     "quoteLang": "de",
+     "quoteGloss": "No child should come into being unwanted. … Men must not press pregnancies on women who do not want them.",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 19 (Franz Ruppert), section 19.2 “Vorbeugen ist effektiver als heilen” (extract L2867–2869)",
+     "note51": "R03"
     }
    ]
   },
@@ -1164,6 +1194,17 @@
      "note48": "H58"
     },
     {
+     "text": "After a survived attempt to end the pregnancy, living “provisionally”, as if life would not last: Hildegard thought it would be over at 20, then at 30, then at 40.",
+     "kind": "struggle",
+     "who": "Hoppe (a case)",
+     "quote": "Jetzt im Nachhinein gesehen war mein ganzes Leben geprägt davon, dass ich immer ›provisorisch‹ lebte, als ob mein Leben nicht mehr lange dauern würde. Ich habe immer gedacht, dass mein Leben mit 20, dann mit 30 Jahren vorbei sein würde, dann mit 40 …",
+     "quoteLang": "de",
+     "quoteGloss": "Looking back now, my whole life was marked by my always living “provisionally”, as if my life would not last much longer. I always thought my life would be over at 20, then at 30, then at 40 …",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 5 (Gabriele Hoppe), section 5.9 “»Aufstellen des Anliegens« bei überlebten Abtreibungen”, Hildegard’s written report (extract L1611)",
+     "research": "",
+     "note51": "R06"
+    },
+    {
      "text": "Acknowledgement, a safe and welcoming surround now, and repair from parents at any age are what this school says helps.",
      "kind": "resource",
      "who": "Menzam-Sills",
@@ -1227,6 +1268,15 @@
      "quoteGloss": "She heard the other women in the next room screaming with pain in a terrifying way.",
      "source": "Paula Diederichs, Sabrina Mathea & Anja Weiffen, chapter “Mathea & Weiffen, Traumatisches Geburtserleben”, in Thomas Harms (ed.), Körperpsychotherapie mit Säuglingen und Eltern. Grundlagen und Praxis (Psychosozial-Verlag, 2016), p. 212 (extract L7188)",
      "note50": "T51"
+    },
+    {
+     "text": "Nothing should be done to a woman in labour without telling her what and why, and without her say. In 1983 Assel was given a drip to speed labour without explanation and pressed on the belly without warning; when she protested she was told: “It is not you who decides what must be done here, but us!”",
+     "who": "Assel, of her own birth, in Ruppert 2014",
+     "quote": "»Nicht Sie haben hier zu entscheiden, was gemacht werden muss, sondern wir!«",
+     "quoteLang": "de",
+     "quoteGloss": "“It is not you who decides what has to be done here, but us!”",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 7 (Birgit Assel), section 7.7 “Gewalterfahrungen von Frauen während des Geburtsprozesses” (extract L1785)",
+     "note51": "R04"
     }
    ]
   },
@@ -1790,6 +1840,15 @@
      "quoteGloss": "Only one day later she was told to get up and finally take over the care of her child herself.",
      "source": "Paula Diederichs, Sabrina Mathea & Anja Weiffen, chapter “Mathea & Weiffen, Traumatisches Geburtserleben”, in Thomas Harms (ed.), Körperpsychotherapie mit Säuglingen und Eltern. Grundlagen und Praxis (Psychosozial-Verlag, 2016), p. 213 (extract L7196)",
      "note50": "T51"
+    },
+    {
+     "text": "A woman who has lived through sexual violence can be thrown back into it by labour; those attending her need to know, to explain each step and to respect her limits. One woman, a breathing mask pressed onto her face, relived a rape and woke after an emergency caesarean to a son who seemed to her “a being from a foreign star”.",
+     "who": "Assel, after Schönfeld, in Ruppert 2014",
+     "quote": "Um mich zu beruhigen, wurde mir eine Atemmaske aufs Gesicht gedrückt. Da war ich dann vollends im Flashback.",
+     "quoteLang": "de",
+     "quoteGloss": "To calm me, a breathing mask was pressed onto my face. Then I was completely in the flashback.",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 7 (Birgit Assel), section 7.6 “Geburt und sexuelle Gewalt”, a woman’s account (extract L1777)",
+     "note51": "R05"
     }
    ]
   },
@@ -2170,7 +2229,17 @@
      "note48": "H109"
     }
    ],
-   "needs": []
+   "needs": [
+    {
+     "text": "Foster and adoptive parents need to know what a child lived through before it came to them, and help for themselves; the child’s distress stirs their own early hurts, and some lose control. Krüger holds that youth welfare offices owe them competent support.",
+     "who": "Krüger, in Ruppert 2014",
+     "quote": "Die Pflegeeltern erfahren oft wenig darüber, was die Kinder schon alles erlebt haben, bevor sie zu ihnen kamen, und sind hilflos. Nicht nur die Pflegekinder, sondern auch Pflegeeltern brauchen intensive Hilfe von außen.",
+     "quoteLang": "de",
+     "quoteGloss": "Foster parents often learn little about what the children have already been through before they came to them, and are helpless. Not only the foster children but foster parents too need intensive help from outside.",
+     "source": "Franz Ruppert, with co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre (Klett-Cotta, 2014), ch. 15 (Liesel Krüger), introduction (extract L2551)",
+     "note51": "R07"
+    }
+   ]
   },
   {
    "id": "s-across",
@@ -2320,6 +2389,7 @@
   "Thomas Harms, Emotionelle Erste Hilfe. Bindungsförderung – Krisenintervention – Eltern-Baby-Therapie. Psychosozial-Verlag, 2016 (revised new edition of the 2008 edition, Ulrich Leutner Verlag, Berlin).",
   "Thomas Harms (ed.), Körperpsychotherapie mit Säuglingen und Eltern. Grundlagen und Praxis. Psychosozial-Verlag, 2016.",
   "Thomas Harms, Verkörperte Bindung. Frühes Trauma heilen, Emotionen regulieren, Beziehungsfähigkeit stärken. Bindungsorientierte Körperpsychotherapie (BKPT). Kösel-Verlag, 2026.",
+  "Franz Ruppert, with 15 co-authors, Frühes Trauma. Schwangerschaft, Geburt und erste Lebensjahre. Klett-Cotta, 2014.",
   "Franz Renggli, course scripts II \"Geburt\" and III \"Schwangerschaft\". 2007-2009, revised 2012.",
   "Franz Renggli, \"Weinen lässt den Schmerz schmelzen\" (interview). 2001/2002.",
   "Frank Lake, in Carol Christian (ed.), In the Spirit of Truth: A Reader in the Work of Frank Lake. Darton, Longman and Todd, 1991.",

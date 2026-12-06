@@ -501,6 +501,7 @@ const M46 = {
     ["scared, not wanting to leave the mother", "held", "c13", "he said, “I was scared! "],
     ["wanting back inside", "held", "c13", "“I just want to stay on "],
     ["a blow at the navel, linked by the author to a cord cut too early", "cord", "c13", "Das war wie ein Schlag h"],
+    ["born alive after four siblings died in the womb", "breath", "c13", "Ich bin nicht, wie vier m"],
   ],
 };
 
