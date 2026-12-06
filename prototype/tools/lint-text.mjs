@@ -66,6 +66,15 @@ for (const v of VOICES) for (const k of ['moment', 'speakerWords', 'setting', 'a
 const { FORCES } = await import(path.resolve(import.meta.dirname, '../src/data/forces.js'));
 for (const f of FORCES) for (const k of ['name', 'says', 'today', 'source']) if (f[k]) check(`${f.id}.${k}`, f[k]);
 
+// the chapter "Reflection": the words around the quotations (the quotations and their glosses are never edited)
+const { REFLECTION } = await import(path.resolve(import.meta.dirname, '../src/data/reflection.js'));
+for (const k of ['title']) check(`reflection.${k}`, REFLECTION[k]);
+for (const k of ['intro', 'howToRead', 'closing', 'sources']) REFLECTION[k].forEach((t, i) => check(`reflection.${k}[${i}]`, t));
+for (const s of REFLECTION.sections) {
+  for (const k of ['title', 'lead']) check(`reflection.${s.id}.${k}`, s[k]);
+  s.items.forEach((it, i) => { for (const k of ['text', 'who', 'source', 'research']) if (it[k]) check(`reflection.${s.id}[${i}].${k}`, it[k]); });
+}
+
 const root = path.resolve(import.meta.dirname, '..');
 for (const f of [...walk(path.join(root, 'src')).filter((x) => x.endsWith('.js') && !/src\/data\//.test(x)), path.join(root, 'index.html')]) {
   const src = fs.readFileSync(f, 'utf8');

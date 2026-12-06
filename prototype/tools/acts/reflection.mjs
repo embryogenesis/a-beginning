@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The chapter "Reflection" (no number, after chapter 13): the chip, its address, the page, the claims and who says them, the
+// links to the chapters, the way in by address (the dialog is not bypassed), the keyboard, and leaving and coming back.
+//   node tools/shot.mjs --url "?x=1" --script tools/acts/reflection.mjs --out shots/reflection-end.png
+//   node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/reflection.mjs --out shots/reflection-phone-end.png
+// Pictures: shots/refl-<name>.png (shots/refl-phone-<name>.png on a narrow viewport).
+// (run with the sandbox off: the headless browser cannot start inside it)
+
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
+
+export default async (page, shot) => {
+  const { REFLECTION } = await import(pathToFileURL(resolve(import.meta.dirname, '../../src/data/reflection.js')).href);
+  const origin = new URL(page.url()).origin;
+  const vp = page.viewportSize();
+  const phone = vp.width < 700;
+  const ev = (f, a) => page.evaluate(f, a);
+  const settle = (ms = 300) => page.waitForTimeout(ms);
+  const name = (n) => `refl-${phone ? 'phone-' : ''}${n}`;
+  const path = () => ev(() => location.pathname);
+  const hash = () => ev(() => location.hash);
+  const mode = () => ev(() => window.womb.S.mode);
+  const key = (k) => page.keyboard.press(k);
+  const chip = async (n) => { // a chapter's chip, or on a phone the openable list
+    if (!phone) return page.click(`#ribbon .chip.chap[data-chapter="${n}"]`);
+    await page.click('#ribbon .chip.cur');
+    await page.click(`#chapter-list .row[data-chapter="${n}"]`);
+  };
+  const scrollSection = (id) => ev((i) => { const r = document.getElementById('reflection'); const s = document.getElementById(i); r.scrollTop += s.getBoundingClientRect().top - r.getBoundingClientRect().top - 12; }, id);
+
+  // ---- arrival, dialog, the journey
+  await page.click('#begin');
+  await page.click('#dlg-begin');
+  await settle(500);
+  assert((await mode()) === 'scene', 'the journey is open');
+
+  // ---- the chip: after 13, no number
+  if (!phone) {
+    const chips = await ev(() => [...document.querySelectorAll('#ribbon .chips .chip.chap')].map((b) => ({ n: b.dataset.chapter, hasNumber: !!b.querySelector('.n'), text: b.textContent, label: b.getAttribute('aria-label') })));
+    assert(chips.length === 15, 'fifteen chips: 0..13 and Reflection, got ' + chips.length);
+    const last = chips[14];
+    assert(chips[13].n === '13' && last.n === 'reflection', 'the chip comes after 13');
+    assert(!last.hasNumber && last.text === 'Reflection', 'the chip has no number and says Reflection: ' + JSON.stringify(last));
+    assert(chips.slice(0, 14).every((c) => c.hasNumber), 'the others keep their numbers');
+    const gap = await ev(() => { const a = document.querySelector('#ribbon .chip[data-chapter="13"]').getBoundingClientRect(), b = document.querySelector('#ribbon .chip.refl').getBoundingClientRect(); return b.left - a.right; });
+    assert(gap >= 12, 'a small gap before the chip: ' + gap);
+  } else {
+    await page.click('#ribbon .chip.cur');
+    const rows = await ev(() => [...document.querySelectorAll('#chapter-list .row:not(.sub)')].map((r) => ({ n: r.dataset.chapter, num: r.querySelector('.n').textContent })));
+    assert(rows.length === 15 && rows[14].n === 'reflection' && rows[14].num === '', 'the list ends with Reflection, without a number');
+    await page.keyboard.press('Escape');
+  }
+
+  // ---- 13 -> next arrow reaches Reflection on a phone; the keyboard order puts the chip after 13 on a wide screen
+  await ev(() => window.womb.goScene('c13'));
+  await settle(300);
+  if (phone) {
+    await page.click('#ribbon .chip.arrow:last-child');
+    await settle(400);
+    assert((await mode()) === 'reflection', 'the next arrow from chapter 13 opens Reflection');
+    await ev(() => window.womb.goScene('c13'));
+    await settle(300);
+  } else {
+    await page.focus('#ribbon .chip[data-chapter="13"]');
+    await key('Tab');
+    assert(await ev(() => document.activeElement.classList.contains('refl')), 'Tab after chip 13 reaches the Reflection chip');
+  }
+
+  // ---- the chip opens the page
+  await chip('reflection');
+  await settle(500);
+  assert((await mode()) === 'reflection', 'the chip opens the page');
+  assert((await path()) === '/reflection/', 'its address is /reflection/: ' + (await path()));
+  assert(await page.isVisible('#reflection h1'), 'the title shows');
+  assert((await page.textContent('#scene-title')) === 'Reflection', 'the bar names it');
+  assert((await page.title()) === 'Reflection — A Beginning', 'the document title');
+  assert(await ev(() => !!document.querySelector('#ribbon .chip.refl[aria-current="step"]')) || phone, 'the chip is current');
+  if (phone) assert((await page.textContent('#ribbon .chip.cur')) === 'Reflection', 'the compact bar names Reflection');
+  assert((await ev(() => document.activeElement.id)) === 'reflection', 'the page has the focus, so the keys scroll it');
+  await shot(name('top'));
+
+  // ---- what is hidden or inert there
+  for (const id of ['t-words', 't-legend', 't-stories', 't-hard', 't-voices', 't-forces', 'controls', 'meta', 'hint', 'markers', 'threshold', 'panel', 'voices', 'forces-line', 'strip-kbd', 'b-pause', 'clock-btns']) {
+    assert(!(await page.isVisible('#' + id)), `#${id} is not shown on the page`);
+  }
+  assert(await page.isVisible('#t-centre'), 'Centre stays');
+  await ev(() => { document.getElementById('t-voices').click(); document.getElementById('t-forces').click(); document.getElementById('t-words').click(); });
+  await key('v'); await key('Space');
+  assert(!(await ev(() => window.womb.S.layer)) && !(await ev(() => window.womb.S.forces)), 'the switches do nothing there');
+  assert(!(await page.isVisible('#panel')), 'no panel opens there');
+  assert((await ev(() => window.womb.S.paused)) === false, 'Space did not pause anything');
+
+  // ---- the page: how to read first, then the lists
+  const order = await ev(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const how = document.querySelector('.rhow');
+    return { howTop: r('.rhow').top, howBottom: r('.rhow').bottom, firstList: r('.claims').top, details: !!how.closest('details'), toc: r('.rtoc').top, ps: how.querySelectorAll('p').length, vis: getComputedStyle(how).display };
+  });
+  assert(order.vis !== 'none' && !order.details, 'How to read this is shown and cannot be folded');
+  assert(order.howBottom <= order.toc && order.toc < order.firstList, 'How to read this comes before the contents and the lists');
+  assert(order.ps === REFLECTION.howToRead.length, 'every how-to-read sentence is there');
+  const howText = await page.textContent('.rhow');
+  for (const t of REFLECTION.howToRead) assert(howText.includes(t), 'how-to-read text: ' + t.slice(0, 40));
+  const introText = await page.textContent('.rintro');
+  for (const t of REFLECTION.intro) assert(introText.includes(t), 'intro text: ' + t.slice(0, 40));
+
+  // ---- every section with its item count; who without opening
+  let nItems = 0;
+  for (const s of REFLECTION.sections) {
+    const got = await ev((id) => { const sec = document.getElementById(id); return sec ? { n: sec.querySelectorAll('.claim').length, h: sec.querySelector('h2').textContent, lead: sec.querySelector('.lead').textContent, link: (sec.querySelector('.tochap') || {}).textContent ?? null, toc: !!document.querySelector(`.rtoc a[data-section="${id}"]`) } : null; }, s.id);
+    assert(got, 'section present: ' + s.id);
+    assert(got.n === s.items.length, `${s.id}: ${s.items.length} items, got ${got.n}`);
+    assert(got.h === s.title && got.lead === s.lead, `${s.id}: title and lead`);
+    assert(got.toc, `${s.id}: in the contents`);
+    assert(s.chapter == null ? got.link === null : got.link === `to chapter ${s.chapter}`, `${s.id}: link to its chapter: ${got.link}`);
+    nItems += s.items.length;
+  }
+  assert(nItems === 111, '111 items');
+  const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims, .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
+  assert(lastKinds, 'the resources come last, under their label');
+  const nres = await ev(() => document.querySelectorAll('.reslab').length);
+  assert(nres === REFLECTION.sections.filter((s) => s.items.some((i) => i.kind === 'resource')).length, 'a label for each section that has resources: ' + nres);
+  assert((await page.textContent('.reslab')) === 'Where it went well, or was met later', 'the label of the resources');
+  const empty = await ev(() => { const sec = document.getElementById('s-10'); return { claims: sec.querySelectorAll('.claim').length, lead: sec.querySelector('.lead').textContent.length > 20 }; });
+  assert(empty.claims === 0 && empty.lead, 'chapter 10: the lead sentence only');
+
+  const whoCheck = await ev(() => {
+    const out = [];
+    for (const sec of document.querySelectorAll('.rsec')) for (const c of sec.querySelectorAll('.claim')) {
+      const d = c.querySelector('details'), w = c.querySelector('.who .by'), r = w.getBoundingClientRect();
+      out.push({ open: d.open, who: w.textContent, shown: r.width > 0 && r.height > 0 && w.closest('summary') !== null, st: c.querySelector('.stmt').textContent });
+    }
+    return out;
+  });
+  const flat = REFLECTION.sections.flatMap((s) => s.items);
+  assert(whoCheck.length === flat.length, 'all claims counted');
+  whoCheck.forEach((w, i) => {
+    assert(!w.open, 'closed at first: ' + i);
+    assert(w.shown && w.who === flat[i].who && w.st === flat[i].text, `item ${i}: the statement and who says it show without opening`);
+  });
+
+  // ---- the contents: Birth with its four steps indented
+  const toc = await ev(() => ({ steps: [...document.querySelectorAll('.rtoc ul.rsteps a')].map((a) => a.dataset.section), group: document.querySelector('.rtoc .gname').textContent, indent: (() => { const a = document.querySelector('.rtoc ul.rsteps a').getBoundingClientRect().left, b = document.querySelector('.rtoc a[data-section="s-12-onset"]').getBoundingClientRect().left; return a - b; })() }));
+  assert(JSON.stringify(toc.steps) === JSON.stringify(['s-12-1', 's-12-2', 's-12-3', 's-12-4']) && toc.group === 'Birth' && toc.indent > 20, 'the four steps are indented under Birth: ' + JSON.stringify(toc));
+  await ev(() => document.querySelector('.rtoc').scrollIntoView());
+  await settle(150);
+  await shot(name('toc'));
+
+  // ---- opening one: quotation, research, source
+  const withResearch = flat.findIndex((it) => it.research && it.quote && it.quoteLang === 'en');
+  const ri = withResearch;
+  await ev((i) => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; document.querySelectorAll('.claim details')[i].scrollIntoView({ block: 'center' }); }, ri);
+  const sumSel = (i) => ev((k) => { const s = document.querySelectorAll('.claim summary')[k]; const r = s.getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, i);
+  const p1 = await sumSel(ri);
+  await page.mouse.click(p1.x, p1.y);
+  await settle(150);
+  const opened = await ev((i) => { const c = document.querySelectorAll('.claim')[i]; return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, research: (c.querySelector('.rresearch') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent), vis: c.querySelector('.more').getBoundingClientRect().height > 0 }; }, ri);
+  const it = flat[ri];
+  assert(opened.open && opened.vis, 'a click opens the item');
+  assert(opened.q === it.quote && opened.src === it.source && opened.research === it.research, 'quotation, research and source show');
+  assert(opened.h4.includes('What research shows and does not'), 'the research under its plain label');
+  await shot(name('opened'));
+
+  // ---- a German quotation: the gloss, the original marked as German
+  const di = flat.findIndex((x) => x.quoteLang === 'de');
+  await ev((i) => { document.querySelectorAll('.claim details')[i].scrollIntoView({ block: 'start' }); }, di);
+  const p2 = await sumSel(di);
+  await page.mouse.click(p2.x, p2.y);
+  await settle(150);
+  const de = await ev((i) => { const c = document.querySelectorAll('.claim')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, di);
+  assert(de.q === flat[di].quoteGloss && de.orig === flat[di].quote && de.lang === 'de', 'a German quotation shows its gloss and the original marked German');
+  assert(de.note.startsWith('Translated from German') && de.h4.includes('Original, in German'), 'it says so');
+  await ev((i) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('.claim')[i]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 30; }, di);
+  await settle(100);
+  await shot(name('german'));
+  await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });
+
+  // ---- a long section, the steps
+  await scrollSection('s-9');
+  await settle(150);
+  await shot(name('long'));
+  await scrollSection('s-12-caesarean');
+  await settle(150);
+  await shot(name('caesarean'));
+  await scrollSection('s-12-2');
+  await settle(150);
+  await shot(name('step2'));
+  const addr = await hash();
+  assert(addr === '#s-12-2', 'the address follows the section in view: ' + addr);
+
+  // ---- the address follows the section being read (a scroll by the viewer)
+  await page.mouse.move(vp.width / 2, vp.height / 2);
+  await page.mouse.wheel(0, 1400);
+  await settle(500);
+  const h2 = await hash();
+  assert(/^#s-/.test(h2) && h2 !== '#s-12-2', 'scrolling on changes the anchor: ' + h2);
+  const seen = await ev(() => { const r = document.getElementById('reflection').getBoundingClientRect().top + 110; let id = null; for (const s of document.querySelectorAll('.rsec')) if (s.getBoundingClientRect().top <= r) id = s.id; return id; });
+  assert('#' + seen === h2, `the anchor names the section in view: ${seen} vs ${h2}`);
+  const hist = await ev(() => history.length);
+  await ev(() => { document.getElementById('reflection').scrollTop = 0; });
+  await settle(500);
+  assert((await hash()) === '' && (await path()) === '/reflection/', 'at the top the anchor is gone');
+  assert((await ev(() => history.length)) === hist, 'reading adds no history entries');
+
+  // ---- a contents link: scrolls, writes the anchor, moves the focus
+  await page.click('.rtoc a[data-section="s-7-twin"]');
+  await settle(300);
+  assert((await hash()) === '#s-7-twin', 'a contents link writes its anchor');
+  assert((await ev(() => document.activeElement.closest('section') && document.activeElement.closest('section').id)) === 's-7-twin', 'and moves the focus to the section');
+  const topOff = await ev(() => document.getElementById('s-7-twin').getBoundingClientRect().top - document.getElementById('reflection').getBoundingClientRect().top);
+  assert(topOff >= 0 && topOff < 60, 'the section stands at the top: ' + topOff);
+
+  // ---- "to chapter 7" opens chapter 7; the chip bar returns; Back returns to the section
+  await page.click('#s-7-twin .tochap');
+  await settle(600);
+  assert((await mode()) === 'scene' && (await ev(() => window.womb.S.scene.id)) === 'c7', 'to chapter 7 opens chapter 7');
+  assert((await path()) === '/7-hatching/', 'at its address: ' + (await path()));
+  assert(await page.isVisible('#ribbon') && (phone ? await page.isVisible('#ribbon .chip.cur') : await page.isVisible('#ribbon .chip.chap[data-chapter="7"][aria-current="step"]')), 'the chapter bar is back, chapter 7 current');
+  assert(await page.isVisible('#controls') && await page.isVisible('#t-words'), 'the tools and the controls are back');
+  assert(!(await page.isVisible('#reflection')), 'the page is gone');
+  assert((await page.title()) === 'A Beginning', 'the document title is back');
+  await page.goBack();
+  await settle(600);
+  assert((await mode()) === 'reflection' && (await path()) === '/reflection/', 'Back returns to the page');
+  assert((await hash()) === '#s-7-twin', 'at the section it was left at (' + (await hash()) + ')');
+  const back = await ev(() => document.getElementById('s-7-twin').getBoundingClientRect().top - document.getElementById('reflection').getBoundingClientRect().top);
+  assert(back >= 0 && back < 80, 'scrolled to it: ' + back);
+  await page.goForward();
+  await settle(500);
+  assert((await mode()) === 'scene', 'Forward returns to chapter 7');
+
+  // ---- leaving to another chapter and coming back by the chip
+  await chip('reflection');
+  await settle(400);
+  assert((await mode()) === 'reflection' && (await ev(() => document.getElementById('reflection').scrollTop)) === 0, 'the chip opens at the top, where How to read this is');
+  await chip(3);
+  await settle(500);
+  assert((await path()) === '/3-the-egg/' && (await ev(() => window.womb.S.scene.id)) === 's3', 'a chapter chip leaves the page');
+  assert(await page.isVisible('#t-voices'), 'the switches are back');
+  await ev(() => window.womb.goScene('c0'));
+  await settle(300);
+
+  // ---- no overlap with the bars; no sideways overflow
+  await chip('reflection');
+  await settle(300);
+  for (const id of [null, 's-9', 's-12-caesarean', 's-across']) {
+    if (id) await scrollSection(id); else await ev(() => { document.getElementById('reflection').scrollTop = 0; });
+    const g = await ev(() => {
+      const r = document.getElementById('reflection'), t = document.getElementById('top').getBoundingClientRect(), rr = r.getBoundingClientRect();
+      const ch = document.querySelector('#ribbon .chips').getBoundingClientRect();
+      return { regionTop: rr.top, barBottom: t.bottom, regionBottom: rr.bottom, vh: innerHeight, overflowX: r.scrollWidth - r.clientWidth, docX: document.documentElement.scrollWidth - innerWidth, chipsBottom: ch.bottom };
+    });
+    assert(g.regionTop >= g.barBottom - 1, `the page starts below the bars (${g.regionTop} vs ${g.barBottom})`);
+    assert(g.regionBottom <= g.vh + 1 && g.overflowX <= 1 && g.docX <= 1, 'no sideways overflow: ' + JSON.stringify(g));
+  }
+
+  // ---- the end: the closing words and the works, collapsed, then opened
+  await ev(() => { const r = document.getElementById('reflection'); r.scrollTop = r.scrollHeight; });
+  await settle(200);
+  const w0 = await ev(() => ({ open: document.querySelector('.rworks').open, n: document.querySelectorAll('.rworks li').length, closing: document.querySelector('.rclosing').textContent }));
+  assert(!w0.open && w0.n === REFLECTION.sources.length, 'the works are collapsed and all there');
+  for (const t of REFLECTION.closing) assert(w0.closing.includes(t), 'closing text: ' + t.slice(0, 40));
+  await shot(name('end-closed'));
+  await page.click('.rworks summary');
+  await ev(() => { const r = document.getElementById('reflection'); r.scrollTop = r.scrollHeight; });
+  await settle(200);
+  assert(await ev(() => document.querySelector('.rworks').open), 'the works open');
+  await shot(name('end'));
+
+  // ---- the keyboard alone: from the page to an item, open and close it
+  await ev(() => { document.getElementById('reflection').scrollTop = 0; document.getElementById('reflection').focus(); });
+  let n = 0;
+  while (n++ < 140 && !(await ev(() => document.activeElement.tagName === 'SUMMARY' && !document.activeElement.closest('.rworks')))) await key('Tab');
+  assert(n < 140, 'Tab reaches an item (after ' + n + ' presses)');
+  const k0 = await ev(() => ({ open: document.activeElement.parentElement.open, text: document.activeElement.textContent }));
+  await key('Enter');
+  assert(await ev(() => document.activeElement.parentElement.open), 'Enter opens the item');
+  await key('Space');
+  assert(!(await ev(() => document.activeElement.parentElement.open)) && !k0.open, 'Space closes it again');
+  await key('Space');
+  assert(await ev(() => document.activeElement.parentElement.open), 'Space opens it');
+  assert(await ev(() => !!document.activeElement.parentElement.querySelector('.src')), 'its source shows');
+  // Tab order from the chips: the chips, then Centre, then the page (contents first)
+  console.log('keyboard: first item reached after', n, 'Tab presses');
+
+  // ---- by address: the dialog first, then the page at the section
+  await page.goto(origin + '/reflection/#s-12-2', { waitUntil: 'load' });
+  await settle(600);
+  assert(await page.isVisible('#dialog'), 'by its address the dialog "Before you begin" comes first');
+  assert((await page.textContent('#dlg-title')) === 'Before you begin', 'the same dialog');
+  assert((await mode()) === 'reflection', 'the page is behind it');
+  await shot(name('dialog'));
+  await page.click('#dlg-begin');
+  await settle(400);
+  assert(!(await page.isVisible('#dialog')), 'the dialog closes');
+  assert((await hash()) === '#s-12-2' && (await path()) === '/reflection/', 'the anchor stays: ' + (await hash()));
+  const off = await ev(() => document.getElementById('s-12-2').getBoundingClientRect().top - document.getElementById('reflection').getBoundingClientRect().top);
+  assert(off >= 0 && off < 60, '#s-12-2 opens scrolled to its section: ' + off);
+  await shot(name('anchor'));
+
+  // ---- the old query form
+  await page.goto(origin + '/index.html?scene=reflection#s-9', { waitUntil: 'load' });
+  await settle(600);
+  assert(await page.isVisible('#dialog'), '?scene=reflection also shows the dialog first');
+  await page.click('#dlg-begin');
+  assert((await mode()) === 'reflection', '?scene=reflection opens the page');
+  const off9 = await ev(() => document.getElementById('s-9').getBoundingClientRect().top - document.getElementById('reflection').getBoundingClientRect().top);
+  assert(off9 >= 0 && off9 < 60, 'and its anchor works: ' + off9);
+  await ev(() => { document.getElementById('reflection').scrollTop = 0; });
+  await settle(500);
+  assert((await ev(() => location.search)) === '?scene=reflection', 'the query form stays as it is: ' + (await ev(() => location.search)));
+  await page.goto(origin + '/index.html?scene=reflection&nodialog=1', { waitUntil: 'load' });
+  await settle(400);
+  assert(!(await page.isVisible('#dialog')) && (await mode()) === 'reflection', 'nodialog=1 skips the dialog (developer flag)');
+  await chip(5);
+  await settle(400);
+  assert((await mode()) === 'scene', 'from the query form a chip leaves the page');
+  await chip('reflection');
+  await settle(300);
+  assert((await mode()) === 'reflection', 'and returns');
+  console.log('reflection: ok');
+};

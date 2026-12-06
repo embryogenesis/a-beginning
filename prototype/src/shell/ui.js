@@ -382,9 +382,11 @@ export function voicesBody(body, { list, thin, currentId, onOpen, onNote, onOff 
  * show the name only on the current chapter), and under it the scenes of the current chapter when
  * it has more than one. Phones: [previous] [current chapter, opens the list] [next] and the same
  * scene chips. The list names every chapter, with the scenes of the current one inside it.
+ * `extra` ({id, short, title, label}) is a place after the last chapter that has no number ("Reflection"): a chip set apart
+ * by a small gap, a row in the list, one step on from the last chapter in the phone form; mark(extra.id) makes it current.
  * Returns {mark(sceneId)}.
  */
-export function buildRibbon(container, { chapters, scenes, built, onJump }) {
+export function buildRibbon(container, { chapters, scenes, built, onJump, extra = null }) {
   container.innerHTML = '';
   const first = (c) => c.scenes[0];
   const chips = el('div', 'chips');
@@ -401,6 +403,16 @@ export function buildRibbon(container, { chapters, scenes, built, onJump }) {
     chips.appendChild(b);
     chipOf.set(c.n, b);
   });
+  if (extra) {
+    const b = el('button', 'chip chap refl');
+    b.type = 'button';
+    b.dataset.chapter = extra.id;
+    b.appendChild(el('span', 'nm', extra.short));
+    b.setAttribute('aria-label', extra.label);
+    b.title = extra.title;
+    b.addEventListener('click', () => onJump(extra.id));
+    chips.appendChild(b);
+  }
   // the scenes of the current chapter
   const inner = el('div', 'scene-chips');
   inner.setAttribute('role', 'group');
@@ -433,12 +445,14 @@ export function buildRibbon(container, { chapters, scenes, built, onJump }) {
 
   function mark(sceneId) {
     curId = sceneId;
-    const ci = chapters.findIndex((c) => c.scenes.includes(sceneId));
+    const onExtra = !!extra && sceneId === extra.id;
+    const ci = onExtra ? chapters.length : chapters.findIndex((c) => c.scenes.includes(sceneId));
     const c = chapters[ci] ?? null;
+    const key = onExtra ? extra.id : c ? String(c.n) : '';
     chips.querySelectorAll('.chip').forEach((b) => {
-      if (c && b.dataset.chapter === String(c.n)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      if (key && b.dataset.chapter === key) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
-    chips.dataset.current = c ? String(c.n) : '';
+    chips.dataset.current = key;
     // scenes inside the chapter
     inner.innerHTML = '';
     inner.hidden = !c || c.scenes.length < 2;
@@ -457,12 +471,13 @@ export function buildRibbon(container, { chapters, scenes, built, onJump }) {
       });
     }
     // phone form
-    cur.textContent = c ? `${c.n} · ${c.title}` : '';
-    cur.title = c ? c.title : '';
+    cur.textContent = onExtra ? extra.title : c ? `${c.n} · ${c.title}` : '';
+    cur.title = onExtra ? extra.title : c ? c.title : '';
+    const last = chapters.length - 1 + (extra ? 1 : 0); // the place of the last stop: the extra one when there is one
     prev.disabled = ci <= 0;
-    next.disabled = ci < 0 || ci >= chapters.length - 1;
+    next.disabled = ci < 0 || ci >= last;
     prev.onclick = () => { if (ci > 0) go(first(chapters[ci - 1])); };
-    next.onclick = () => { if (ci < chapters.length - 1) go(first(chapters[ci + 1])); };
+    next.onclick = () => { if (ci < chapters.length - 1) go(first(chapters[ci + 1])); else if (extra && ci === chapters.length - 1) go(extra.id); };
     // the openable list
     list.innerHTML = '';
     chapters.forEach((ch) => {
@@ -486,6 +501,16 @@ export function buildRibbon(container, { chapters, scenes, built, onJump }) {
         });
       }
     });
+    if (extra) {
+      const row = el('button', 'row refl' + (onExtra ? ' on' : ''));
+      row.type = 'button';
+      row.dataset.chapter = extra.id;
+      row.appendChild(el('span', 'n'));
+      row.appendChild(el('span', 'nm', extra.title));
+      if (onExtra) row.setAttribute('aria-current', 'step');
+      row.addEventListener('click', () => go(extra.id));
+      list.appendChild(row);
+    }
   }
   return { mark, closeList: () => setList(false), get current() { return curId; } };
 }

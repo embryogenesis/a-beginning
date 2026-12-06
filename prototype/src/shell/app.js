@@ -8,14 +8,16 @@
 import { readParams } from './params.js';
 import { View } from './view.js';
 import * as ui from './ui.js';
-import { DIALOG, ARRIVAL, VOICES_UI, CENTRE_UI, FORCES_UI } from './text.js';
+import { DIALOG, ARRIVAL, VOICES_UI, CENTRE_UI, FORCES_UI, REFLECTION_UI } from './text.js';
+import { buildReflection } from './reflection.js';
+import { REFLECTION } from '../data/reflection.js';
 import { drawForces, drawForcesLegend, forceElements, forcesOnShow } from '../draw/forces.js';
 import { MEDITATION } from '../data/meditation.js';
 import { createHand, drawTapRing, drawStroke, drawLabel, crayonTextCanvas } from '../draw/hand.js';
 import { drawGround, drawGrain, PALETTE } from '../draw/paper.js';
 import { makeRng, rngFor, hashStr } from '../draw/rng.js';
-import { getScene, nextScene, CHAPTERS, chapterBuilt, chapterOf } from '../scenes/index.js';
-import { ANCHOR_KEYS, chapterAtLocation, parseAnchor, addressOf, keptSearch, num } from './address.js';
+import { getScene, nextScene, CHAPTERS, chapterBuilt, chapterOf, REFLECTION_PAGE } from '../scenes/index.js';
+import { ANCHOR_KEYS, chapterAtLocation, parseAnchor, addressOf, keptSearch, num, reflectionAtLocation, reflectionAddress, sectionOfHash } from './address.js';
 import { layoutStrip, drawStrip, stripValue, stripReadout } from './strip.js';
 import { ageWords, sizeWords, sizeStrip, drawBand, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
@@ -37,7 +39,7 @@ export function start() {
 
   // ------------------------------------------------------------- state
   const S = {
-    mode: 'arrival', // 'arrival' | 'scene'
+    mode: 'arrival', // 'arrival' | 'scene' | 'reflection' (the page "Reflection": HTML, no scene; S.scene and S.inst are null)
     scene: null,
     inst: null,
     t: 0, // scene wall seconds (not counting pause)
@@ -134,7 +136,8 @@ export function start() {
     const inScene = !$('frame').hidden;
     if (inScene) {
       insets.top = Math.max(0, r($('top')).bottom - 4);
-      insets.bottom = Math.max(0, H - r($('controls')).top - 4);
+      insets.bottom = S.mode === 'reflection' ? 0 : Math.max(0, H - r($('controls')).top - 4); // the controls are hidden on the page "Reflection"
+      document.documentElement.style.setProperty('--rtop', Math.round(r($('top')).bottom) + 'px');
     } else if (!$('arrival').hidden) {
       insets.top = r(document.querySelector('#arrival .lede')).bottom + 4;
       insets.bottom = Math.max(0, H - r(document.querySelector('#arrival .caption')).top + 4);
@@ -277,6 +280,7 @@ export function start() {
   function sceneRngSeed(id) { return (P.seed * 2654435761 + hashStr(id)) >>> 0; }
 
   function enter(id, { rung, clock, instant = true, mode = 'scene', skipOpening = false } = {}) {
+    leaveReflection();
     const scene = getScene(id);
     S.scene = scene;
     S.mode = mode;
@@ -322,6 +326,7 @@ export function start() {
 
   /** The viewer goes to a scene (ribbon, "Go on", Begin): the address gets a new history entry, so Back returns. */
   function goScene(id, opts = {}) {
+    if (id === REFLECTION_PAGE.id) return goReflection();
     $('arrival').hidden = true;
     showFrame(true);
     enter(id, opts);
@@ -700,7 +705,7 @@ export function start() {
     panel.show('layer', 'layer', VOICES_UI.noteTitle, (body) => ui.layerNoteBody(body, { onAll: openVoices, onOff: () => setLayer(false) }));
   }
 
-  $('t-voices').addEventListener('click', () => setLayer(!S.layer));
+  $('t-voices').addEventListener('click', () => { if (S.mode === 'scene') setLayer(!S.layer); });
   $('v-next').addEventListener('click', () => stepVoice(1));
   $('v-back').addEventListener('click', () => stepVoice(-1));
   $('v-all').addEventListener('click', () => (panel.kind === 'voices' ? panel.hide() : openVoices()));
@@ -756,7 +761,7 @@ export function start() {
   $('t-forces').title = FORCES_UI.switchTitle;
   $('forces-text').textContent = FORCES_UI.line;
   $('f-about').textContent = FORCES_UI.aboutButton;
-  $('t-forces').addEventListener('click', () => setForces(!S.forces));
+  $('t-forces').addEventListener('click', () => { if (S.mode === 'scene') setForces(!S.forces); });
   $('f-about').addEventListener('click', () => (panel.kind === 'forcesnote' ? panel.hide() : openForcesNote()));
 
   function refreshControls() {
@@ -775,10 +780,11 @@ export function start() {
   $('b-pause').addEventListener('click', () => setPaused(!S.paused));
   $('b-closer').addEventListener('click', () => setRung(view.rungIndex + 1));
   $('b-back').addEventListener('click', () => setRung(view.rungIndex - 1));
-  $('t-words').addEventListener('click', () => (panel.kind === 'words' ? panel.hide() : openWords(true)));
-  $('t-legend').addEventListener('click', () => (panel.kind === 'legend' ? panel.hide() : openLegend()));
-  $('t-stories').addEventListener('click', () => (panel.kind === 'stories' ? panel.hide() : openStories()));
-  $('t-hard').addEventListener('click', () => (panel.kind === 'hard' ? panel.hide() : openHard()));
+  const inScene = (f) => () => { if (S.mode === 'scene') f(); }; // the tools mean nothing on the page "Reflection"
+  $('t-words').addEventListener('click', inScene(() => (panel.kind === 'words' ? panel.hide() : openWords(true))));
+  $('t-legend').addEventListener('click', inScene(() => (panel.kind === 'legend' ? panel.hide() : openLegend())));
+  $('t-stories').addEventListener('click', inScene(() => (panel.kind === 'stories' ? panel.hide() : openStories())));
+  $('t-hard').addEventListener('click', inScene(() => (panel.kind === 'hard' ? panel.hide() : openHard())));
   // ------------------------------------------------ the centring meditation
   // A quiet sheet over everything (src/data/meditation.js): the whole text at once (the short form in a scene), no timer, no sound.
   // Opening it in a scene pauses the journey; closing it leaves the journey paused. Before the journey (from "Not now" in the dialog)
@@ -838,7 +844,10 @@ export function start() {
     e.stopPropagation();
   }, true);
 
-  const ribbon = ui.buildRibbon($('ribbon'), { chapters: CHAPTERS, scenes: getScene, built: chapterBuilt, onJump: (id) => goScene(id) });
+  const ribbon = ui.buildRibbon($('ribbon'), {
+    chapters: CHAPTERS, scenes: getScene, built: chapterBuilt, onJump: (id) => goScene(id),
+    extra: { id: REFLECTION_PAGE.id, short: REFLECTION_UI.chip, title: REFLECTION_UI.title, label: REFLECTION_UI.chipLabel }, // after chapter 13, no number
+  });
 
   // ------------------------------------------------- age, size (the top right)
   // One line (the age, or the size if there is no age) that opens to both counts, the switch and the size strip.
@@ -1303,6 +1312,85 @@ export function start() {
     render(now);
   }
 
+  // ------------------------------------------------------ the page "Reflection"
+  // A chapter without a number after chapter 13: what schools of prenatal psychology say can repeat later in life, by stage. It is
+  // not a scene (no canvas work, no clocks, no rungs, no strip): the shell has a mode of its own, S.mode === 'reflection', in which
+  // the page (src/shell/reflection.js) fills the area under the bars, S.scene and S.inst are null, and everything that belongs to a
+  // scene (the tools, the layers, the controls, the age block, the panel) is hidden by `body.reflecting` and unreachable. The
+  // address is /reflection/ with the section in view as the anchor (#s-12-2), written with replaceState as the viewer reads; the
+  // chip from a chapter opens at the top, where "How to read this" stands.
+  let page = null;
+  const reflEl = $('reflection');
+  const TITLE = document.title;
+  const reflUrl = (id) => {
+    if (A.pretty) return reflectionAddress(id, A.search);
+    const u = new URL(location.href);
+    u.hash = id || '';
+    return u.href;
+  };
+  /** Write the address of the page at a section (or the top). push = the viewer arrives; otherwise the entry's anchor is replaced. */
+  function writeReflection(id, push = false) {
+    if (!A.ready || A.busy || S.mode !== 'reflection') return;
+    try {
+      const url = reflUrl(id);
+      A.at = performance.now();
+      if (url === location.href) return;
+      if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
+      A.last = location.href;
+    } catch (e) { /* the address bar is a convenience */ }
+  }
+  function leaveReflection() {
+    if (S.mode !== 'reflection') return;
+    document.body.classList.remove('reflecting');
+    reflEl.hidden = true;
+    document.title = TITLE;
+  }
+  /** Show the page (from the ribbon, an address, Back); `id` is a section to open at, else the top. */
+  function showReflection(id = null, { focus = false } = {}) {
+    S.mode = 'reflection';
+    S.scene = null;
+    S.inst = null;
+    S.strip = null; S.fItems = []; S.v.geom = null; S.touched = false;
+    panel.hide();
+    marker.reset();
+    $('threshold').hidden = true;
+    $('hint').textContent = '';
+    $('meta').hidden = true;
+    metaSig = '';
+    $('arrival').hidden = true;
+    $('frame').hidden = false;
+    document.body.classList.add('reflecting');
+    $('scene-title').textContent = REFLECTION_UI.title;
+    document.title = REFLECTION_UI.documentTitle;
+    ribbon.closeList();
+    ribbon.mark(REFLECTION_PAGE.id);
+    if (!page) {
+      page = buildReflection(reflEl, {
+        data: REFLECTION, chapters: CHAPTERS,
+        hrefOfSection: (sid) => reflUrl(sid),
+        hrefOfChapter: (n) => (A.pretty ? addressOf(CHAPTERS.find((c) => c.n === n), [], A.search) : '#'),
+        onSection: (sid) => { page.scrollTo(sid, { focus: true }); writeReflection(sid); },
+        onChapter: (n) => goScene(CHAPTERS.find((c) => c.n === n).scenes[0]),
+        onSeen: (sid) => writeReflection(sid),
+      });
+    }
+    reflEl.hidden = false;
+    layout();
+    if (id && page.has(id)) page.scrollTo(id); else page.top();
+    if (focus) reflEl.focus({ preventScroll: true });
+  }
+  /** The viewer goes to the page by hand (the chip, the list on a phone): a new history entry, opened at the top. */
+  function goReflection() {
+    showReflection(null, { focus: true });
+    writeReflection(null, true);
+  }
+  // an anchor edited by hand, in the old query form (the pretty form's own listeners are in applyLocation)
+  window.addEventListener('hashchange', () => {
+    if (A.pretty || S.mode !== 'reflection' || !page) return;
+    const id = sectionOfHash();
+    if (id && page.has(id)) page.scrollTo(id); else page.top();
+  });
+
   // ------------------------------------------------------ the address bar
   // Pretty form: /<n>-<slug>/ is the chapter; the anchor holds what the viewer set by hand (part, t, clock, zoom, voices, age,
   // and the scene's own state once the viewer has touched it). Defaults are left out. Entering a scene pushes a history entry,
@@ -1391,9 +1479,16 @@ export function start() {
   function applyLocation() {
     if (!A.pretty || !A.ready || location.href === A.last) return;
     A.last = location.href;
+    if (reflectionAtLocation()) { // Back or Forward to the page "Reflection", or its anchor edited by hand
+      $('dialog').hidden = true;
+      S.modal = false;
+      A.busy = true;
+      try { showReflection(sectionOfHash()); } finally { A.busy = false; }
+      return;
+    }
     const ch = chapterAtLocation();
     if (ch) { openLinked(ch, parseAnchor()); return; }
-    if (S.mode === 'scene') { // the root: the arrival screen again
+    if (S.mode === 'scene' || S.mode === 'reflection') { // the root: the arrival screen again
       $('dialog').hidden = true;
       S.modal = false;
       panel.hide();
@@ -1425,8 +1520,10 @@ export function start() {
       else { const e = elements().find((x) => x.id === P.card); if (e) openCard(e); }
     }
   }
-  const linkedChapter = directScene ? null : chapterAtLocation();
-  A.pretty = !directScene; // opened with ?scene=: the address is left as it is
+  const directReflection = P.scene === REFLECTION_PAGE.id && !directScene; // ?scene=reflection
+  const linkedReflection = !directScene && !directReflection && reflectionAtLocation(); // /reflection/
+  const linkedChapter = directScene || directReflection || linkedReflection ? null : chapterAtLocation();
+  A.pretty = !directScene && !directReflection; // opened with ?scene=: the address is left as it is
   A.search = keptSearch();
   if (directScene) {
     $('arrival').hidden = true;
@@ -1441,6 +1538,11 @@ export function start() {
     pickVoice(P.voice);
     openFromQuery();
     if (!P.nodialog && P.scene !== 'hands') showDialog({ then: () => {} });
+  } else if (directReflection || linkedReflection) {
+    // the page "Reflection" by its address: the dialog "Before you begin" comes first, as for every way in
+    A.busy = true;
+    try { showReflection(sectionOfHash()); } finally { A.busy = false; }
+    if (!P.nodialog) showDialog({ then: () => reflEl.focus({ preventScroll: true }) });
   } else if (linkedChapter) {
     // a chapter permalink: the chapter in the linked state, paused, behind the dialog (once)
     openLinked(linkedChapter, parseAnchor(), { pause: true });

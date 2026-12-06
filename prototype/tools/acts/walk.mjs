@@ -9,6 +9,8 @@
 //   node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/walk.mjs --out shots/walk-phone-end.png
 // (run with the sandbox off: the headless browser cannot start inside it)
 // WALK_ONLY=c8,c9 limits the scenes (the walk then jumps to the first of them); the checks of the others are skipped.
+// After c13 the walk goes on to the page "Reflection" (the chapter without a number): its chip, the page, one picture
+// (shots/walk-reflection.png, walk-phone-reflection.png); WALK_ONLY=reflection runs only that.
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
@@ -201,5 +203,22 @@ export default async (page, shot) => {
       assert(!(await page.isVisible('#threshold .btn')), 'c13: no Go on after the last scene');
       await shot(name(id) + '-end');
     }
+  }
+
+  // ---- Reflection: the chapter without a number, after 13 (the chip; on a phone the list)
+  if (!only.length || only.includes('reflection')) {
+    if (phone) {
+      await page.click('#ribbon .chip.cur');
+      await page.click('#chapter-list .row[data-chapter="reflection"]');
+    } else await page.click('#ribbon .chip.chap.refl');
+    await settle(500);
+    assert((await ev(() => window.womb.S.mode)) === 'reflection', 'reflection: the chip opens the page');
+    assert(await page.isVisible('#reflection .rhow'), 'reflection: How to read this shows');
+    assert((await ev(() => document.querySelectorAll('#reflection .claim').length)) === 111, 'reflection: 111 lines');
+    await shot(name('reflection'));
+    // and back into the journey
+    await ev(() => window.womb.goScene('c13'));
+    await settle(300);
+    assert(await page.isVisible('#controls'), 'reflection: the journey is back');
   }
 };

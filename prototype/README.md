@@ -82,17 +82,19 @@ reproduced exactly.
     src/draw/rng.js      seeded random numbers, smoothstep
     src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar), ui.js (panels,
                          markers, the journey ribbon, the voices' card and lists), view.js (rungs), params.js (the query form),
-                         address.js (the pretty form: chapter path and anchor), text.js (dialog, the words of the voices layer), strip.js (the shared time strip),
+                         address.js (the pretty form: chapter path and anchor; the page /reflection/), reflection.js (the page "Reflection"), text.js (dialog, the words of the voices layer), strip.js (the shared time strip),
                          meta.js (age words, size words and strip, the band), voices.js (order and fit of the voices)
-    0-before/ … 13-arrival/   one directory per chapter, each an index.html with <base href="../"> (generated; keep them in the tree)
+    0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with <base href="../"> (generated; keep them in the tree)
     tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
-                         gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked)
+                         gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked),
+                         gen-reflection.mjs and verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against corpus note 48)
     src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put, for state()/restore()), s1.js .. s7.js (chapters 1-5), c0.js and
                          c6.js .. c13.js (placeholders of the other chapters), placeholder.js, figures.js, figures2.js,
                          hands.js and figuresheet.js (dev test sheets)
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
                          voices.js (the 261 voices: 99 regression statements of note 40 and 162 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
+                         reflection.js (the chapter "Reflection": 27 sections, 111 lines; generated; see its section),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
                          run it also with --size 390x844), keys.mjs (keyboard only), journey, panels, play,
@@ -100,7 +102,7 @@ reproduced exactly.
                          permalink (the pretty addresses: Back, anchor edits, and every scene saved, reloaded and compared),
                          free (the picture's area with and without the layer), c12-steps / c12-permalink / c12-seam (the school's four steps in chapter 12 and the seam into 13), and one per scene (s2-play, s4-hold, s5-fold, s6-play, s7-drag ...)
 
-Scene ids: `c0`, `s1` … `s7`, `c6` … `c13` (the journey in this order), `hands`, `figures`.
+Scene ids: `c0`, `s1` … `s7`, `c6` … `c13` (the journey in this order), `hands`, `figures`. The page "Reflection" is not a scene (see its section below); `reflection` is accepted by `?scene=` and `goScene`.
 
 ### The address bar
 
@@ -140,7 +142,7 @@ switch in the top bar writes it here too); `voice` is a voice id or a number fro
 c12: `c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures (rungs: sperm, egg and cloud,
 days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
 
-**Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …): `index.html` with `<base href="../">` and a
+**Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and `reflection/index.html`: `index.html` with `<base href="../">` and a
 comment saying it is generated; `node tools/gen-pages.mjs --check` exits 1 when one is missing or stale (run it after editing `index.html` or the
 chapter list). Nothing else is needed on a plain static host; the host should redirect `/3-the-egg` to `/3-the-egg/`, as `tools/serve.mjs` does.
 `tools/serve.mjs` and `tools/shot.mjs` serve the directories and answer 404 for anything that is not a file.
@@ -410,6 +412,30 @@ the picture only when the viewer turns the layer on, never in the ink or pencil 
   the corpus folder beside the project; each of Höppner's marks is drawn at its stage and its card opened and read), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=1`
   round-trips and restores the same picture in c8), the Tab / Enter / Space path of the switch in `tools/acts/keys.mjs`. Pictures:
   `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&forces=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks clock: stage = 6 + t * 0.01466).
+
+**The chapter "Reflection"** (no number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in `index.html`)
+
+What it is: a page after chapter 13 that lists what schools of prenatal and birth psychology say can repeat later in life when a stage
+was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 111 lines.
+Every line is a school's claim, never a finding about the child; it shows who says it (always), and opening it shows the quotation (a German
+one with its English gloss and the original marked German), what research shows and does not where there is a line on it, and the source.
+What a well-met passage is said to leave comes last in each section, under its own label. "How to read this" stands before the lists and cannot be folded.
+
+- *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER` or `CHAPTERS` changes, so the
+  walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting` hides the tools (In words, The hands, Stories, What can be
+  hard here, Voices, Forces), the controls, the age block, the hint, the marker and the panel; their handlers do nothing in this mode (Centre stays). The
+  canvas draws only the paper. `enter()` of any scene leaves the mode.
+- *The ribbon.* `buildRibbon(..., {extra})` adds the chip "Reflection" after 13, without a number, set apart by a gap and a dotted rule; on a phone it is a
+  row at the end of the list and the next step after chapter 13. `goScene('reflection')` opens it. The chip opens at the top, where "How to read this" is.
+- *Address.* `/reflection/` (a directory made by `tools/gen-pages.mjs`, which `--check` covers), `/reflection/#s-12-2` for a section (the section ids of the
+  data), and `?scene=reflection` (with the same anchor). The anchor follows the section in view or the one chosen (`replaceState`; leaving to a chapter and Back
+  returns to it). The dialog "Before you begin" comes first for either address (`nodialog=1` skips it, as everywhere). Each section with a chapter has the link
+  "to chapter N".
+- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus note 48) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js`
+  (generated; do not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in the note character for character
+  (whitespace normalised) and that every `note48` entry exists; a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
+  words around the quotations.
+- *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`); the walk ends with a visit.
 
 **The centring meditation** (`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`)
 

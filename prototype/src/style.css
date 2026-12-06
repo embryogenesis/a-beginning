@@ -303,3 +303,83 @@ body.reduced .marker, body.reduced #threshold { animation: none; }
   #forces-line { font-size: 11px; gap: 6px; }
   #forces-line .vbtn { min-height: 22px; padding: 0 6px; font-size: 11px; }
 }
+
+/* The ribbon's place without a number, after chapter 13: "Reflection", set apart by a small gap and a dotted rule */
+.chip { position: relative; }
+.chip.chap.refl { margin-left: 16px; padding: 0 11px; }
+.chip.chap.refl::before { content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; border-left: 1.5px dotted var(--soft); }
+.chip.chap.refl .nm { display: inline; }
+#ribbon .chips { flex-wrap: wrap; row-gap: 4px; }
+.chapter-list .row.refl { margin-top: 6px; border-top: 1px dotted var(--soft); border-radius: 0 0 8px 8px; }
+
+/* The page "Reflection": text, not a drawing. The shell is in its own mode (body.reflecting): nothing that belongs to a scene is shown. */
+body.reflecting :is(#t-words, #t-legend, #t-stories, #t-hard, #t-voices, #t-forces, #controls, #meta, #hint, #markers, #voices, #forces-line, #strip-kbd, #threshold, #panel) { display: none !important; }
+#reflection { position: absolute; left: 0; right: 0; top: var(--rtop, 64px); bottom: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px max(48px, env(safe-area-inset-bottom)); outline: none; scrollbar-color: #a89c86 transparent; -webkit-overflow-scrolling: touch; }
+#reflection:focus-visible { outline: none; }
+.rpage { max-width: 37rem; margin: 0 auto; font-size: 17px; line-height: 1.65; }
+.rpage p { margin: 0 0 0.9em; }
+.rpage h1 { margin: 6px 0 14px; font-weight: normal; font-style: italic; font-size: clamp(30px, 5vw, 42px); line-height: 1.15; }
+.rintro p { color: #3a3128; }
+.rhow { margin: 22px 0 8px; padding: 14px 18px 6px; background: var(--paper-hi); border: 1.5px solid var(--ink); border-radius: 12px 16px 13px 17px / 16px 12px 17px 13px; }
+.rhow h2, .rtoc h2 { margin: 0 0 8px; font-weight: normal; font-style: italic; font-size: 20px; }
+.rhow p { font-size: 16px; line-height: 1.6; }
+.rtoc { margin: 30px 0 6px; padding-top: 16px; border-top: 1px dotted var(--soft); }
+.rtoc ul { list-style: none; margin: 0; padding: 0; }
+.rtoc li { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 16px; line-height: 1.35; }
+.rtoc li > .n { flex: none; width: 1.7em; text-align: right; color: var(--soft); font-size: 14px; }
+.rtoc a { display: inline-block; padding: 6px 0; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 4px; }
+.rtoc a:hover { text-decoration-style: solid; }
+.rtoc li.rgroup { flex-wrap: wrap; padding: 6px 0 0; }
+.rtoc .gname { color: var(--soft); font-style: italic; }
+.rtoc ul.rsteps { flex: 1 1 100%; margin: 0 0 4px; padding-left: calc(1.7em + 10px + 1.4em); }
+.rtoc ul.rsteps li .sn { flex: none; width: 1em; color: var(--soft); font-size: 14px; }
+.rsec { margin: 46px 0 0; scroll-margin-top: 12px; }
+.rsec .rrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 2px; }
+.rsec .eyebrow { font-size: 13px; font-style: italic; color: var(--soft); }
+.rsec .tochap { flex: none; display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; color: #4a4239; text-decoration: underline dotted; text-underline-offset: 4px; }
+.rsec .tochap:hover { color: var(--ink); text-decoration-style: solid; }
+.rsec h2 { margin: 0 0 8px; font-weight: normal; font-size: 26px; line-height: 1.22; outline: none; }
+.rsec .lead { margin: 0 0 14px; font-style: italic; color: #3a3128; }
+.claims { list-style: none; margin: 0 0 6px; padding: 0; }
+.claim { border-top: 1px dotted var(--soft); }
+.claim:last-child { border-bottom: 1px dotted var(--soft); }
+.claim summary { position: relative; display: block; padding: 11px 30px 11px 0; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.claim summary::-webkit-details-marker { display: none; }
+.claim summary::after { content: "+"; position: absolute; right: 6px; top: 9px; font-size: 20px; line-height: 1.2; color: var(--soft); }
+.claim details[open] > summary::after { content: "–"; }
+.claim .stmt { display: block; }
+.claim .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--layer); }
+.claim .who canvas { flex: none; }
+.claim .who .by { font-weight: 600; }
+.claim .who .kind { color: var(--soft); font-style: italic; font-weight: normal; }
+.claim .who .kind::before { content: "· "; }
+.claim .more { margin: 0 0 14px; padding: 0 30px 0 0; }
+.claim .more h4 { margin: 12px 0 2px; font-size: 12.5px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); }
+.claim .more p { font-size: 15px; line-height: 1.55; margin: 0 0 8px; }
+.claim .rq { margin: 2px 0 8px; padding: 3px 0 3px 14px; border-left: 3px solid var(--layer); font-size: 17px; line-height: 1.5; }
+.claim .rorig { color: #3a3128; }
+.claim .rnote { font-style: italic; color: var(--soft); font-size: 14px; }
+.claim .src { font-size: 13px; color: var(--soft); }
+.reslab { margin: 18px 0 0; padding: 4px 0 6px; font-size: 14px; font-weight: normal; font-style: italic; color: var(--soft); }
+.claims.res .claim .who { color: var(--layer); }
+.rclosing { margin: 54px 0 20px; padding-top: 20px; border-top: 1px dotted var(--soft); }
+.rclosing p { font-style: italic; }
+.rworks { margin: 8px 0 0; }
+.rworks summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 15px; color: #4a4239; text-decoration: underline dotted; text-underline-offset: 4px; }
+.rworks[open] summary { text-decoration-style: solid; color: var(--ink); }
+.rworks ol { margin: 6px 0 0; padding-left: 1.6em; font-size: 13.5px; line-height: 1.5; color: #3a3128; }
+.rworks li { margin: 0 0 7px; }
+@media (max-width: 700px) {
+  #reflection { padding: 10px 16px max(40px, env(safe-area-inset-bottom)); }
+  .rpage { font-size: 16.5px; }
+  .rhow { padding: 12px 14px 4px; }
+  .rsec { margin-top: 38px; }
+  .rsec h2 { font-size: 23px; }
+  .claim .more { padding-right: 0; }
+}
+@media print {
+  html, body { height: auto; overflow: visible; }
+  body.reflecting #stage, body.reflecting #top { display: none; }
+  body.reflecting #frame { position: static; }
+  body.reflecting #reflection { position: static; overflow: visible; }
+}

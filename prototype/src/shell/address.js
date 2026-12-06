@@ -6,7 +6,7 @@
 // tools/gen-pages.mjs (which adds <base href="../">) finds the same root. Every URL written here is absolute: a <base>
 // changes how relative URLs and a bare "#..." resolve.
 
-import { CHAPTERS } from '../scenes/index.js';
+import { CHAPTERS, REFLECTION_PAGE } from '../scenes/index.js';
 
 /** Keys the shell owns in the anchor; a scene's own state keys must not use them. */
 export const ANCHOR_KEYS = ['part', 't', 'clock', 'zoom', 'voices', 'forces', 'age'];
@@ -27,6 +27,23 @@ export function chapterAtLocation(loc = location) {
   const m = /^(\d+)-[a-z0-9-]+\/?$/.exec(rest);
   return m ? CHAPTERS.find((c) => c.n === Number(m[1])) ?? null : null;
 }
+
+/** The page "Reflection" (no number): /reflection/, or /reflection/#s-12-2 for one of its sections. */
+export function reflectionAtLocation(loc = location) {
+  const root = siteRoot().pathname;
+  if (!loc.pathname.startsWith(root)) return false;
+  const rest = loc.pathname.slice(root.length).replace(/index\.html$/, '');
+  return rest === REFLECTION_PAGE.slug + '/' || rest === REFLECTION_PAGE.slug;
+}
+/** The absolute address of the page, at a section (its id, as it stands in the anchor) or at the top. */
+export function reflectionAddress(sectionId, search = '') {
+  const u = new URL(REFLECTION_PAGE.slug + '/', siteRoot());
+  u.search = search;
+  u.hash = sectionId || '';
+  return u.href;
+}
+/** The section a hash names ("#s-12-2" -> "s-12-2"), or null. */
+export const sectionOfHash = (hash = location.hash) => { const h = String(hash).replace(/^#/, ''); return /^s-[a-z0-9-]+$/.test(h) ? h : null; };
 
 /** "#a=1&b=x" -> {a: '1', b: 'x'} */
 export function parseAnchor(hash = location.hash) {

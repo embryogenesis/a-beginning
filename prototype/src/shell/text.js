@@ -130,3 +130,31 @@ export const FORCES_UI = {
   // the author's name goes in front of "reading" for a mark that is not Blechschmidt's
   leadBy: (lead, who) => lead.replace('one author’s', who + '’s'),
 };
+
+// The chapter "Reflection" (no number): the words the page and the ribbon add around the text of src/data/reflection.js.
+export const REFLECTION_UI = {
+  chip: 'Reflection',
+  chipLabel: 'Reflection, after the last chapter, without a number',
+  title: 'Reflection',
+  documentTitle: 'Reflection — A Beginning',
+  regionLabel: 'Reflection',
+  contents: 'Contents',
+  contentsLabel: 'Contents of Reflection',
+  howToReadTitle: 'How to read this',
+  chapterEyebrow: (n, name) => `${n} · ${name}`,
+  stepEyebrow: (n) => `step ${n}`,
+  toChapter: (n) => `to chapter ${n}`,
+  toChapterLabel: (n, title) => `to chapter ${n}, ${title}`,
+  resourceLabel: 'Where it went well, or was met later',
+  researchLabel: 'What research shows and does not',
+  translated: 'Translated from German: the English is the gloss given with the quotation.',
+  originalGerman: 'Original, in German',
+  kinds: {
+    relating: 'how people relate',
+    behaviour: 'how people behave',
+    body: 'the body',
+    struggle: 'a struggle',
+    sentence: 'a sentence people say',
+  },
+  sourcesTitle: 'The works behind these lines',
+};

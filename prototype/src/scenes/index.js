@@ -55,3 +55,10 @@ for (const c of CHAPTERS) for (const id of c.scenes) { const s = SCENES[id]; if 
 export const chapterOf = (id) => CHAPTERS.find((c) => c.scenes.includes(id)) ?? null;
 /** A chapter counts as built when any of its scenes is. */
 export const chapterBuilt = (c) => c.scenes.some((id) => SCENES[id] && SCENES[id].built);
+
+/**
+ * The page after the journey: "Reflection", a chapter without a number (what schools of prenatal psychology say can repeat later in
+ * life, by stage). It is not a scene: the shell shows it as HTML (src/shell/reflection.js). `id` is what the ribbon and goScene take;
+ * `slug` is its directory in the address (`/reflection/`), which `tools/gen-pages.mjs` writes.
+ */
+export const REFLECTION_PAGE = { id: 'reflection', slug: 'reflection' };

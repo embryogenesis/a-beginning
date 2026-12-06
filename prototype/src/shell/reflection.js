@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The page "Reflection": HTML, not a drawing. Title, how to read it, a table of contents, one section per stage (or
+// circumstance), each with its lead sentence and a list of what schools say can come back later in life. Every line shows who
+// says it, always; opening it shows the quotation, what research shows and does not, and where it is from. The words around the
+// data are in text.js (REFLECTION_UI), the data in src/data/reflection.js. The shell (app.js) owns the address and the mode.
+
+import { el, crayonMark } from './ui.js';
+import { REFLECTION_UI as T } from './text.js';
+
+/**
+ * buildReflection(root, {data, chapters, hrefOfSection(id), hrefOfChapter(n), onSection(id), onChapter(n), onSeen(id|null)})
+ * Fills `root` (the scrolling region) once; returns {has(id), scrollTo(id, {focus}), top(), seen()}.
+ */
+export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfChapter, onSection, onChapter, onSeen }) {
+  root.innerHTML = '';
+  root.setAttribute('aria-label', T.regionLabel);
+  const page = el('div', 'rpage');
+  const chapterOf = (n) => chapters.find((c) => c.n === n);
+
+  page.appendChild(el('h1', null, data.title));
+  const intro = el('div', 'rintro');
+  data.intro.forEach((p) => intro.appendChild(el('p', null, p)));
+  page.appendChild(intro);
+
+  // "How to read this": always visible, before any list, not collapsible
+  const how = el('section', 'rhow');
+  how.setAttribute('aria-labelledby', 'r-how');
+  const hh = el('h2', null, T.howToReadTitle);
+  hh.id = 'r-how';
+  how.appendChild(hh);
+  data.howToRead.forEach((p) => how.appendChild(el('p', null, p)));
+  page.appendChild(how);
+
+  // the contents: the stages in order, chapter numbers as on the ribbon; the school's four steps under Birth
+  const nav = el('nav', 'rtoc');
+  nav.setAttribute('aria-label', T.contentsLabel);
+  nav.appendChild(el('h2', null, T.contents));
+  const top = el('ul');
+  let sub = null, lastChapter = null;
+  for (const s of data.sections) {
+    const a = el('a', null, s.title);
+    a.href = hrefOfSection(s.id);
+    a.dataset.section = s.id;
+    a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onSection(s.id); });
+    const li = el('li');
+    if (s.step) {
+      if (!sub) { // the heading of the steps is the chapter's own name
+        const g = el('li', 'rgroup');
+        g.appendChild(el('span', 'n'));
+        g.appendChild(el('span', 'gname', chapterOf(s.chapter).short));
+        sub = el('ul', 'rsteps');
+        g.appendChild(sub);
+        top.appendChild(g);
+      }
+      li.appendChild(el('span', 'sn', String(s.step)));
+      li.appendChild(a);
+      sub.appendChild(li);
+      continue;
+    }
+    sub = null;
+    const number = s.chapter != null && s.chapter !== lastChapter ? String(s.chapter) : '';
+    if (s.chapter != null) lastChapter = s.chapter;
+    li.appendChild(el('span', 'n', number));
+    li.appendChild(a);
+    top.appendChild(li);
+  }
+  nav.appendChild(top);
+  page.appendChild(nav);
+
+  // the sections
+  const secEls = new Map();
+  for (const s of data.sections) {
+    const sec = el('section', 'rsec');
+    sec.id = s.id;
+    const hid = 'h-' + s.id;
+    sec.setAttribute('aria-labelledby', hid);
+    const ch = s.chapter != null ? chapterOf(s.chapter) : null;
+    if (ch) {
+      const row = el('div', 'rrow');
+      row.appendChild(el('span', 'eyebrow', T.chapterEyebrow(ch.n, ch.short) + (s.step ? ' · ' + T.stepEyebrow(s.step) : '')));
+      const link = el('a', 'tochap', T.toChapter(ch.n));
+      link.href = hrefOfChapter(ch.n);
+      link.setAttribute('aria-label', T.toChapterLabel(ch.n, ch.title));
+      link.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onChapter(ch.n); });
+      row.appendChild(link);
+      sec.appendChild(row);
+    }
+    const h = el('h2', null, s.title);
+    h.id = hid;
+    h.tabIndex = -1;
+    sec.appendChild(h);
+    sec.appendChild(el('p', 'lead', s.lead));
+    const plain = s.items.filter((i) => i.kind !== 'resource');
+    const res = s.items.filter((i) => i.kind === 'resource');
+    if (plain.length) sec.appendChild(list(plain));
+    if (res.length) {
+      sec.appendChild(el('h3', 'reslab', T.resourceLabel));
+      sec.appendChild(list(res, 'res'));
+    }
+    page.appendChild(sec);
+    secEls.set(s.id, sec);
+  }
+
+  // the closing words, then the works (collapsed)
+  const closing = el('div', 'rclosing');
+  data.closing.forEach((p) => closing.appendChild(el('p', null, p)));
+  page.appendChild(closing);
+  const works = el('details', 'rworks');
+  works.appendChild(el('summary', null, T.sourcesTitle));
+  const ol = el('ol');
+  data.sources.forEach((w) => ol.appendChild(el('li', null, w)));
+  works.appendChild(ol);
+  page.appendChild(works);
+  root.appendChild(page);
+
+  function list(items, cls) {
+    const ul = el('ul', 'claims' + (cls ? ' ' + cls : ''));
+    for (const it of items) ul.appendChild(claim(it));
+    return ul;
+  }
+
+  /** One line: the statement and, directly with it, who says it; opened, the quotation, what research shows, the source. */
+  function claim(it) {
+    const li = el('li', 'claim');
+    const d = el('details');
+    const sm = el('summary');
+    sm.appendChild(el('span', 'stmt', it.text));
+    const who = el('span', 'who');
+    who.appendChild(crayonMark(20, 11));
+    who.appendChild(el('span', 'by', it.who));
+    if (it.kind !== 'resource' && T.kinds[it.kind]) who.appendChild(el('span', 'kind', T.kinds[it.kind]));
+    sm.appendChild(who);
+    d.appendChild(sm);
+    const more = el('div', 'more');
+    if (it.quote) {
+      const de = it.quoteLang === 'de';
+      more.appendChild(el('blockquote', 'rq', de ? it.quoteGloss : it.quote));
+      if (de) {
+        more.appendChild(el('p', 'rnote', T.translated));
+        more.appendChild(el('h4', null, T.originalGerman));
+        const o = el('p', 'rorig', it.quote);
+        o.lang = 'de';
+        more.appendChild(o);
+      }
+    }
+    if (it.research) {
+      more.appendChild(el('h4', null, T.researchLabel));
+      more.appendChild(el('p', 'rresearch', it.research));
+    }
+    more.appendChild(el('p', 'src', it.source));
+    d.appendChild(more);
+    li.appendChild(d);
+    return li;
+  }
+
+  // ---- position: scroll to a section, and tell which one is in view
+  let lock = null; // the scroll position of a jump we made: a scroll that stays there is not the viewer's
+  const rootTop = () => root.getBoundingClientRect().top;
+  function scrollTo(id, { focus = false } = {}) {
+    const sec = secEls.get(id);
+    if (!sec) return false;
+    root.scrollTop += sec.getBoundingClientRect().top - rootTop() - 12;
+    lock = root.scrollTop;
+    if (focus) sec.querySelector('h2').focus({ preventScroll: true });
+    return true;
+  }
+  function seen() {
+    let id = null;
+    const y = rootTop() + 110;
+    for (const [k, sec] of secEls) { if (sec.getBoundingClientRect().top <= y) id = k; else break; }
+    return id;
+  }
+  let queued = false;
+  root.addEventListener('scroll', () => {
+    if (lock != null && Math.abs(root.scrollTop - lock) < 3) return;
+    lock = null;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; if (!root.hidden) onSeen(seen()); });
+  });
+  return { has: (id) => secEls.has(id), scrollTo, seen, top: () => { root.scrollTop = 0; lock = 0; } };
+}
