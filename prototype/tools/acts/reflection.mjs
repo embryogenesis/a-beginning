@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The chapter "Reflection" (no number, after chapter 13): the chip, its address, the page, the claims and who says them, the
-// lines on what a beginning needs (set apart from the claims: in general before the contents, by stage after the patterns), the
+// lines on what a beginning needs (set apart from the claims: in general after the contents, by stage after the patterns), the
 // links to the chapters, the way in by address (the dialog is not bypassed), the keyboard, and leaving and coming back.
 //   node tools/shot.mjs --url "?x=1" --script tools/acts/reflection.mjs --out shots/reflection-end.png
 //   node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/reflection.mjs --out shots/reflection-phone-end.png
@@ -76,7 +76,7 @@ export default async (page, shot) => {
   assert((await path()) === '/reflection/', 'its address is /reflection/: ' + (await path()));
   assert(await page.isVisible('#reflection h1'), 'the title shows');
   assert((await page.textContent('#scene-title')) === 'Reflection', 'the bar names it');
-  assert((await page.title()) === 'Reflection — A Beginning', 'the document title');
+  assert((await page.title()) === 'Reflection — A Beginning: Journey to Here', 'the document title');
   assert(await ev(() => !!document.querySelector('#ribbon .chip.refl[aria-current="step"]')) || phone, 'the chip is current');
   if (phone) assert((await page.textContent('#ribbon .chip.cur')) === 'Reflection', 'the compact bar names Reflection');
   assert((await ev(() => document.activeElement.id)) === 'reflection', 'the page has the focus, so the keys scroll it');
@@ -100,7 +100,7 @@ export default async (page, shot) => {
     return { howTop: r('.rhow').top, howBottom: r('.rhow').bottom, firstList: r('.rsec .claims').top, gen: r('.rgen').top, genBottom: r('.rgen').bottom, details: !!how.closest('details'), toc: r('.rtoc').top, ps: how.querySelectorAll('p').length, vis: getComputedStyle(how).display };
   });
   assert(order.vis !== 'none' && !order.details, 'How to read this is shown and cannot be folded');
-  assert(order.howBottom <= order.gen && order.genBottom <= order.toc && order.toc < order.firstList, 'How to read this, then what a beginning needs, then the contents, then the lists');
+  assert(order.howBottom <= order.toc && order.toc < order.gen && order.genBottom <= order.firstList, 'How to read this, then the contents, then what a beginning needs, then the lists');
   assert(order.ps === REFLECTION.howToRead.length, 'every how-to-read sentence is there');
   const howText = await page.textContent('.rhow');
   for (const t of REFLECTION.howToRead) assert(howText.includes(t), 'how-to-read text: ' + t.slice(0, 40));
@@ -115,7 +115,7 @@ export default async (page, shot) => {
   // ---- what a beginning needs, in general: after How to read this, before the contents, no chapter link
   assert(REFLECTION.needs.length === 20, '20 general needs in the data');
   const gen = await ev(() => { const g = document.querySelector('.rgen'); return { h: g.querySelector('h2').textContent, n: g.querySelectorAll('.claim.need').length, link: !!g.querySelector('.tochap'), prev: g.previousElementSibling.className, next: g.nextElementSibling.className, who: [...g.querySelectorAll('.claim.need')].map((c) => ({ st: c.querySelector('.stmt').textContent, by: c.querySelector('.who .by').textContent, open: c.querySelector('details').open, kind: c.querySelector('.who .kind').textContent })), bg: getComputedStyle(g.querySelector('.claim.need')).backgroundColor, bgp: getComputedStyle(document.querySelector('.rsec .claim')).backgroundColor }; });
-  assert(gen.h === 'What a beginning needs' && gen.n === 20 && !gen.link && gen.prev === 'rhow' && gen.next === 'rtoc', 'the general needs: title, 20 lines, no chapter link, between How to read this and the contents: ' + JSON.stringify({ ...gen, who: 0 }));
+  assert(gen.h === 'What a beginning needs' && gen.n === 20 && !gen.link && gen.prev === 'rtoc' && gen.next !== 'rtoc', 'the general needs: title, 20 lines, no chapter link, after the contents and before the stages: ' + JSON.stringify({ ...gen, who: 0 }));
   gen.who.forEach((w, i) => assert(!w.open && w.st === REFLECTION.needs[i].text && w.by === REFLECTION.needs[i].who && w.kind === 'what it needs', 'general need ' + i + ': text and who show unopened'));
   assert(gen.bg !== gen.bgp, 'a need has its own tint: ' + gen.bg + ' vs ' + gen.bgp);
   assert(REFLECTION.needs.slice(-2).every((n) => /does not break|can still be given|was not given/.test(n.text)), 'the two lines on what fails early and what can still be given come last');
@@ -288,7 +288,7 @@ export default async (page, shot) => {
   assert(await page.isVisible('#ribbon') && (phone ? await page.isVisible('#ribbon .chip.cur') : await page.isVisible('#ribbon .chip.chap[data-chapter="7"][aria-current="step"]')), 'the chapter bar is back, chapter 7 current');
   assert(await page.isVisible('#controls') && await page.isVisible('#t-words'), 'the tools and the controls are back');
   assert(!(await page.isVisible('#reflection')), 'the page is gone');
-  assert((await page.title()) === 'A Beginning', 'the document title is back');
+  assert((await page.title()) === 'Hatching — A Beginning: Journey to Here', 'the document title names the chapter: ' + (await page.title()));
   await page.goBack();
   await settle(600);
   assert((await mode()) === 'reflection' && (await path()) === '/reflection/', 'Back returns to the page');

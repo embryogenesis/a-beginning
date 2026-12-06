@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# A Beginning — first prototype
+# A Beginning: Journey to Here — first prototype
 
 A first thing to look at and play with, started 2026-12-04 when the owner
 lifted the no-code rule. It is a prototype: everything in it may be thrown
@@ -423,8 +423,7 @@ What a well-met passage is said to leave comes last in each section, under its o
 
 Besides the patterns the page holds a different kind of line: **needs**, from Franklyn Sills, *Being and Becoming* (2009; corpus note 49, entries S01 to S59) and from Thomas Harms (*Emotionelle Erste Hilfe*, 2016; *Körperpsychotherapie mit Säuglingen und Eltern*, ed., 2016; *Verkörperte Bindung*, 2026; corpus note 50, entries T01 and on; his lines are German with an English gloss): what a
 beginning needs from those around it, and whose it is to give (the mother's own holding, the partner, the carers, the society; Sills after Lake and Winnicott). They are
-authors' statements, not claims about later life, and they are shown apart: 20 general needs in a section "What a beginning needs" after "How to read this" and before the
-contents (the first entry of the contents; no chapter link; the two lines that what fails early does not break a person's being and that what was not given can still be
+authors' statements, not claims about later life, and they are shown apart: 20 general needs in a section "What a beginning needs" after the contents and before the stages (the first entry of the contents; no chapter link; the two lines that what fails early does not break a person's being and that what was not given can still be
 given later come last), and 35 stage needs (The parents 1, The first day 1, Hatching 1, Found 1, The womb 6, When labour begins 1, Entering the pelvis 1, Down and turning 1, Head out, then body 2, Forceps and vacuum 1, Caesarean 3, Arrival 14, Born early 2) inside their section, after the patterns and after
 "Where it went well, or was met later", under the small label "What this time needs from those around it". A need shows its text and who says it (the school's blue),
 always; opening it shows the quotation and the source. A need has its own look: a tinted ground (`--paper-hi`), a brick rule at its left edge, and the words "what it
@@ -447,7 +446,7 @@ lines from note 49 stand among the patterns in their sections (The womb 7, Arriv
   (generated; do not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in the note character for character
   (whitespace normalised) and that every `note48` entry exists (note 48), and the same for every `note49` line or need against note 49 and every `note50` line or need against note 50 (quotation and gloss, every joined entry id); a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
   words around the quotations.
-- *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): also the general needs (20, before the contents), the stage needs under their label after the
+- *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): also the general needs (20, after the contents), the stage needs under their label after the
   patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (141 lines, 55 needs) and the three-paragraph opening; the walk ends with a visit.
 
 **The centring meditation** (`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`)

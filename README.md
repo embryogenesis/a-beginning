@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# A Beginning
+# A Beginning: Journey to Here
 
 *From conception to the first hour after birth. Until 2026-12-04 the project ran under the working title "Womb Surround", which is the name of Ray Castellino's workshop practice; see [`docs/DECISIONS.md`](docs/DECISIONS.md). The literature corpus keeps its name, Womb Surround Corpus.*
 

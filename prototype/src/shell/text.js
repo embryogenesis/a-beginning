@@ -7,16 +7,15 @@ export const DIALOG = {
   title: 'Before you begin',
   paragraphs: [
     'This is a journey from conception to the first hour after birth, drawn as far as it is known, for adults. It is not therapy and not medical advice.',
-    'It may bring up strong feelings — about your own beginning, or about pregnancies and children in your life. It does not hold back: it shows how often a beginning does not continue, what can happen at a birth, and what is not known. Strong feelings are a reason to go slowly or to stop, not something to push through.',
-    'There is also an optional layer, Voices, with words that people said or wrote about their own beginnings: adults in therapy sessions, when they went back to the beginning of their lives, and also dreams, small children’s words as their parents passed them on, and some people’s own accounts. A few of the sentences are ones we wrote ourselves from what a source tells of a person; they are marked as invented. Many of the voices are painful and some are violent. It stays off until you turn it on.',
-    'Extra care applies if you are in crisis now, recently bereaved of a child or a pregnancy, pregnant after a loss, in fertility treatment, or have a history of psychosis or dissociation.',
+    'It may bring up strong feelings — about your own beginning, or about pregnancies and children in your life. It does not hold back: it shows how often a beginning does not continue, what can happen at a birth, and what is not known. Strong feelings are a reason to go slowly or to stop, not something to push through. This is an invitation to meet them.',
+    'There is also an optional layer, Voices, with words that people said or wrote about their own beginnings: adults in therapy sessions, when they went back to the beginning of their lives, and also dreams, small children’s words as their parents passed them on, and some people’s own accounts.',
     'Keep a notebook and a pen nearby, and write down what comes up as you go: which emotions arise, which memories, which images. You can talk them through later with your therapist.',
     'If you can, do not make it alone: look at it with someone — a practitioner, a partner, a friend — or at least with someone reachable today. You can pause at any moment, and nothing will go on without you. If it becomes too much: pause, look up, feet on the floor, speak to someone.',
   ],
 };
 
 export const ARRIVAL = {
-  title: 'A Beginning',
+  title: 'A Beginning: Journey to Here',
   lede: 'From conception to the first hour after birth.',
 };
 
@@ -136,7 +135,7 @@ export const REFLECTION_UI = {
   chip: 'Reflection',
   chipLabel: 'Reflection, after the last chapter, without a number',
   title: 'Reflection',
-  documentTitle: 'Reflection — A Beginning',
+  documentTitle: 'Reflection — A Beginning: Journey to Here',
   regionLabel: 'Reflection',
   contents: 'Contents',
   contentsLabel: 'Contents of Reflection',

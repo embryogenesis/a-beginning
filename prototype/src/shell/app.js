@@ -279,11 +279,14 @@ export function start() {
 
   function sceneRngSeed(id) { return (P.seed * 2654435761 + hashStr(id)) >>> 0; }
 
+  const TITLE = ARRIVAL.title; // the full name (a chapter's own page comes with that chapter's title already set)
   function enter(id, { rung, clock, instant = true, mode = 'scene', skipOpening = false } = {}) {
     leaveReflection();
     const scene = getScene(id);
     S.scene = scene;
     S.mode = mode;
+    // the tab's title: the chapter, then the piece (as the page Reflection has it); the front page keeps the full name
+    { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? `${ch.short} — ${TITLE}` : TITLE; }
     env.frontPage = mode !== 'scene'; // the picture behind the title: a scene leaves its small notes out there
     S.t = 0; S.boilTime = 0;
     S.avail = new Set();
@@ -1321,7 +1324,6 @@ export function start() {
   // chip from a chapter opens at the top, where "How to read this" stands.
   let page = null;
   const reflEl = $('reflection');
-  const TITLE = document.title;
   const reflUrl = (id) => {
     if (A.pretty) return reflectionAddress(id, A.search);
     const u = new URL(location.href);

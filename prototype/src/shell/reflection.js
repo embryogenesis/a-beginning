@@ -34,7 +34,8 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   data.howToRead.forEach((p) => how.appendChild(el('p', null, p)));
   page.appendChild(how);
 
-  // what a beginning needs, in general: set apart from the patterns, before the contents; no chapter link
+  // what a beginning needs, in general: set apart from the patterns, after the contents and before the stages; no chapter link
+  let genEl = null; // appended after the contents, so the stages are one step from the top
   if (data.needs.length) {
     const nd = el('section', 'rgen');
     nd.id = 's-needs';
@@ -44,7 +45,7 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
     nh.tabIndex = -1;
     nd.appendChild(nh);
     nd.appendChild(list(data.needs, 'needs'));
-    page.appendChild(nd);
+    genEl = nd;
     secEls.set('s-needs', nd);
   }
 
@@ -93,6 +94,7 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   }
   nav.appendChild(top);
   page.appendChild(nav);
+  if (genEl) page.appendChild(genEl);
 
   // the sections
   for (const s of data.sections) {

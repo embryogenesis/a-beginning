@@ -411,6 +411,24 @@ Our handling (not the owner's words):
 - A pattern enters only with a source in the library or the corpus (corpus note 48 holds the entries, H01 to H111; `tools/verify-reflection.mjs` fails when a quotation is not in the note or an entry does not exist). A quotation is never edited.
 - Kept out of the viewer text are predictions of illness or fate, wrong physiology and insulting labels (corpus note 48 lists them). What a source says a parent felt or did is not kept out for being hard to say (superseded handling: the first version avoided it); it is written so that it does not stop at the parent but names what the surroundings owed; the sources' diagnostic words are given as plain descriptions or kept with the author's name; "many roads", "many show none" and "not a diagnosis" are said before the lists, and the closing words are the authors' own limits.
 - "How to read this" is always shown, before the lists, and cannot be folded away; it is the notice on this page, so there is no second dialog. The one dialog "Before you begin" still comes first when the page is opened by its address.
-- Lines on what a beginning needs from those around it, from Sills's *Being and Becoming* (corpus note 49), are shown apart from the patterns, generally (before the contents) and by stage (after the patterns); and the opening now states it (the owner's words "We are all responsible" stand in it).
+- Lines on what a beginning needs from those around it, from Sills's *Being and Becoming* (corpus note 49), are shown apart from the patterns, generally (after the contents list, so that the stages are one step from the top; moved there on the owner's word) and by stage (after the patterns); and the opening now states it (the owner's words "We are all responsible" stand in it).
 - Needs and patterns from Thomas Harms's books (corpus note 50) were added: 30 needs and 10 pattern lines, shown as Sills's are, with his German quotations and their English glosses; a closing paragraph from him follows Sills's. Three first-person sentences invented for infants in baby therapy were proposed and not taken (a therapist's reading of a baby is not put into the baby's mouth).
 - Order and stages follow the journey; chapter 12's four steps stand under Birth, the interventions and circumstances where the text places them. What a well-met passage is said to leave comes last in each section, under its own label. The chip from a chapter opens at the top of the page (where the notice is), not at that chapter's section; each section has a link "to chapter N".
+
+## 2026-12-06 — the name in full: "A Beginning: Journey to Here"
+
+Said by the owner:
+- Refinement of the project name: "A Beginning: Journey to Here".
+
+Our handling (not the owner's words):
+- The full name stands where the piece names itself: the front page, the document title, the headings of the two READMEs. In running text and in the directory name (`a-beginning/`) the short form "A Beginning" stays. The corpus keeps its own name.
+
+## 2026-12-06 — "Before you begin" shortened
+
+Said by the owner:
+- Drop from "Before you begin": the sentences on the invented voices, on many voices being painful and some violent, and on the layer staying off until turned on; and the paragraph "Extra care applies if you are in crisis now, recently bereaved of a child or a pregnancy, pregnant after a loss, in fertility treatment, or have a history of psychosis or dissociation."
+
+Our handling (not the owner's words):
+- The Voices layer still starts off, the invented voices are still marked where they show, and the note "About these" still says what the voices are; only the dialog no longer says it.
+- (Same day.) Added by the owner at the end of the paragraph on strong feelings: "This is an invitation to meet them."
+- (Same day.) The tab's title is "<chapter> — A Beginning: Journey to Here" in every chapter and on the page Reflection (the full name, on the owner's word); the front page carries the full name alone. Said by the owner; the short chapter names of the bar are used.
