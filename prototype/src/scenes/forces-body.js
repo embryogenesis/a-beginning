@@ -9,6 +9,7 @@
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
+const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
 /** Placers by arrow id (src/data/forces.js); each gets the arrow's fade and returns items in world units. */
@@ -77,6 +78,38 @@ export function bodyPlacers(B, W) {
     { kind: 'PULL', from: P(add(brain, [0, -1], br * 1.15)), to: P(add(brain, [0, -1], br * 1.15 + 0.11 * Lb)) },
     { kind: 'PULL', from: P(add(heart, [0, 1], hr * 0.4)), to: P(add(heart, [0, 1], hr * 0.4 + 0.14 * Lb)) },
   ];
+  // ---- Höppner's marks (corpus note 47). The frame at the heart: `a` runs toward the head along the neural tube's line, `v` toward the belly (away
+  // from the tube, the side the heart lies on). Both are read off the drawing's own tube line, so they follow the body's posture.
+  const frameAtHeart = () => {
+    let k = 1;
+    for (let i = 1; i < nt.length - 1; i++) if (Math.hypot(nt[i][0] - heart[0], nt[i][1] - heart[1]) < Math.hypot(nt[k][0] - heart[0], nt[k][1] - heart[1])) k = i;
+    let a = unit(nt[k - 1], nt[k + 1]);
+    if (ih < k) a = [-a[0], -a[1]];
+    let v = [-a[1], a[0]];
+    if ((heart[0] - nt[k][0]) * v[0] + (heart[1] - nt[k][1]) * v[1] < 0) v = [-v[0], -v[1]];
+    return { a, v };
+  };
+  // H08: the heart tube loops. The outflow (upper) half moves toward the belly and tailward: a curved arrow down the belly side of the heart; the inflow
+  // (lower) half toward the back and headward: a curved arrow up its back side. The shift to the left is not drawn: a side view cannot show it.
+  out.H08 = () => {
+    const { a, v } = frameAtHeart(), at = (ka, kv) => P(add(add(heart, a, ka * hr), v, kv * hr));
+    return [
+      { kind: 'BEND', from: at(0.6, 0.1), via: [at(0.15, 0.85)], to: at(-0.65, 0.75) },
+      { kind: 'BEND', from: at(-0.6, -0.1), via: [at(-0.15, -0.85)], to: at(0.65, -0.75) },
+    ];
+  };
+  // H09 (thin: the diaphragm is not drawn): the plate lies between the heart and the liver, seen edge-on. Upright (along the body's axis) at stage 13,
+  // 4.2 mm; turning to lie across it by about stage 16.5, 10 mm; then its back end draws in, away from the spine, to stage 23,
+  // 29 mm. The head stands at its lower or belly end: the way it moves. The angle between his three pictures is ours.
+  out.H09 = () => {
+    if (!liver) return [];
+    const { a, v } = frameAtHeart(), S = B.S;
+    const th = (Math.PI / 2) * ss(13, 16.5, S), peel = ss(16.5, 22.5, S), hl = hr * 0.95;
+    const ctr = [(heart[0] + liver[0]) / 2, (heart[1] + liver[1]) / 2];
+    const d = [-a[0] * Math.cos(th) + v[0] * Math.sin(th), -a[1] * Math.cos(th) + v[1] * Math.sin(th)];
+    const from = add(ctr, d, -hl * (1 - 0.55 * peel)), bow = add(ctr, [-d[1], d[0]], 0.1 * hl); // the back end draws in as the plate comes away from the spine
+    return [{ kind: 'BEND', from: P(from), via: [P(bow)], to: P(add(ctr, d, hl)) }];
+  };
   // ---- thin placers: the part is not drawn, the place is derived (src/data/forces.js `placed`)
   const dorsalN = (k) => { // the outward normal of the neural tube's line at index k, on the back side (away from the heart)
     k = Math.max(1, Math.min(nt.length - 2, k));

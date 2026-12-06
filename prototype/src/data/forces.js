@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The layer of forces (experimental, branch blechschmidt-forces): the arrows of Erich Blechschmidt's growth movements, one entry per arrow
-// that is placed on a drawing. Everything here comes from corpus note 45 (womb-surround-corpus/notes/45-blechschmidt-fluid-movements-and-
+// that is placed on a drawing, and four marks of a second author in his line, Jean-Paul Höppner (`by: 'hoeppner'`). Everything for
+// Blechschmidt's marks comes from corpus note 45 (womb-surround-corpus/notes/45-blechschmidt-fluid-movements-and-
 // metabolic-fields.md): the direction and the kind from its arrow table (section 3), the grade of the placement from its section 4, the
 // standing from its section 5, his words copied letter for letter from the note, which copied them from the extracts of his books.
+// Everything for Höppner's four marks comes from corpus note 47 (47-hoeppner-life-as-a-verb.md, finds H04, H05, H08, H09), the same way.
 //
 // Fields
 //   id        force.A25 (the note's block); a second placement of the same block gets a suffix (force.A25.c10)
-//   arrow     the note's block, A01 .. A51
+//   arrow     the note's block, A01 .. A51 (note 45), or H04 .. H09 (note 47)
+//   by        whose reading it is: absent = 'blechschmidt' (note 45); 'hoeppner' = Jean-Paul Höppner, after Blechschmidt (note 47). The check
+//             (tools/acts/forces.mjs) reads each mark's quoted words in the note of its author; the card, the setting and the "How we know" line follow it
 //   scene     c6 | c7 | c8 | c10
 //   view      rung ids of the scene on which it shows (the view it belongs to)
 //   range     [from, to] in the scene's own time unit (unit): the arrow shows between them and fades outside, by stage, never by clock
@@ -25,13 +29,15 @@
 //   says      what he says happens, as his reading
 //   attested  figure (shown in his figure of this stage and view) | words (described in words, no arrow in a figure of that stage and view)
 //             | transferred (placed by us from a neighbouring stage or view)        as note 45 section 4 grades the placement
-//   words     his words, verbatim, at most two sentences (strings copied from the note)
+//   words     his words, verbatim, at most two sentences (strings copied from the note; three for Höppner's marks, whose figures carry no arrow glyph)
+//   limits    only where a mark has one: a plain sentence the card adds about what this drawing cannot show or what lies beyond it
 //   today     where present-day embryology stands, only where note 45 section 5 gives it for this arrow
-//   source    book, chapter, his figure, extract line, note 45 block
+//   source    book, chapter, his figure, extract line (Höppner: section, figure, printed page and PDF page as the note gives them), the note's block
 
 const B1 = 'Blechschmidt, The Beginnings of Human Life (1977)';
 const B2 = 'Blechschmidt and Gasser, Biokinetics and Biodynamics of Human Differentiation (1978)';
 const B3 = 'Blechschmidt, The Ontogenetic Basis of Human Anatomy';
+const H1 = 'Höppner, Life as a Verb (4th ed. 2025)';
 
 export const FORCES = [
   // ------------------------------------------------------------------------------------------------------------- c6
@@ -335,6 +341,50 @@ export const FORCES = [
     attested: 'figure',
     words: ['Before the end of the second month the ridge of the young extremities becomes undulated for well known biodynamic reasons (owing to the longitudinal growth of the marginal epithelium).'],
     source: `${B1}, ch. 6, extract line 661; his Fig. 12-11 in ${B2}, line 925; corpus note 45 A41` },
+  // ------------------------------------------------------------------------------------------------- a second author: Höppner, after Blechschmidt (corpus note 47)
+  // His reading, in Blechschmidt's line, of preserved embryos and of Blechschmidt's reconstructions; his figures are schematics he drew, not
+  // tracings, and carry no measurement. A12's own mark (the flow along the stalk) is Blechschmidt's and stays as it is: H04 is the flow inside the disc,
+  // a different part, so it is a mark of its own and the two are not shown as one.
+  { id: 'force.H04', arrow: 'H04', by: 'hoeppner', scene: 'c8', view: ['plan'], range: [6.7, 8.4], unit: 'stage', ramp: 0.3, kind: 'FLOW',
+    name: 'Growth flow inside the disc',
+    says: 'Höppner reads a stream as entering the disc from the stalk at the tail end and running between its two layers toward the head end, fanning out as a river does into a delta. Once the rod forms, he says it divides into a left and a right stream on either side of it.',
+    attested: 'figure',
+    words: ['we can notice a current that runs from caudal to cranial, expanding into the periphery of the space in between the two layers of the entocyst disc', 'The main tangential current is now subdivided into a left and right main current (green arrows).'],
+    today: 'Not observed in human embryos; the flow is inferred from shapes.',
+    source: `${H1}, section 7.5.2, PDF p. 88 / printed p. 89; Fig. 10.3 legend, PDF p. 109 / printed p. 110; corpus note 47 H04` },
+  { id: 'force.H05', arrow: 'H05', by: 'hoeppner', scene: 'c8', view: ['body', 'whole'], range: [6.5, 7.5], unit: 'stage', ramp: 0.35, kind: 'BEND',
+    name: 'The S-fold: pit and dome',
+    says: 'Höppner reads the disc as folding into an S: its tail end pressed down toward the yolk sac as a pit, its head end rising as a dome into the amnion, pushed by the fluid pressure above it.',
+    limits: 'This drawing keeps the disc flat at this stage; the two arrows show the directions he gives, not a curve that is drawn.',
+    attested: 'words',
+    words: ['this protrusion towards the dorsal fluid chamber does only take place in the cranial region!', 'expansion dome and impansion pit become apparent approximately around day 16 after fertilization.'],
+    today: 'The S-shaped curve of the early disc is a shape that textbooks describe too; his reading of the forces is not tested.',
+    source: `${H1}, section 7.5.5, PDF p. 93 / printed p. 94; section 10.1.1, PDF p. 107 / printed p. 108; corpus note 47 H05` },
+  { id: 'force.H08', arrow: 'H08', by: 'hoeppner', scene: 'c8', view: ['side'], range: [11, 11.4], unit: 'stage', ramp: 0.35, kind: 'BEND',
+    name: 'The heart tube loops',
+    says: 'Höppner reads the heart tube, at about 16 pairs of somites, as folding: its outflow half moves toward the belly and tailward, its inflow half toward the back and headward, and the inflow half also shifts a little to the left. Textbooks describe the same turn.',
+    limits: 'A side view cannot show the shift to the left, so it is not drawn; the two arrows show the other two directions.',
+    attested: 'words',
+    words: ['The upper portion has moved relatively towards ventral and caudal. The lower portion has relatively moved towards dorsal und cranial.', 'the caudal part that moves upward behind the cranial part will slightly shift to the left.'],
+    today: 'The directions of the loop are standard; his reading of what drives it, restraint and the filling of space, is his own.',
+    source: `${H1}, Fig. 34.5 legend, PDF p. 309 / printed p. 310; section 34.3.5, PDF p. 310 / printed p. 311; corpus note 47 H08` },
+  { id: 'force.H08.c10', arrow: 'H08', by: 'hoeppner', scene: 'c10', view: ['body'], range: [11, 11.99], unit: 'stage', ramp: 0.35, kind: 'BEND',
+    name: 'The heart tube loops',
+    says: 'Höppner reads the heart tube, at about 16 pairs of somites, as folding: its outflow half moves toward the belly and tailward, its inflow half toward the back and headward, and the inflow half also shifts a little to the left. Textbooks describe the same turn.',
+    limits: 'A side view cannot show the shift to the left, so it is not drawn; the two arrows show the other two directions.',
+    attested: 'words',
+    words: ['The upper portion has moved relatively towards ventral and caudal. The lower portion has relatively moved towards dorsal und cranial.', 'the caudal part that moves upward behind the cranial part will slightly shift to the left.'],
+    today: 'The directions of the loop are standard; his reading of what drives it, restraint and the filling of space, is his own.',
+    source: `${H1}, Fig. 34.5 legend, PDF p. 309 / printed p. 310; section 34.3.5, PDF p. 310 / printed p. 311; corpus note 47 H08` },
+  { id: 'force.H09', arrow: 'H09', by: 'hoeppner', scene: 'c10', view: ['body'], range: [13, 23.99], unit: 'stage', ramp: 0.35, kind: 'BEND', approximate: true,
+    placed: 'c10 body: the measured heart and liver (the plate lies between them), the neural tube’s line (the cranial axis and the belly side)',
+    name: 'The diaphragm plate moves down',
+    says: 'Höppner reads the plate that becomes the middle of the diaphragm as standing upright in the neck at first, with the heart in front of it and the liver behind. It then moves down, turns flat, and its back edge comes away from the spine.',
+    limits: 'The thin line is the plate seen edge-on and its head the way it moves; the angle between his three pictures, at 4.2, 10 and 29 mm, is ours. He adds that the space opened behind the plate becomes the chest cavity; that is not drawn here.',
+    attested: 'words',
+    words: ['The septum is standing in a frontal plane with the heart in front and the vascular liver behind this fibrous structure.', 'the Septum transversum is positioned more horizontally (in a transversal plain).', 'The septum is moving away from the future spine, and this looks like a peeling movement.'],
+    today: 'That the plate descends from the neck is standard; the force readings are his and Blechschmidt’s.',
+    source: `${H1}, Fig. 30.3 legend, PDF p. 265 / printed p. 266; Fig. 30.4 legend, PDF p. 266 / printed p. 267; section 30.2.3, PDF p. 264 / printed p. 265; corpus note 47 H09` },
 ];
 
 export const FORCE_BY_ID = Object.fromEntries(FORCES.map((f) => [f.id, f]));

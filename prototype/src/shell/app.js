@@ -717,7 +717,7 @@ export function start() {
   }
 
   // ---------------------------------------------------------- the forces
-  // A second layer, off by default (experimental): arrows of one anatomist's reading, placed by each scene's forces(env) in its own
+  // A second layer, off by default (experimental): arrows of two authors' readings (mostly Blechschmidt's, four Höppner's), placed by each scene's forces(env) in its own
   // world units and drawn over the picture in the crayon hand (src/draw/forces.js, data in src/data/forces.js).
   const hasForces = () => !!(S.mode === 'scene' && S.inst && S.inst.forces);
   const forcesNow = () => {
@@ -750,7 +750,7 @@ export function start() {
     panel.show('force', f.id, f.name, (body) => ui.forceCardBody(body, f));
   }
   /** One sentence for each arrow on show, for "In words". */
-  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => (f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead) + f.name + '. ' + f.says.split(/(?<=\.) /)[0]).join(' ') : '');
+  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead, A = FORCES_UI.by[f.by]; return FORCES_UI.leadBy(lead, A ? A.lead : 'Blechschmidt') + f.name + '. ' + f.says.split(/(?<=\.) /)[0]; }).join(' ') : '');
   const describeAll = () => { const t = S.inst.describe(env), w = forcesWords(); return w ? `${t} ${w}` : t; };
   $('t-forces').textContent = FORCES_UI.switchLabel;
   $('t-forces').title = FORCES_UI.switchTitle;

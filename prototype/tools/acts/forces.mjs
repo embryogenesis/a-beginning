@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The layer of forces (experimental, branch blechschmidt-forces): the arrows of one anatomist's reading.
+// The layer of forces (experimental, branch blechschmidt-forces): the arrows of two authors' readings, Blechschmidt's (corpus note 45) and, in four marks,
+// Höppner's (corpus note 47).
 //   - off by default; the switch is hidden in c0 and shown in c8
 //   - on: arrows are drawn (the canvas differs from off), the address says forces=1, the note "About these arrows" opens once
 //   - an arrow's card opens by a real hold and names Blechschmidt, says "Drawn in the crayon line: one author's reading", has setting, how we know,
-//     his words and the source
+//     his words and the source; a card of Höppner's names him, says it is not a measurement and not seen in living embryos, and gives his page
+//   - every quoted sentence of every mark occurs word for word in the corpus note of its author (`by`: note 47 for Höppner, note 45 otherwise)
 //   - "In words" gains a sentence per visible arrow
 //   - off again: the canvas is the same as before it was turned on, and the card and the note are gone
 //   - every scene that has arrows (c6, c7, c8, c10) shows the switch, and the layer shows at least one arrow there at a stage of its range
@@ -11,9 +13,15 @@
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1&reduced=1" --script tools/acts/forces.mjs --out shots/forces-end.png
 //   add --size 390x844 for the phone (the switch must fit the top bar)
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 const md5 = (s) => createHash('md5').update(s).digest('hex');
+
+const NOTES = fileURLToPath(new URL('../../../../womb-surround-corpus/notes/', import.meta.url));
+const flat = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+const noteOf = { blechschmidt: flat(readFileSync(NOTES + '45-blechschmidt-fluid-movements-and-metabolic-fields.md', 'utf8')), hoeppner: flat(readFileSync(NOTES + '47-hoeppner-life-as-a-verb.md', 'utf8')) };
 
 export default async (page, shot) => {
   const vp = page.viewportSize(), phone = vp.width < 500;
@@ -25,6 +33,20 @@ export default async (page, shot) => {
   assert(await ev(() => !window.womb.S.forces), 'the layer of forces is off at the start');
   assert(!(await page.isVisible('#t-forces')), 'the switch is hidden in c0 (no arrows there)');
   assert(!(await page.isVisible('#forces-line')), 'no line under the hint while the layer is off');
+
+  // every quoted sentence of a mark is in the note of its author, word for word
+  const marks = await ev(async () => { const m = await import('/src/data/forces.js'); return m.FORCES.map((f) => ({ id: f.id, arrow: f.arrow, by: f.by || 'blechschmidt', words: f.words, source: f.source, says: f.says })); });
+  const missing = [];
+  for (const f of marks) {
+    assert(noteOf[f.by], `${f.id} names an author whose note is known (${f.by})`);
+    for (const w of f.words) if (!noteOf[f.by].includes(flat(w))) missing.push(`${f.id}: ${w.slice(0, 70)}`);
+    assert(f.source.includes(f.by === 'hoeppner' ? 'corpus note 47' : 'corpus note 45'), `${f.id} cites the note of its author`);
+    if (f.by === 'hoeppner') assert(f.says.startsWith('Höppner'), `${f.id} says in its first words whose reading it is`);
+  }
+  assert(!missing.length, 'quoted words are not in the note of their author:\n  ' + missing.join('\n  '));
+  const hoep = [...new Set(marks.filter((f) => f.by === 'hoeppner').map((f) => f.arrow))];
+  assert(hoep.length === 4 && ['H04', 'H05', 'H08', 'H09'].every((a) => hoep.includes(a)), `Höppner's four marks are in the data (${hoep})`);
+  assert(marks.filter((f) => f.by === 'blechschmidt').length === 42, 'the 42 marks of Blechschmidt are unchanged in number');
 
   // c8, the disc from the back, at stage 6 (the arrows of A14)
   await ev(() => { const w = window.womb; w.goScene('c8', { rung: 'plan', instant: true }); });
@@ -48,12 +70,14 @@ export default async (page, shot) => {
   assert(await page.isVisible('#panel'), 'the note "About these arrows" opens the first time');
   assert((await page.textContent('#panel h2')) === 'About these arrows', 'the note has its title');
   const note = await page.textContent('#panel .body');
-  for (const need of ['one anatomist', 'Nobody has measured', 'neural tube', 'gastrulation']) assert(note.includes(need), 'the note says: ' + need);
+  for (const need of ['two authors', 'Blechschmidt', 'Höppner', 'Nobody has measured', 'neural tube', 'gastrulation']) assert(note.includes(need), 'the note says: ' + need);
   await shot(`forces-${tag}note`);
   await page.click('#panel .close');
   await settle();
   assert(await page.isVisible('#forces-line'), 'a line under the hint names the layer');
-  assert((await page.textContent('#forces-text')).includes('reading'), 'the line says it is a reading');
+  const hint = await page.textContent('#forces-text');
+  assert(hint.includes('readings') && hint.includes('Blechschmidt') && hint.includes('later author') && !hint.includes('one anatomist'), 'the line says: readings, mostly Blechschmidt\u2019s, four by a later author');
+  assert((await page.getAttribute('#t-forces', 'title')).includes('Höppner'), 'the switch\u2019s title names the second author');
   const n = await ev(() => window.womb.S.fItems.length);
   assert(n > 0, `arrows are drawn (${n} signs at stage 6)`);
   const on = md5(await canvas());
@@ -80,7 +104,7 @@ export default async (page, shot) => {
   await page.click('#t-words');
   await settle(500);
   const words = await page.textContent('#panel .words-text');
-  assert(words.includes('An arrow, one author’s reading'), 'In words names the arrows');
+  assert(words.includes('An arrow, Blechschmidt’s reading'), 'In words names the arrows and whose reading each is');
   await page.click('#panel .close');
 
   // the reduced page is paused: the dashes of a flow stand still; the same picture twice
@@ -106,7 +130,7 @@ export default async (page, shot) => {
     await page.mouse.move(m.x, m.y); await page.mouse.down(); await page.waitForTimeout(750); await page.mouse.up(); await settle();
   };
   const show = async (sc, rung, set) => {
-    await ev((a) => { const w = window.womb; if (w.S.scene.id !== a.sc) w.goScene(a.sc, { instant: true }); }, { sc });
+    await ev((a) => { const w = window.womb; if (w.S.scene.id !== a.sc) { w.env.view.rungIndex = 0; w.goScene(a.sc, { instant: true }); } }, { sc });
     await settle(700);
     await ev((a) => { const w = window.womb, i = w.S.inst; Object.assign(i, a.set); i.dragAt = a.sc === 'c8' ? 1e9 : -99; if (i.setSpans) i.setSpans(w.env); w.view.set(w.S.scene, a.rung, i, true); i.update(1, w.env); Object.assign(i, a.set); }, { sc, rung, set });
     await settle(700);
@@ -147,6 +171,50 @@ export default async (page, shot) => {
   assert(both.length === (phone ? 0 : 2), phone ? 'a phone leaves the thin marks off the small body' : 'two thin lines without a head (mouth, tail end) at stage 12');
   await shot(`forces-${tag}c10-b12`);
   await show('c8', 2, { s: 6.05 });
+
+  // Höppner's marks: each at its stage and view, with its card
+  const hCard = async (sc, rung, set, id, need, name) => {
+    await show(sc, rung, set);
+    const it = await ev((id) => window.womb.S.fItems.find((q) => q.id === id), id);
+    assert(it, `${id} is drawn at ${JSON.stringify(set)} in ${sc}`);
+    await shot(`forces-${tag}${name}`);
+    await hold(it);
+    assert(await ev(() => window.womb.panel.kind === 'force'), `a hold on ${id} opens its card`);
+    const c = await page.textContent('#panel');
+    for (const n of ['Höppner', 'Drawn in the crayon line: one author’s reading', 'in Blechschmidt’s line', 'not a measurement', 'did not see it in living embryos', 'His words', 'PDF p.', 'printed p.', 'corpus note 47', ...need]) assert(c.includes(n), `the card of ${id} says: ${n}`);
+    assert(!c.includes('Erich Blechschmidt’s reading of series of sections'), `the card of ${id} does not read as Blechschmidt's`);
+    await page.click('#panel .close');
+    await settle();
+    return it;
+  };
+  const w4 = await hCard('c8', 2, { s: 7.5 }, 'force.H04', ['we can notice a current that runs from caudal to cranial', 'printed p. 89', 'not observed'.slice(0, 0)], 'c8-h04');
+  await hCard('c8', 1, { s: 7 }, 'force.H05', ['this protrusion towards the dorsal fluid chamber does only take place in the cranial region!', 'keeps the disc flat'], 'c8-h05');
+  await hCard('c8', 4, { s: 11 }, 'force.H08', ['cannot show the shift to the left', 'Textbooks describe the same turn', 'slightly shift to the left'], 'c8-h08');
+  await hCard('c10', 1, { D: 28.5 }, 'force.H08.c10', ['cannot show the shift to the left'], 'c10-h08');
+  if (!phone) {
+    for (const [D, nm] of [[31, 's13'], [40.5, 's17'], [56, 's23']]) {
+      const it = await hCard('c10', 1, { D }, 'force.H09', ['not drawn here', 'the thin line marks roughly where it lies', 'the angle between his three pictures'], 'c10-h09-' + nm);
+      assert(it.thin === true && it.directed !== false, 'the diaphragm plate is a thin mark with a head');
+    }
+  } else {
+    await show('c10', 1, { D: 40.5 });
+    assert(!(await ev(() => window.womb.S.fItems.some((q) => q.id === 'force.H09'))), 'a phone leaves the thin diaphragm mark off the small body');
+  }
+  // a card of Blechschmidt's does not name the other author
+  await show('c8', 2, { s: 6.05 });
+  const bi = await ev(() => window.womb.S.fItems.find((q) => q.id === 'force.A14'));
+  await hold(bi);
+  const bc = await page.textContent('#panel');
+  assert(bc.includes('Blechschmidt') && !bc.includes('Höppner') && bc.includes('corpus note 45'), 'a card of Blechschmidt\u2019s names him and not Höppner');
+  await page.click('#panel .close');
+  // In words names whose reading each is
+  await show('c8', 2, { s: 7.5 });
+  await page.click('#t-words');
+  await settle(500);
+  const w5 = await page.textContent('#panel .words-text');
+  assert(w5.includes('Höppner’s reading') && !w5.includes('Blechschmidt’s reading'), 'In words says Höppner’s reading for his mark');
+  await page.click('#panel .close');
+  void w4;
 
   // off again: the picture is the same as before
   await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; w.view.set(w.S.scene, 2, i, true); i.update(0, w.env); });

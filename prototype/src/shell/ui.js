@@ -539,7 +539,9 @@ export function forcesNoteBody(body, { onOff }) {
 /** The card of one arrow: its name, what he reads there, the crayon line's standing, the setting, how well this placement is attested,
  *  his words, where present-day embryology stands (only where the data has it), the source. */
 export function forceCardBody(body, f) {
+  const A = FORCES_UI.by[f.by] || null; // the second author's own wording where the mark is his; Blechschmidt's marks keep the first
   body.appendChild(el('p', null, f.says));
+  if (f.limits) body.appendChild(el('p', null, f.limits));
   if (f.directed === false) body.appendChild(el('p', null, FORCES_UI.noDirection));
   if (f.approximate) body.appendChild(el('p', null, FORCES_UI.notDrawn));
   const tag = el('p', 'vstanding');
@@ -547,9 +549,9 @@ export function forceCardBody(body, f) {
   tag.appendChild(document.createTextNode(FORCES_UI.cardStanding));
   body.appendChild(tag);
   body.appendChild(el('h3', null, 'Setting'));
-  body.appendChild(el('p', null, FORCES_UI.setting));
+  body.appendChild(el('p', null, A ? A.setting : FORCES_UI.setting));
   body.appendChild(el('h3', null, 'How we know'));
-  body.appendChild(el('p', null, f.directed === false && f.attested === 'figure' ? FORCES_UI.attestedLineFigure : FORCES_UI.attested[f.attested]));
+  body.appendChild(el('p', null, f.directed === false && f.attested === 'figure' ? FORCES_UI.attestedLineFigure : (A ? A.attested : FORCES_UI.attested)[f.attested]));
   body.appendChild(el('h3', null, FORCES_UI.hisWords));
   for (const w of f.words) body.appendChild(el('blockquote', 'vquote', w));
   if (f.today) {

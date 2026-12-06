@@ -355,14 +355,16 @@ into the picture.
 **The layer of forces (experimental, branch blechschmidt-forces)** (off by default; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
 
 What it is: arrows, and two kinds of line, for the growth movements, "fluid" flows and restraints that Erich Blechschmidt read from series of sections through preserved
-embryos (corpus note 45: his arrow table by stage, the grade of each placement, the standing). One author's reading, inferred from shapes, never a
-measurement; the "lineage" standing: crayon, ultramarine, over the picture only when the viewer turns the layer on, never in the ink or pencil hands.
+embryos (corpus note 45: his arrow table by stage, the grade of each placement, the standing), and, in four marks, for the same kind of reading by a later author in his line,
+Jean-Paul Höppner (*Life as a Verb*, 4th ed. 2025; corpus note 47: finds H04, H05, H08, H09). Two authors' readings, inferred from shapes, never a measurement: Höppner's rest on
+preserved embryos and on Blechschmidt's reconstructions of them, drawn by him as schematics, and he did not see them in living embryos. The "lineage" standing: crayon, ultramarine, over
+the picture only when the viewer turns the layer on, never in the ink or pencil hands. Every mark names its author on its card; Blechschmidt's marks must not read as Höppner's, nor his as Blechschmidt's.
 
 - *Data.* `FORCES`, one entry per arrow placed: `id` (`force.A25`, a second placement `force.A25.c10`), `arrow` (the note's block), `scene`, `view` (rung
   ids), `range` + `unit` (`hour` c6, `day` c7, `stage` c8 and c10; c10 counts a stage from its start to just before the next) + `ramp` (it fades in and out
-  by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND; CORR for A18), `directed: false` (he names the force here but gives it no direction: a line without a head), `approximate: true` (the part is not drawn in this scene: a thin, lighter mark placed roughly) with `placed` (the landmarks the rough place was derived from), `name` (at most six words), `says` (his reading, in plain words), `attested`
+  by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND; CORR for A18), `directed: false` (he names the force here but gives it no direction: a line without a head), `approximate: true` (the part is not drawn in this scene: a thin, lighter mark placed roughly) with `placed` (the landmarks the rough place was derived from), `by` (absent = Blechschmidt, note 45; `hoeppner` = note 47: the card, the setting and the "How we know" line follow it), `name` (at most six words), `says` (his reading, in plain words; Höppner's start with his name), `limits` (only where a mark has one: a plain sentence the card adds about what the drawing cannot show), `attested`
   (`figure` he shows it at this stage and view | `words` he describes it | `transferred` we placed it from a neighbour; as note 45 section 4 grades the
-  placement), `words` (his own words, verbatim from the note, at most two sentences), `today` (where present-day embryology
+  placement), `words` (the author's own words, verbatim from the note of its author, at most two sentences; three for Höppner's), `today` (where present-day embryology
   stands, only where the note gives it), `source`. Nothing is added that the note does not hold; a direction is never invented: where the note gives none, the mark is a line without a head, and where it gives no force (A05, the zona) nothing is drawn.
 - *The scene method.* `forces(env) -> [{id, from:[x,y], to:[x,y], via?:[[x,y]...], kind, spread?, alpha}]` in the scene's own world units, anchored to the places the
   scene draws with (c8: the disc's outline, groove, `sectionPlaces`, the stalk of `geomA`, the side view's `bodyAt`; c10: `bodyAt`'s neural tube, heart,
@@ -383,19 +385,29 @@ measurement; the "lineage" standing: crayon, ultramarine, over the picture only 
   world), the hand rung A41 (the digit rays of the two plates, from `handParams`).
 - *Behaviour.* The switch "Forces" in the top bar, after Voices, only in scenes that have `forces(env)` (c6, c7, c8, c10); `aria-pressed`; independent of Voices. The
   address: `forces=1` in the anchor, `&forces=1` in the query (`?scene=c8&forces=1&rung=plan...`), written by the switch in both forms. On: the arrows
-  over the picture, a line under the hint (a row of its own, taken out of the free area) with the button "About these arrows" (the note, six sentences,
+  over the picture, a line under the hint (a row of its own, taken out of the free area) with the button "About these arrows" (the note, seven sentences,
   comes once per session from the switch), a hold on an arrow (or on its name in "In words") opens its card (name, what he reads, "Drawn in the crayon
   line: one author's reading", Setting, How we know, His words, where present-day embryology stands, Source), and "In words" gains a sentence per
   arrow on show. Off: nothing is drawn, nothing is asked of the scene, the same pixels and texts as without the layer (checked by comparing the canvas with the `main`
   branch on 28 scene and rung states). Text: `FORCES_UI` in `src/shell/text.js` and the data file; `tools/lint-text.mjs` reads both.
-- *Placed (26 entries, 24 graded `figure`, 2 `words`, 0 `transferred`).* c6 dish: A01 A03 A04. c7: A07 A08 A12 A11 (figure), A09 (words). c8 plan: A14 A24 (figure), A19 (words);
+- *Placed (47 entries in all: 42 of Blechschmidt's, 5 placements of Höppner's four marks; of the first 26 of Blechschmidt's, 24 graded `figure`, 2 `words`, 0 `transferred`).* c6 dish: A01 A03 A04. c7: A07 A08 A12 A11 (figure), A09 (words). c8 plan: A14 A24 (figure), A19 (words);
   section: A16 A19 A20 A21 A24 (figure); whole child: A12; side: A25 A39 (figure). c10 body rung: A25 A39 A28 A36 A40 A34 A30 (figure; a phone keeps A25 A28 A40 A34).
   Left out: A02 and A05 (no direction), A06 (the drawn egg lies free in the cavity), A10 and A13 (transferred or tiny), A15 (node and rod not placed on the
   lengthways cut), A27, A31, A32, A41 (face and hand plates not placed), A33, A35, A37, A38, A42 to A51, A46 (hidden structures or no direction), A50 (no direction).
+  *Höppner's four marks (5 placements, `by: 'hoeppner'`, corpus note 47).* H04 c8 plan view, stages 6.7 to 8.4 (`figure`): the stream inside the disc, four arrows from the tail end toward
+  the head end, fanning out, their starts parting to the two sides of the midline as the rod forms (stage 7 to 8). It is a mark of its own, not a second direction on A12: A12 (Blechschmidt, the flow along the stalk, c7 and
+  c8 whole child) keeps its id, content and author, and H04 begins where A12 ends, inside the disc. H05 c8 body and whole-child views, stages 6.5 to 7.5 (`words`; resolves A17, left out for lack of a direction): two curved arrows, the tail end
+  down toward the yolk sac, the head end up into the amnion; the drawing keeps the disc flat there, and the card says so. H08 c8 side view, stage 11 to 11.4, and c10 body rung, stage 11 (`words`; resolves A22): a pair of curved arrows by the heart, the outflow half
+  forward and tailward on the belly side, the inflow half back and headward on the back side; the shift to the left is not drawn (a side view cannot show it) and the card says so. H09 c10 body rung, stages 13 to 23.99 (`words`, thin, `approximate`,
+  `placed` from the heart and the liver; left out on a phone with the other thin marks): the diaphragm plate seen edge-on between heart and liver, upright along the body's axis at stage 13 (4.2 mm), lying across it by about stage 16.5 (10 mm), its back end drawing in
+  from the spine to stage 23 (29 mm), a head at its lower or belly end; the angle between his three pictures is ours. c10 ends at his last picture; what he adds (the space behind the plate becoming the chest cavity) is in the card, not drawn.
+  Not placed from note 47: H06 (a place for A23), H07 (A19's start and two directions: already carried by A19), H10 to H12 (no stage, no new direction, or a posture), H01 to H03 (nothing to draw).
+
 - *Standing.* Never drawn or worded as a measurement or a fact. Note 45 section 5 gives what is accepted today (mechanical forces in the closing of the neural tube),
   what is explained otherwise (signalling) and what is contradicted; the cards say it only where the note does.
 - *Tools.* `tools/acts/forces.mjs` (off by default, hidden where there are no arrows, on draws, the address, the card by a real hold, off gives the same pixels; also
-  `--size 390x844`), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=1`
+  `--size 390x844`; and the check on the words: every quoted sentence of every mark occurs word for word in the corpus note of its author, note 47 for `by: 'hoeppner'` and note 45 for the rest, read from
+  the corpus folder beside the project; each of Höppner's marks is drawn at its stage and its card opened and read), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=1`
   round-trips and restores the same picture in c8), the Tab / Enter / Space path of the switch in `tools/acts/keys.mjs`. Pictures:
   `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&forces=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks clock: stage = 6 + t * 0.01466).
 

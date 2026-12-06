@@ -74,6 +74,7 @@ import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
 
 const TAU = Math.PI * 2;
+const unit2 = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const S_MIN = 6, S_MAX = 13;
@@ -1166,6 +1167,12 @@ const scene = {
           };
           // A24 (stages 11 and 12): the short branches of the aortae hold the skin down between the somites, at the tail end of the row (converging pairs beside the tube)
           P['force.A24'] = () => { const v = 0.6; return [-1, 1].map((sg) => ({ kind: 'RES', from: [B.x + sg * hw(v, 0.3), Y(v) - 11 * k], to: [B.x + sg * hw(v, 0.3), Y(v) + 11 * k] })); };
+          // H04 (Höppner; stages 7 to 8): the stream inside the disc, from the tail end toward the head end, fanning out; it divides into a left and a right stream
+          // as the rod forms (four arrows from one place at the tail end; their starts part toward the two sides as the stage goes on)
+          P['force.H04'] = () => {
+            const u = ss(7.0, 8.0, s), y0 = Y(0.86), y1 = Y(0.34), fx = [-0.55, -0.18, 0.18, 0.55];
+            return fx.map((f) => ({ kind: 'FLOW', from: [B.x + Math.sign(f) * u * hw(0.86, 0.13), y0], to: [B.x + f * hw(0.34, 0.8), y1] }));
+          };
         } else if (id === 'section') {
           F = this.alpha(e, 'C');
           const C = Ly.C, U = C.W / 2, pl = sectionPlaces(s, Ly.portrait), G = pl.G, X = (x, y) => [C.x + x * U, C.y + y * U];
@@ -1189,6 +1196,12 @@ const scene = {
             const G = this.geomA(e, s), st = G.stalk.slice().reverse().map((q) => [A.x + q[0], A.y + q[1]]);
             return [{ kind: 'FLOW', from: st[0], via: st.slice(1, -1), to: st[st.length - 1] }];
           };
+          // H05 (Höppner; stages 7): the S-fold: the tail end pressed down toward the yolk sac, the head end rising into the amnion (the disc is drawn flat here)
+          P['force.H05'] = () => {
+            const G = this.geomA(e, s), N = G.cl.length - 1, ti = Math.round(N * 0.14), hi = Math.round(N * 0.86), len = G.Lw * 0.14;
+            const dn = (i, sg) => { const c = G.cl[i], o = sg > 0 ? G.vent[i] : G.dors[i], d = unit2(c, o), q = [A.x + o[0] + d[0] * G.Lw * 0.03, A.y + o[1] + d[1] * G.Lw * 0.03]; return { kind: 'BEND', from: [A.x + c[0], A.y + c[1]], via: [[(A.x + c[0] + q[0]) / 2 + d[1] * len * 0.06, (A.y + c[1] + q[1]) / 2 - d[0] * len * 0.06]], to: [q[0] + d[0] * len, q[1] + d[1] * len] }; };
+            return [dn(ti, 1), dn(hi, -1)];
+          };
           // A50 (stages 10 to 12, no direction): a line along the body stalk, the length of the drawn stalk
           P['force.A50'] = () => {
             const G = this.geomA(e, s), st = G.stalk.map((q) => [A.x + q[0], A.y + q[1]]);
@@ -1205,7 +1218,7 @@ const scene = {
           const cx = Bf.outline[0][0] - b.outline[0][0], cy = Bf.outline[0][1] - b.outline[0][1]; // the side view's centring (chord units)
           const W = (p) => [D.x + (p[0] - cx) * D.L, D.y + (p[1] - cy) * D.L];
           const bp = bodyPlacers(Bf, W);
-          P['force.A25.c8'] = bp.A25; P['force.A39.c8'] = bp.A39;
+          P['force.A25.c8'] = bp.A25; P['force.A39.c8'] = bp.A39; P['force.H08'] = bp.H08;
         }
         if (F < 0.05) return [];
         return placeForces('c8', id, s, P).map((it) => ({ ...it, alpha: it.alpha * F }));

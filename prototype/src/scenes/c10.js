@@ -736,8 +736,8 @@ const SCENE = {
         if (id !== 'body') return [];
         const G = this.G(e), S = G.B.S, bp = bodyPlacers(G.B, G.W);
         const P = { 'force.A25.c10': bp.A25, 'force.A39.c10': bp.A39, 'force.A28': bp.A28, 'force.A36': bp.A36, 'force.A40': bp.A40, 'force.A34': bp.A34, 'force.A30': bp.A30,
-          'force.A33': bp.A33, 'force.A37': bp.A37, 'force.A46': bp.A46, 'force.A47': bp.A47, 'force.A48': bp.A48 };
-        if (e.width < 560) for (const k of ['force.A39.c10', 'force.A36', 'force.A30', 'force.A33', 'force.A37', 'force.A46', 'force.A47', 'force.A48']) delete P[k]; // a phone shows the best-placed few, and no thin mark: the body is small
+          'force.A33': bp.A33, 'force.A37': bp.A37, 'force.A46': bp.A46, 'force.A47': bp.A47, 'force.A48': bp.A48, 'force.H08.c10': bp.H08, 'force.H09': bp.H09 };
+        if (e.width < 560) for (const k of ['force.A39.c10', 'force.A36', 'force.A30', 'force.A33', 'force.A37', 'force.A46', 'force.A47', 'force.A48', 'force.H09']) delete P[k]; // a phone shows the best-placed few, and no thin mark: the body is small
         const k = this.la[1] > 0.5 ? 1 : this.la[1] * 2;
         const items = placeForces('c10', id, S, P);
         // crowding: when more than about eight signs would lie on the body, the thin marks fade (the best-attested stay)
