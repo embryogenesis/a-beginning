@@ -62,6 +62,8 @@
 //       head's turn back and the shoulders' turn in the small plan are drawn by us)                           note 24 s6d; note 28 s2c, s3
 //   The readings of each step (what the school says it imprints) are shown only with the layer of voices on, as a
 //   school's reading (note 44 s4); the pelvic shapes and their supposed correlates are not shown.
+// BONES AND CHILD (second pass): the bones are traced from one CT pelvis (NIH 3D 3DPX-014841, CC BY-NC-SA 4.0), the child is drawn from proportion;
+//   both in src/scenes/figures-birth.js, whose header holds the drawing sheet. The womb's height is the median symphysis-to-fundus 38 cm (note 37).
 // INVENTED (dotted, listed in `invented`): every outline of the body; the cervix as a shape and how it opens between
 //   its two measured ends; the pace of the head's descent and turning, the order and the pace of every station; the
 //   head's size front to back; the child's body below the neck; the cord's course; the placenta's place; the angles
@@ -74,7 +76,8 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep, rngFor } from '../draw/rng.js';
 import { crayonTextCanvas, CRAYON_FONT } from '../draw/hand.js';
 import { hardIdsForChapter } from '../data/hard.js';
-import { drawBody, bodyGeometry, blendPose, drawCord, drawPlacentaSection, placentaSectionGeom, drawMembranes } from './body.js';
+import { drawPelvisSide, drawChild, childGeom, drawCanal, ringRel, pelvisGeom, COCCYX_GIVE, BONE_K } from './figures-birth.js';
+import { drawCord, drawPlacentaSection, placentaSectionGeom, drawMembranes } from './body.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -90,11 +93,45 @@ const WAVE_LEN = 70; // s, "60-90 s", "about 69 s"
 const S2_SECONDS = 60; // wall seconds at the hours clock for the second stage (invented pace)
 const HOURS_RATE = 70;
 
-// ---------------------------------------------------------------- the path of the birth canal (mm)
+// ---------------------------------------------------------------- the frame of the picture
+// The geometry is built in a frame of the bones (the "model": mm, x to her back, y toward her feet as the CT pelvis stands in
+// figures-birth.js). It is drawn turned and mirrored into the frame of chapter 13's picture (her front to the right, her head up to
+// the left, her trunk 22 degrees off the level, her knees up), so that the last moments here and the first there are one picture.
+// Her pose and where she lies are ours; chapter 13's numbers are copied here so the two meet.
+const RHO = (26 * Math.PI) / 180; // the turn from the bones' frame into hers (ours)
+const I_M = [-66, 22]; // the opening of the vagina in the bones' frame (ours)
+const I_W = [243, 172]; // where chapter 13 has the cord leave the line of her lap
+const cRo = Math.cos(RHO), sRo = Math.sin(RHO);
+const toW = (p) => { const x = p[0] - I_M[0], y = p[1] - I_M[1]; return [I_W[0] - (x * cRo - y * sRo), I_W[1] + (x * sRo + y * cRo)]; };
+const toM = (q) => { const x = I_W[0] - q[0], y = q[1] - I_W[1]; return [I_M[0] + x * cRo + y * sRo, I_M[1] - x * sRo + y * cRo]; };
+const MAT = [-cRo, sRo, sRo, cRo, I_W[0] + I_M[0] * cRo - I_M[1] * sRo, I_W[1] - I_M[0] * sRo - I_M[1] * cRo]; // toW as a canvas transform (a, b, c, d, e, f)
+// chapter 13's picture (copied from it): her axes, the line of her front and back, her head, the bed
+const C13 = {
+  PSI: (22 * Math.PI) / 180, O: [-330, -40],
+  FRONT: [[-60, 44], [0, 58], [60, 80], [112, 116], [172, 150], [226, 120], [282, 90], [340, 92], [400, 108], [460, 96], [520, 66], [580, 36], [650, 12]],
+  BACKL: [[-60, -60], [0, -80], [80, -102], [200, -97], [320, -80], [440, -82], [520, -108], [580, -100], [650, -60]],
+  HEAD: [[-95, -5], [-90, -58], [-62, -100], [-20, -120], [28, -116], [66, -88], [86, -52], [94, -26], [96, -12], [118, 8], [100, 18], [102, 34], [88, 60], [64, 88], [30, 102], [-8, 94], [-40, 70], [-70, 40], [-90, 20]],
+};
+const W13 = (u, v) => [C13.O[0] + u * Math.cos(C13.PSI) + v * Math.sin(C13.PSI), C13.O[1] + u * Math.sin(C13.PSI) - v * Math.cos(C13.PSI)];
+
+// ---------------------------------------------------------------- the womb's lean
+// The womb leans back from the line of the canal's top toward her spine, as it does in a woman lying half back (ours): every point of
+// the womb, and the canal's line above the brim, are turned about its lower end by this angle.
+const LEAN_A = (12 * Math.PI) / 180, LEAN_P = [4, -60];
+const lean = (p) => { const a = LEAN_A * smoothstep(0, 70, LEAN_P[1] - p[1]); if (a <= 0) return p; const x = p[0] - LEAN_P[0], y = p[1] - LEAN_P[1]; return [LEAN_P[0] + x * Math.cos(a) - y * Math.sin(a), LEAN_P[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+const unlean = (p) => { let q = p; for (let i = 0; i < 4; i++) { const r = lean(q); q = [q[0] + p[0] - r[0], q[1] + p[1] - r[1]]; } return q; };
+
+// ---------------------------------------------------------------- the path of the birth canal (mm, the bones' frame)
+// Through the middle of the bony canal at each level, measured on the traced bones: the middle of the top (promontory to the top of
+// the pubic joint, 7,-82), the middle of the mid-pelvis (the lower pubic joint to the sacrum's hollow at its fourth segment), then
+// bending forward round the pubic joint, under the arch, to the opening of the vagina in front of the tailbone. Past the opening the
+// line says where the child goes once out: toward her feet, onto the bed (ours).
 const NODES = [
-  [0, -470], [-4, -330], [-2, -210], [2, -120], [6, -60], [8, 0], [3, 50], [-12, 100], [-38, 142],
-  [-70, 178], [-110, 208], [-160, 226], [-230, 236], [-310, 238], [-400, 236], [-500, 232],
-]; // past the opening (s about 648) the line only says where the child lies once it is out: to her front, a little below (ours)
+  [-12, -480], [-18, -430], [-30, -350], [-35, -280], [-28, -210], [-12, -150], [2, -112], [8, -82],
+  [10, -55], [6, -26], [-10, -4], [-28, 10], [-48, 18],
+  [-66, 22], ...[[290, 200], [350, 214], [430, 218], [530, 218], [650, 218]].map(toM),
+].map(lean);
+const NODE_BRIM = 8; // the node at the brim's lower side: the old s constants count from here (s = 415 there)
 const DS = 4;
 const PX = [], PY = [];
 (function build() {
@@ -124,8 +161,12 @@ const PX = [], PY = [];
   PX.length = 0; PY.length = 0;
   X.forEach((x, i) => { PX.push(x); PY.push(Y[i]); });
 })();
-const S_MAX = (PX.length - 1) * DS;
-function pathAt(s) {
+const S_MAX0 = (PX.length - 1) * DS;
+const SOFF = (() => { let L = 0; for (let i = 1; i < PX.length; i++) { if (Math.hypot(PX[i] - NODES[NODE_BRIM][0], PY[i] - NODES[NODE_BRIM][1]) < 2.5 && i * DS > 100) { L = i * DS; break; } } return L - 415; })();
+const S_MAX = S_MAX0 - SOFF;
+function pathAt(s0) {
+  const s = s0 + SOFF;
+  const S_MAX = S_MAX0;
   const f = (v) => {
     const u = clamp(v, 0, S_MAX) / DS, i = Math.min(PX.length - 2, Math.floor(u)), t = u - i;
     return [lerp(PX[i], PX[i + 1], t), lerp(PY[i], PY[i + 1], t)];
@@ -138,8 +179,8 @@ function pathAt(s) {
   return { x: x + Math.cos(ang) * ext, y: y + Math.sin(ang) * ext, a: ang };
 }
 const offs = (s, k) => { const p = pathAt(s); return [p.x - Math.sin(p.a) * k, p.y + Math.cos(p.a) * k]; }; // k > 0: to her front (left)
-const sOfY = (y) => { for (let i = 0; i < PY.length; i++) if (PY[i] >= y && PX[i] < 60) return i * DS; return S_MAX; };
-const S_OUT = 648; // the opening of the vagina (the introitus)
+const sOfY = (y) => { for (let i = 0; i < PY.length; i++) if (PY[i] >= y && PX[i] < 60) return i * DS - SOFF; return S_MAX; };
+const S_OUT = 536; // the opening of the vagina (the introitus): about 4 cm of soft canal past the bony outlet (ours)
 
 // ---------------------------------------------------------------- pieces of shape
 function bandW(pts, hws) {
@@ -171,18 +212,35 @@ const keys = (tab, v) => { // smooth between keys
 };
 
 // the womb's wall: half widths by height (invented)
-const WU = [[-485, 0], [-470, 40], [-440, 95], [-400, 135], [-340, 160], [-260, 166], [-190, 150], [-130, 115], [-85, 80], [-55, 62]];
-const UCX = (y) => lerp(0, 4, clamp01((y + 480) / 430)); // centre line of the womb
+// the womb's height is drawn at the median symphysis-to-fundus height of 38 cm (tape over the belly, 40 weeks; 3rd-97th 34-42; note 37, INTERGROWTH-21st)
+// and its width at about 27 cm outer (ours): the fundus top is where the tape along her drawn belly, from the top of the pubic joint, is 380 mm
+const WOMB_TOP = -418;
+const WU = [[-418, 0], [-405, 30], [-380, 68], [-345, 96], [-290, 112], [-220, 114], [-165, 102], [-120, 84], [-85, 66], [-55, 60]]; // half widths by height (ours): wide above, narrower low where it lies in front of the lowest lumbar bones
+const LEAN = [[-480, -12], [-430, -18], [-350, -30], [-280, -35], [-210, -28], [-150, -12], [-100, 0], [-55, 5]];
+const UCX = (y) => interp(LEAN, y); // centre line of the womb
 function wombWalls(sq, inset = 0) {
   const front = [], back = [];
-  for (let y = -482; y <= -55; y += 27) {
+  for (let y = WOMB_TOP + 3; y <= -55; y += 24) {
     const w = (interp(WU, y) - inset * (interp(WU, y) > 8 ? 1 : 0)) * sq, c = UCX(y);
     front.push([c - w * 0.97, y]); back.push([c + w * 1.03, y]);
   }
   front.push([UCX(-55) - (62 - inset) * sq * 0.97, -55]); back.push([UCX(-55) + (62 - inset) * sq * 1.03, -55]);
-  return { front, back };
+  return { front: front.map(lean), back: back.map(lean) };
 }
 const wombPoly = (sq, inset = 0) => { const { front, back } = wombWalls(sq, inset); return [...front, ...back.reverse()]; };
+// HER BODY (ours; no outline of a labouring body exists as data), in the bones' frame. Near the pelvis it wraps the traced bones
+// (the skin a little in front of the pubic joint, behind the sacrum, the buttock resting on the bed, the thigh with the knee up);
+// higher up it runs into the line chapter 13 draws for her, so that the whole of her at the end is that picture.
+const c13M = (tab, sgn) => tab.map(([u, v]) => toM(W13(u, v)));
+const C13F = c13M(C13.FRONT), C13B = c13M(C13.BACKL);
+const H13 = toM(W13(590, 0)), K13 = toM([W13(590, 0)[0] + 430 * Math.cos(C13.PSI), W13(590, 0)[1] - 430 * Math.sin(C13.PSI)]);
+// the perineum and the buttock, from the back of the opening round to the small of her back (ours)
+const SEAT = [[-56, 30], [-34, 44], [-8, 50], [14, 58], [30, 74], [52, 84], [86, 76], [118, 52], [138, 16], [150, -30], [166, -84], [190, -126], [222, -156], [294, -206], [378, -292], [416, -366], [441, -424]];
+// in front: the mons over the pubic joint up to the lower belly (below the womb), then the belly over the womb (built at draw time)
+const MONS = [[-62, 18], [-84, -2], [-100, -34], [-104, -64], [-102, -92]];
+// the thigh, knee up toward chapter 13's knee: its upper line from the groin, its under line from below the seat
+const THIGH_UP = [[-102, -60], [-170, -50], [-260, -34], [-360, -12], [K13[0] - 10, K13[1] - 40]];
+const THIGH_DN = [[-40, 70], [-120, 96], [-230, 118], [-350, 128], [K13[0] - 6, K13[1] + 46]];
 const WALL_T = 12; // the womb's wall drawn this thick (ours); the cavity lies inside it
 const backWallX = (y, sq, inset) => { const w = (interp(WU, y) - inset * (interp(WU, y) > 8 ? 1 : 0)) * sq; return UCX(y) + w * 1.03; };
 // the open outline of a wall: from the front of the cervix, up round the top, down the back
@@ -200,7 +258,7 @@ const HEAD_OUT = [[-58, -4], [-55, 20], [-42, 38], [-20, 47], [6, 48], [28, 42],
 const rotv = (a, x, y) => [Math.cos(a) * x - Math.sin(a) * y, Math.sin(a) * x + Math.cos(a) * y];
 
 // ---------------------------------------------------------------- the placenta (posterior wall)
-const PL_Y0 = -385, PL_Y1 = -135; // where it lies along the back wall (ours)
+const PL_Y0 = -340, PL_Y1 = -125; // where it lies along the back wall (ours)
 
 // ---------------------------------------------------------------- the labour as a state
 const stageTexts = [
@@ -213,11 +271,81 @@ const stageTexts = [
 // Where each step begins on the line (PH_Q, the viewer's strip, 0..1) and the station the drawing takes there (PH_U, what the
 // drawing was built on before the marks: 0..1 along the course). Both are ours: the pace of the steps is not timed anywhere.
 const PH_Q = [0, 0.2, 0.5, 0.76, 1];
-const PH_U = [0, 0.12, 0.56, 0.87, 1];
+const PH_U = [0, 0.2, 0.5, 0.76, 1]; // the drawing's keys are set by the line itself
 function uOf(q) {
   const x = clamp01(q);
   for (let i = 1; i < PH_Q.length; i++) if (x <= PH_Q[i]) return lerp(PH_U[i - 1], PH_U[i], (x - PH_Q[i - 1]) / (PH_Q[i] - PH_Q[i - 1]));
   return 1;
+}
+// The key poses of the child on the head's way (q along the line). Columns: q; the middle of the head along the canal's line (s, mm)
+// and to her front of it (mm); flexion (deg, + chin to the chest); the head's turn about its long axis and the shoulders' (deg, 0: the
+// face toward her back, - toward her right side, -180: the belly toward her); the limbs' folding (1 folded); moulding 0..1; the tail
+// bone's give 0..1; the lift onto her chest 0..1. The places are fitted to the traced canal so that the head never meets bone
+// (tools/acts/c12-fit.mjs); the turns follow the textbook order and the MRI ends (LOA at the top, OA at the bottom); all between is ours.
+const KEYS = [
+  [0.00, 352, 14, 14, -45, -45, 1, 0, 0, 0],
+  [0.20, 372, 10, 26, -45, -45, 1, 0.2, 0.1, 0],
+  [0.35, 405, 3, 28, -22, -45, 1, 0.5, 0.4, 0],
+  [0.50, 420, 3, 32, 0, -45, 1, 0.8, 0.7, 0],
+  [0.62, 432, 2, 34, 0, -45, 1, 1, 1, 0],
+  [0.66, 446, 10, 30, 0, -45, 1, 1, 1, 0],
+  [0.665, 447.6, 10.3, 30, 0, -45, 1, 1, 1, 0],
+  [0.67, 447, 11, 38, 0, -45, 1, 1, 1, 0],
+  [0.675, 450.4, 11.7, 26, 0, -45, 1, 1, 1, 0],
+  [0.68, 452, 12, 30, 0, -45, 1, 1, 1, 0],
+  [0.685, 472, 8.5, 27.5, 0, -45, 1, 1, 1, 0],
+  [0.69, 492, 2, 33, 0, -45, 1, 1, 1, 0],
+  [0.695, 492, 2.5, 38.5, 0, -45, 1, 1, 1, 0],
+  [0.7, 496, 0, 44, 0, -45, 1, 1, 1, 0],
+  [0.705, 504.9, -4.4, 26.8, 0, -45, 1, 1, 1, 0],
+  [0.71, 513.6, -12.5, -5.8, 0, -45, 1, 1, 1, 0],
+  [0.715, 514, -8, -20, 0, -45, 1, 1, 1, 0],
+  [0.72, 513.5, -8.5, -22.6, 0, -45, 1, 1, 1, 0],
+  [0.725, 512.5, -9.5, -27.4, 0, -45, 1, 1, 0.9, 0],
+  [0.73, 512, -10, -30, 0, -45, 1, 1, 0.9, 0],
+  [0.735, 513.2, -10.7, -30, 0, -45, 1, 1, 0.9, 0],
+  [0.76, 528, -20, -30, 0, -45, 1, 1, 0.6, 0],
+  [0.81, 548, 0, -20, -45, -45, 0.9, 1, 0.3, 0],
+  [0.86, 578, 0, -10, -90, -90, 0.8, 1, 0.2, 0],
+  [0.90, 840, 0, 0, -90, -90, 0.45, 1, 0, 0],
+  [0.93, 840, 0, 0, -90, -90, 0.45, 1, 0, 0],
+  [1.00, 840, 0, 0, -90, -180, 0.55, 1, 0, 1],
+];
+function keyAt(q) {
+  const K = KEYS;
+  if (q <= K[0][0]) return K[0].slice(1);
+  for (let i = 1; i < K.length; i++) if (q <= K[i][0]) { const t = smoothstep(K[i - 1][0], K[i][0], q); return K[i].slice(1).map((v, j) => lerp(K[i - 1][j + 1], v, t)); }
+  return K[K.length - 1].slice(1);
+}
+function resample(P, n) {
+  const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = cum[cum.length - 1], out = []; let j = 0;
+  for (let k = 0; k < n; k++) { const d = (L * k) / (n - 1); while (j < P.length - 2 && cum[j + 1] < d) j++; const f = (d - cum[j]) / (cum[j + 1] - cum[j] || 1); out.push([lerp(P[j][0], P[j + 1][0], f), lerp(P[j][1], P[j + 1][1], f)]); }
+  return out;
+}
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const lerp2 = (A, B, t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t)];
+const vM = (v) => [-v[0] * cRo + v[1] * sRo, v[0] * sRo + v[1] * cRo]; // a direction of her picture in the bones' frame
+const LIFT_N = vM([0, -1]);
+// the child lying on her chest at the end, as chapter 13 has it (its belly on her front at 450 mm down her trunk, the crown up toward
+// her head, the face turned to the side): the spine and the head pivot in the bones' frame
+let chestMemo = null;
+function chestPose() {
+  if (chestMemo) return chestMemo;
+  const fv = (u) => interp(C13.FRONT, u);
+  const ptW = (r) => { const u = 450 + (r - 252) * 0.95; return W13(u, fv(u) + 60 + 6 * Math.sin(Math.PI * clamp01((r - 120) / 230))); };
+  const pt = (r) => toM(ptW(r));
+  const up = vM([-Math.cos(C13.PSI), -Math.sin(C13.PSI)]), aU = Math.atan2(up[1], up[0]);
+  const J = pt(106), anc = pt(220), A = pt(320), Bq = pt(120);
+  chestMemo = { pt, J, a: aU - 0.25, anc, ang: Math.atan2(A[1] - Bq[1], A[0] - Bq[0]) };
+  return chestMemo;
+}
+// the point of the canal's line nearest p, searched near s0
+function sOfPoint(p, s0) {
+  let best = s0, bd = 1e18;
+  for (let s = s0 - 160; s <= s0 + 160; s += 4) { const q = pathAt(s), d = (q.x - p[0]) ** 2 + (q.y - p[1]) ** 2; if (d < bd) { bd = d; best = s; } }
+  for (let s = best - 4; s <= best + 4; s += 0.5) { const q = pathAt(s), d = (q.x - p[0]) ** 2 + (q.y - p[1]) ** 2; if (d < bd) { bd = d; best = s; } }
+  return best;
 }
 const phaseOf = (q) => (q < PH_Q[1] ? 0 : q < PH_Q[2] ? 1 : q < PH_Q[3] ? 2 : 3);
 const PHASES = [
@@ -255,6 +383,7 @@ function openingCm(T) {
 const bump = (tau) => (tau <= 0 || tau >= WAVE_LEN ? 0 : Math.pow(Math.sin((Math.PI * tau) / WAVE_LEN), 2));
 
 const SCENE = {
+  _dbg: { KEYS, pathAt, offs, toW, toM, lean },
   id: 'c12',
   chapter: 12,
   title: 'Birth',
@@ -262,7 +391,7 @@ const SCENE = {
   built: true,
   stripRows: 1, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
   hint: 'One birth, head first, drawn in section. Move along the hours, or hold anything to see how it is known.',
-  thresholdText: 'The child’s body is born; the cord still joins it to the placenta. Go on, to the first breath.',
+  thresholdText: 'The child lies on her chest; the cord still joins it to the placenta. Go on, to the first breath.',
 
   clocks: [
     { id: 'wave', label: 'One wave', rate: 8, sentence: 'One second here is eight seconds there: a wave of about 70 seconds takes about nine.' },
@@ -273,8 +402,9 @@ const SCENE = {
 
   rungs: [
     { id: 'body', label: 'Her body', x: -110, y: -18, span: 1155, spanUm: null },
-    { id: 'pelvis', label: 'The pelvis and the head', x: -100, y: 108, span: 705, spanUm: null },
+    { id: 'pelvis', label: 'The pelvis, the spine and the head', x: 60, y: -35, span: 420, spanUm: null },
     { id: 'cord', label: 'The cord and the placenta', x: 20, y: -205, span: 560, spanUm: null },
+    { id: 'canal', label: 'Along the canal', x: 60, y: -35, span: 420, spanUm: null },
   ],
   defaultRung: 0,
 
@@ -292,14 +422,22 @@ const SCENE = {
   hard: hardIdsForChapter(12),
 
   invented: [
-    'every outline of the body: the womb and the thickness of its wall as drawn, cervix, vagina, pelvic floor, bones (no shape of a labouring body exists as data; atlases are not traced), and where the child lies once it is out',
+    'every outline of her soft body: the belly wall, the womb and its wall, the cervix, the vagina, the floor of the pelvis, the perineum, the buttock, the thigh with the knee up, her head and neck at the end (no shape of a labouring body exists as data); higher up her outline is the one chapter 13 draws, copied so the two pictures meet',
+    'the bones: traced from the CT of one adult woman, bone only, then enlarged by about an eighth (120/107) so that the front-to-back width at the top is the mean of 401 women scanned late in pregnancy (12 cm) instead of her own 10.7 cm, at which the measured term head would not pass in the drawing; her side-to-side widths become larger than the mean; how the bones stand against the womb is ours',
+    'the mother’s position: half sitting up, her trunk 22 degrees off the level and her knees up, as chapter 13 draws her; the picture is seen from her right side so the two chapters join; the MRI women lay on their backs; the line through the canal, its bend and the opening about 4 cm past the bony outlet are ours, set through the middle of the traced canal at each level',
+    'the tail bone’s ghost, 8 mm further back in the second stage: the size of the measured gain of the distance from the lower pubic joint to the tail bone (0.78 cm; the same paper’s second figure, 0.80 cm to the promontory, cannot be right as printed), its direction and cause unsettled in the paper itself',
+    'the whole child, side view: one jointed figure drawn in pencil by us (nothing traced), folded as a term child is taught to lie, its head turned and bent at every moment; where the head lies in the canal at each moment is fitted by us so that it never meets the bone, except that at the outlet it touches the tailbone for a moment, where the MRI found the tailbone moving back; the shoulders, drawn as a solid outline, may cover the edge of the sacrum while they pass beside it; lifting the child onto her chest and how it lies there are ours',
+    'the seams and soft spots of the skull (their places, the doubled line for overlap) and the view from below: the bone at three levels is traced, the planes of the three levels and the opening drawn at the lower two are ours; the head’s oval and its angles',
+    'the womb’s size and shape: the height is the median symphysis-to-fundus 38 cm measured over the belly (the span is 34 to 42), the width and the lean forward above the brim are ours; no source says how far the fundus drops as the child descends, so it does not',
     'how the cervix opens and thins between its two measured ends (2 to 2.5 cm on admission, 10 cm at full opening), and the cervix drawn as a shape',
     'the pace of the head’s way, the order of its stations and the pace of every one of them (no study has timed them); the second stage is drawn in about a minute',
-    'the head: its length from front to back (about 12 cm, worked out from its circumference), its face and ear; the child’s body below the neck, its limbs and the way it follows the head',
+    'the head: the sizes are measured (342 mm round, 96 mm across, 116 mm front to back at 40 weeks, ultrasound); its face, ear, seams and soft spots are drawn from textbook anatomy; the turned and bent views of it are ours',
     'the small plan from below: the angles of the head (only the labels, the left occiput front at the upper level and the occiput straight to the front at the lower, are measured); after the head’s birth, its turning back and the bar of the shoulders (nobody has scanned that part)',
     'the four steps of the head’s way: where each begins on the line, how long each takes on the screen, and the dotted lines across the canal at the top, middle and bottom of the pelvis (the division and its names are a school’s; the way it is drawn here is ours)',
     'the cord’s course and slack, its length as drawn, the coils; where the placenta sits; the sac and the fluid, and what happens to them in labour (not drawn)',
     'the spacing of the waves (one every three minutes, inside the two to four the sources give for the active phase, shown through the whole first stage) and how far the womb tightens in each',
+    'the lumbar bones above the fourth: copies of her traced fourth lumbar bone stepped up a curve of our making, and the discs between all of them drawn as the space between the bones (the scan shows no discs)',
+    'the womb after the birth: it is drawn smaller as the child leaves; how far and how fast are ours',
     'the speeds of the three clocks; the moulding drawn as a smooth change reaching its median at the end of the descent',
   ],
 
@@ -346,60 +484,99 @@ const SCENE = {
       },
 
       // ------------------------------------------------------------ the state of the picture
-      G() {
-        const stage = this.stage, T = this.T, qs = this.q, q = uOf(qs); // qs: the viewer's line; q: the station drawn
-        const W = this.wave();
+      G(ov) {
+        const stage = ov ? ov.stage : this.stage, T = ov ? 0 : this.T, qs = ov ? ov.q : this.q, q = uOf(qs); // qs: the viewer's line; q: the station drawn
+        const W = ov ? 0 : this.wave();
         const full = stage === 2;
         const cm = full ? 10 : openingCm(T);
         const tauT = clamp01(T / T_FULL);
-        // where the vertex is on the path
-        const sV = full
-          ? keys([[0, 455], [0.3, 535], [0.55, 595], [0.7, 645], [0.82, 735], [0.9, 800], [1, 1020]], q) + 3 * W
-          : 415 + 40 * smoothstep(0, T_FULL, T) + 3 * W;
-        const psi = full ? (80 * smoothstep(0.62, 0.82, q)) * (1 - 0.8 * smoothstep(0.86, 1, q)) * (Math.PI / 180) : 0;
-        const mold = full ? smoothstep(0.1, 0.5, q) : 0;
-        const funnel = full ? smoothstep(0.3, 0.75, q) * (1 - smoothstep(0.9, 1, q)) : 0;
+        // the key poses of the child (KEYS): first stage, the head sinks onto the top of the pelvis; second stage, the keys by q
+        const k = full ? keyAt(q) : keyAt(0).map((v, i) => (i === 0 ? lerp(338, KEYS[0][1], smoothstep(0, T_FULL, T)) : v));
+        const [sC, dC, flexD, turnD, shD, fold, mold, give, lift] = k;
+        const D2R = Math.PI / 180;
+        const funnel = full ? smoothstep(0.42, 0.68, q) * (1 - smoothstep(0.8, 0.9, q)) : 0;
         const sq = 1 - 0.04 * W;
-        return { stage, T, q, qs, ph: full ? phaseOf(qs) : -1, W, full, cm, tauT, sV, psi, mold, funnel, sq };
+        const born = full ? smoothstep(0.84, 0.9, q) : 0; // the body is out
+        return { stage, T, q, qs, ph: full ? phaseOf(qs) : -1, W, full, cm, tauT, sC: sC + 3 * W * (1 - born), dC, mold, funnel, sq, head: turnD * D2R, shoulders: shD * D2R, flex: flexD * D2R, fold, give, lift, born };
       },
 
       // the child, the canal, the cord: all in one place for draw and elements
       geom(G) {
-        const { sV, mold, sq, q } = G;
-        // the child: a spine from the rump to the crown that follows the canal (the back bows a little to her front), a head
-        // that is tucked until the floor, tips back under the pubic bone, then relaxes; the limbs lie folded and relax at the end
-        const spine = [];
-        for (let r = 346; r > 0; r -= 14) spine.push(offs(sV - r, 18 * Math.sin(Math.PI * clamp01(r / 346))));
-        spine.push(offs(sV, 0));
-        const neck = G.full ? lerp(0.62, -0.95, smoothstep(0.62, 0.82, q)) : 0.62;
-        const neckNow = G.full ? lerp(neck, 0.12, smoothstep(0.86, 1, q)) : neck;
-        const pose = blendPose('descend', 'born', G.full ? 0.35 * smoothstep(0.88, 1, q) : 0); // the limbs stay folded, a little looser at the end
-        const bodyOpts = { spine, mirror: true, weeks: 38, lengthMm: 346, pose, neck: neckNow, mold, fat: 0.88, key: 'kid' };
-        const B = bodyGeometry(bodyOpts);
+        const { sC, dC, mold, sq } = G;
+        // the head: its middle on the canal's line (sC, dC to her front), its crown axis along the line turned by the flexion
+        const P = pathAt(sC), C0 = offs(sC, dC);
+        const aH = P.a - G.flex, uh = [Math.cos(aH), Math.sin(aH)], wh = [uh[1], -uh[0]], cth = Math.cos(G.head);
+        const Jc = [C0[0] - 50 * uh[0] - 20 * cth * wh[0], C0[1] - 50 * uh[1] - 20 * cth * wh[1]];
+        // the body behind it follows the canal from the neck (r = 106 from the crown) back up toward the womb
+        const sJ = sOfPoint(Jc, sC - 40);
+        const offJ = offs(sJ, 0), dJ = [Jc[0] - offJ[0], Jc[1] - offJ[1]];
+        const ptCanal = (r) => {
+          if (r <= 106) { const t = pathAt(sJ); return [Jc[0] + Math.cos(t.a) * (106 - r), Jc[1] + Math.sin(t.a) * (106 - r)]; }
+          const u = clamp01((r - 106) / 240), fade = 1 - smoothstep(0, 0.35, u);
+          const sr = sJ - (r - 106) * 0.86, inBone = smoothstep(340, 380, sr) * (1 - smoothstep(540, 580, sr)); // inside the bony canal the body keeps to its middle
+          const base = offs(sr, (14 * Math.sin(Math.PI * u) * smoothstep(0.2, 0.55, u)) * (1 - G.born) * (1 - inBone) + 4 * u * (1 - inBone) + 4 * inBone * (1 - G.born));
+          return [base[0] + dJ[0] * fade, base[1] + dJ[1] * fade];
+        };
+        // after the birth: lifted onto her chest (the lift 0..1): the spine and the head move as one between the two poses
+        let pt = ptCanal, J = Jc, a = aH;
+        if (G.lift > 0) {
+          const L = smoothstep(0, 1, G.lift);
+          const ch = chestPose();
+          const anc0 = ptCanal(220), an0 = Math.atan2(ptCanal(320)[1] - ptCanal(120)[1], ptCanal(320)[0] - ptCanal(120)[0]);
+          const dA = wrapA(ch.ang - an0), angL = an0 + dA * L;
+          const lift = 160 * Math.sin(Math.PI * L); // up over her thigh and belly (ours)
+          const anc = [lerp(anc0[0], ch.anc[0], L) - Math.sin(angL) * 0 + LIFT_N[0] * lift, lerp(anc0[1], ch.anc[1], L) + LIFT_N[1] * lift];
+          const loc = (p, an, A) => rotv(-an, p[0] - A[0], p[1] - A[1]);
+          pt = (r) => { const l0 = loc(ptCanal(r), an0, anc0), l1 = loc(ch.pt(r), ch.ang, ch.anc), l = [lerp(l0[0], l1[0], L), lerp(l0[1], l1[1], L)], w = rotv(angL, l[0], l[1]); return [anc[0] + w[0], anc[1] + w[1]]; };
+          const j0 = loc(Jc, an0, anc0), j1 = loc(ch.J, ch.ang, ch.anc), jl = rotv(angL, lerp(j0[0], j1[0], L), lerp(j0[1], j1[1], L));
+          J = [anc[0] + jl[0], anc[1] + jl[1]];
+          a = aH + dA * L + wrapA(ch.a - (aH + dA)) * L;
+        }
+        const ckey = [sC.toFixed(1), dC.toFixed(1), G.flex.toFixed(3), G.head.toFixed(3), G.shoulders.toFixed(3), G.fold.toFixed(3), mold.toFixed(3), G.lift.toFixed(3), G.born.toFixed(3)].join('|');
+        const B = childGeom({ pt, head: { J, a }, turn: G.head, body: G.shoulders, fold: G.fold, mold, key: ckey });
         // the placenta on the back wall of the womb: a lens, its inner face towards the child
         const plWall = [];
-        for (let y = PL_Y0; y <= PL_Y1 + 0.1; y += 14) plWall.push([backWallX(y, sq, WALL_T), y]);
-        const plSpec = { wall: plWall, centre: [UCX(-260) - 40, -260], thickness: 30, cordAt: 0.5, key: 'pla' };
+        for (let y = PL_Y0; y <= PL_Y1 + 0.1; y += 14) plWall.push(this.shr(lean([backWallX(y, sq, WALL_T), y]), G));
+        const plSpec = { wall: plWall, centre: this.shr(lean([UCX(-230) - 40, -230]), G), thickness: 30, cordAt: 0.5, key: 'pla' };
         const PG = placentaSectionGeom(plSpec);
-        // the canal (hw by the child's section)
-        const sTop = lerp(472, 400, smoothstep(8, 10, G.cm));
+        // the canal (the cervix opened into one tube with the womb, then the vagina): its walls lie on the child, a little outside it
+        const sTop = lerp(430, 392, smoothstep(8, 10, G.cm));
         const ss = [];
-        for (let s = sTop; s <= S_OUT + 1; s += 12) ss.push(s);
+        for (let s = sTop; s <= S_OUT + 1; s += 8) ss.push(s);
         if (ss[ss.length - 1] < S_OUT) ss.push(S_OUT);
-        const hwAt = (s) => Math.max(9, prof(sV - s) + 7);
-        const inner = ss.map((s) => ({ l: offs(s, hwAt(s)), r: offs(s, -hwAt(s)) }));
-        const outer = ss.map((s) => ({ l: offs(s, hwAt(s) + 14), r: offs(s, -hwAt(s) - 14) }));
+        const wallAt = this.canalWalls(B, G);
+        const inner = ss.map((s) => wallAt(s, 0));
+        const outer = ss.map((s) => wallAt(s, 12));
         const canal = [...outer.map((o) => o.l), ...outer.map((o) => o.r).reverse()];
-        // the cord: belly to the placenta, along the canal beside the child
-        const sB = sV - 230;
+        // the cord: belly to the placenta, out of the opening and back up the canal beside the child while any of it is inside
         const belly = B.belly;
         const route = [belly];
-        const via = [Math.min(sB, S_OUT + 40), 600, 520, 470, 430].filter((s) => s < sB - 5 || s === 430);
-        for (const s of via) route.push(offs(s, -hwAt(s) * 0.55 - 6));
+        const out = G.born > 0.5 || sC > S_OUT + 120;
+        if (out) { route.push(lerp2(belly, offs(S_OUT + 30, 0), 0.5)); route.push(offs(S_OUT + 10, -6)); }
+        for (const s of [500, 470, 440, 405]) if (s < sC - 80 || out) route.push(wallAt(s, -2).r);
         const ins = PG.insertion;
-        route.push([lerp(ins[0], 60, 0.5), -150]); route.push([lerp(ins[0], 100, 0.4), -210]); route.push(ins);
+        route.push(lean([lerp(ins[0], 60, 0.5), -130])); route.push(lean([lerp(ins[0], 100, 0.4), -185])); route.push(ins);
         const cord = this.cordCurve(route);
-        return { B, bodyOpts, PG, plSpec, canal, inner, ss, cord, sB, belly, ins };
+        return { B, PG, plSpec, canal, inner, ss, cord, belly, ins };
+      },
+
+      // the walls of the soft canal at s: they lie on the child where it is (the child's outline across the line), else closed (ours)
+      canalWalls(B, G) {
+        const polys = [B.head, B.trunk];
+        return (s, extra) => {
+          const P = pathAt(s), n = [-Math.sin(P.a), Math.cos(P.a)];
+          let lo = 0, hi = 0;
+          for (const poly of polys) for (let i = 0; i < poly.length; i++) {
+            const A = poly[i], Bq = poly[(i + 1) % poly.length];
+            const ta = (A[0] - P.x) * Math.cos(P.a) + (A[1] - P.y) * Math.sin(P.a), tb = (Bq[0] - P.x) * Math.cos(P.a) + (Bq[1] - P.y) * Math.sin(P.a);
+            if ((ta <= 0) === (tb <= 0)) continue;
+            const f = ta / (ta - tb), X = [lerp(A[0], Bq[0], f), lerp(A[1], Bq[1], f)], d = (X[0] - P.x) * n[0] + (X[1] - P.y) * n[1];
+            lo = Math.min(lo, d); hi = Math.max(hi, d);
+          }
+          const rest = 7 + 3 * G.cm / 10;
+          const l = Math.max(hi + 2, rest) + extra, r = Math.min(lo - 2, -rest) - extra;
+          return { l: [P.x + n[0] * l, P.y + n[1] * l], r: [P.x + n[0] * r, P.y + n[1] * r] };
+        };
       },
 
       // a long cord: the route plus slack where the route is short of the cord's length (invented; 58 cm is the median)
@@ -414,8 +591,8 @@ const SCENE = {
         pts.push(route[route.length - 1]);
         let len = 0;
         for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        const lam = 120;
-        const A = clamp((lam / Math.PI) * Math.sqrt(Math.max(0, L / Math.max(len, 1) - 1)), 0, 70);
+        const lam = 190;
+        const A = clamp((lam / Math.PI) * Math.sqrt(Math.max(0, L / Math.max(len, 1) - 1)), 0, 38);
         const out = [];
         let d = 0;
         for (let i = 0; i < pts.length; i++) {
@@ -425,13 +602,36 @@ const SCENE = {
           const env2 = Math.sin(Math.PI * clamp01(d / Math.max(len, 1))) ** 0.5;
           const k = A * env2 * Math.sin((TAU * d) / lam);
           let cx2 = pts[i][0] - ty * k; const cy2 = pts[i][1] + tx * k;
-          if (cy2 > -480 && cy2 < -60) { const w = interp(WU, cy2); cx2 = clamp(cx2, UCX(cy2) - w * 0.97 + 16, UCX(cy2) + w * 1.03 - 16); }
-          out.push([cx2, cy2, d]);
+          const um = unlean([cx2, cy2]);
+          if (um[1] > -430 && um[1] < -60 && cx2 > -150) { const w = interp(WU, um[1]); um[0] = clamp(um[0], UCX(um[1]) - w * 0.97 + 16, UCX(um[1]) + w * 1.03 - 16); const lm = lean(um); out.push([lm[0], lm[1], d]); }
+          else out.push([cx2, cy2, d]);
         }
         return out;
       },
 
       // ------------------------------------------------------------ draw
+      // her outline at this moment (bones' frame): the front from the opening over the belly to her neck, the seat and back, the thigh
+      body(G) {
+        const key = (G.full ? G.q.toFixed(2) : 'T') + '|' + G.sq.toFixed(3);
+        if (this._bodyKey === key) return this._body;
+        const off = 28, wall = wombWalls(G.sq, 0).front.map((p) => this.shr(p, G)), N = 26;
+        // the belly over the womb: the womb's front wall, 28 mm out (the wall of her belly), from below the womb to over its top
+        const belly = [];
+        for (let i = wall.length - 1; i >= 1; i--) { const a = wall[i], b = wall[i - 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; belly.push([a[0] - ((b[1] - a[1]) / d) * off, a[1] + ((b[0] - a[0]) / d) * off]); }
+        const top = wombWalls(G.sq, 0).back.map((p) => this.shr(p, G)).slice(0, 3).map(([x, y]) => [x + 10, y - off]);
+        const pre = [...MONS, ...belly.filter((p) => p[1] < -100), ...top, C13F[3], C13F[2], C13F[1], C13F[0]];
+        const post = [...MONS, ...[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((i) => C13F[i])];
+        const k = G.full ? smoothstep(0.86, 1, G.q) : 0;
+        const A = resample(pre, 60), B = resample(post, 60), front = A.map((p, i) => lerp2(p, B[i], k));
+        // the perineum bulges round the head as it comes (pushed out of the head's outline; ours)
+        const seat = SEAT.map((p) => p.slice());
+        this._body = { front, seat, k };
+        this._bodyKey = key;
+        return this._body;
+      },
+      // the womb shrinks once the child is out (how far: ours)
+      shr(p, G) { const f = 1 - 0.38 * (G.born || 0); return f === 1 ? p : [LEAN_P[0] + (p[0] - LEAN_P[0]) * f, LEAN_P[1] + (p[1] - LEAN_P[1]) * f]; },
+
       draw(g, e) {
         const h = e.hand, v = e.view, sc = Math.max(v.scale, 1e-3);
         const G = this.G();
@@ -439,105 +639,176 @@ const SCENE = {
         const W = G.W;
         const inv = (n) => n / sc;
         const st = 'invented';
+        const Lo0 = this.layout(e.free), A0 = Lo0.area;
+        const wl = e.toWorld(A0.x0, A0.y0), wr = e.toWorld(A0.x1, A0.y1);
+        // the picture's own area (left of the column of plans, above the strip): nothing runs under the bars or the plans
+        g.save();
+        g.beginPath();
+        g.rect(Math.min(wl[0], wr[0]), Math.min(wl[1], wr[1]), Math.abs(wr[0] - wl[0]), Math.abs(wr[1] - wl[1]));
+        g.clip();
+        // everything below is drawn in the bones' frame, turned and mirrored into hers
+        g.save();
+        g.transform(...MAT);
+        const eM = Object.create(e);
+        eM.toScreen = (x, y) => { const w = toW([x, y]); return e.toScreen(w[0], w[1]); };
+        eM.toWorld = (sx, sy) => toM(e.toWorld(sx, sy));
+        const near = smoothstep(1.0, 1.9, sc);
+        const BD = this.body(G);
+        const PGm = pelvisGeom();
+        const shr = (p) => this.shr(p, G);
+        const end = G.full ? smoothstep(0.9, 1, G.q) : 0;
 
-        // ---------- her body: a faint wash and a faint outline (a cut, no skin line); the quietest layer ----------
-        const FRONT = [[-195, -560], [-218, -440], [-214, -300], [-188, -190], [-142, -110], [-114, -50], [-102, 10], [-90, 70], [-80, 125], [-72, 142]];
-        const BACK = [[40, 160], [92, 148], [128, 98], [160, 20], [186, -120], [206, -300], [202, -440], [182, -560]];
-        const BOT = [[-72, 142], [-50, 152], [-20, 158], [12, 158], [40, 160]];
-        const TORSO = [...FRONT, ...BOT.slice(1, -1), ...BACK];
-        h.wash(TORSO, { key: 'tor', color: PALETTE.blush, washAlpha: 0.09, layers: 2, edge: false });
-        h.stroke(FRONT, { key: 'fr', standing: st, alpha: 0.3, weight: 0.8, tag: false });
-        h.stroke(BACK, { key: 'bk', standing: st, alpha: 0.3, weight: 0.8, tag: false });
-        h.stroke(BOT, { key: 'bt', standing: st, alpha: 0.3, weight: 0.8, tag: false });
+        // ---------- her body: a pale wash and one thin line (belly, seat and back, thigh; her head and neck once the frame is wide) ----------
+        const skin = { standing: st, tag: false, weight: 1.1 };
+        h.wash([...BD.front, ...BD.seat.slice().reverse()], { key: 'her-w', color: PALETTE.apricot, washAlpha: 0.2, layers: 1, edge: false });
+        h.wash([...THIGH_UP, ...THIGH_DN.slice().reverse()], { key: 'th-w', color: PALETTE.apricot, washAlpha: 0.1, layers: 1, edge: false });
+        h.stroke(BD.front, { key: 'fr', ...skin, alpha: 0.7 });
+        h.stroke(BD.seat, { key: 'bk', ...skin, alpha: 0.7 });
+        h.stroke(THIGH_UP, { key: 'thu', ...skin, alpha: 0.6 });
+        h.stroke(THIGH_DN, { key: 'thd', ...skin, alpha: 0.5 });
+        const hh = this.herHead();
+        h.stroke(hh.head.concat([hh.head[0]]), { key: 'hhd', ...skin, alpha: 0.6 });
+        h.stroke(hh.nf, { key: 'hnf', ...skin, alpha: 0.55 }); h.stroke(hh.nb, { key: 'hnb', ...skin, alpha: 0.55 });
 
-        // ---------- her pelvis: the sacrum with the tail bone behind, the pubic bone in front (they do not move) ----------
-        const sacrum = bandW([[58, -98], [80, -52], [86, 5], [68, 60], [40, 96], [22, 110]], [14, 14, 13, 11, 8, 4]);
-        const symph = bandW([[-60, -52], [-54, -4], [-48, 36]], 9);
-        h.contour(sacrum, { key: 'sac', standing: st, tag: false, wash: PALETTE.ochre, washAlpha: 0.42, alpha: 1, weight: 1.3 });
-        h.contour(symph, { key: 'sym', standing: st, tag: false, wash: PALETTE.ochre, washAlpha: 0.42, alpha: 1, weight: 1.3 });
-
-        // ---------- the womb: its wall as a ring, the water inside, the membranes lining the water ----------
-        h.wash(wombRing(G.sq), { key: 'ut-w', color: PALETTE.rose, washAlpha: 0.26 + 0.14 * W, layers: 2, edge: false });
-        h.wash(wombPoly(G.sq, WALL_T), { key: 'fluid', color: PALETTE.mist, washAlpha: 0.15, layers: 3, edge: false });
-        h.stroke(wombOpen(G.sq), { key: 'ut', standing: st, tag: false, alpha: 0.95, weight: 1.25 });
-        drawMembranes(e, wombOpen(G.sq, WALL_T), { key: 'mem', alpha: 0.95, weight: 1.0, gap: 3 });
-
-        // ---------- the placenta on the back wall, with the membranes leaving its rims ----------
+        // ---------- the womb: its wall (one pale wash, two thin lines), shrinking once the child is out ----------
+        const ring = wombRing(G.sq).map(shr), open = wombOpen(G.sq).map(shr), openIn = wombOpen(G.sq, WALL_T).map(shr);
+        h.wash(ring, { key: 'ut-w', color: PALETTE.rose, washAlpha: 0.16 + 0.1 * W, layers: 1, edge: false });
+        h.stroke(open, { key: 'ut', standing: st, tag: false, alpha: 0.9, weight: 0.8 });
+        h.stroke(openIn, { key: 'ut-i', standing: st, tag: false, alpha: 0.5, weight: 0.6 });
+        if (G.born < 0.5) drawMembranes(e, openIn, { key: 'mem', alpha: 0.6 * (1 - G.born * 2), weight: 0.7, gap: 3, washAlpha: 0.1 });
         drawPlacentaSection(e, C.plSpec);
 
-        // ---------- the floor of the pelvis: a hammock, becoming a funnel ----------
+        // ---------- her bones, from the side, cut down the middle ----------
+        drawPelvisSide(e, G.give, 1 - 0.7 * end, { near: near * (1 - end) }); // at the end, as the frame widens to all of her, the bones step back
+
+        // ---------- the soft canal: the cervix (first stage: thick, then thinning; second: drawn back over the head), the vagina, the floor ----------
+        h.wash(C.canal, { key: 'can-w', color: PALETTE.rose, washAlpha: 0.12, layers: 1, edge: false });
+        h.stroke(C.inner.map((o) => o.l), { key: 'canl', standing: st, alpha: 0.8, weight: 0.8, tag: false });
+        h.stroke(C.inner.map((o) => o.r), { key: 'canr', standing: st, alpha: 0.8, weight: 0.8, tag: false });
+        // the floor of the pelvis: from behind the pubic joint and from the tail bone to the canal's walls, a hammock pressed into a funnel
         const F = G.funnel;
-        const floorRest = [[-48, 34], [-40, 66], [-14, 92], [14, 102], [38, 104]];
-        const floorFun = [[-48, 34], [-46, 82], [-34, 124], [-10, 152], [30, 160]];
-        const floor = floorRest.map(([x, y], i) => [lerp(x, floorFun[i][0], F), lerp(y, floorFun[i][1], F)]);
-        h.stroke(floor, { key: 'floor', standing: st, alpha: 0.8, weight: 2 });
-        if (F > 0.05) h.stroke(floorRest, { key: 'floor0', standing: st, alpha: 0.35 * F, weight: 1 });
-
-        // ---------- the canal (cervix opened into one tube with the womb, the vagina) ----------
-        h.wash(C.canal, { key: 'can-w', color: PALETTE.rose, washAlpha: 0.22, layers: 2, edge: false });
-        h.stroke(C.inner.map((o) => o.l), { key: 'canl', standing: st, alpha: 0.9, weight: 1.2 });
-        h.stroke(C.inner.map((o) => o.r), { key: 'canr', standing: st, alpha: 0.9, weight: 1.2 });
-
-        // ---------- the cord (a gently coiled rope, beside the child) and the child ----------
-        drawCord(e, C.cord, { key: 'cord', width: 10.5, pitch: 50 });
-        drawBody(e, { ...C.bodyOpts, washAlpha: 0.34, weight: 1.05 }); // lighter, so that the folded limbs in the canal read as one body
-
-        // ---------- the cervix lips (first stage) ----------
+        const sF = lerp(470, 500, F);
+        const iF = C.ss.reduce((bi, s, i) => (Math.abs(s - sF) < Math.abs(C.ss[bi] - sF) ? i : bi), 0);
+        const fa = C.inner[iF].l, fb = C.inner[iF].r;
+        const archP = PGm.arch, tipP = PGm.tip;
+        const fl = (A, Bq, sag) => [A, [lerp(A[0], Bq[0], 0.5) + sag[0], lerp(A[1], Bq[1], 0.5) + sag[1]], Bq];
+        h.contour(bandW(fl(archP, fa, [-2, 6 + 8 * F]), 4), { key: 'floorA', standing: st, tag: false, alpha: 0.7, weight: 0.7, wash: PALETTE.clay, washAlpha: 0.25, layers: 1 });
+        h.contour(bandW(fl(tipP, fb, [-4, 8 + 10 * F]), 5), { key: 'floorB', standing: st, tag: false, alpha: 0.7, weight: 0.7, wash: PALETTE.clay, washAlpha: 0.25, layers: 1 });
+        // the cervix lips (first stage)
         const lipA = G.full ? 0 : 1 - smoothstep(9.2, 10, G.cm);
         if (lipA > 0.02) {
-          const e1 = G.tauT;
-          const d = G.cm * 10, Lc = lerp(38, 5, e1), yl = lerp(-30, -18, e1) + 3 * W;
-          const cx = 3;
-          const hwL = Lc * 0.11 + 3.5;
+          const e1 = G.tauT, d = G.cm * 10 * 0.5, Lc = lerp(30, 6, e1), P0 = pathAt(392 + 6 * e1 + 3 * W), n = [-Math.sin(P0.a), Math.cos(P0.a)], t = [Math.cos(P0.a), Math.sin(P0.a)];
           for (const sg of [-1, 1]) {
-            const pts = [[cx + sg * 60, yl - Lc / 2 - 14], [cx + sg * (d / 2 + 12), yl - Lc / 2], [cx + sg * (d / 2 + 7), yl + Lc / 2]];
-            h.contour(bandW(pts, hwL), { key: 'lip' + sg, standing: st, tag: false, wash: PALETTE.clay, washAlpha: 0.4, alpha: lipA, weight: 1.1 });
+            const o = (k, l) => [P0.x + n[0] * sg * k + t[0] * l, P0.y + n[1] * sg * k + t[1] * l];
+            h.contour(bandW([o(d + 34, -Lc * 0.8 - 10), o(d + 8, -Lc * 0.5), o(d + 4, Lc * 0.5)], Lc * 0.11 + 3.5), { key: 'lip' + sg, standing: st, tag: false, wash: PALETTE.clay, washAlpha: 0.25, alpha: lipA, weight: 0.8, layers: 1 });
           }
         }
+
+        // ---------- the cord (one line from the navel to the placenta) and the child ----------
+        drawCord(e, C.cord, { key: 'cord', width: 4.5, pitch: 40, weight: 0.8 });
+        drawChild(e, C.B, { key: 'kid', weight: 0.95, small: sc < 0.9 });
 
         // ---------- the white page: what starts labour ----------
-        const onset = 1 - smoothstep(1.2, 3, G.T);
-        const showOn = !G.full ? onset : 0;
-        if (showOn > 0.02) {
-          h.blob(-330, -318, 96, 44, { key: 'onset', standing: 'unseen', tag: false, alpha: showOn, irregular: 0.1 });
-          h.label('what starts it,', -330, -318 - inv(3), { key: 'on1', size: 12, align: 'center', alpha: showOn * 0.85, color: '#6c645a' });
-          h.label('in women: not known', -330, -318 + inv(12), { key: 'on2', size: 12, align: 'center', alpha: showOn * 0.85, color: '#6c645a' });
+        const onset = !G.full ? 1 - smoothstep(1.2, 3, G.T) : 0;
+        const onP = lean([-232, -318]);
+        if (onset > 0.02) {
+          h.blob(onP[0], onP[1], 78, 40, { key: 'onset', standing: 'unseen', tag: false, alpha: onset, irregular: 0.1 });
+          const sp = eM.toScreen(onP[0], onP[1]);
+          e.screen(() => {
+            h.label('what starts it,', sp[0], sp[1] - 3, { key: 'on1', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
+            h.label('in women: not known', sp[0], sp[1] + 12, { key: 'on2', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
+          });
         }
+        g.restore();
 
-        // ---------- a few words, outside the shapes, each on a thin leader ----------
-        const call = (text, tx, ty, px, py, align, key) => {
-          h.stroke([[tx + (align === 'left' ? -inv(4) : inv(4)), ty - inv(4)], [px, py]], { key: 'ld.' + key, standing: st, alpha: 0.55, weight: 0.7, tag: false, smooth: false });
-          h.label(text, tx, ty, { key: 'w.' + key, size: 13, align, alpha: 0.9 });
+        // ---------- a few words, each on a thin leader; set in screen pixels, never over another word, a form, the title or the bars ----------
+        const placed = [];
+        const toS = (poly) => poly.map((p) => eM.toScreen(p[0], p[1]));
+        const forms = [C.B.head, C.B.trunk, C.B.legN.poly, C.B.armN.poly, C.B.legF.poly, C.B.armF.poly, PGm.sag.sac, PGm.sag.sym].map(toS);
+        const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+        const hit = (r, q) => r[0] < q[2] + 5 && r[2] > q[0] - 5 && r[1] < q[3] + 3 && r[3] > q[1] - 3;
+        const onForm = (r) => forms.some((P) => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]], [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]].some(([x, y]) => inPoly(x, y, P)));
+        const labels = [];
+        // dx, align as if her front were on the left (the bones' frame); flipped here because the picture is mirrored
+        const call = (text, dx0, dy, px, py, align0, key) => {
+          const dx = -dx0, align = align0 === 'left' ? 'right' : 'left';
+          const s0 = eM.toScreen(px, py);
+          if (s0[0] < A0.x0 + 6 || s0[0] > A0.x1 - 6 || s0[1] < A0.y0 + 40 || s0[1] > A0.y1 - 6) return;
+          const wd = text.length * 6.4 + 10, sx = align === 'left' ? 1 : -1;
+          for (const [ex, nud] of [[0, 0], [0, 18], [0, -18], [0, 36], [0, -36], [50, 0], [50, 24], [50, -24], [100, 0], [-40, 30], [-40, -30]]) {
+            let lx = s0[0] + dx + sx * ex, ly = s0[1] + dy + nud;
+            lx = align === 'left' ? clamp(lx, A0.x0 + 4, A0.x1 - 4 - wd) : clamp(lx, A0.x0 + 4 + wd, A0.x1 - 4);
+            ly = clamp(ly, A0.y0 + 40, A0.y1 - 10);
+            const r = align === 'left' ? [lx - 2, ly - 13, lx + wd, ly + 5] : [lx - wd, ly - 13, lx + 2, ly + 5];
+            if (placed.some((q) => hit(r, q)) || onForm(r)) continue;
+            placed.push(r);
+            labels.push({ text, lx, ly, s0, align, key });
+            return;
+          }
         };
-        const sqx = G.sq;
-        call('the womb', -262, -420, -150 * sqx, -400, 'right', 'womb');
-        call('the placenta', 242, -300, C.PG.inner[Math.round(C.PG.inner.length * 0.3)][0] + 6, C.PG.inner[Math.round(C.PG.inner.length * 0.3)][1], 'left', 'pla');
-        let ci = C.cord[0];
-        for (const c of C.cord) if (Math.abs(c[1] + 120) < Math.abs(ci[1] + 120)) ci = c;
-        call('the cord', 242, -120, ci[0] + 6, ci[1], 'left', 'cord');
-        call('the child', -262, Math.min(C.B.headC[1] - 70, -20), C.B.headC[0] - C.B.headR * 0.8, C.B.headC[1], 'right', 'kid');
-        call('pubic bone', -150, 52, -56, 24, 'right', 'pub');
-        call('sacrum', 160, 14, 92, 4, 'left', 'sac');
-        call('the birth canal', 160, 112, 54, 100, 'left', 'canal');
-        if (!G.full && lipA > 0.3) call('the cervix', -150, -60, -60, -26, 'right', 'cerv');
-
-        // ---------- the plane of the step the head is in: the top, the middle, the bottom of the pelvis (our lines, dotted) ----------
-        if (G.full) {
-          const planes = [[[46, -96], [-58, -62]], [[68, 40], [-46, 22]], [[26, 106], [-46, 40]]];
-          if (G.ph < 3) h.stroke(planes[G.ph], { key: 'plane' + G.ph, standing: st, alpha: 0.95, weight: 1.6, tag: false, smooth: false });
-          if (e.free.w >= 600) { // on a phone the name of the step beside the picture is enough
-            if (G.ph === 0) call('the top of the pelvis', 160, -72, 48, -92, 'left', 'p1');
-            else if (G.ph === 1) call('mid-pelvis', 160, 62, 68, 40, 'left', 'p2');
-            else if (G.ph === 2) call('the pubic arch', -150, 100, -48, 40, 'right', 'p3');
-            else if (G.q > 0.88) call('the shoulders', C.B.shoulder[0] - 120, C.B.shoulder[1] - 44, C.B.shoulder[0], C.B.shoulder[1], 'right', 'p4');
+        const mid = (A, B) => [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        const wide = e.free.w >= 600, far = e.view.rungIndex === 0;
+        const symC = mid(PGm.symTop, PGm.arch);
+        const PLm = C.PG.inner[Math.round(C.PG.inner.length * 0.3)];
+        let ci = C.cord[Math.round(C.cord.length * 0.6)];
+        const wallF = wombWalls(G.sq, 0).front.map(shr)[6];
+        if (end < 0.5) {
+          call('the child', -70, -50, C.B.shoulder[0], C.B.shoulder[1], 'right', 'kid');
+          call('pubic bone', -80, 36, symC[0] - 4, symC[1], 'right', 'pub');
+          call('sacrum', 70, -26, PGm.sacPost[0] + 2, PGm.sacPost[1], 'left', 'sac');
+          call('tailbone (coccyx)', 56, 40, PGm.tip[0] + 5, PGm.tip[1] + 3, 'left', 'cocc');
+          call('lumbar spine', 90, -50, PGm.l4c[0] + 10, PGm.l4c[1] - 30, 'left', 'lum');
+          if (wide) call('the womb', -90, -30, wallF[0], wallF[1], 'right', 'womb');
+          call('the placenta', 60, 0, PLm[0] + 6, PLm[1], 'left', 'pla');
+          call('the cord', -80, 20, ci[0], ci[1], 'right', 'cord');
+          if (wide && !far) call('hip bone (ilium)', -80, -34, PGm.hip.out[0][0] + 6, PGm.hip.out[0][1] + 2, 'right', 'hip');
+          if (wide && !far) call('floor of the pelvis', 60, 50, C.inner[iF].r[0] + 8, C.inner[iF].r[1] + 10, 'left', 'floor');
+          if (wide && (G.q < 0.8 || !G.full)) call('the birth canal', -90, 50, offs(S_OUT - 30, 6)[0], offs(S_OUT - 30, 6)[1], 'right', 'canal');
+          if (!G.full && lipA > 0.3) call('the cervix', -90, -36, pathAt(392).x - 30, pathAt(392).y, 'right', 'cerv');
+          if (wide && !far) call('perineum', -60, 50, SEAT[2][0], SEAT[2][1], 'right', 'per');
+        } else {
+          call('the child, on her chest', 90, -70, C.B.shoulder[0], C.B.shoulder[1], 'right', 'kid');
+          call('the cord', -80, 30, ci[0], ci[1], 'right', 'cord');
+          call('the placenta, still inside', 70, 30, PLm[0] + 6, PLm[1], 'left', 'pla');
+        }
+        // the plane of the step the head is in: the top, the middle, the bottom of the pelvis (one thin dotted line)
+        let plane = null;
+        if (G.full && end < 0.2) {
+          const planes = [[PGm.prom, PGm.symTop], [PGm.sacMid, PGm.spine], [PGm.tip, PGm.arch]];
+          if (G.ph < 3) plane = planes[G.ph];
+          if (wide) {
+            const m0 = mid(...planes[G.ph < 3 ? G.ph : 2]);
+            if (G.ph === 0) call('the top of the pelvis', -90, -60, m0[0], m0[1], 'right', 'p1');
+            else if (G.ph === 1) call('mid-pelvis', 90, 60, m0[0], m0[1], 'left', 'p2');
+            else if (G.ph === 2) call('the pubic arch', -90, -36, PGm.arch[0], PGm.arch[1], 'right', 'p3');
+            else if (G.q > 0.8 && G.q < 0.9) call('the shoulders', -80, -40, C.B.shoulder[0], C.B.shoulder[1], 'right', 'p4');
           }
         }
+        if (plane) { g.save(); g.transform(...MAT); h.stroke(plane, { key: 'plane' + G.ph, standing: st, alpha: 0.6, weight: 0.9, tag: false, smooth: false }); g.restore(); }
+        for (const L of labels) {
+          const wp = e.toWorld(L.lx + (L.align === 'left' ? -3 : 3), L.ly - 4), wa = e.toWorld(L.s0[0], L.s0[1]);
+          h.stroke([wp, wa], { key: 'ld.' + L.key, standing: st, alpha: 0.5, weight: 0.6, tag: false, smooth: false });
+          const wt = e.toWorld(L.lx, L.ly);
+          h.label(L.text, wt[0], wt[1], { key: 'w.' + L.key, size: 13, align: L.align, alpha: 0.9 });
+        }
+        g.restore();
 
         // ---------- the screen overlays ----------
         e.screen((gg, free) => this.drawOverlay(gg, free, e, G));
 
         // ---------- the strip ----------
         this.drawStrip(e, G);
+      },
+
+      // her head and neck, as chapter 13 draws them (a line, no face), in the bones' frame
+      herHead() {
+        if (this._hh) return this._hh;
+        const hc = [C13.O[0] - 62, C13.O[1] - 168];
+        const HW = (p) => [hc[0] + p[0], hc[1] + p[1]];
+        const head = C13.HEAD.map((p) => toM(HW(p)));
+        const nf = [HW([40, 80]), HW([60, 130]), W13(-40, 30)].map(toM), nb = [HW([-50, 78]), HW([-50, 140]), W13(-40, -50)].map(toM);
+        this._hh = { head, nf, nb };
+        return this._hh;
       },
 
       drawOverlay(gg, free, e, G) {
@@ -547,14 +818,15 @@ const SCENE = {
         // --- the small plans: on a wide screen all of them stand in a column at the right, one under the other; on a phone one at a time, top left
         for (const p of P) {
           if (p.id === 'chart') this.drawChart(h, p.x, p.y, 1 - smoothstep(2.2, 4.2, G.T), Lo.narrow);
-          else if (p.id === 'plan') this.drawPlan(h, p.x, p.y, G, Lo.narrow, p.compact);
+          else if (p.id === 'plan') this.drawPlan(h, p.x, p.y, G, Lo.narrow, p.compact, e);
           else if (p.id === 'ruler') this.drawRuler(h, p.x, p.y, Lo.narrow);
           else if (p.id === 'gauge') this.drawGauge(h, p.x, p.y, G, Lo.narrow);
         }
+        if (G.full && e.view.rungIndex === 3) this.drawCanalPage(gg, e, Lo, G, P);
         // --- a line that says where we are (above the strip)
         const narrow = Lo.narrow;
         const lines = this.wrapWords(this.caption(G), narrow ? 30 : 38);
-        const last = P[P.length - 1];
+        const last = P[P.length - 1] || { y: Lo.col.y + 34, h: 40 };
         const cx = narrow ? free.x0 + 14 : Lo.col.x;
         const yc = narrow ? free.y1 - 12 - (lines.length - 1) * 15 : last.y + last.h + 20;
         lines.forEach((ln, i) => h.label(ln, cx, yc + i * (narrow ? 15 : 17), { key: 'cap' + (G.full ? 2 : 1) + '.' + i, size: narrow ? 12 : 14, alpha: 0.9 }));
@@ -576,7 +848,7 @@ const SCENE = {
       phaseLayout(e, free, Lo, P, G) {
         if (!G.full) return null;
         const { narrow, col } = Lo;
-        const last = P[P.length - 1];
+        const last = P[P.length - 1] || { y: col.y + 34, h: 40 };
         const lines = this.wrapWords(this.caption(G), narrow ? 30 : 38);
         const blk = narrow ? { x: col.x + 208, y: col.y, w: Math.max(100, free.x1 - (col.x + 208) - 6), h: 50 } : { x: col.x, y: col.y, w: col.w, h: 50 };
         let read = null;
@@ -646,42 +918,63 @@ const SCENE = {
       // markers of the shell, the right column holds the plans, the strip and its words lie below.
       layout(free) {
         const narrow = free.w < 600;
+        const eK = this.stage === 2 ? smoothstep(0.92, 0.99, this.q) : 0; // at the end the picture takes the whole width, as chapter 13's does
         // the free area is clear of the bars, the age line and the strip rows: the plans and the picture share it
         const yB = free.y1 - (narrow ? 58 : 4);
-        if (narrow) return { narrow, area: { x0: free.x0 + 4, x1: free.x1 - 4, y0: free.y0 + 112, y1: yB }, col: { x: free.x0 + 8, y: free.y0 + 8, w: 210, avail: 130 } };
+        if (narrow) return { narrow, eK, area: { x0: free.x0 + 4, x1: free.x1 - 4, y0: free.y0 + lerp(112, 60, eK), y1: yB }, col: { x: free.x0 + 8, y: free.y0 + 8, w: 210, avail: 130 } };
         const colW = 312;
         const y0 = free.y0 + 8;
-        return { narrow, area: { x0: free.x0 + 8, x1: free.x1 - colW - 12, y0: free.y0 + 4, y1: yB }, col: { x: free.x1 - colW, y: y0, w: colW - 12, avail: yB - y0 } };
+        return { narrow, eK, area: { x0: free.x0 + lerp(8, 20, eK), x1: lerp(free.x1 - colW - 12, free.x1 - 20, eK), y0: free.y0 + 4, y1: yB }, col: { x: free.x1 - colW, y: y0, w: colW - 12, avail: yB - y0 } };
       },
 
       // the plans of this moment and their places: [{id, x, y, w, h}] in screen px
       panels(Lo, G) {
         const { col, narrow } = Lo;
-        const want = G.full ? ['plan', 'ruler', 'gauge'] : G.T < 4.2 ? ['chart', 'gauge'] : ['gauge'];
+        const onPage = this.e.view.rungIndex === 3 && G.full;
+        const want = G.full && G.q >= 0.93 ? [] : G.full ? (onPage ? (narrow ? ['gauge'] : ['ruler', 'gauge']) : ['plan', 'ruler', 'gauge']) : G.T < 4.2 ? ['chart', 'gauge'] : ['gauge'];
+        if (!want.length) return [];
         if (narrow) {
           const id = want[this.panelIx % want.length];
-          const dims = { chart: [150, 78], plan: [200, 96], ruler: [200, 74], gauge: [190, 52] }[id];
+          const dims = { chart: [150, 78], plan: [200, 84], ruler: [200, 74], gauge: [190, 52] }[id];
           return [{ id, x: col.x, y: col.y, w: dims[0], h: dims[1] }];
         }
         const blk = G.full ? 64 : 0; // the name of the school's step stands above the plans of the head's way
         const compact = col.avail - blk < 395;
-        const H = compact ? { chart: 112, plan: 88, ruler: 62, gauge: 50 } : { chart: 132, plan: 122, ruler: 72, gauge: 58 };
+        const H = compact ? { chart: 112, plan: 176, ruler: 62, gauge: 50 } : { chart: 132, plan: 190, ruler: 72, gauge: 58 };
         const out = [];
         let y = col.y + blk;
         for (const id of want) { out.push({ id, x: col.x, y, w: col.w, h: H[id], compact }); y += H[id] + (compact ? 6 : 16); }
         return out;
       },
 
-      // the picture's rungs, fitted to the area the shell leaves: each rung shows a box of the plate
+      // the picture's rungs, fitted to the area the shell leaves: each rung shows a box of her picture (world mm, chapter 13's frame)
       updateRungs(e) { this.fitRungs(e); },
+      wbox(pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const w = toW(p); x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]); y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1]); } return [x0, x1, y0, y1]; },
       fitRungs(e) {
         const f = e.free;
         if (!f || !f.w) return;
         const Lo = this.layout(f);
         const A = Lo.area;
         const aw = A.x1 - A.x0, ah = A.y1 - A.y0;
-        const reach = this.stage === 2 ? smoothstep(0.78, 1, uOf(this.q)) : 0; // the box grows downward only when the child is born out of the plate
-        const boxes = [[lerp(-430, -490, reach), 470, -505, lerp(190, 335, reach)], [-340, 215, -150, 310], [-150, 330, -440, 160]];
+        const nar = f.w < 600;
+        if (!this._boxes) {
+          const P = pelvisGeom(), Gb = this.G({ stage: 2, q: 0.9 }), Cb = this.geom(Gb);
+          const womb = wombPoly(1), pel = [...P.hip.out, ...P.sag.sac, ...P.sag.sym, ...P.up[3].body];
+          this._boxes = {
+            body: this.wbox([...womb, ...pel, ...SEAT.slice(0, 9), ...MONS, [-140, -40]]).map((v, i) => v + [-20, 20, -20, 20][i]),
+            pelvis: this.wbox(pel).map((v, i) => v + [-14, 14, -10, 16][i]),
+            born: this.wbox([...pel, ...Cb.B.head, ...Cb.B.trunk, ...Cb.B.legN.poly, ...Cb.B.legF.poly]).map((v, i) => v + [-16, 16, -16, 16][i]),
+            cord: this.wbox([...womb.filter((p) => p[1] < -60), ...P.hip.out]).map((v, i) => v + [-10, 10, -10, 10][i]),
+          };
+        }
+        const BX = this._boxes, END = [-480, 420, -350, 440]; // chapter 13's first rung
+        const q = this.stage === 2 ? uOf(this.q) : 0;
+        const kBorn = this.stage === 2 ? smoothstep(0.72, 0.88, q) : 0, kEnd = this.stage === 2 ? smoothstep(0.9, 0.99, q) : 0;
+        const mix = (A1, B1, t) => A1.map((v, i) => lerp(v, B1[i], t));
+        // the closer rung follows the head: the pelvis while it is in the bones, then the pelvis and the born child, then all of her
+        const r1 = mix(mix(BX.pelvis, BX.born, kBorn), END, kEnd);
+        const r0 = mix(mix(BX.body, [Math.min(BX.body[0], BX.born[0]), Math.max(BX.body[1], BX.born[1]), BX.body[2], Math.max(BX.body[3], BX.born[3])], kBorn), END, kEnd);
+        const boxes = [r0, r1, mix(BX.cord, END, kEnd), mix(BX.pelvis, END, kEnd)];
         const vcx = e.view.cx ?? f.cx, vcy = e.view.cy ?? f.cy;
         boxes.forEach(([x0, x1, y0, y1], i) => {
           const sc = Math.min(aw / (x1 - x0), ah / (y1 - y0));
@@ -701,14 +994,15 @@ const SCENE = {
           return 'The opening, drawn: about ' + cm.toFixed(0) + ' cm. Only its two ends are measured.';
         }
         const q = G.q;
-        if (q < 0.12) return 'The head at the top of the pelvis, the back of it toward her front and her left.';
-        if (q < 0.42) return 'Going down, the face turning toward her back.';
-        if (q < 0.56) return 'Low in the pelvis, the back of the head toward her front.';
-        if (q < 0.7) return 'The floor of the pelvis stretches from a hammock into a funnel.';
-        if (q < 0.87) return 'At the opening, the head tips back under the pubic bone.';
-        if (q < 0.93) return 'The head is born and turns back toward the side it first lay.';
-        if (q < 0.995) return 'The shoulders turn and are born, one after the other; the body follows.';
-        return 'The child’s body is born. The cord still joins it to the placenta inside her; the next chapter follows it.';
+        if (q < 0.2) return 'The head at the top of the pelvis, slanted: the back of it toward her front and her left, the face half toward us.';
+        if (q < 0.45) return 'Going down, chin on the chest, the face turning toward her back.';
+        if (q < 0.62) return 'Low in the pelvis, the back of the head toward her front, the face toward her sacrum.';
+        if (q < 0.7) return 'The floor of the pelvis stretches into a funnel; the tailbone gives way.';
+        if (q < 0.76) return 'Under the pubic arch the head tips back: crown, forehead, face come out in turn.';
+        if (q < 0.83) return 'The head is born and turns back toward the side it first lay.';
+        if (q < 0.9) return 'Inside, the shoulders turn; the front one is born, then the back one, then the body.';
+        if (q < 0.995) return 'The child is lifted onto her chest, the cord still joined.';
+        return 'The child lies on her chest. The cord still joins it to the placenta inside her; the next chapter follows it.';
       },
 
       drawChart(h, x0, y, A, narrow) {
@@ -734,38 +1028,67 @@ const SCENE = {
         h.label('(40 weeks, 0 days)', xd + 2, base - H - 0.1, { key: 'dued', size: 9.5, alpha: 0.0 });
       },
 
-      drawPlan(h, x0, y, G, narrow, compact) {
-        // a slice through the pelvis seen from below: the head turning (the angles are drawn by us)
-        const r = narrow ? 24 : compact ? 30 : 44;
-        const cx = x0 + r + 6, cy = y + r + 6;
-        const upper = G.q < 0.35 ? 1 : 0;
-        // 45 deg at the top, 0 at the lower level; once the head is born it turns back toward the side it first lay (restitution: ours)
-        const ang = (45 * (1 - smoothstep(0.08, 0.5, G.q) + smoothstep(0.87, 0.93, G.q)) * Math.PI) / 180;
-        const born = G.q > 0.84;
-        h.blob(cx, cy, r, r * 0.88, { key: 'pl-r', standing: 'invented', tag: false, wash: PALETTE.cream, washAlpha: 0.45, irregular: 0.03 });
-        h.blob(cx, cy, r * 0.78, r * 0.68, { key: 'pl-i', standing: 'invented', tag: false, wash: '#fbf5e6', washAlpha: 0.7, irregular: 0.03, alpha: 0.8 });
-        const rr = (a, x, y2) => [Math.cos(a) * x - Math.sin(a) * y2, Math.sin(a) * x + Math.cos(a) * y2];
-        if (born) { // the shoulders, a bar that turns from slanted to front-to-back (ours: nothing of this was scanned)
-          const sa = (-45 * (1 - smoothstep(0.9, 0.98, G.q)) * Math.PI) / 180;
-          const a = rr(sa, 0, -r * 0.7), b = rr(sa, 0, r * 0.7);
-          h.stroke([[cx + a[0], cy + a[1]], [cx + b[0], cy + b[1]]], { key: 'pl-sh', standing: 'invented', weight: 2.2, alpha: 0.75 * smoothstep(0.84, 0.88, G.q), tag: false, smooth: false });
-        }
-        const head = ellipse(0, 0, r * 0.28, r * 0.36, 20).map(([x, y2]) => { const p = rr(ang, x, y2); return [cx + p[0], cy + p[1]]; });
-        h.contour(head, { key: 'pl-h', standing: 'invented', tag: false, wash: PALETTE.apricot, washAlpha: 0.5 });
-        const oc = rr(ang, 0, -r * 0.36), nz = rr(ang, 0, r * 0.36);
-        h.mark(cx + oc[0], cy + oc[1], { key: 'pl-occ', size: 2.6 });
-        h.stroke([[cx + nz[0], cy + nz[1]], [cx + nz[0] * 1.12, cy + nz[1] * 1.12 + 2]], { key: 'pl-face', standing: 'invented', alpha: 0.7, weight: 1 });
-        const l = born ? ['after the head: it turns back,', 'the shoulders turn to fit', 'not scanned: textbook order', 'angles drawn by us']
-          : upper ? ['upper level: back of the head', 'to the front and her left', 'seven women, seen from below', 'angles drawn by us']
-            : ['lower level: back of the head', 'straight to the front', 'seven women, seen from below', 'angles drawn by us'];
-        const tx = cx + r + 10;
-        const sz = narrow ? 9.5 : 11;
-        const top = narrow ? y + r * 0.2 : cy - r * 0.62;
+      // the state of the view along the canal at this moment (all angles ours; the two measured ones are named on the card)
+      planState(G) {
+        const q = G.q, lv = 2 * smoothstep(0.02, 0.62, q);
+        const born = q > 0.76;
+        return { lv, ang: -G.head, born, o: born ? { shoulders: -G.shoulders, shA: smoothstep(0.76, 0.8, q), mold: G.mold } : { mold: G.mold, shoulders: q > 0.5 ? -G.shoulders : null, shA: 0.5 * smoothstep(0.5, 0.6, q) } };
+      },
+      planLines(G, PS) {
+        const lv = PS.lv;
+        const lvName = lv < 0.7 ? 'top of the pelvis' : lv < 1.5 ? 'mid-pelvis' : 'bottom of the pelvis';
+        return PS.born ? ['after the head:', 'it turns back,', 'then the shoulders', 'turn to fit', 'not scanned: textbook', 'order; angles ours']
+          : [lvName + ':', 'back of the head', lv < 1.2 ? 'to the front, her left' : 'to the front', 'seven women, seen', 'from below; angles', 'drawn by us'];
+      },
+      drawPlan(h, x0, y, G, narrow, compact, e) {
+        // the pelvis seen from below (from her feet), front up, her left on the right: the bone at the level the head is at (traced from one CT),
+        // the head turning (angles are drawn by us)
+        const k = narrow ? 0.46 : compact ? 0.92 : 1.05;
+        const cx = x0 + (narrow ? 46 : compact ? 98 : 108), cy = y + (narrow ? 44 : compact ? 82 : 92);
+        const PS = this.planState(G);
+        drawCanal(e, cx, cy, k, PS.lv, PS.ang, PS.o);
+        const l = this.planLines(G, PS);
+        const tx = narrow ? cx + 52 : cx + 100;
+        const sz = narrow ? 9.5 : 10;
+        const top = narrow ? y - 4 : y + 6;
         if (!narrow) {
-          h.label('front', cx, cy - r - 3, { key: 'pl-f', size: 10, align: 'center', alpha: 0.7 });
-          h.label('back', cx, cy + r * 0.88 + 11, { key: 'pl-b', size: 10, align: 'center', alpha: 0.7 });
+          h.label('front', cx, y + 6, { key: 'pl-f', size: 9.5, align: 'center', alpha: 0.65 });
+          h.label('back (sacrum)', cx, y + (compact ? 176 : 190) - 2, { key: 'pl-b', size: 9.5, align: 'center', alpha: 0.65 });
         }
-        l.forEach((t, i) => h.label(t, tx, top + 10 + i * (narrow ? 11 : 13), { key: 'pl-n' + i, size: i === 3 ? sz - 1 : sz, alpha: i === 3 ? 0.6 : 0.85 }));
+        l.forEach((t, i) => h.label(t, tx, top + 14 + i * (narrow ? 11 : 14), { key: 'pl-n' + i, size: i >= 4 ? sz - 0.5 : sz, alpha: i >= 4 ? 0.7 : 0.9 }));
+        if (!narrow) h.label('seen from her feet; her left on the right', x0, y + (compact ? 176 : 190) + 10, { key: 'pl-s', size: 9, alpha: 0.6 });
+      },
+
+      // the large page of the view along the canal (the rung "Along the canal"): it covers the plate with paper and draws the bone big
+      drawCanalPage(g, e, Lo, G, P) {
+        const h = e.hand, narrow = Lo.narrow, last = P[P.length - 1] || { y: Lo.area.y0 - 4, h: 0 };
+        const A = narrow ? { x0: Lo.area.x0, x1: Lo.area.x1, y0: last.y + last.h + 4, y1: Lo.area.y1 } : Lo.area, aw = A.x1 - A.x0, ah = A.y1 - A.y0;
+        g.save(); g.globalAlpha = 0.97; g.fillStyle = PALETTE.paper; g.fillRect(A.x0 - 6, A.y0 - 2, aw + 12, ah + 4); g.restore();
+        const PS = this.planState(G);
+        const k = Math.min((narrow ? aw * 0.74 : aw * 0.5) / 215, ah * 0.74 / 190) / BONE_K;
+        const cx = narrow ? (A.x0 + A.x1) / 2 : A.x0 + aw * 0.36, cy = A.y0 + ah * (narrow ? 0.56 : 0.5);
+        drawCanal(e, cx, cy, k, PS.lv, PS.ang, { ...PS.o, alpha: 1 });
+        const sz = narrow ? 11 : 13;
+        h.label('front (pubic bone)', cx, cy - 100 * k * BONE_K - 8, { key: 'cp-f', size: sz, align: 'center', alpha: 0.8 });
+        h.label('back (sacrum, tailbone)', cx, cy + 82 * k * BONE_K + 14, { key: 'cp-b', size: sz, align: 'center', alpha: 0.8 });
+        h.label('her right', cx - 108 * k * BONE_K - 6, cy - 4, { key: 'cp-r', size: sz - 1, align: 'right', alpha: 0.7 });
+        h.label('her left', cx + 108 * k * BONE_K + 6, cy - 4, { key: 'cp-l', size: sz - 1, align: 'left', alpha: 0.7 });
+        // the bony points of this level, each named where the traced bone has it (plain word first)
+        const at = (lv, u, v) => { const r = ringRel(lv, u, v); return [cx + r[0] * k, cy + r[1] * k]; }; // ringRel is already enlarged
+        const tagp = (text, p, dx, dy, key, align) => {
+          h.stroke([[p[0], p[1]], [p[0] + dx + (align === 'left' ? -3 : align === 'right' ? 3 : 0), p[1] + dy - 12]], { key: 'cp-ld' + key, standing: 'invented', tag: false, alpha: 0.5, weight: 0.6, smooth: false });
+          h.label(text, p[0] + dx, p[1] + dy, { key: 'cp-t' + key, size: sz - 1, align, alpha: 0.85 });
+        };
+        if (!narrow) {
+          if (PS.lv > 0.7 && PS.lv < 1.3) { tagp('ischial spine', at(1, 58, -23), 70, -26, 'a', 'left'); tagp('ischial spine', at(1, -57, -26), -70, -26, 'b', 'right'); }
+          else if (PS.lv >= 1.7) { tagp('sitting bone', at(2, 83, -15), 8, 54, 'a', 'center'); tagp('sitting bone', at(2, -81, -18), -8, 54, 'b', 'center'); tagp('pubic arch', at(2, 0, -73), -96, -26, 'c', 'right'); }
+          else if (PS.lv < 0.3) tagp('promontory', at(0, 0, 28), 80, 24, 'a', 'left');
+        }
+        const lines = this.planLines(G, PS);
+        const tx = narrow ? A.x0 + 10 : cx + 108 * k * BONE_K + 40, ty = narrow ? A.y0 + 30 : A.y0 + ah * 0.14;
+        h.label('Looking up the canal, from her feet.', tx, narrow ? ty - 17 : ty - 22, { key: 'cp-t', size: sz, alpha: 0.85 });
+        if (!narrow) lines.forEach((t, i) => h.label(t, tx, ty + i * 19, { key: 'cp-n' + i, size: i >= 4 ? 11.5 : 13, alpha: i >= 4 ? 0.7 : 0.9 }));
+        else h.label(lines[0] + ' ' + lines[1] + ' ' + lines[2], tx, ty, { key: 'cp-n0', size: 10.5, alpha: 0.85 });
       },
 
       drawRuler(h, x0, y, narrow) {
@@ -813,7 +1136,7 @@ const SCENE = {
         const R = e.regions.strip;
         const common = { x0: R.x0 + (nr ? 40 : 60), x1: R.x1 - (nr ? 30 : 110), y: R.line };
         if (!G.full) {
-          e.strip({
+          const L1 = e.strip({
             key: 'hrs', from: 0, to: T_MAX, value: this.T, step: 0.25, ...common,
             ticks: [
               { at: 0, label: 'admitted, 2–2.5 cm', up: false },
@@ -825,12 +1148,14 @@ const SCENE = {
             standing: 'woman',
             onChange: (x, phase) => { this.T = clamp(x, 0, T_MAX); this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life; },
           });
+          this.drawOpenMark(e, L1, nr);
         } else {
           const L = e.strip({
             key: 'stn', from: 0, to: 1, value: this.q, step: 0.02, ...common,
             ticks: [
-              { at: PH_Q[3], label: 'head born', up: true },
-              { at: 1, label: 'body born', up: true },
+              { at: PH_Q[3], label: nr ? 'head' : 'head born', up: true },
+              { at: 0.9, label: nr ? 'body' : 'body born', up: true },
+              { at: 1, label: 'on her chest', up: false },
             ],
             unitLabel: 'the course drawn here',
             readout: nr ? 'drawn here, no hours: nobody has timed these steps' : 'the course drawn here, with no hours: nobody has timed these steps',
@@ -839,6 +1164,20 @@ const SCENE = {
           });
           this.drawPhaseStrip(e, G, L, nr);
         }
+      },
+
+      // the school's first step on the opening page: a crayon mark from the first waves to full opening, and its name (the school's, not ours)
+      openMarkBox(e) {
+        const R = e.regions.strip, nr = e.free.w < 600;
+        return { x: R.x0 + (nr ? 40 : 60), y: R.line + 4, w: (R.x1 - (nr ? 30 : 110)) - (R.x0 + (nr ? 40 : 60)), h: 26 };
+      },
+      drawOpenMark(e, L, nr) {
+        e.screen((g) => {
+          const h = e.hand, xa = L.xOf(0), xb = L.xOf(T_FULL);
+          for (const x of [xa, xb]) h.stroke([[x, L.y - 9], [x + 1.5, L.y + 9]], { key: 'om' + (x === xa ? 0 : 1), standing: 'lineage', weight: 0.6, alpha: 0.9, tag: false, smooth: false });
+          const t = nr ? '1  Entering the pelvis (begins here)' : '1  Entering the pelvis: the school’s first step begins with the first waves';
+          this.crayonAt(g, e, 'om3' + (nr ? 'n' : ''), t, (xa + xb) / 2 + (nr ? 0 : 60), L.y + 8, nr ? 12 : 13, 0.95, 'center');
+        });
       },
 
       // ------------------------------------------------------------ the band
@@ -886,8 +1225,11 @@ const SCENE = {
       // ------------------------------------------------------------ cards
       elements(e) {
         const G = this.G(), C = this.geom(G);
+        const PGm = pelvisGeom();
         const els = [];
-        const sh = (pts) => ({ type: 'poly', pts });
+        const sh = (pts) => ({ type: 'poly', pts: pts.map(toW) });
+        const mp = (polys) => ({ type: 'poly', polys: polys.map((P) => P.map(toW)) });
+        const shr = (p) => this.shr(p, G);
         const wave = G.W > 0.15;
         const tl = (sx, sy) => { const p = e.toWorld(sx, sy); return { x: p[0], y: p[1] }; };
 
@@ -895,7 +1237,7 @@ const SCENE = {
         if (!G.full && G.T < 3) {
           els.push({
             id: 'onset', label: 'What starts labour', standing: 'unseen',
-            shape: { type: 'circle', x: -330, y: -318, r: 50 },
+            shape: (() => { const c = toW(lean([-232, -318])); return { type: 'circle', x: c[0], y: c[1], r: 42 }; })(),
             what: 'Nobody knows what starts labour in women.',
             setting: 'mice (the signal), women (only ideas)',
             how: 'In mice a signal from the maturing lungs starts it. In women that is one idea beside others, such as the placenta or the ageing of the membranes. A woman’s pregnancies do tend to last alike, and a share of the length seems to come from the child. No source claims the trigger in women is known.',
@@ -905,15 +1247,15 @@ const SCENE = {
         els.push(
           {
             id: 'womb', label: wave ? 'The womb, in a wave' : 'The womb', standing: 'invented',
-            shape: sh(wombPoly(G.sq)),
-            what: wave ? 'A wave is passing: the wall of the womb tightens and the pressure inside rises.' : 'The womb at term, cut down the middle, holding the child, its fluid and the placenta. In labour its wall tightens in waves.',
-            setting: 'the outline is drawn by us; the waves are measured in women with a pressure catheter (cited, unchecked)',
+            shape: sh(wombPoly(G.sq).map(shr)),
+            what: wave ? 'A wave is passing: the wall of the womb tightens and the pressure inside rises.' : 'The womb at term, cut down the middle, holding the child, its fluid and the placenta. In labour its wall tightens in waves. Its height is drawn at the symphysis-to-fundus height of 38 cm (the middle of women at 40 weeks), measured over the belly; it leans forward above the brim, in front of her spine. No source says how far the fundus drops as the child goes down, so it is not drawn dropping.',
+            setting: 'the outline is drawn by us; fundal height measured over the belly (4,239 women, 8 countries; the 3rd to 97th range is 34 to 42 cm); the waves are measured in women with a pressure catheter (cited, unchecked)',
             how: 'In the active phase a wave comes every 2 to 4 minutes, lasts 60 to 90 seconds and raises the pressure by 30 to 50 mmHg above a resting level of about 8 to 14; with pushing it reaches 80 to 150. These figures reach us second-hand and are not checked. One abstract gives about 69 seconds for a wave. The height of the marker in the gauge and the spacing drawn (one every three minutes) are ours. What the child’s own body does in a wave is not drawn: no figure for it is shown here.',
-            source: 'corpus note 07 §2f; corpus note 32 §7',
+            source: 'corpus note 07 §2f; corpus note 32 §7; corpus note 37 (INTERGROWTH-21st fundal height)',
           },
           {
             id: 'sac', label: 'The sac and the fluid', standing: 'invented',
-            shape: { type: 'poly', polys: [bandW(wombWalls(G.sq, 9).front, 9), bandW(wombWalls(G.sq, 9).back, 9)] },
+            shape: mp([bandW(wombWalls(G.sq, 9).front.map(shr), 9), bandW(wombWalls(G.sq, 9).back.map(shr), 9)]),
             what: 'The membranes and the fluid round the child, lining the womb. They are part of the child, as are the cord and the placenta.',
             setting: 'the fluid at term: women at an elective caesarean',
             how: 'At term the fluid is a median of 450 mL (250 to 953; 17 women). The look of the sac, and what becomes of it as the cervix opens, are not drawn here.',
@@ -936,32 +1278,57 @@ const SCENE = {
             source: 'corpus note 23 §3; corpus note 31 §6c',
           },
           {
-            id: 'child', label: 'The child’s body', standing: 'invented',
-            shape: { type: 'poly', polys: [C.B.trunk, C.B.polys.legN, C.B.polys.armN] },
-            what: 'The child’s body, drawn folded and following the head.',
-            setting: 'no measurement of the body’s way through the pelvis exists',
-            how: 'The shoulders, the body and how the child passes the canal after the head have no data: the order of events at the end is drawn by us. Nobody has imaged a birth by MRI.',
-            source: 'corpus note 24 §6d; corpus note 28 §3',
+            id: 'child', label: 'The child’s body', standing: 'animal',
+            shape: mp([C.B.trunk, C.B.polys.legN, C.B.polys.armN]),
+            what: 'The child, drawn the way a term child is taught to lie: back bowed to her front, chin on the chest, a hand on the chest, thighs drawn up with the knees bent, the cord from the navel. It turns about its long axis as it comes down, so that the head is seen first from behind and the side, then in profile with the face toward her back, then turned back.',
+            setting: 'taught from examination and models, and measured on newborns; filmed from inside only once, by MRI (37 5/7 weeks, the birth itself not imaged); this figure is drawn by us in pencil, not traced from that film',
+            how: 'Sizes: head 342 mm round, 96 mm across, 125 mm from crown to chin; thigh bone 73 mm and upper arm bone 64 mm at 40 weeks (the shafts only); belly 363 mm round; about 50 cm from head to heel. The lower leg, forearm, hand and foot take the rest of the length, and the angle of every joint is ours, as is the way the body follows the head. Only one birth has been filmed from inside, and that stopped before the head was out.',
+            source: 'corpus note 23 §2e and tables 9-10; corpus note 37; corpus note 24 §6d; corpus note 28 §3',
           },
           {
-            id: 'head', label: 'The child’s head', standing: 'invented',
-            shape: { type: 'poly', pts: C.B.head },
-            what: G.mold > 0.2 ? 'The head, shortened a little from front to back, seen from the side.' : 'The head, seen from the side, with the seams between the skull bones dotted.',
+            id: 'head', label: 'The child’s head', standing: 'animal',
+            shape: sh(C.B.head),
+            what: G.mold > 0.2 ? 'The head, shortened a little from front to back, seen from the side, the seams between the skull bones doubled where they ride over each other.' : 'The head, seen from the side, with the seams between the skull bones and the two soft spots (fontanelles): the diamond at the front of the crown, the small triangle at the back.',
             setting: 'MRI of the second stage in 7 women, lying down, under epidural; ultrasound sizes at 40 weeks (1,362 women)',
-            how: 'The skull bones slide over each other at their seams; the head shortened from front to back by 1.8 to 15.2 mm (median 11.6), and the brain took a loaf shape. Which bone lies over which at the front seam is not settled. At birth the moulding was still there in 2 of the 7. Circumference at 40 weeks: 342 mm; across, 96 mm (median). The drawn length front to back (about 12 cm), the face and the ear are ours. In six of the seven the child turned to face the placenta.',
+            how: 'The skull bones slide over each other at their seams; the head shortened from front to back by 1.8 to 15.2 mm (median 11.6), and the brain took a loaf shape. Which bone lies over which at the front seam is not settled. At birth the moulding was still there in 2 of the 7. Circumference at 40 weeks: 342 mm; across, 96 mm (median). The drawn length front to back (about 12 cm), the face and the ear are ours. In six of the seven the child turned to face the placenta. The places of the seams and soft spots follow textbook anatomy of a newborn skull and were not measured here.',
             source: 'corpus note 21 §2a–§2e; corpus note 24 §3b; corpus note 23 §2e',
           },
           {
-            id: 'pelvis', label: 'The bones of the pelvis', standing: 'invented',
-            shape: { type: 'poly', polys: [bandW([[58, -98], [80, -52], [86, 5], [68, 60], [40, 96], [22, 110]], 13), bandW([[-60, -52], [-54, -4], [-48, 36]], 9)] },
-            what: 'The sacrum behind and the pubic bone in front. They stay where they are.',
-            setting: 'MRI before and in the second stage, 7 women, lying down',
-            how: 'The bony pelvis did not widen sideways; front to back it gained 0.78 to 0.80 cm: it behaved as a rigid ring. Whether the tail bone moves back or forward is stated both ways. Here it is drawn still. The shape of the bones is ours.',
-            source: 'corpus note 24 §5d–§5e',
+            id: 'pelvis', label: 'The hip bone and the pubic joint', standing: 'specimen',
+            shape: mp([PGm.hip.out, PGm.sag.sym]),
+            what: 'One hip bone seen from the middle: the wing of the ilium with its crest above, the sharp ischial spine, the sitting bone below, the hole between the pubic and sitting bones, and the pubic bone in front, where the two meet in the joint (cut here down the middle). The line along the inside is the brim.',
+            setting: 'traced from the CT of one adult woman, bone only (no cartilage, no flesh), enlarged by about an eighth; the brim line and the places of the spine and the sitting bone are read by eye from the same scan',
+            how: 'The outline is hers, drawn about an eighth larger than she is. From the promontory to the back of the top of the pubic joint she measures 10.7 cm; the mean in 401 women scanned at 36 to 38 weeks is 12 cm (plus or minus 1.1), and in 75 women in China 12.3. A term head is about 9.6 cm across and 11.6 cm front to back (ultrasound at 40 weeks); drawn in profile it would not pass her canal at her own size, so the bones are enlarged to the mean front-to-back width, and her side-to-side widths become larger than the mean. Even so the head fills the canal, with a few millimetres to spare and a touch at the tailbone. In seven women scanned in the second stage the bony pelvis did not widen sideways: it behaved as a rigid ring. Her pose here is our choice; the scanned women lay flat.',
+
+            source: 'NIH 3D Print Exchange 3DPX-014841, Pelvis Bone Set, Female (Mateo, Brenan, Granite; USUHS), CC BY-NC-SA 4.0, traced with tools/trace-birth-outlines.py; corpus note 24 §4, §5d; corpus note 37 §7 (pelvic diameters); corpus note 23 §2e, note 27 §7 (the head)',
+          },
+          {
+            id: 'sacrum', label: 'The sacrum and the tailbone', standing: 'specimen',
+            shape: mp([PGm.sag.sac, PGm.sag.sacB]),
+            what: 'The sacrum is five bones fused into one, curved hollow to the front, with the promontory at its top where the lowest lumbar bone meets it. Cut down the middle, its front wall and the thin back wall enclose the canal for the nerves; the tailbone (coccyx) hangs from its end. Short strokes mark the cut bone.',
+            setting: 'traced from the same CT of one adult woman, bone only; its small nodding and the tailbone giving way are taught; measured in seven women by MRI in the second stage, lying down, under epidural',
+            how: 'In those seven women the distance from the lower pubic joint to the tailbone grew by 0.78 cm (spread 0.41; range 0.48 to 1.35) and the distance from the tailbone to the promontory by 0.80 cm (spread 0.30), though the second figure cannot be right as printed. The paper says the tailbone was pushed backward, and also that it swings forward relative to the sacrum: which, and why, is not settled. The dotted ghost is the lower sacrum and tailbone drawn 8 mm further back at the height of the second stage; it is ours. This tailbone is short; tailbones vary a great deal.',
+            source: 'corpus note 24 §5d–§5e; NIH 3D 3DPX-014841, traced',
+          },
+          {
+            id: 'spine', label: 'The lumbar spine', standing: 'specimen',
+            shape: mp([PGm.sag.l4, PGm.sag.l4sp, PGm.sag.l4sp2, PGm.sag.l5sp, ...PGm.up.map((u) => u.body), ...PGm.discs]),
+            what: 'The five lumbar bones, cut down the middle: each body in front, its arch and spine behind, and the discs between them. The fifth sits on the sacrum and the fourth above it are hers, traced; the three above are copies of her fourth, stepped up a gentle curve because she is half sitting up.',
+            setting: 'the same CT, bone only; the discs are drawn by us as the space between the bones; the copies above the fourth and the curve of the spine are ours',
+            how: 'Lying back tips the pelvis against the spine; how far her back curves in labour is not measured here. The scene’s tilt is ours.',
+            source: 'NIH 3D 3DPX-014841, traced; corpus note 24 §5',
+          },
+          {
+            id: 'her', label: 'Her body', standing: 'invented',
+            shape: sh([...this.body(G).front, ...this.body(G).seat.slice().reverse()]),
+            what: 'The mother, half sitting up with her knees raised, seen from her right side and cut down the middle below the ribs: the wall of her belly over the womb, the pubic mound, the opening of the vagina, the perineum, the buttock on the bed, the lower back, the thigh.',
+            setting: 'drawn by us; no outline of a labouring woman exists as data',
+            how: 'Her pose and her outline are ours. Above the pelvis her outline is the one the next chapter draws, so that the last moment here and the first there are one picture. The scanned women lay on their backs.',
+            source: 'corpus note 24 §5; corpus note 37',
           },
           {
             id: 'floor', label: 'The floor of the pelvis', standing: 'invented',
-            shape: sh(bandW([[-48, 34], [-40, 80], [-14, 112], [30, 124]], 22)),
+            shape: sh(bandW([PGm.arch, C.inner[Math.round(C.inner.length * 0.7)].l, C.inner[Math.round(C.inner.length * 0.7)].r, PGm.tip], 10)),
             what: G.funnel > 0.4 ? 'The floor, now a funnel.' : 'The floor of the pelvis, a hammock under the head. As the head comes down it is pressed into a funnel.',
             setting: 'MRI in 7 women, lying down, under epidural',
             how: 'The floor was compressed and turned into a concave shape. How far and when is not timed. Its drawn form is ours.',
@@ -969,10 +1336,10 @@ const SCENE = {
           },
         );
         if (lipA > 0.3) {
-          const d = G.cm * 10, yl = lerp(-30, -18, G.tauT);
+          const d = G.cm * 10, yl = lerp(-30, -14, G.tauT);
           els.push({
             id: 'cervix', label: 'The cervix', standing: 'invented',
-            shape: sh(bandW([[-60 + 3, yl - 20], [-d / 2 - 6, yl], [-d / 2 - 4, yl + 20]], 14).concat(bandW([[63, yl - 20], [d / 2 + 6, yl], [d / 2 + 4, yl + 20]], 14))),
+            shape: (() => { const P0 = pathAt(395), n = [-Math.sin(P0.a), Math.cos(P0.a)], dd = d / 2 + 14; return sh([[P0.x + n[0] * (dd + 30), P0.y + n[1] * (dd + 30) - 26], [P0.x + n[0] * (dd + 30), P0.y + n[1] * (dd + 30) + 16], [P0.x - n[0] * (dd + 30), P0.y - n[1] * (dd + 30) + 16], [P0.x - n[0] * (dd + 30), P0.y - n[1] * (dd + 30) - 26]]); })(),
             what: 'The neck of the womb, which thins and opens in the first stage.',
             setting: 'first labours, US records; the shape is ours',
             how: 'From admission at 2 to 2.5 cm to full opening (10 cm) took a median of 8.4 hours (95th percentile 20; 4,247 labours with spontaneous onset and a good outcome; 84 per cent had an epidural and 47 per cent oxytocin). Step by step the medians were 4 to 5 cm 1.3 h, 5 to 6 0.8, 6 to 7 0.6, then 0.5 h each to 10; these medians must not be added up. Active labour often began only at 6 cm or later. How the cervix looks as it opens is not measured; the shape and the pace between the two ends are ours.',
@@ -982,14 +1349,18 @@ const SCENE = {
         if (G.full) {
           const pp = this.panels(this.layout(e.free), G).find((q) => q.id === 'plan');
           const a = tl(pp ? pp.x : -99, pp ? pp.y : -99), b = tl(pp ? pp.x + pp.w : -99, pp ? pp.y + pp.h : -99);
-          if (pp) els.push({
+          const planCard = {
             id: 'plan', label: 'The head from below', standing: 'invented',
-            shape: { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y },
-            what: 'A slice through the pelvis seen from below, with the head turning.',
-            setting: 'MRI of the second stage in 7 women, lying down, under epidural',
-            how: 'At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them. The angles drawn are ours.',
-            source: 'corpus note 24 §3b, §5c, §6d',
-          });
+            what: 'The pelvis seen from below, from her feet, front up, at the level the head has reached (the top, the middle, the bottom), with the head turning: slanted at the top, straight to the front at the bottom. Its crown with the two soft spots shows where the face is: toward the brow end, the front soft spot (diamond); toward the back of the head, the small one (triangle).',
+            setting: 'bone traced from the CT of one adult woman (a slab at each level, bone only); the head’s places from MRI of the second stage in 7 women, lying down, under epidural',
+            how: 'At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them, and nobody has scanned the head turning back and the shoulders turning after it is born. The angles drawn are ours. At the middle and the bottom the bones do not close round the opening: the line round it is drawn by us, closing the gap the ligaments close in life; the three levels have their own planes, which are ours too.',
+            source: 'corpus note 24 §3b, §5c, §6d; NIH 3D 3DPX-014841 (CC BY-NC-SA 4.0), traced',
+          };
+          if (pp) els.push({ ...planCard, shape: { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y } });
+          if (!pp && this.e.view.rungIndex === 3) {
+            const Ar = this.layout(e.free).area, u = tl(Ar.x0, Ar.y0 + 20), w = tl(Ar.x1, Ar.y1);
+            els.push({ ...planCard, id: 'plan-big', shape: { type: 'rect', x0: u.x, y0: u.y, x1: w.x, y1: w.y } });
+          }
           const pr = this.panels(this.layout(e.free), G).find((q) => q.id === 'ruler');
           const c = tl(pr ? pr.x : -99, pr ? pr.y : -99), d = tl(pr ? pr.x + pr.w : -99, pr ? pr.y + pr.h : -99);
           if (pr) els.push({
@@ -1024,7 +1395,18 @@ const SCENE = {
               source: 'corpus note 44; corpus note 04; corpus note 10',
             });
           }
-        } else if (G.T < 4.5) {
+        } else {
+          const bx = this.openMarkBox(e), a1 = tl(bx.x, bx.y), b1 = tl(bx.x + bx.w, bx.y + bx.h);
+          els.push({
+            id: 'phase-open', label: 'The school’s first step', standing: 'lineage', standingWords: 'A school’s division of birth into four steps, shown as theirs',
+            shape: { type: 'rect', x0: a1.x, y0: a1.y, x1: b1.x, y1: b1.y },
+            what: 'The school’s first step, “Entering the pelvis”, begins with the first waves, so it covers the opening shown here; the picture of it in the pelvis comes on the head’s way.',
+            setting: 'a teaching division by where the head is in the pelvis; nothing in it is measured',
+            how: DIVISION + ' The marks here and the end of the step at full opening are ours; the school does not time its steps.',
+            source: 'corpus note 44; Sills, Foundations in Craniosacral Biodynamics 2, ch. 4',
+          });
+        }
+        if (!G.full && G.T < 4.5) {
           const pc = this.panels(this.layout(e.free), G).find((q) => q.id === 'chart');
           const a = tl(pc ? pc.x : -99, pc ? pc.y : -99), b = tl(pc ? pc.x + pc.w : -99, pc ? pc.y + pc.h : -99);
           if (pc) els.push({
