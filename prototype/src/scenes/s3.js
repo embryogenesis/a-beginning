@@ -5,14 +5,40 @@
 // This is the REFERENCE SCENE: read it before writing another.
 //
 // World units are micrometres, so a measured size can be drawn at its true
-// size and the near rung can show a scale bar. Where the docs give no size
+// size and the near rungs can show a scale bar. Where the docs give no size
 // (the cloud, the tube's inside) the size here is INVENTED, drawn in the
 // invented hand, listed in `invented`, and no scale bar is shown at that rung.
+//
+// THE EGG ITSELF is drawn by figures-egg.js (its header holds the drawing sheet: every structure, size, setting,
+// locator). THE SURROUNDINGS are drawn here: the ovary with the follicle it left and its stigma, the fringed end of the
+// tube (fimbriae, ostium), the ampulla with its branching folds, the two kinds of lining cells, the muscle coat. They are
+// specific to this tube and are not meant for reuse (chapter 6, "The tube", may lift them).
+//
+// Drawing sheet of the surroundings (tube frame: um, x along the tube, ovary at the left; nothing here is to scale with
+// the egg except where a figure is given):
+//   ovary            almond-shaped, "dull gray" (SIN p. 26; note 12 2.7); dimensions: no source         specimen pencil; size on the page ours
+//   follicle         just after it let go: collapsed wall, pink, swollen bulge "like a blister" (CAR), pre-ovulatory
+//                    "almost 2 cm" (CAR), "25 mm or more" (SAD p. 29), "bis zu 2,5 cm" (MOO); only a part, much smaller, drawn
+//                    wall in layers (granulosa inside, theca outside; textbook), "visibly pink and edematous" (LAR)
+//   stigma           "an avascular spot" (SAD p. 35, MOO), "nipple-shaped protrusion" (LAR); size: no source
+//   rupture          "not explosive"; the egg and its cloud "slowly extruded onto the surface" (LAR)
+//   fimbriae         finger-like (CAR); the fimbriated end "closely applied to, and partially covers, the ovary" (WIL);
+//                    the folds "continue as the fimbriae" (WIL); seen once in a living woman at surgery (GOR98, note 39 0 item 5);
+//                    number, length: no source (note 12 5 item 4)                                          specimen pencil
+//   ostium           the opening of the funnel; width: no source
+//   ampulla          "widest and longest" (SIN, MOO); fertilisation in its outer third; "complicated series of folds which
+//                    subdivide the lumen into fine intercommunicating spaces", "most highly developed at the ampullary end"
+//                    (WIL); "high density of prominent longitudinal folds in the upper ampulla", "progressively simpler"
+//                    toward the womb (CAR). Fold height, count, branching: no source (note 12 5 item 4)  specimen pencil
+//   lining           two kinds of columnar cell, ciliated and secretory; ciliated at the ampullary end, secretory at the
+//                    uterine end (WIL); tallest near ovulation (WIL, CAR). Beat frequency and direction: no source
+//   muscle coat      "layers of smooth muscle" with peristaltic contractions (CAR); direction, thickness: ours
+//   the tube         10-12 cm long, about 1 cm across (MOO); drawn narrower so that the egg can be seen with it
 //
 // Sources for every drawn figure (setting in brackets):
 //   egg (ooplasm) about 110 um .. 106-112 (human, dish)   sheet beat 5, note 29 s6
 //   zona 19.5 um thick; egg with zona 135-180 um (human, dish)  sheet beat 5
-//   drawn here: ooplasm radius 55 um, zona 19.5 um => outer diameter 149 um,
+//   drawn here: ooplasm radius 55 um, zona 19.5 um => outer diameter 157 um with the 4 um space (invented),
 //   inside the measured 135-180 range
 //   lap: 13.8 um/s (7.0-18.4), a few minutes per lap (mouse, in vivo)  note 22
 //   lap circumference 1.7-2.5 mm (note 22's arithmetic): drawn 2.07 mm
@@ -21,46 +47,236 @@
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
-import { EGG_R, ZONA_R, CLOUD_R, drawEgg, drawCloud, makeCloudCells } from './figures.js';
+import { EGG_R, CLOUD_R } from './figures.js';
+import { drawEggComplex, ZONA_OUTER_R, ZONA_INNER_R, GAP, PB1_ANGLE, PB2_ANGLE, eggGeometry } from './figures-egg.js';
 
+void grab;
+const TAU = Math.PI * 2;
 const LAP_R = 330; // um (invented geometry inside the mouse's measured lap length)
 const LAP_SPEED = 13.8; // um/s, mouse
 const LAP_PERIOD = (2 * Math.PI * LAP_R) / LAP_SPEED; // about 150 s
 
-// ---- the tube (all invented) --------------------------------------------
+// ---- the tube (shape invented; structure from textbooks, see the sheet above) ---------------------------------
+const X0 = -4800, X1 = 9000, DX = 100;
 const cl = (x) => [x, 650 * Math.sin(x / 4000) + 220 * Math.sin(x / 1500)];
-const hU = (x) => 860 + 120 * Math.sin(x / 520 + 0.7) + 60 * Math.sin(x / 230 + 2);
-const hL = (x) => 860 + 120 * Math.sin(x / 470 + 2.1) + 60 * Math.sin(x / 260 + 0.4);
+const taperR = (x) => 1 - 0.5 * smoothstep(4000, 9000, x); // narrowing toward the isthmus
+const funnel = (x) => 1 + 0.55 * smoothstep(-3300, -4800, x); // widening to the ostium
+const hU = (x) => (860 + 120 * Math.sin(x / 520 + 0.7) + 60 * Math.sin(x / 230 + 2)) * taperR(x) * funnel(x);
+const hL = (x) => (860 + 120 * Math.sin(x / 470 + 2.1) + 60 * Math.sin(x / 260 + 0.4)) * taperR(x) * funnel(x);
+const wallT = (x) => 330 * (1 + 0.3 * smoothstep(4000, 9000, x)) * (1 - 0.5 * smoothstep(-4000, -4800, x));
 
-function tubeGeometry() {
-  const up = { inner: [], outer: [] }, lo = { inner: [], outer: [] };
-  for (let x = -9000; x <= 9000; x += 150) {
-    const [cx, cy] = cl(x);
-    const [, y2] = cl(x + 5);
-    const m = (y2 - cy) / 5, k = Math.hypot(1, m);
-    const nx = -m / k, ny = 1 / k; // unit normal, pointing "down"
-    up.inner.push([cx - nx * hU(x), cy - ny * hU(x)]);
-    up.outer.push([cx - nx * (hU(x) + 330), cy - ny * (hU(x) + 330)]);
-    lo.inner.push([cx + nx * hL(x), cy + ny * hL(x)]);
-    lo.outer.push([cx + nx * (hL(x) + 330), cy + ny * (hL(x) + 330)]);
-  }
-  const rev = (a) => a.slice().reverse();
-  const crest = (edge, f, x0, x1, ph) =>
-    edge.filter((_, i) => { const x = -9000 + i * 150; return x >= x0 && x <= x1; })
-      .map((p, i, a) => [p[0], p[1] + f * (120 + 40 * Math.sin(i / 3 + ph))]);
-  return {
-    upperWall: up.inner.concat(rev(up.outer)),
-    lowerWall: lo.inner.concat(rev(lo.outer)),
-    lumen: up.inner.concat(rev(lo.inner)),
-    upperEdge: up.inner,
-    lowerEdge: lo.inner,
-    crests: [
-      crest(up.inner, +1, -5600, -900, 0.3), crest(up.inner, +1, 400, 5200, 1.9),
-      crest(lo.inner, -1, -4300, 700, 1.1), crest(lo.inner, -1, 1600, 6200, 2.6),
-    ],
-  };
+function basis(x) {
+  const [cx, cy] = cl(x), [, y2] = cl(x + 5);
+  const m = (y2 - cy) / 5, k = Math.hypot(1, m);
+  return { c: [cx, cy], t: [1 / k, m / k], n: [-m / k, 1 / k] }; // n points "down"
 }
-const TUBE = tubeGeometry();
+/** s = -1 upper wall, +1 lower; d = distance into the wall (0 = the lumen's edge) */
+function edgePt(x, s, d) {
+  const b = basis(x), h = s < 0 ? hU(x) : hL(x);
+  return [b.c[0] + s * b.n[0] * (h + d), b.c[1] + s * b.n[1] * (h + d)];
+}
+const XS = [];
+for (let x = X0; x <= X1; x += DX) XS.push(x);
+const offsetCurve = (s, f) => XS.map((x) => edgePt(x, s, wallT(x) * f));
+const rev = (a) => a.slice().reverse();
+
+const catmull = (pts, sub = 6) => {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let j = 0; j < sub; j++) {
+      const t = j / sub, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map((q) => 0.5 * (2 * p1[q] + (-p0[q] + p2[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t2 + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * t3)));
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+};
+
+function buildTube() {
+  const rng = makeRng(0x7ab3);
+  const edges = { up: offsetCurve(-1, 0), lo: offsetCurve(1, 0) };
+  const outer = { up: offsetCurve(-1, 1), lo: offsetCurve(1, 1) };
+  const mid1 = { up: offsetCurve(-1, 0.45), lo: offsetCurve(1, 0.45) };
+  const mid2 = { up: offsetCurve(-1, 0.75), lo: offsetCurve(1, 0.75) };
+  const longi = { up: [0.86, 0.94].map((f) => offsetCurve(-1, f)), lo: [0.86, 0.94].map((f) => offsetCurve(1, f)) };
+  const T = {
+    upperWall: edges.up.concat(rev(outer.up)),
+    lowerWall: edges.lo.concat(rev(outer.lo)),
+    muscleUp: mid1.up.concat(rev(outer.up)),
+    muscleLo: mid1.lo.concat(rev(outer.lo)),
+    lumen: edges.up.concat(rev(edges.lo)).concat(Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 10; const a = edges.lo[0], b = edges.up[0]; return [a[0] + (b[0] - a[0]) * t - 520 * Math.sin(Math.PI * t), a[1] + (b[1] - a[1]) * t]; })),
+    edges, outer, mid1, mid2, longi,
+  };
+  // ---- folds: a trunk with side branches, tall at the ovary end, simpler toward the womb ----
+  const folds = [];
+  const covers = { up: [], lo: [] };
+  for (const s of [-1, 1]) {
+    let x = -3500 + rng() * 200;
+    while (x < 6400) {
+      const simp = smoothstep(1500, 8000, x);
+      const H = (300 - 130 * simp) * (0.78 + 0.45 * rng());
+      const bw = 100 + 60 * rng();
+      const lean = (rng() - 0.5) * 0.5 * H;
+      const nb = Math.max(1, Math.round(3.2 - 2.2 * simp));
+      const b = basis(x), nin = [-s * b.n[0], -s * b.n[1]], t = b.t;
+      const base = edgePt(x, s, 0);
+      const W = (f) => bw * (1 + 0.35 * Math.pow(1 - f, 6)) * Math.pow(Math.max(0, 1 - Math.pow(f, 2.4)), 0.5);
+      const Lp = (f) => [-W(f) + lean * f * f, H * f];
+      const fs = [0.3, 0.52, 0.72].slice(0, nb);
+      const mine = (sign) => fs.filter((_, i) => (sign < 0 ? i % 2 === 0 : i % 2 === 1));
+      const FP = (sign, f) => { const [u, v] = Lp(f); return [sign * (-u + lean * f * f) + (sign > 0 ? 2 * lean * f * f * 0 : 0), v]; };
+      void FP;
+      const flank = (sign) => {
+        const out = [];
+        const brs = mine(sign);
+        const fl = (f) => [sign * W(f) + lean * f * f, H * f];
+        const steps = [];
+        for (let f = 0; f <= 0.95; f += 0.1) if (!brs.some((z) => Math.abs(z - f) < 0.056)) steps.push(f);
+        for (const q of brs) steps.push(q - 0.05, q, q + 0.05);
+        steps.sort((a2, b2) => a2 - b2);
+        for (const f of steps) {
+          const q = brs.find((z) => Math.abs(z - f) < 1e-9);
+          if (brs.some((z) => Math.abs(z - f) < 1e-9) && q !== undefined) continue; // the branch's own point is its tip
+          const hit = brs.find((z) => Math.abs(z - 0.05 - f) < 1e-9);
+          if (hit !== undefined) {
+            const L = H * (0.3 + 0.14 * rng()), dir = [sign * 0.7, 0.714];
+            const pv = [-dir[1] * sign, dir[0] * sign]; // across the lobe
+            const A = fl(hit - 0.05), Bp = fl(hit + 0.05), C0 = fl(hit);
+            const hb = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]) / 2 + 5;
+            const at = (k, w) => [C0[0] + dir[0] * L * k + pv[0] * w, C0[1] + dir[1] * L * k + pv[1] * w];
+            out.push(A, at(0.5, -hb * 1.25), at(0.92, -hb * 0.95), at(1.12, 0), at(0.92, hb * 0.95), at(0.5, hb * 1.25), Bp);
+            continue;
+          }
+          if (brs.some((z) => Math.abs(z + 0.05 - f) < 1e-9)) continue; // already covered by the branch's end point
+          out.push(fl(f));
+        }
+        return out;
+      };
+      const local = [...flank(-1), [lean, H], ...flank(1).reverse()];
+      const toW = ([u, v]) => [base[0] + t[0] * u + nin[0] * v, base[1] + t[1] * u + nin[1] * v];
+      const dense = catmull(local, 5);
+      const line = local.map(toW);
+      const poly = line.concat([toW([bw, 0]), toW([-bw, 0])]);
+      // the dense polyline with outward normals (outward = into the lumen, away from the fold)
+      const dl = dense.map((p, i) => {
+        const a = dense[Math.max(0, i - 1)], c = dense[Math.min(dense.length - 1, i + 1)];
+        let du = c[0] - a[0], dv = c[1] - a[1];
+        const L = Math.hypot(du, dv) || 1;
+        du /= L; dv /= L;
+        const nu = -dv, nv = du; // exterior normal in the local frame
+        return { p: toW(p), n: [t[0] * nu + nin[0] * nv, t[1] * nu + nin[1] * nv] };
+      });
+      folds.push({ x, s, line, poly, dl, bw, H });
+      covers[s < 0 ? 'up' : 'lo'].push([x - bw - 14, x + bw + 14]);
+      x += 430 + rng() * 190;
+    }
+  }
+  T.folds = folds;
+  // ---- the lining cells, in chunks with a bounding box so that only what is on screen is drawn ----
+  const chunks = [];
+  const ciliatedP = (x) => 0.66 - 0.4 * smoothstep(-2000, 9000, x);
+  const pushCell = (list, p, n, x) => list.push({ x: p[0], y: p[1], nx: n[0], ny: n[1], cil: rng() < ciliatedP(x), ph: rng() * TAU, v: 0.85 + rng() * 0.3 });
+  const SP = 19;
+  const mkChunk = (cells) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const c of cells) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+    return { cells, box: [x0 - 40, y0 - 40, x1 + 40, y1 + 40] };
+  };
+  for (const s of [-1, 1]) {
+    let cells = [];
+    for (let x = X0 + 150; x <= X1; x += SP) {
+      if (covers[s < 0 ? 'up' : 'lo'].some(([a, b]) => x > a && x < b)) continue;
+      const b = basis(x);
+      pushCell(cells, edgePt(x, s, 0), [-s * b.n[0], -s * b.n[1]], x);
+      if (cells.length >= 30) { chunks.push(mkChunk(cells)); cells = []; }
+    }
+    if (cells.length) chunks.push(mkChunk(cells));
+  }
+  for (const f of folds) {
+    let cells = [], acc = 0;
+    for (let i = 1; i < f.dl.length; i++) {
+      const a = f.dl[i - 1], b = f.dl[i];
+      acc += Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]);
+      if (acc >= SP) { acc = 0; pushCell(cells, b.p, b.n, f.x); }
+    }
+    if (cells.length) chunks.push(mkChunk(cells));
+  }
+  T.chunks = chunks;
+  T.bandLines = folds.map((f) => f.dl.map((d) => d.p)).concat([edges.up, edges.lo]);
+  // ---- fimbriae ----
+  const ovSurf = (y) => ovaryX(y);
+  const fim = [];
+  for (const s of [-1, 1]) {
+    const Sx = X0, Sy = (edgePt(X0, s, 0)[1] + edgePt(X0, s, wallT(X0))[1]) / 2;
+    const ends = s < 0 ? [-2000, -1650, -1300, -1000, -750] : [650, 380, 150, -80, -330];
+    ends.forEach((ey, j) => {
+      const E = [ovSurf(ey) - 60, ey];
+      const bow = s * (260 + 90 * j) * (s < 0 ? 1 : 0.7);
+      const C = [(Sx + E[0]) / 2 + 150, (Sy + E[1]) / 2 + bow * 0.5];
+      const pts = [], N = 16;
+      for (let i = 0; i <= N; i++) {
+        const tt = i / N, a = (1 - tt) * (1 - tt), bb = 2 * (1 - tt) * tt, c = tt * tt;
+        pts.push([a * Sx + bb * C[0] + c * E[0], a * Sy + bb * C[1] + c * E[1]]);
+      }
+      const w = (tt) => 105 * (1 - tt) + 38 * tt + 16 * Math.sin(tt * Math.PI * 3 + j);
+      const Lf = [], Rg = [], ticks = [];
+      pts.forEach((p, i) => {
+        const a = pts[Math.max(0, i - 1)], c = pts[Math.min(N, i + 1)];
+        let dx = c[0] - a[0], dy = c[1] - a[1];
+        const L = Math.hypot(dx, dy) || 1;
+        dx /= L; dy /= L;
+        const ww = w(i / N);
+        Lf.push([p[0] - dy * ww, p[1] + dx * ww]);
+        Rg.push([p[0] + dy * ww, p[1] - dx * ww]);
+        if (i > 1 && i < N) ticks.push([p[0] + dy * ww * s, p[1] - dx * ww * s, -dy * s, dx * s]);
+      });
+      fim.push({ pts, poly: Lf.concat(rev(Rg)), ticks, s });
+    });
+  }
+  T.fim = fim;
+  return T;
+}
+
+// ---- the ovary (shape invented; see the sheet) -------------------------------------------------------------------
+const OV = { cx: -13000, cy: -600, R: 6300 };
+const BULGE = (y) => 620 * Math.exp(-((y - OV.cy) ** 2) / (2 * 1250 * 1250)) + 210 * Math.exp(-((y - OV.cy) ** 2) / (2 * 150 * 150));
+function ovaryX(y) {
+  const dy = y - OV.cy;
+  return OV.cx + Math.sqrt(Math.max(0, OV.R * OV.R - dy * dy)) + BULGE(y);
+}
+const STIGMA = [ovaryX(OV.cy), OV.cy];
+const FOLL = { cx: -7650, cy: OV.cy, rx: 1330, ry: 1180 };
+
+function buildOvary() {
+  const rng = makeRng(0x0a77);
+  const surf = [], surfA = [], surfB = [];
+  for (let y = OV.cy - 5600; y <= OV.cy + 5600; y += 140) {
+    const p = [ovaryX(y), y];
+    surf.push(p);
+    if (y < OV.cy - 50) surfA.push(p); else if (y > OV.cy + 50) surfB.push(p);
+  }
+  const poly = surf.concat([[-19000, OV.cy + 5600], [-19000, OV.cy - 5600]]);
+  const inner = surf.map(([x, y]) => [x - 70, y]);
+  // stipple of the stroma (invented look)
+  const dots = [];
+  while (dots.length < 520) {
+    const x = -16500 + rng() * 9700, y = OV.cy - 5400 + rng() * 10800;
+    if (Math.hypot(x - OV.cx, y - OV.cy) < OV.R - 160 && x < ovaryX(y) - 120) dots.push([x, y, 0.6 + rng() * 0.9]);
+  }
+  // small follicles near the surface (invented count and size)
+  const small = [];
+  for (const [y, r, d] of [[-3500, 250, 330], [-2700, 170, 420], [-4400, 210, 380], [1500, 230, 360], [2300, 300, 340], [3300, 180, 410], [900, 150, 520]]) {
+    small.push({ x: ovaryX(y) - d - r, y, r });
+  }
+  // the follicle's wall layers: wavy ellipses (granulosa face, theca interna, theca externa), collapsed look
+  const wav = (rx, ry, amp, lobes, ph) => Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * TAU, k = 1 + (amp / rx) * (0.7 * Math.sin(a * lobes + ph) + 0.55 * Math.sin(a * (lobes + 5) + ph * 2.1) + 0.3 * Math.sin(a * 3 + 1)); return [FOLL.cx + Math.cos(a) * rx * k, FOLL.cy + Math.sin(a) * ry * k]; });
+  const fol = { cavity: wav(FOLL.rx, FOLL.ry, 120, 7, 0.4), gran: wav(FOLL.rx + 140, FOLL.ry + 130, 60, 6, 1.3), theca: wav(FOLL.rx + 285, FOLL.ry + 270, 14, 5, 2.1) };
+  return { surf, surfA, surfB, poly, inner, dots, small, fol };
+}
+
+const TUBE = buildTube();
+const OVARY = buildOvary();
 
 // ---- helpers -------------------------------------------------------------
 const pointInPoly = (poly, x, y) => {
@@ -71,8 +287,10 @@ const pointInPoly = (poly, x, y) => {
   }
   return c;
 };
+void pointInPoly;
 
 const FLECK_LEVELS = [90, 360, 1440];
+const EGG_SKIN_AT = PB1_ANGLE; // the closer rung looks at the skin where the polar body and the spindle are
 
 // ---- the scene -----------------------------------------------------------
 export default {
@@ -92,9 +310,10 @@ export default {
   // span: world units (um) across the shorter side of the view.
   // spanUm: real size of that span, ONLY where the docs measured it (null = no scale bar).
   rungs: [
-    { id: 'tube', label: 'The tube', x: 0, y: 0, span: 5000, spanUm: null },
+    { id: 'tube', label: 'The tube and the ovary', x: -3600, y: -250, span: 9500, spanUm: null },
     { id: 'cloud', label: 'The cloud', x: 0, y: 0, span: 1500, spanUm: null },
     { id: 'egg', label: 'The egg and its shell', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
+    { id: 'skin', label: "The egg's skin", x: 0, y: 0, span: 70, follow: 1, spanUm: 70 },
   ],
   defaultRung: 1,
 
@@ -109,25 +328,27 @@ export default {
 
   invented: [
     'the egg\'s lap in a woman: whether it circles at all, its direction, its centre and its slow sway',
-    "the cloud's size (radius drawn 210 um), density, number of cells drawn (240) and look of its cells and gel",
-    "the tube's inside: width, folds, wall, and their drawn shapes",
+    "the cloud's size (radius drawn 210 um), density, number of cells drawn (330) and look of its cells and gel; the 44 cells of the innermost ring (their size, shape and number)",
+    "the tube's inside: width (drawn narrower than a real tube), the height, number, branching and spacing of the folds, the thickness and direction of the muscle layers, and their drawn shapes",
+    'the lining cells: their size, how many of each kind, and the beat of the hair-like cilia (speed and wave)',
+    'the ovary and the follicle on the page: sizes, the place of the opening, the small follicles; the number, length and curl of the fimbriae and the width of the opening of the tube',
     'the fluid: the specks, and that they have no net direction',
     'the movement of the cloud\'s cells (a slow shift) and where the egg sits in the cloud',
+    'the egg: the width of the space under the shell (4 um), the size and place of the first polar body and of the spindle, the number and layout of the finest fibres, fingers and granules, the grain of the cytoplasm',
     'the speed of "The hours" (x60)',
-    'colour of egg, cloud, wall, fluid; camera path; the three rungs\' framing',
+    'colour of egg, cloud, wall, fluid, ovary; camera path; the four rungs\' framing',
     'the time after which the threshold appears (45 s)',
   ],
 
   create(env) {
     const rng = makeRng((env.seed >>> 0) * 31 + 3);
-    const cells = makeCloudCells(rng);
     return {
       t: 0, // world seconds (advances by dt x clock rate)
       life: 0, // wall seconds, for ambient movement that should not speed up
       th0: rng() * 6.28,
       ph: [rng() * 6.28, rng() * 6.28, rng() * 6.28, rng() * 6.28],
       eggOff: { a: rng() * 6.28, b: rng() * 6.28 },
-      cells,
+      seed: env.seed >>> 0,
       stirs: [],
 
       update(dt, e) {
@@ -159,6 +380,10 @@ export default {
       },
       focus() {
         const [x, y] = this.eggAt();
+        if (env.view.rungIndex === 3) {
+          // the closer rung looks at the skin where the polar body and the spindle lie
+          return { x: x + Math.cos(EGG_SKIN_AT) * 63, y: y + Math.sin(EGG_SKIN_AT) * 63 };
+        }
         return { x, y };
       },
       stirAt(x, y) {
@@ -181,20 +406,24 @@ export default {
         const [kx, ky] = this.cloudAt();
         const span = v.span;
         const farness = smoothstep(2500, 6000, span); // 1 at the tube rung
-        const nearness = 1 - smoothstep(250, 700, span); // 1 at the egg rung
+        const nearness = 1 - smoothstep(250, 700, span); // 1 at the egg rungs
+        const skinness = 1 - smoothstep(70, 150, span); // 1 at the skin rung
+        const k1 = 1 / Math.max(sc, 1e-3);
 
-        // --- the tube: walls, lumen, folds (invented) ---
+        // visible rectangle in world units, for cheap culling
+        const [wa, wb] = e.toWorld(0, 0), [wc, wd] = e.toWorld(e.width, e.height);
+        const view = [Math.min(wa, wc) - 80, Math.min(wb, wd) - 80, Math.max(wa, wc) + 80, Math.max(wb, wd) + 80];
+        const inView = (b) => !(b[2] < view[0] || b[0] > view[2] || b[3] < view[1] || b[1] > view[3]);
+
+        // --- the tube: walls, lumen, muscle coat, folds, lining ---
         if (farness > 0.02 || span > 1400) {
-          const wall = PALETTE.rose;
-          h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
-          h.wash(TUBE.upperWall, { key: 'uw', color: wall, washAlpha: 0.26 });
-          h.wash(TUBE.lowerWall, { key: 'lw', color: wall, washAlpha: 0.26 });
-          h.stroke(TUBE.upperEdge, { key: 'ue', standing: 'invented' });
-          h.stroke(TUBE.lowerEdge, { key: 'le', standing: 'invented' });
-          TUBE.crests.forEach((c, i) => h.stroke(c, { key: 'cr' + i, standing: 'invented', alpha: 0.75 }));
+          this.drawOvary(g, e, view, farness);
+          this.drawTube(g, e, view, inView, sc);
+          this.drawFimbriae(g, e, view, sc);
         } else {
           // at the closer rungs the lumen is simply water
           h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
+          if (span > 600) this.drawTube(g, e, view, inView, sc);
         }
 
         // --- specks in the fluid, without a clear direction (invented) ---
@@ -208,19 +437,320 @@ export default {
         }
         h.contour(lap, { key: 'lap', standing: 'animal', note: 'seen in living mice', tag: e.frontPage ? false : undefined, tagSide: 'top', alpha: 0.9 - 0.4 * nearness });
 
-        // --- the cloud (shared figure), then the egg on top of it ---
-        drawCloud(e, { x: kx, y: ky, cells: this.cells, life: this.life, stirAt: (x, y) => this.stirAt(x, y) });
-        drawEgg(e, { x: ex, y: ey, tag: nearness > 0.5 ? true : false });
+        // --- the cloud and the egg (one figure, figures-egg.js); the egg is metaphase II, first polar body, whole corona ---
+        drawEggComplex(e, {
+          x: ex, y: ey, cloud: { x: kx, y: ky }, seed: this.seed, life: this.life, stirAt: (x, y) => this.stirAt(x, y),
+          key: 's3', tag: nearness > 0.5, spindle: true, pb1: true, granules: 1, corona: 1, processes: 0.55, organelles: 0,
+        });
 
         // --- a few words, only where they help ---
         const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, ...o, key: 'lab' + t });
-        lab('the tube', cx - 2300, cy - 1250, farness, { size: 15, align: 'center' });
-        lab('the egg, in its cloud', kx, ky + CLOUD_R * 1.5 + 120, farness, { size: 13, align: 'center' });
         const midness = smoothstep(500, 1100, span) * (1 - smoothstep(2500, 4000, span));
         lab('the cloud — size not known', kx, ky + CLOUD_R * 1.4 + 18, e.frontPage ? 0 : midness, { size: 13, align: 'center' });
-        lab('the egg', ex, ey - ZONA_R - 14 / Math.max(sc, 1e-3), nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });
-        lab('the shell (zona)', ex - ZONA_R - 12 / Math.max(sc, 1e-3), ey + 6 / Math.max(sc, 1e-3), nearness > 0.5 ? nearness : 0, { size: 12, align: 'right' });
-        lab('the egg', ex, ey + 4 / Math.max(sc, 1e-3), nearness > 0.5 ? nearness : 0, { size: 13, align: 'center' });
+        lab('the egg', ex, ey - ZONA_OUTER_R - 14 * k1, nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });
+        if (farness > 0.05) this.farLabels(e, farness, lab, kx, ky);
+        if (nearness > 0.05) this.nearLabels(e, ex, ey, nearness, skinness, k1);
+      },
+
+      // the ovary: a cut surface, the follicle it left, its opening; preserved-specimen hand
+      drawOvary(g, e, view, farness) {
+        const h = e.hand, sc = e.view.scale;
+        if (view[0] > -6000 || sc < 0) return;
+        const O = OVARY;
+        g.save();
+        g.beginPath();
+        O.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+        g.closePath();
+        g.fillStyle = PALETTE.mist;
+        g.globalAlpha = 0.2;
+        g.fill();
+        g.clip();
+        // the stroma's stipple
+        g.fillStyle = PALETTE.graphite;
+        g.globalAlpha = 0.2;
+        g.beginPath();
+        const r0 = 1 / Math.max(sc, 1e-3);
+        for (const d of O.dots) { const rr = Math.max(d[2] * 14, 1.1 * r0); g.moveTo(d[0] + rr, d[1]); g.arc(d[0], d[1], rr, 0, TAU); }
+        g.fill();
+        g.restore();
+        // the surface, with the opening at the stigma left open
+        h.stroke(O.surfA, { key: 'ovA', standing: 'specimen', tag: false, weight: 1.1 });
+        h.stroke(O.surfB, { key: 'ovB', standing: 'specimen', tag: false, weight: 1.1 });
+        h.stroke(O.inner.filter((p) => Math.abs(p[1] - OV.cy) > 700), { key: 'ovI', standing: 'specimen', tag: false, weight: 0.6, alpha: 0.5 });
+        // the small follicles near the surface (invented count, size)
+        O.small.forEach((f, i) => {
+          h.blob(f.x, f.y, f.r, f.r * 0.92, { key: 'sf' + i, standing: 'specimen', tag: false, wash: PALETTE.cream, washAlpha: 0.22, irregular: 0.05, n: 10, weight: 0.8, layers: 1 });
+          h.blob(f.x - f.r * 0.1, f.y + f.r * 0.05, f.r * 0.34, f.r * 0.34, { key: 'so' + i, standing: 'specimen', tag: false, wash: PALETTE.apricot, washAlpha: 0.3, irregular: 0.05, n: 8, weight: 0.7, layers: 1 });
+        });
+        // the follicle just after it let go: a swollen pink wall, layers, a collapsed, folded lining
+        g.save();
+        g.beginPath();
+        O.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+        g.closePath();
+        g.clip();
+        h.wash(O.fol.theca, { key: 'fw3', color: PALETTE.rose, washAlpha: 0.34, layers: 2, edge: false });
+        h.wash(O.fol.gran, { key: 'fw2', color: PALETTE.blush, washAlpha: 0.3, layers: 2, edge: false });
+        h.wash(O.fol.cavity, { key: 'fw1', color: '#fbf5e6', washAlpha: 0.65, layers: 2, edge: false });
+        h.contour(O.fol.theca, { key: 'fl3', standing: 'specimen', tag: false, weight: 0.8, alpha: 0.8 });
+        h.contour(O.fol.gran, { key: 'fl2', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.7 });
+        h.contour(O.fol.cavity, { key: 'fl1', standing: 'specimen', tag: false, weight: 0.9 });
+        g.restore();
+        // the stigma: a small nipple with its lips drawn apart
+        const [sx, sy] = STIGMA;
+        h.stroke([[sx - 60, sy - 115], [sx - 15, sy - 40], [sx - 3, sy - 6]], { key: 'stL', standing: 'specimen', tag: false, weight: 1 });
+        h.stroke([[sx - 60, sy + 115], [sx - 15, sy + 40], [sx - 3, sy + 6]], { key: 'stR', standing: 'specimen', tag: false, weight: 1 });
+        void farness;
+      },
+
+      drawTube(g, e, view, inView, sc) {
+        const h = e.hand;
+        const T = TUBE;
+        const rose = PALETTE.rose;
+        h.wash(T.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
+        h.wash(T.upperWall, { key: 'uw', color: rose, washAlpha: 0.26 });
+        h.wash(T.lowerWall, { key: 'lw', color: rose, washAlpha: 0.26 });
+        // the wall's outer face (invented outline, dotted), the muscle layers (pencil, preserved sections)
+        h.stroke(T.outer.up, { key: 'ue', standing: 'invented' });
+        h.stroke(T.outer.lo, { key: 'le', standing: 'invented' });
+        const kpx = 1 / Math.max(sc, 1e-3);
+        g.save();
+        g.lineCap = 'round';
+        g.strokeStyle = PALETTE.graphite;
+        g.lineWidth = 0.8 * kpx;
+        g.globalAlpha = 0.5;
+        g.beginPath();
+        for (const side of ['up', 'lo']) {
+          for (const line of [T.mid1[side], T.mid2[side], ...T.longi[side]]) {
+            let on = false;
+            for (const p of line) {
+              if (p[0] < view[0] || p[0] > view[2]) { on = false; continue; }
+              if (on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+              on = true;
+            }
+          }
+        }
+        g.stroke();
+        // cross-cut circular fibres: small ovals along the inner muscle layer, when big enough to see
+        if (sc > 0.05) {
+          g.fillStyle = PALETTE.graphite;
+          g.globalAlpha = 0.24;
+          g.beginPath();
+          for (const side of ['up', 'lo']) {
+            const A = T.mid1[side], B = T.mid2[side];
+            for (let i = 0; i < A.length; i += 1) {
+              const px = (A[i][0] + B[i][0]) / 2, py = (A[i][1] + B[i][1]) / 2;
+              if (px < view[0] || px > view[2] || py < view[1] || py > view[3]) continue;
+              const r = Math.max(16, 1.2 * kpx);
+              g.moveTo(px + r, py); g.ellipse(px, py, r, r * 0.55, 0, 0, TAU);
+            }
+          }
+          g.fill();
+        }
+        g.restore();
+
+        // folds: pale wash and a pencil outline (preserved specimens), the lining as a band or, nearer, as cells
+        const quiet = !!e.frontPage; // behind the title the lining stays a band
+        const far = sc < 0.18 || quiet;
+        g.save();
+        g.fillStyle = PALETTE.blush;
+        g.globalAlpha = 0.34;
+        g.beginPath();
+        for (const f of T.folds) {
+          if (f.x < view[0] - 600 || f.x > view[2] + 600) continue;
+          f.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+          g.closePath();
+        }
+        g.fill();
+        // the lining band
+        g.strokeStyle = '#c0847a';
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        g.lineWidth = far ? Math.max(24, 1.8 * kpx) : 24;
+        g.globalAlpha = quiet ? 0.2 : far ? 0.34 : 0.16;
+        g.beginPath();
+        for (const pl of T.bandLines) {
+          const mx = pl[(pl.length / 2) | 0][0];
+          if (pl.length < 400 && (mx < view[0] - 700 || mx > view[2] + 700)) continue;
+          let on = false;
+          for (const p of pl) {
+            if (p[0] < view[0] - 200 || p[0] > view[2] + 200) { on = false; continue; }
+            if (on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+            on = true;
+          }
+        }
+        g.stroke();
+        g.restore();
+        T.folds.forEach((f, i) => {
+          if (f.x < view[0] - 600 || f.x > view[2] + 600) return;
+          h.stroke(f.line, { key: 'fd' + i, standing: 'specimen', tag: false, weight: 0.85, alpha: quiet ? 0.45 : 0.85 });
+        });
+        if (!far) this.drawLining(g, e, view, inView, sc);
+      },
+
+      // the two kinds of lining cell; the ciliated ones carry cilia that beat slowly (speed and wave invented)
+      drawLining(g, e, view, inView, sc) {
+        const kpx = 1 / sc, L = this.life;
+        const cilia = sc > 0.28;
+        g.save();
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        const outl = new Path2D(), nucl = new Path2D(), cil = new Path2D();
+        for (const ch of TUBE.chunks) {
+          if (!inView(ch.box)) continue;
+          for (const c of ch.cells) {
+            const tx = -c.ny, ty = c.nx;
+            const w = (c.cil ? 4.2 : 5) * c.v, hgt = (c.cil ? 25 : 19) * c.v;
+            const bx = c.x - tx * w, by = c.y - ty * w, cx2 = c.x + tx * w, cy2 = c.y + ty * w;
+            const pth = (P) => {
+              P.moveTo(bx, by);
+              P.lineTo(bx + c.nx * hgt * 0.9, by + c.ny * hgt * 0.9);
+              if (c.cil) P.lineTo(cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
+              else P.quadraticCurveTo(c.x + c.nx * hgt * 1.25, c.y + c.ny * hgt * 1.25, cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
+              P.lineTo(cx2, cy2);
+              P.closePath();
+            };
+            pth(outl);
+            const ny = c.cil ? 0.5 : 0.28;
+            nucl.moveTo(c.x + c.nx * hgt * ny + 3, c.y + c.ny * hgt * ny);
+            nucl.arc(c.x + c.nx * hgt * ny, c.y + c.ny * hgt * ny, 3.4, 0, TAU);
+            if (cilia && c.cil) {
+              const ax = c.x + c.nx * hgt * 0.9, ay = c.y + c.ny * hgt * 0.9;
+              const base = Math.atan2(c.ny, c.nx);
+              for (let q = -1; q <= 1; q += 2) {
+                const ang = base + 0.5 * Math.sin(TAU * 0.8 * L - c.ph + q * 0.5) + q * 0.28;
+                const sx = ax + tx * q * 2.6, sy = ay + ty * q * 2.6;
+                cil.moveTo(sx, sy);
+                cil.quadraticCurveTo(sx + Math.cos(ang - 0.25) * 6, sy + Math.sin(ang - 0.25) * 6, sx + Math.cos(ang) * 12, sy + Math.sin(ang) * 12);
+              }
+            }
+          }
+        }
+        g.fillStyle = PALETTE.cream;
+        g.globalAlpha = 0.35;
+        g.fill(outl);
+        g.strokeStyle = PALETTE.graphite;
+        g.lineWidth = 0.9 * kpx;
+        g.globalAlpha = 0.55;
+        g.stroke(outl);
+        g.fillStyle = PALETTE.graphite;
+        g.globalAlpha = 0.28;
+        g.fill(nucl);
+        if (cilia) {
+          g.lineWidth = 0.8 * kpx;
+          g.globalAlpha = 0.5;
+          g.stroke(cil);
+        }
+        g.restore();
+      },
+
+      drawFimbriae(g, e, view, sc) {
+        const h = e.hand;
+        if (view[0] > -4000) return;
+        const kpx = 1 / Math.max(sc, 1e-3);
+        TUBE.fim.forEach((f, i) => {
+          h.contour(f.poly, { key: 'fim' + i, standing: 'specimen', tag: false, wash: PALETTE.rose, washAlpha: 0.3, weight: 0.85, layers: 2 });
+          h.stroke(f.pts, { key: 'fimc' + i, standing: 'specimen', tag: false, weight: 0.5, alpha: 0.45 });
+        });
+        // the ciliated fringe on the side facing the ovary: short strokes, a rim and not to scale
+        g.save();
+        g.strokeStyle = PALETTE.graphite;
+        g.lineCap = 'round';
+        g.lineWidth = 0.8 * kpx;
+        g.globalAlpha = 0.5;
+        g.beginPath();
+        const L = this.life;
+        for (const f of TUBE.fim) {
+          for (const t of f.ticks) {
+            const wob = 0.28 * Math.sin(TAU * 0.5 * L + t[0] * 0.01);
+            const ca = Math.cos(wob), sa = Math.sin(wob);
+            const dx = t[2] * ca - t[3] * sa, dy = t[2] * sa + t[3] * ca;
+            g.moveTo(t[0], t[1]);
+            g.lineTo(t[0] + dx * Math.max(46, 5 * kpx), t[1] + dy * Math.max(46, 5 * kpx));
+          }
+        }
+        g.stroke();
+        g.restore();
+      },
+
+      farLabels(e, far, lab, kx, ky) {
+        const a = far, F = e.free;
+        const portrait = F.w < 520;
+        const fit = (text, wx, wy, o = {}) => {
+          // keep the whole text inside the free area (screen px; the width is estimated)
+          const size = o.size ?? 13, w = text.length * size * 0.47;
+          const [sx, sy] = e.toScreen(wx, wy);
+          const cx = Math.min(F.x1 - 6 - w / 2, Math.max(F.x0 + 6 + w / 2, sx));
+          const [x2, y2] = e.toWorld(cx, sy);
+          lab(text, x2, y2, a, { size, align: 'center', ...o });
+        };
+        fit(portrait ? 'the tube (ampulla)' : 'the tube — the widest part, the ampulla', 1500, -2950, { size: 14 });
+        fit('the egg, in its cloud', kx, ky + CLOUD_R * 1.5 + 120);
+        fit('the fringed end', -5700, -2750);
+        fit('the opening', -4300, 1750, { size: 12 });
+        fit('the ovary', -9500, -2500, { size: 14 });
+        fit('the follicle it left', -7600, 500, { size: 12 });
+        fit(portrait ? 'folds, lining: preserved specimens' : 'folds and lining, as in preserved specimens', 2600, 2400, { size: 12 });
+      },
+
+      // labels of the structures of the egg, near rungs; screen-size offsets so they never crowd the picture
+      nearLabels(e, ex, ey, nearness, skinness, k1) {
+        const h = e.hand;
+        const P = (a, r) => [ex + Math.cos(a) * r, ey + Math.sin(a) * r];
+        const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, key: 'nl' + t, ...o });
+        const leader = (a, b, al) => a > 0.05 && h.stroke([a, b], { key: 'ld' + a[0].toFixed(0) + b[1].toFixed(0), standing: 'animal', tag: false, weight: 0.6, alpha: al * 0.8, smooth: false });
+        const eggRung = nearness * (1 - skinness);
+        const F0 = e.free;
+        const fit = (text, wx, wy, a, o = {}) => {
+          const size = o.size ?? 12, w = text.length * size * 0.47, al = o.align ?? 'left';
+          const [sx, sy] = e.toScreen(wx, wy);
+          let l = al === 'right' ? sx - w : al === 'center' ? sx - w / 2 : sx;
+          l = Math.min(F0.x1 - 6 - w, Math.max(F0.x0 + 6, l));
+          const cx = al === 'right' ? l + w : al === 'center' ? l + w / 2 : l;
+          const [x2, y2] = e.toWorld(cx, sy);
+          lab(text, x2, y2, a, o);
+          return [l, sy];
+        };
+        if (eggRung > 0.05) {
+          fit('the shell (zona)', ex - ZONA_OUTER_R - 12 * k1, ey + 6 * k1, eggRung, { size: 12, align: 'right' });
+          lab('the egg', ex, ey + 4 * k1, eggRung, { size: 13, align: 'center' });
+          const pa = PB1_ANGLE, p0 = P(pa, ZONA_INNER_R - 1), p1 = P(pa, ZONA_OUTER_R + 62);
+          fit('first polar body', p1[0], p1[1], eggRung, { size: 11, align: 'right' });
+          leader([p1[0] + 3 * k1, p1[1] - 4 * k1], p0, eggRung);
+          const cr = P(-0.75, ZONA_OUTER_R + 17), c1 = [cr[0] + 36 * k1, cr[1] - 22 * k1];
+          fit('cells touching the shell (corona)', c1[0], c1[1], eggRung, { size: 11, align: 'left' });
+          leader([c1[0] - 3 * k1, c1[1] + 3 * k1], cr, eggRung);
+        }
+        if (skinness > 0.05) {
+          const S = skinness, F = e.free, A = PB1_ANGLE;
+          const portrait = F.w < 520;
+          const size = portrait ? 10.5 : 11.5;
+          const toW = (sx, sy) => e.toWorld(sx, sy);
+          const onScreen = (w) => { const q = e.toScreen(w[0], w[1]); return q[0] > F.x0 + 4 && q[0] < F.x1 - 4 && q[1] > F.y0 + 4 && q[1] < F.y1 - 4; };
+          // labels sit at the height of their anchors in two columns (no leader crosses another), spaced 26 px apart
+          const list = [
+            ['the spindle, holding the chromosomes', P(A, EGG_R - 7.5), 'r'],
+            ['granules under the skin', P(A + 0.5, EGG_R - 3), 'r'],
+            ['the skin, with its tiny fingers (microvilli)', P(A + 0.34, EGG_R + 1.5), 'r'],
+            ['the space under the shell', P(A + 0.62, EGG_R + 2.2), 'r'],
+            ['the shell, with its fibres', P(A + 0.95, ZONA_INNER_R + 10), 'r'],
+            ['first polar body', P(A, (EGG_R + ZONA_INNER_R) / 2 + 0.3), 'l'],
+            ['a cell of the corona', P(A - 0.42, ZONA_OUTER_R + 10), 'l'],
+          ];
+          for (const side of ['r', 'l']) {
+            const items = list.filter((q) => q[2] === side && onScreen(q[1])).map((q) => ({ q, sy: e.toScreen(q[1][0], q[1][1])[1] })).sort((p1, p2) => p1.sy - p2.sy);
+            let prev = F.y0 + 6;
+            for (const it of items) { it.ly = Math.max(prev + 26, it.sy); prev = it.ly; }
+            for (let i = items.length - 1, lim = F.y1 - 14; i >= 0; i--) { items[i].ly = Math.min(items[i].ly, lim); lim = items[i].ly - 26; }
+            for (const it of items) {
+              const [text, anchor] = it.q;
+              const sx = side === 'r' ? F.x1 - 10 : F.x0 + 10;
+              const [wx, wy] = toW(sx, it.ly);
+              const r = h.label(text, wx, wy, { size, align: side === 'r' ? 'right' : 'left', alpha: S, key: 'sk' + text });
+              const [lx, ly] = toW(side === 'r' ? r.x - 4 : r.x + r.w + 4, r.y + r.h * 0.5);
+              h.stroke([[lx, ly], anchor], { key: 'skl' + text, standing: 'animal', tag: false, weight: 0.5, alpha: 0.55 * S, smooth: false });
+            }
+          }
+        }
       },
 
       drawFlecks(g, e) {
@@ -267,14 +797,60 @@ export default {
         const [cx, cy] = this.center();
         const [ex, ey] = this.eggAt();
         const [kx, ky] = this.cloudAt();
+        const geo = eggGeometry({ pb2: 0 });
+        const at = (a, r) => [ex + Math.cos(a) * r, ey + Math.sin(a) * r];
+        const [px1, py1] = at(PB1_ANGLE, (geo.pb1Pos[0] ** 2 + geo.pb1Pos[1] ** 2) ** 0.5);
+        const [sx, sy] = [ex + geo.spindleSite[0], ey + geo.spindleSite[1]];
+        const foldPolys = TUBE.folds.map((f) => f.poly);
+        const liningPaths = TUBE.folds.map((f) => f.dl.filter((_, i) => i % 5 === 0).map((d) => d.p)).concat([TUBE.edges.up.filter((_, i) => i % 2 === 0), TUBE.edges.lo.filter((_, i) => i % 2 === 0)]);
         return [
           {
-            id: 'tube', label: "The tube's wall and folds", standing: 'invented',
+            id: 'ovary', label: 'The ovary', standing: 'specimen',
+            shape: { type: 'poly', polys: [OVARY.poly] },
+            what: 'The surface of the ovary, cut open, on the side where the egg left.',
+            setting: 'preserved human ovaries as described in textbooks; no measurement in this picture',
+            how: 'Textbooks call the ovary almond-shaped and dull grey; none gives its size. Its size on the page, the small follicles near the surface and the grain of the tissue are ours. Nothing here is traced from a photograph.',
+            source: 'corpus note 12 §2.7',
+          },
+          {
+            id: 'tube', label: "The tube's wall", standing: 'invented',
             shape: { type: 'poly', polys: [TUBE.upperWall, TUBE.lowerWall] },
-            what: "The wall and folds of the tube. This view is a resting place; not a moment in the story.",
+            what: "The wall of the tube. This view is a resting place; not a moment in the story.",
             setting: 'nothing here is measured',
-            how: "Nothing of the inside of a woman's tube has been drawn from measurement: the height, number and layout of the folds, the wall and its movement are invented. Textbooks give the tube's outer width as about 1 cm and its length as 10–12 cm.",
+            how: "Nothing of the inside of a woman's tube has been drawn from measurement: the width, the height, number and layout of the folds, the wall and its movement are invented. Textbooks give the whole tube as 10–12 cm long and about 1 cm across; here it is drawn narrower so that the egg can be seen with it.",
             source: 'corpus note 12 §2.6',
+          },
+          {
+            id: 'muscle', label: 'The muscle coat', standing: 'specimen',
+            shape: { type: 'poly', polys: [TUBE.muscleUp, TUBE.muscleLo] },
+            what: 'The layers of smooth muscle in the tube wall. Waves of squeeze run along them and shuffle what is inside.',
+            setting: 'preserved human tubes, as described in textbooks; contractions around ovulation described, not filmed here',
+            how: 'Textbooks say layers of smooth muscle run throughout the tube and make it contract in waves; around ovulation the contractions divide the tube into short compartments that churn the egg and sperm over a day or two. How many layers, in which direction and how thick is not given in what we read; the layers drawn are ours.',
+            source: 'corpus note 12 §2.6; corpus note 25',
+          },
+          {
+            id: 'follicle', label: 'The follicle it left', standing: 'specimen',
+            shape: { type: 'poly', polys: [OVARY.fol.theca] },
+            what: 'The follicle that held the egg, just after it let go: a fluid-filled space with a wall in layers, bulging at the surface.',
+            setting: 'preserved human ovaries as described in textbooks; one living woman seen at an operation (cited)',
+            how: 'Textbooks describe the follicle just before ovulation as pink, swollen and bulging like a blister; its width is given as almost 2 cm (Carlson), 25 mm or more (Sadler) or up to 2.5 cm (Moore). Only a part of it is drawn here, and much smaller. The wall is drawn in its layers (cells that line the fluid inside, a vessel-rich layer, a tougher layer outside); the rupture "is not explosive" and the egg with its cloud is pushed out slowly. The collapsed, folded look after the egg has left is ours.',
+            source: 'corpus note 12 §2.7',
+          },
+          {
+            id: 'stigma', label: 'The stigma', standing: 'specimen',
+            shape: { type: 'circle', x: STIGMA[0] + 20, y: STIGMA[1], r: 150 },
+            what: 'The small spot at the top of the bulge where the follicle opens.',
+            setting: 'preserved human ovaries as described in textbooks',
+            how: 'Textbooks call it a spot without blood vessels, and a nipple-shaped protrusion. No source we read gives its size; the size and the open lips drawn here are ours.',
+            source: 'corpus note 12 §2.7',
+          },
+          {
+            id: 'fimbriae', label: 'The fringed end of the tube and its opening', standing: 'specimen',
+            shape: { type: 'poly', polys: TUBE.fim.map((f) => f.poly) },
+            what: 'The finger-like fringes at the open end of the tube, lying against the ovary, and the opening between them.',
+            setting: 'preserved human tubes as described in textbooks; seen once in a living woman at an operation (cited)',
+            how: 'The tube ends in a funnel with finger-like fringes; the fringed end lies close against the ovary and, in the one living woman seen, swollen fringes pulsing with the heartbeat swept the sticky cloud slowly off the ovary. The number and length of the fringes, the width of the opening, and the short strokes along their edge (cilia, drawn larger than true size) are ours. The egg is not being picked up in this view: it is already inside.',
+            source: 'corpus note 12 §2.6, §2.7; corpus note 39 §0 item 5',
           },
           {
             id: 'fluid', label: 'The fluid, and the specks in it', standing: 'invented',
@@ -283,6 +859,22 @@ export default {
             setting: 'no measurement in a woman',
             how: 'Which way the fluid runs in a woman is not known. In the one living mouse tube filmed with ink it ran towards the ovary while the cloud moved against it. The specks here drift without a clear direction on purpose, and you can stir them.',
             source: 'corpus note 22 §3, §5c',
+          },
+          {
+            id: 'folds', label: 'The folds of the ampulla', standing: 'specimen',
+            shape: { type: 'poly', polys: foldPolys },
+            what: 'The branching folds of the lining in the widest part of the tube. They turn the space into a maze of narrow channels.',
+            setting: 'preserved human tubes as described in textbooks',
+            how: 'Textbooks: a high density of prominent folds in the upper ampulla, getting simpler toward the womb, subdividing the space into fine channels that connect. Fold height, number, branching and spacing are not given anywhere we read; the ones drawn are ours.',
+            source: 'corpus note 12 §2.6, §5 item 4',
+          },
+          {
+            id: 'lining', label: 'The cells that line the tube', standing: 'specimen',
+            shape: { type: 'paths', paths: liningPaths, r: 34 },
+            what: 'The two kinds of cell in the lining: tall cells with hair-like cilia, and cells that make fluid.',
+            setting: 'preserved human tubes as described in textbooks; the cilia beating is not filmed in a woman',
+            how: 'Textbooks: the lining holds ciliated cells, which help carry the egg, and secretory cells, which make a fluid; ciliated cells are commoner at the ovary end and secretory ones toward the womb, and the cells are tallest around ovulation. Their size, their number and the speed and direction of the cilia are not given; the ones drawn are ours, and the cilia beat slowly on purpose.',
+            source: 'corpus note 12 §2.6; corpus note 22',
           },
           {
             id: 'lap', label: 'The loop the cloud is carried round', standing: 'animal', standingWords: 'Seen in living mice',
@@ -297,24 +889,72 @@ export default {
             shape: { type: 'circle', x: kx, y: ky, r: CLOUD_R * 1.1 },
             what: 'The cloud of cumulus cells the egg is released in, held in a sticky gel.',
             setting: 'no measurement in a woman; a cell count from IVF retrieval',
-            how: 'How large the cloud is in a woman is not known. The two figures in print differ tenfold — about 3 mm or 0.3–0.5 mm — and neither is a measurement. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, density and look here are invented, so its edge is drawn soft, without a rim, and no scale is shown.',
+            how: 'How large the cloud is in a woman is not known. The two figures in print differ tenfold — about 3 mm or 0.3–0.5 mm — and neither is a measurement. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, density and look here are invented, so its edge is drawn soft, without a rim, and no scale is shown. The cells have their nuclei drawn; far out they are dotted because nothing about them is known.',
             source: 'corpus note 29 §6, §11; corpus note 39 §6',
           },
           {
+            id: 'corona', label: 'The cells touching the shell (corona)', standing: 'animal', standingWords: 'Textbook drawing',
+            shape: { type: 'ring', x: ex, y: ey, r0: ZONA_OUTER_R + 1, r1: ZONA_OUTER_R + 20 },
+            what: 'The innermost ring of cloud cells, standing against the shell like the petals of a flower. Fine threads from them reach through the shell to the egg.',
+            setting: 'textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman',
+            how: 'Textbooks name the innermost cells the corona radiata and show their fine threads crossing the shell to the egg’s skin while it is in the follicle; whether the threads are still there after ovulation is not stated. How thick the corona is, in micrometres, is not given in what we read. The ring of 44 cells, their size and their shape are ours.',
+            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6',
+          },
+          {
             id: 'zona', label: 'The shell (zona pellucida)', standing: 'dish',
-            shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 4, r1: ZONA_R + 4 },
-            what: 'The clear shell around the egg.',
+            shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 4, r1: ZONA_OUTER_R + 4 },
+            what: 'The clear shell around the egg, drawn with its two faces and a faint grain of fibres running across it.',
             setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: the egg with its shell is 135–180 micrometres across (33 eggs, 24 women); the shell itself 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). Textbooks call it translucent and noncellular.',
-            source: 'corpus note 29 §6',
+            how: 'Measured in human eggs in a dish: the egg with its shell is 135–180 micrometres across (33 eggs, 24 women); the shell itself 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). In polarised light it shows three layers, about 9.8, 3.7 and 6.1 micrometres from inside out (cited). Textbooks call it translucent, and one early atlas calls it radially striated; scanning pictures of fixed shells show fine filaments and a spongy outer face. The fibres drawn are ours in number and place.',
+            source: 'corpus note 29 §6; corpus note 39 §6; corpus note 12 §2.9',
           },
           {
             id: 'egg', label: 'The egg', standing: 'dish',
             shape: { type: 'circle', x: ex, y: ey, r: EGG_R },
-            what: 'The egg itself (its cytoplasm), inside its shell.',
+            what: 'The egg itself (its cytoplasm), inside its shell, with a faint grain.',
             setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: about 106–112 micrometres across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). The consensus description: uniform, translucent cytoplasm free of inclusion. Nothing is drawn turning: no spin of the egg on its own axis has been seen in any living tube.',
+            how: 'Measured in human eggs in a dish: about 106–112 micrometres across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). The consensus description: uniform, translucent cytoplasm free of inclusion. The grain drawn is ours. Nothing is drawn turning: no spin of the egg on its own axis has been seen in any living tube.',
             source: 'corpus note 29 §6; corpus note 20 §3c',
+          },
+          {
+            id: 'space', label: 'The space under the shell', standing: 'invented',
+            shape: { type: 'ring', x: ex, y: ey, r0: EGG_R + 1.2, r1: ZONA_INNER_R - 0.3 },
+            what: 'The narrow clear gap between the egg’s skin and the shell.',
+            setting: 'textbook; its width is not given in any source we read',
+            how: 'At ovulation the space is there and distinct (textbook). How wide it is, in micrometres, is nowhere stated; 4 micrometres is drawn so that the skin and the shell can be told apart.',
+            source: 'corpus note 12 §2.8; corpus note 07 §2b',
+          },
+          {
+            id: 'villi', label: "The egg's skin and its fine fingers", standing: 'specimen',
+            shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 0.5, r1: EGG_R + 3.2 },
+            what: 'The egg’s own skin (the oolemma), covered all over with tiny finger-like folds (microvilli).',
+            setting: 'electron microscopy of fixed human eggs',
+            how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long, also over the place where the chromosomes lie; the bare patch over the spindle that textbook drawings of other animals show is not found in human eggs. How many there are is not given; about 140 round the edge are drawn, ours in place and lean.',
+            source: 'corpus note 39 §6; corpus note 12 §2.8',
+          },
+          {
+            id: 'granules', label: 'The granules under the skin', standing: 'specimen',
+            shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 5.8, r1: EGG_R - 0.4 },
+            what: 'A layer of tiny granules just under the skin. After a sperm joins, they empty into the space under the shell.',
+            setting: 'electron microscopy of fixed human eggs',
+            how: 'Fixed human eggs hold thousands of granules about 0.3 micrometres across, in a layer or up to three layers just under the skin. Here they are drawn larger than true size so that they can be seen, and about 300 of them; the number and the clumping are ours.',
+            source: 'corpus note 39 §7; corpus note 12 §2.8',
+          },
+          {
+            id: 'pb1', label: 'The first polar body', standing: 'invented',
+            shape: { type: 'circle', x: px1, y: py1, r: 7 },
+            what: 'A tiny cell the egg gave off when it divided before ovulation. It lies in the space under the shell.',
+            setting: 'textbook; seen in living human eggs in a dish, but no size is given',
+            how: 'The first polar body “lies between the zona pellucida and the cell membrane”, in the space under the shell (textbook). It took almost none of the egg’s cytoplasm. Its size is given nowhere we read; the size, the flattening and the place are ours.',
+            source: 'corpus note 12 §2.8',
+          },
+          {
+            id: 'spindle', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+            shape: { type: 'circle', x: sx, y: sy, r: 9 },
+            what: 'The egg is waiting half way through its last division: its chromosomes sit on a small barrel of fibres near the skin, close to the polar body.',
+            setting: 'textbook drawing and fluorescence picture of an egg at this stage; the way it moves to the edge is from mice',
+            how: 'At ovulation the egg is stopped in the middle of its second division (metaphase II); the spindle lies off-centre, near the skin, and no nucleus is to be seen. It is carried there by threads of the egg’s skeleton (mouse). Its size and the count of chromosome bars drawn (9) are ours, and the textbook drawing is not a human photograph.',
+            source: 'corpus note 12 §2.8',
           },
         ];
       },
@@ -327,9 +967,10 @@ export default {
         const rate = e.clock.rate;
         const speed = rate > 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
         const base = [
-          "A wide, pale tube runs across the paper, drawn from imagination: its folds and walls have not been drawn from measurement. Near the middle a small soft cloud of cells carries one egg round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman.",
-          "The egg sits inside a soft cloud of small cells. The cloud has no hard edge because nobody has measured how large it is. The whole cloud is carried slowly round a loop drawn in pencil, as seen in living mice, while specks drift in the fluid without a clear direction. Nothing turns on its own axis. You can drag through the water to stir it.",
-          "The egg, measured in human eggs in a dish: its body about 106 to 112 micrometres across, inside a clear shell, the zona, about 20 micrometres thick. A scale bar shows 50 micrometres. Cloud cells press softly around the shell, and the view is being carried along with the egg.",
+          "A wide, pale tube runs across the paper, drawn from imagination: its folds and walls have not been drawn from measurement. At its left end the tube opens in a fringe of finger-like ends that lie against the ovary, which is cut open to show the follicle the egg left. Near the middle a small soft cloud of cells carries one egg round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman.",
+          "The egg sits inside a soft cloud of small cells, with the tall folded lining of the tube close around it. The cloud has no hard edge because nobody has measured how large it is. The whole cloud is carried slowly round a loop drawn in pencil, as seen in living mice, while specks drift in the fluid without a clear direction. Nothing turns on its own axis. You can drag through the water to stir it.",
+          "The egg, measured in human eggs in a dish: its body about 106 to 112 micrometres across, inside a clear shell, the zona, about 20 micrometres thick, with a faint grain of fibres. A ring of cloud cells stands against the shell like petals. A tiny polar body lies in the space under the shell. A scale bar shows 50 micrometres, and the view is being carried along with the egg.",
+          "The egg's skin, close up: the clear shell with its faint fibres, the narrow space under it with the first polar body in it, the skin covered with tiny finger-like folds, a layer of granules just beneath it and, near the polar body, the spindle on which the egg's chromosomes wait. Ring of cloud cells at the top of the picture.",
         ][r];
         return base + speed;
       },
@@ -351,3 +992,4 @@ export default {
     };
   },
 };
+void GAP; void PB2_ANGLE;

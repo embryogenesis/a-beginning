@@ -25,13 +25,19 @@
 //   halo: forms 2-4 h after the nuclei appear, gone ~1 h before they break down  note 20 s3b
 //   nuclei lie together at 8-9 h after injection (cited, Barberet 2019)  note 20 s3b
 // The medians do not add up exactly (7.1 + 17.0 is not 24.6); they are drawn as given.
+// The egg itself (shell, space, skin, fingers, granules and their release, spindle, polar bodies, pronuclei with nucleoli)
+// is the shared egg, figures-egg.js (its drawing sheet holds the sources and settings); the cut, the first spindle and the
+// tube's cloud and white egg are figures-egg-firstday.js and the same cloud (same seed) as the scenes before. The dish egg
+// is drawn at 110 um across (106-112 measured; it is not shrunk over the day) with no cloud: it is removed before injection.
 
 // Added from Grossinger 2000 via corpus note 41: one lineage story, fact.5.no-first-moment (his reading, quoted; the biology beside it is fact.5.conception-is-a-day).
 
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
-import { ZONA_R, ZONA_T, POLAR_BODY_R, makeCloudCells, drawCloud, CLOUD_R } from './figures.js';
+import { CLOUD_R } from './figures.js';
+import { drawEgg, drawCumulus, eggGeometry, ZONA_OUTER_R, EGG_R } from './figures-egg.js';
+import { drawCutEgg, drawFirstSpindle } from './figures-egg-firstday.js';
 
 // ---- the day, in hours after injection -----------------------------------
 const T_PB2 = 3.4;
@@ -62,36 +68,6 @@ function layout(env) {
   return { portrait, D: portrait ? 380 : 300 };
 }
 const P = (L, a, c) => (L.portrait ? [c, a] : [a, c]);
-
-// ---- the cut ---------------------------------------------------------------
-// A circle of radius R becomes two ellipses side by side (each a half of the
-// round egg), by a furrow that deepens from both sides. q runs 0..1.
-// The shape is INVENTED (sheet s4 item 8); the outer extent stays the shell.
-function cutOutline(R, q, phi, cx, cy) {
-  const s = Math.sqrt(Math.max(0, q * (2 - q)));
-  const a = R / (1 + s), d = (R * s) / (1 + s);
-  const cs = Math.cos(phi), sn = Math.sin(phi);
-  const X = (u, v) => [cx + u * cs - v * sn, cy + u * sn + v * cs];
-  if (q >= 0.995) {
-    const ell = (sg) => {
-      const pts = [];
-      for (let k = 0; k < 22; k++) {
-        const t = (k / 22) * 6.2832;
-        pts.push(X(sg * d + a * Math.cos(t), R * Math.sin(t)));
-      }
-      return pts;
-    };
-    return [ell(-1), ell(1)];
-  }
-  const tc = Math.acos(-s);
-  const N = 18, right = [];
-  for (let i = 0; i <= N; i++) {
-    const t = -tc + (2 * tc * i) / N;
-    right.push([d + a * Math.cos(t), R * Math.sin(t)]);
-  }
-  const left = right.map(([u, v]) => [-u, v]).reverse();
-  return [right.concat(left.slice(1, -1)).map(([u, v]) => X(u, v))];
-}
 
 // ---- the scene -------------------------------------------------------------
 export default {
@@ -129,11 +105,12 @@ export default {
 
   invented: [
     'the nuclei\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)',
-    'how the clearer zone, the grain of the egg and the small dark bodies where the nuclei touch look',
-    "the second polar body's size, shape and place (a few micrometres, no source), and the first one beside it",
-    'how the nuclei fade without suggesting they fuse, the small spindle, and the little rods where the chromosomes meet (how many, how drawn)',
+    'how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)',
+    "the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them",
+    "the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibres over the hours; the fibres themselves (number and place); that the egg is drawn 110 um across and does not shrink",
+    'how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow forms',
     "the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)",
-    'the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells and its speed, and the slow rocking (amplitude 6-12 um, period 20 s)',
+    'the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the slow rocking (amplitude 6-12 um, period 20 s)',
     'when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds',
     'the dish: the drop, the colours, the light',
     'the fold, the side-by-side layout, the camera, and the moment the dish half folds away',
@@ -143,23 +120,10 @@ export default {
 
   create(env) {
     const rng = makeRng((env.seed >>> 0) * 53 + 7);
-    const cells = makeCloudCells(rng);
-    // granules of the egg (invented look), as fractions of the radius
-    const grains = [];
-    for (let i = 0; i < 54; i++) {
-      const r = 0.92 * Math.sqrt(rng()), a = rng() * 6.2832;
-      grains.push({ u: r * Math.cos(a), v: r * Math.sin(a), s: 0.7 + rng() * 0.8 });
-    }
     // fluid specks of the tube half (invented)
     const flecks = [];
     for (let i = 0; i < 90; i++) {
       flecks.push({ a: rng.range(-900, 1100), c: rng.range(-420, 420), p1: rng() * 6.28, p2: rng() * 6.28, w1: 0.04 + rng() * 0.06, w2: 0.04 + rng() * 0.06, s: 0.8 + rng() * 0.8 });
-    }
-    // little rods where the chromosomes meet (invented): 6 + 6
-    const rods = [];
-    for (let i = 0; i < 12; i++) {
-      const grp = i < 6 ? 0 : 1, k = i % 6;
-      rods.push({ grp, v: (k - 2.5) * 5.2 + rng.range(-1.2, 1.2), du: rng.range(-1.5, 1.5), tilt: rng.range(-0.35, 0.35), len: rng.range(4.5, 6.5) });
     }
     return {
       e: env,
@@ -167,7 +131,7 @@ export default {
       life: 0, // wall seconds, for ambient movement
       dragAt: -99,
       reached: false,
-      cells, grains, flecks, rods,
+      seed: env.seed >>> 0, flecks,
 
       update(dt, e) {
         this.life += dt;
@@ -183,7 +147,7 @@ export default {
         const sway = 6 * Math.sin((2 * Math.PI * this.life) / 20);
         const [dx, dy] = P(L, -L.D, 0);
         const [tx, ty] = P(L, L.D * (1 - f), sway);
-        const R = 56 - 3 * clamp01(T / 18.5); // ooplasm radius: 112 -> 106 um across
+        const R = EGG_R; // ooplasm radius (110 um across; 112 -> 106 over 17-20 h is not drawn)
         // the nuclei: local to the dish egg (screen axes)
         const s = ease(clamp01((T - T_PN) / (T_JUX - T_PN)));
         const bow = Math.sin(Math.PI * s);
@@ -192,7 +156,7 @@ export default {
         const grow = ease(clamp01((T - T_PN) / 0.9));
         const gone = smoothstep(24.2, 24.9, T);
         const halo = smoothstep(9.1, 11.0, T) * (1 - smoothstep(22.6, 23.6, T));
-        const rodsA = smoothstep(24.5, 25.3, T) * (1 - smoothstep(26.2, 26.75, T));
+        const rodsA = smoothstep(24.5, 25.3, T) * (1 - smoothstep(26.1, 26.4, T));
         const qD = ease(clamp01((T - T_CUT0) / CUT_H));
         const qT = ease(clamp01((T - T_TCUT0) / (T_TCUT1 - T_TCUT0)));
         return { L, T, f, dishA, sway, dx, dy, tx, ty, R, s, male, female, grow, gone, halo, rodsA, qD, qT, creaseA: -3500 * f };
@@ -230,16 +194,16 @@ export default {
 
         // ---- tube words (outside the clip) ----
         const [tx, ty] = [G.tx, G.ty];
-        h.label('in the tube', tx, ty - ZONA_R - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });
+        h.label('in the tube', tx, ty - ZONA_OUTER_R - 24 - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });
         if (G.qT <= 0.02) {
           // the white egg: the words on its own paper, in two short lines (not under the cloud's cells)
-          const bw = ZONA_R * sc > 40;
+          const bw = ZONA_OUTER_R * sc > 40;
           if (bw) {
             h.label('nobody has', tx, ty - inv(2), { key: 'lab.unseen1', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
             h.label('seen this', tx, ty + inv(13), { key: 'lab.unseen2', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
           }
         } else {
-          h.label('nobody has seen this', tx, ty + ZONA_R + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });
+          h.label('nobody has seen this', tx, ty + ZONA_OUTER_R + 26 + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });
         }
 
         // ---- the clock: the hours of the day, in a dish ----
@@ -290,66 +254,68 @@ export default {
         }
         g.restore();
 
-        // the cloud, loosening over the first hours (invented look and speed), then the egg (unseen)
+        // the cloud, loosening over the first hours (invented look and speed; the same cloud as the scenes before), then the egg (unseen)
         const loosen = 0.6 * smoothstep(0, 5, T);
-        drawCloud(e, { x: G.tx, y: G.ty, cells: this.cells, life: this.life, loosen, key: 'tc' });
-        h.blob(G.tx, G.ty, ZONA_R, ZONA_R, { key: 'tz', standing: 'unseen', irregular: 0.012, n: 18, tag: false });
-        const R = 55;
-        if (G.qT <= 0) h.blob(G.tx, G.ty, R, R, { key: 'te', standing: 'unseen', irregular: 0.015, n: 16, tag: false });
-        else cutOutline(R, G.qT, PHI, G.tx, G.ty).forEach((pts, i) => h.contour(pts, { key: 'tcell' + i, standing: 'unseen', tag: false }));
+        drawCumulus(e, { x: G.tx, y: G.ty, egg: { x: G.tx, y: G.ty }, seed: this.seed, life: this.life, loosen, key: 'tc' });
+        drawCutEgg(e, {
+          x: G.tx, y: G.ty, q: G.qT, phi: PHI, standing: 'unseen', key: 'tcell',
+          base: () => drawEgg(e, { x: G.tx, y: G.ty, key: 'te', standing: 'unseen', corona: 1, loosen, life: this.life }),
+        });
       },
 
       drawDish(g, e, G) {
         const h = e.hand, sc = e.view.scale;
-        const { L, T, dx, dy, R } = G;
+        const { L, T, dx, dy } = G;
         const A = G.dishA;
         const inv = (n) => n / Math.max(sc, 1e-3);
         const o = (x) => ({ ...x, alpha: (x.alpha ?? 1) * A });
+        const poly = (pts) => { pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
 
         // the drop of culture medium (invented look)
         h.wash(h.blobPoints(dx, dy, 190, 186, { key: 'drop', irregular: 0.05, n: 14 }), o({ key: 'dropw', color: PALETTE.mist, washAlpha: 0.2, layers: 2, edge: false }));
 
-        // the shell, then the egg (as figures.js draws them; the egg shrinks 112 -> 106 um)
-        h.blob(dx, dy, ZONA_R, ZONA_R, o({ key: 'dz', standing: 'dish', wash: PALETTE.cream, washAlpha: 0.3, irregular: 0.012, n: 18, tagSize: 12 }));
-        const q = G.qD;
-        const ooplasm = (washA) => {
-          if (q <= 0) h.blob(dx, dy, R, R, o({ key: 'de', standing: 'dish', wash: PALETTE.apricot, washAlpha: washA, irregular: 0.015, n: 16, tag: false, weight: 1 }));
-          else cutOutline(R, q, PHI, dx, dy).forEach((pts, i) => h.contour(pts, o({ key: 'dcell' + i, standing: 'dish', wash: PALETTE.apricot, washAlpha: washA, tag: false, weight: 1 })));
-        };
-        ooplasm(0.34);
+        // the egg: the shared egg (figures-egg.js), set for the hour; the cut clips it to the cells
+        const nA = clamp01((T - T_PN) / 0.4) * (1 - G.gone);
+        const expand = 1 + 0.08 * G.gone;
+        const rM = PN_R_MALE * (0.35 + 0.65 * G.grow) * expand, rF = PN_R_FEMALE * (0.35 + 0.65 * G.grow) * expand;
+        const spP = clamp01((T - (T_PB2 - 0.7)) / 0.9); // the last division of the egg, around 3.4 h (placing of the stages INVENTED)
+        const pn = nA > 0.01 && T < 25.2
+          ? {
+              f: { x: G.female[0], y: G.female[1], r: rF * 0.97, alpha: nA }, m: { x: G.male[0], y: G.male[1], r: rM * 0.97, alpha: nA },
+              nucleoli: smoothstep(T_PN + 0.2, T_PN + 1.6, T), align: smoothstep(T_JUX - 0.5, T_JUX + 1, T),
+            }
+          : null;
+        drawCutEgg(e, {
+          x: dx, y: dy, q: G.qD, phi: PHI, standing: 'dish', key: 'dcell', alpha: A,
+          base: () => drawEgg(e, {
+            x: dx, y: dy, key: 'd', alpha: A, tag: true, life: this.life,
+            corona: 0, processes: 0, pb1: true,
+            spindle: T >= T_PN ? false : spP <= 0 ? true : spP, pb2: smoothstep(0.45, 0.8, spP),
+            granules: 1, release: smoothstep(0.02, 0.35, T), zonaChange: 0.5 * smoothstep(0, 4, T),
+            organelles: smoothstep(T_PB2, T_PN, T), pn,
+          }),
+        });
 
-        // grain of the egg (invented look); thinner where the clearer zone lies
-        g.save();
-        g.fillStyle = PALETTE.graphite;
-        const gr = 1.0 / Math.max(sc, 1e-3);
-        for (const p of this.grains) {
-          const x = dx + p.u * R, y = dy + p.v * R;
-          const inHalo = Math.hypot(p.u * R, p.v * R - 2) < 38 ? G.halo : 0;
-          g.globalAlpha = 0.22 * A * (1 - 0.85 * inHalo);
-          g.beginPath();
-          g.arc(x, y, gr * p.s, 0, 6.2832);
-          g.fill();
-        }
-        g.restore();
-
-        // the clearer zone around the two nuclei (look invented, timing from the dish)
+        // the clearer zone around the two nuclei: a pale wash over the grain, not over the nuclei (look invented, timing from the dish)
         if (G.halo > 0.01) {
           const pts = h.blobPoints(dx, dy + 2, 40, 34, { key: 'halo', irregular: 0.08, n: 12 });
+          g.save();
+          g.beginPath();
+          poly(pts);
+          if (pn) for (const d of [pn.f, pn.m]) { g.moveTo(dx + d.x + d.r + 1.2, dy + d.y); g.arc(dx + d.x, dy + d.y, d.r + 1.2, 0, 6.2832); }
+          g.clip('evenodd');
           h.wash(pts, o({ key: 'halow', color: '#fbf5e6', washAlpha: 0.55 * G.halo, layers: 2, edge: false }));
+          g.restore();
         }
 
-        // the nuclei
-        const nA = clamp01((T - T_PN) / 0.4) * (1 - G.gone);
+        // dotted trail (invented) of how the nuclei came
         if (nA > 0.01 && T < 25.2) {
-          const mx = dx + G.male[0], my = dy + G.male[1], fx = dx + G.female[0], fy = dy + G.female[1];
-          // dotted trail (invented) of how they came
           const trailA = clamp01((T - T_PN) / 0.4) * (1 - smoothstep(10.5, 13.5, T));
           if (G.s > 0.03 && trailA > 0.02) {
-            const trail = (start, endx, endy, sg, grp) => {
+            const trail = (grp) => {
               const pts = [];
-              const n = 10;
-              for (let i = 0; i <= n; i++) {
-                const t = (i / n) * G.s;
+              for (let i = 0; i <= 10; i++) {
+                const t = (i / 10) * G.s;
                 const b = Math.sin(Math.PI * ease(t));
                 const [x, y] = grp === 0
                   ? [lerp(-34, -PN_R_MALE + 0.4, ease(t)), lerp(-6, 2, ease(t)) - 9 * b]
@@ -358,73 +324,23 @@ export default {
               }
               return pts;
             };
-            h.stroke(trail(0, 0, 0, 1, 0), o({ key: 'trailM', standing: 'invented', alpha: 0.8 * trailA, tag: false }));
-            h.stroke(trail(0, 0, 0, 1, 1), o({ key: 'trailF', standing: 'invented', alpha: 0.8 * trailA, tag: false }));
+            h.stroke(trail(0), o({ key: 'trailM', standing: 'invented', alpha: 0.8 * trailA, tag: false }));
+            h.stroke(trail(1), o({ key: 'trailF', standing: 'invented', alpha: 0.8 * trailA, tag: false }));
           }
-          const expand = 1 + 0.08 * G.gone;
-          const rM = PN_R_MALE * (0.35 + 0.65 * G.grow) * expand, rF = PN_R_FEMALE * (0.35 + 0.65 * G.grow) * expand;
-          h.blob(fx, fy, rF, rF * 0.97, o({ key: 'pnF', standing: 'dish', wash: PALETTE.cream, washAlpha: 0.45, irregular: 0.03, n: 12, tag: false, alpha: nA }));
-          h.blob(mx, my, rM, rM * 0.97, o({ key: 'pnM', standing: 'dish', wash: PALETTE.cream, washAlpha: 0.45, irregular: 0.03, n: 12, tag: false, alpha: nA }));
-          // small dark bodies gathering where they touch (invented look)
-          const body = smoothstep(T_JUX - 0.5, T_JUX + 1, T) * nA;
-          if (body > 0.02) {
-            g.save();
-            g.fillStyle = PALETTE.graphite;
-            const br = 1.7;
-            const cx = (mx + fx) / 2, cy = (my + fy) / 2;
-            [[-5, -6], [-3, 0], [-6, 5], [4, -5], [3, 2], [6, 6]].forEach(([u, w], i) => {
-              g.globalAlpha = 0.65 * body * A;
-              g.beginPath();
-              g.arc(cx + u * 0.9, cy + w * 0.9, br * (0.8 + (i % 3) * 0.2), 0, 6.2832);
-              g.fill();
+        }
+
+        // envelopes gone: a small spindle with two sets of rods that meet, side by side; then the sets part (invented)
+        {
+          const anaA = smoothstep(26.1, 26.4, T) * (1 - smoothstep(27.0, 27.3, T));
+          if (G.rodsA > 0.01 || anaA > 0.01) {
+            drawFirstSpindle(e, {
+              x: dx, y: dy + 2, phi: PHI, key: 'sp1', alpha: A,
+              rods: G.rodsA, meet: smoothstep(24.6, 25.4, T), ana: (T - 26.4) / 0.7, anaAlpha: anaA,
             });
-            g.restore();
           }
         }
 
-        // envelopes gone: a small spindle and rods that meet, two sets, side by side (invented)
-        if (G.rodsA > 0.01) {
-          const cs = Math.cos(PHI), sn = Math.sin(PHI);
-          const X = (u, w) => [dx + u * cs - w * sn, dy + 2 + u * sn + w * cs];
-          const lens = [];
-          for (let i = 0; i < 14; i++) {
-            const t = (i / 14) * 6.2832;
-            lens.push(X(Math.cos(t) * 22, Math.sin(t) * 10));
-          }
-          h.contour(lens, o({ key: 'spindle', standing: 'invented', alpha: 0.7 * G.rodsA, tag: false }));
-          const meet = ease(smoothstep(24.6, 25.4, T));
-          g.save();
-          g.strokeStyle = PALETTE.graphite;
-          g.lineCap = 'round';
-          g.lineWidth = 2.2 / Math.max(sc, 1e-3);
-          for (const r of this.rods) {
-            const side = r.grp === 0 ? -1 : 1;
-            const u = side * lerp(7, 1.6, meet) + r.du;
-            const [x0, y0] = X(u, r.v * 0.95);
-            const ang = PHI + 1.5708 + r.tilt;
-            g.strokeStyle = r.grp === 0 ? PALETTE.graphite : PALETTE.clay;
-            g.globalAlpha = 0.8 * G.rodsA * A;
-            g.beginPath();
-            g.moveTo(x0 - Math.cos(ang) * r.len * 0.5, y0 - Math.sin(ang) * r.len * 0.5);
-            g.lineTo(x0 + Math.cos(ang) * r.len * 0.5, y0 + Math.sin(ang) * r.len * 0.5);
-            g.stroke();
-          }
-          g.restore();
-        }
-
-        // the two polar bodies in the space under the shell (size, shape, place invented)
-        // (drawn at least 4.5 px across the wide rung's scale so that they can be seen; the size itself is invented anyway)
-        const PB = Math.max(POLAR_BODY_R, 4.5 / Math.max(sc, 1e-3));
-        const pbPos = (ang, r) => [dx + Math.cos(ang) * (R + r * 0.6), dy + Math.sin(ang) * (R + r * 0.6)];
-        const [p1x, p1y] = pbPos(2.3, PB); // the place S4, S5 and S6 give it
-        h.blob(p1x, p1y, PB, PB, o({ key: 'pb1', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.4, irregular: 0.1, n: 8, tag: false, weight: 1.2 }));
-        const r2 = PB * smoothstep(T_PB2 - 0.5, T_PB2, T);
-        if (r2 > 0.4) {
-          const [p2x, p2y] = pbPos(2.9, r2);
-          h.blob(p2x, p2y, r2, r2, o({ key: 'pb2', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.4, irregular: 0.1, n: 8, tag: false, weight: 1.2 }));
-        }
-
-        h.label('what was filmed', dx, dy - ZONA_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });
+        h.label('what was filmed', dx, dy - ZONA_OUTER_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });
       },
 
       clockY(e, L) {
@@ -498,17 +414,17 @@ export default {
         const cut = G.qT > 0.3;
         out.push({
           id: 'tube-egg', label: cut ? 'The two cells, in the tube' : 'The egg, in the tube', standing: 'unseen',
-          shape: { type: 'circle', x: G.tx, y: G.ty, r: ZONA_R },
+          shape: { type: 'circle', x: G.tx, y: G.ty, r: ZONA_OUTER_R },
           what: cut ? 'The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.' : 'The egg inside its shell, in the tube. Only its outline is drawn.',
           setting: 'nobody has seen this',
-          how: 'The first division of a human egg has been filmed many times in a dish. In a woman\'s tube nobody has ever seen it: not the egg\'s place in the tube, not what is around it, not when it divides. Textbooks say only that the embryo is still within the tube at this stage. The picture is drawn to follow the dish by an hour and a half so that it can arrive after the film has folded away; that gap is ours.',
+          how: 'The first division of a human egg has been filmed many times in a dish. In a woman\'s tube nobody has ever seen it: not the egg\'s place in the tube, not what is around it, not when it divides. Textbooks say only that the embryo is still within the tube at this stage. The picture is drawn to follow the dish by an hour and a half so that it can arrive after the film has folded away; that gap is ours. The ring of cells at the shell is drawn in outline only, loosening, and its cells are ours.',
           source: 'corpus note 20 §2b',
         });
         if (dishOn) {
           const dx = G.dx, dy = G.dy;
           out.push({
             id: 'zona', label: 'The shell (zona)', standing: 'dish',
-            shape: { type: 'ring', x: dx, y: dy, r0: G.R - 3, r1: ZONA_R + 4 },
+            shape: { type: 'ring', x: dx, y: dy, r0: G.R - 3, r1: ZONA_OUTER_R + 4 },
             what: 'The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.',
             setting: 'human eggs in a dish (ICSI)',
             how: 'The egg with its shell measures 135-180 micrometres, the shell itself 19.5 micrometres thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays enclosed in the shell.',
@@ -523,17 +439,38 @@ export default {
             setting: 'human eggs in a dish (ICSI)',
             how: G.qD > 0.3
               ? 'The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow\'s shape, the plane, and the sizes of the two cells are invented; no source gives them, and the books disagree whether the two are equal.'
-              : 'Ooplasm 112 falling to 106 micrometres over 17-20 hours after injection (50 eggs; abstract only). The grain inside is drawn from imagination.',
+              : 'Ooplasm 112 falling to 106 micrometres over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so is its gathering toward the middle.',
             source: 'corpus note 20 §2b; corpus note 07 §2b; corpus note 29 §6; corpus note 12 §2.13',
           });
+          const geo = eggGeometry({ pb2: smoothstep(0.45, 0.8, clamp01((T - (T_PB2 - 0.7)) / 0.9)) });
           out.push({
             id: 'pb', label: 'The polar bodies', standing: 'invented',
-            shape: { type: 'circle', x: G.dx + Math.cos(-0.6) * (G.R + 3), y: G.dy + Math.sin(-0.6) * (G.R + 3), r: 14 },
+            shape: { type: 'circle', x: G.dx + geo.pb1Pos[0], y: G.dy + geo.pb1Pos[1], r: 14 },
             what: T < T_PB2 ? 'The first small polar body, in the space under the shell. A second is about to be pushed out.' : 'The egg has pushed out its second small polar body. Two remain in the space under the shell.',
             setting: 'timing: human eggs in a dish; size and shape: invented',
-            how: 'Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say "immediately after entry"; time-lapse contradicts that. Size and shape: no source, drawn about 5 micrometres.',
+            how: 'Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say "immediately after entry"; time-lapse contradicts that. Size and shape: no source, drawn about 5 micrometres; the space is a little wider round them, ours.',
             source: 'corpus note 20 §2b; corpus note 07 §2b; corpus note 12 §3 row 26, §4',
           });
+          if (T < T_PN) {
+            out.push({
+              id: 'spindle2', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+              shape: { type: 'circle', x: G.dx + geo.spindleSite[0], y: G.dy + geo.spindleSite[1], r: 10 },
+              what: T < T_PB2 - 0.7 ? 'The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibres under the skin, next to the first polar body.' : 'The egg finishes its last division. The barrel turns toward the skin, one set of chromosomes goes into the second polar body and the other stays in the egg.',
+              setting: 'textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish',
+              how: 'The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the turn are ours, from textbook drawings that are not human photographs.',
+              source: 'corpus note 12 §2.8, §2.11; corpus note 20 §2b',
+            });
+          }
+          if (T < 0.5) {
+            out.push({
+              id: 'skin', label: 'The egg’s skin, its fingers and granules', standing: 'specimen',
+              shape: { type: 'ring', x: G.dx, y: G.dy, r0: EGG_R - 6, r1: EGG_R + 3.2 },
+              what: 'The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.',
+              setting: 'electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg',
+              how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long and a layer of granules about 0.3 micrometres across lies just under it; thousands in the egg, about 300 drawn, larger than true size so that they show. When they empty and how fast, after the injection, is not known from films; the minutes drawn are ours.',
+              source: 'corpus note 39 §6, §7; corpus note 29 §4',
+            });
+          }
           if (T >= T_PN && G.gone < 0.8) {
             out.push({
               id: 'halo', label: 'The clearer zone', standing: 'invented',

@@ -23,16 +23,22 @@
 //   tail beat median 19 Hz in watery medium (human, dish)                    sheet s2 line 2; note 29 s2
 //   closing within ~5-8 min of activation ("cited"), zona hardening >1 h (mouse) sheet beat 12
 //   ratio of the two tempi about 11 000-40 000 (the sheet's own arithmetic, "mine")  sheet beat 11
+//   the egg itself (zona, space, skin, fingers, granules, spindle, polar bodies, corona, cloud) is figures-egg.js: its
+//   drawing sheet holds the sources (PAY97, PRI26, SAN92, TRE21, PAL14, LAR, CAR, MOO; notes 12, 29, 39)
+//   granules empty within ~5-8 min of activation (cited, reviews)                  note 29 s4; sheet beat 12
+//   second polar body: the dish films put it at about the time the tail is lost (cited)  note 29 s4, s11 (timing of its
+//     giving-off here is our placing inside that hour; 2.5 h IVF / 3.4 h ICSI after sperm or injection, note 29 s6, is another clock)
 // Everything else drawn here is invented and listed in `invented`.
 
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss, makeRng } from '../draw/rng.js';
 import {
-  EGG_R, ZONA_T, POLAR_BODY_R, PERIVITELLINE_GAP, SPERM_HEAD_L, SPERM_HEAD_W, SPERM_TAIL_L, SPERM_MID_L, SPERM_MID_W,
+  EGG_R, ZONA_T, PERIVITELLINE_GAP, SPERM_HEAD_L, SPERM_HEAD_W, SPERM_TAIL_L, SPERM_MID_L, SPERM_MID_W,
   SPERM_TAIL_W, SPERM_TAIL_TIP_W, SPERM_AMP, SPERM_WAVELENGTH, SPERM_BEAT_HZ,
-  drawCloud, makeCloudCells, drawSperm,
+  drawSperm,
 } from './figures.js';
+import { drawEgg, drawCumulus, oolemmaPts, eggGeometry } from './figures-egg.js';
 
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -45,16 +51,15 @@ const T_TOUCH = 8; // s: the touch lasts this long here (INVENTED; the docs: 1 s
 const T_JOIN = 37 * 60; // s: head gone into the egg after attaching (human, dish; 22 eggs)
 const T_TAIL = T_JOIN + 20 * 60; // s: tail no longer visible (cited)
 const T_ARREST = 10; // s: second sperm stopped within this of the first one's attachment (3 eggs)
+const T_ANA = T_TOUCH + 600; // s: the last division of the egg goes on from here (INVENTED start; set against the cited ~57 min)
 const WAVE_S = 120; // s: one calcium transient (cited)
 const FADE_FROM = 3 * 3600, FADE_TO = 6 * 3600; // s after the first wave: pulses fade (secondary reviews)
 const HEAD_A = SPERM_HEAD_L / 2, HEAD_B = SPERM_HEAD_W / 2;
 
 // ---- the egg's shape: smooth, fixed (invented outline, true size) -------
 const R_m = (th) => EGG_R * (1 + 0.015 * (0.8 * Math.sin(2 * th + 0.7) + 0.5 * Math.sin(3 * th + 2.1)));
-const R_g = (th) => R_m(th) + GAP + 0.5 * Math.sin(5 * th + 1);
-const R_z = (th) => ZR * (1 + 0.012 * (0.8 * Math.sin(2 * th + 1.9) + 0.5 * Math.sin(3 * th + 0.4)));
-const polar = (R, n) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, r = R(a); return [Math.cos(a) * r, Math.sin(a) * r]; });
-const MEM_PTS = polar(R_m, 96), GAP_PTS = polar(R_g, 72), ZONA_PTS = polar(R_z, 72);
+const MEM_PTS = oolemmaPts(); // the shared egg's own skin (72 points, same curve as R_m)
+const SPINDLE_AT = eggGeometry().spindleSite;
 
 // Placement follows the end of S5: the first sperm ended under the shell at the top of the egg, a little to the right
 // of straight above (the slant of its crossing: 0.1235 rad); the two that waited at the outer face are 0.28 rad to the
@@ -65,7 +70,6 @@ const TH = TOP + 0.1235; // where the first sperm lies
 const TH2 = TOP + 0.28; // where the second sperm is, in the zona (invented)
 const TH3 = TOP - 0.25; // the third, waiting at the outer face (invented)
 const RHO2 = ZR - 11; // where it stops, radius of its head (invented)
-const PB_ANG = 2.3; // first polar body, in the space (invented position; the place S4 and S5 draw it)
 const HEAD_X = Math.cos(TH) * (R_m(TH) + HEAD_B), HEAD_Y = Math.sin(TH) * (R_m(TH) + HEAD_B);
 
 // ---- small helpers ---------------------------------------------------------
@@ -146,6 +150,7 @@ export default {
     { id: 'cloud', label: 'The egg and what is left of its cloud', x: 0, y: 0, span: 800, spanUm: null },
     { id: 'egg', label: 'The egg and its shell', x: 0, y: 0, span: 235, spanUm: 235 },
     { id: 'touch', label: 'Where they touch', x: HEAD_X, y: HEAD_Y, span: 34, spanUm: null },
+    { id: 'polar', label: 'The polar bodies and the spindle', x: eggGeometry().pb1Pos[0] * 0.93, y: eggGeometry().pb1Pos[1] * 0.93, span: 60, spanUm: null },
   ],
   defaultRung: 1,
 
@@ -159,21 +164,23 @@ export default {
   hard: ['hard.con.struggle', 'hard.con.laboratory'],
 
   invented: [
-    'the look of everything inside the egg and under the shell: the width of the space under the shell (drawn 4 um; "a few um", unsourced), the egg membrane, its tiny fingers (number, length, spacing), the first polar body (drawn 2.5 um, no source) and where it sits',
-    'what the touch looks like (no human image exists) and how long it takes here (8 s; the sources say anywhere from a second to a quarter of an hour); the look of the membranes becoming one, drawn as a dotted line with no light',
-    "the head's path in (it is drawn sinking at an even pace over the 37 measured minutes) and what it looks like inside (left as white paper); nothing is drawn turning",
+    'the width of the space under the shell (drawn 4 um; "a few um", unsourced), the first polar body (drawn 5 um across, no source) and where it sits; the look of the egg\'s grain and of the clustering of its small bodies toward the middle as the hour passes',
+    "the egg's tiny fingers: their number (about 140 round the edge), exact length within 1 to 3 um, spacing and lean (the lengths are from fixed human eggs; no bare patch is drawn, human eggs have none)",
+    'the granules under the egg\'s skin: their number (300 drawn; thousands in the egg), their clumping, and the order and look of their emptying (the 5 to 8 minutes is cited from reviews, not seen in a human egg)',
+    "the last division of the egg: the spindle's size (14 by 7 um) and the count of chromosome bars (9), the turn of the spindle, the giving-off of the second polar body and its size, and where in the hour it happens (the dish films put it near the time the tail is lost; the pace is ours)",
+    'the cells touching the shell and the cloud: their number (44 and 330), size, look and how far they have loosened (whether any of the cloud is left at the joining is not known); the fine threads through the shell and how much of them is left',
+    'the fibres of the shell: their number, place and the faint ochre tint of the shell over the hour (a stiffening is known only from a day or two later)',
+    'what the touch looks like (no human image exists) and how long it takes here (8 s; the sources say anywhere from a second to a quarter of an hour); the look of the membranes becoming one, drawn as a dotted line with no light, and the skin\'s line left open there',
+    "the head's path in (it is drawn sinking at an even pace over the 37 measured minutes) and what it looks like inside (white paper, outline only); that the outline swells over the next two hours, and how far; nothing is drawn turning",
     "the first sperm's tail lying along the space (its slight waviness, and that it fades over its last three minutes in view, rather than ending suddenly); the tail is not drawn entering",
     "the second sperm's place in the shell, its angle and the pace at which it slows to a stop; the look of the tail's blur; a third sperm waiting at the outer face of the shell, and where all three lie (the top of the egg, as the scenes before it draw them)",
     "the calcium wave: its look and colour, its front, its speed, where each one starts (the first drawn at the upper right), the exact gaps between waves (drawn 10 to 35 minutes, slowing), and when the pulses stop (they fade across the 3rd to 6th hour); that the first wave begins as the touch ends",
-    "the closing: the granules (138 drawn; thousands in the egg), their emptying over about eight minutes, the slight tinting of the shell over an hour; nothing lifts off",
-    "the cloud's faint remains around the shell (whether any is left at the joining is unknown): size, density, look",
     "the corner clock's dial and its marks: the real-time schedule of the egg's waves is our choice within 10 to 35 minutes",
     "the speed of 'The hours' (x120); the camera's three framings; all colours; the beginning of the scene 4 s before the touch",
   ],
 
   create(env) {
     const rng = makeRng((env.seed >>> 0) * 31 + 6);
-    const cells = makeCloudCells(rng);
     // the schedule of waves (invented within 10-35 min, slowing)
     const waves = [];
     let tk = T_TOUCH;
@@ -181,14 +188,10 @@ export default {
       waves.push({ T: tk, ang: k === 0 ? -0.6 : rng() * TAU });
       tk += clamp(660 + 140 * (k + 1) + (rng() * 2 - 1) * 240, 600, 2100);
     }
-    // cortical granules (invented: 138 drawn)
-    const granules = [];
-    const NG = 138;
-    for (let i = 0; i < NG; i++) granules.push({ a: ((i + rng() * 0.6) / NG) * TAU, t0: T_TOUCH + rng() * 420 });
     return {
       T: T_START, // egg seconds since the first attachment
       life: 0, // real seconds since the scene began (for the corner clock)
-      cells, waves, granules,
+      seed: env.seed >>> 0, waves,
       demo: null, // "show me one wave": {ang, tau}
       dragStart: null,
 
@@ -222,71 +225,28 @@ export default {
         const eggRung = v.span > 100 && v.span < 420;
         const near = v.span < 90;
 
-        // --- the cloud's faint remains (invented) ---
-        if (v.span > 120) drawCloud(e, { x: 0, y: 0, cells: this.cells, life: this.life, loosen: 1, key: 'c6' });
-
-        // --- the shell, the space under it, the egg ---
-        const tint = 0.4 * ss(T_TOUCH, 3600 + T_TOUCH, T); // INVENTED: the shell slightly changed
-        h.contour(ZONA_PTS, { key: 'zona', standing: 'dish', wash: mixHex(PALETTE.cream, PALETTE.ochre, tint), washAlpha: 0.3 + 0.12 * tint, tag: eggRung, tagSize: 12 });
-        h.contour(GAP_PTS, { key: 'gap', standing: 'invented', wash: '#fbf5e6', washAlpha: 0.55, edge: false, tag: false });
-        h.wash(MEM_PTS, { key: 'oo.w', color: PALETTE.apricot, washAlpha: 0.34 });
-        if (eggRung) {
-          const hl = [];
-          for (let i = 0; i < 8; i++) { const a = 3.5 + i * 0.12; hl.push([Math.cos(a) * EGG_R * 0.72, Math.sin(a) * EGG_R * 0.72]); }
-          h.stroke(hl, { key: 'oo.hl', standing: 'invented', alpha: 0.7 });
-        }
-
-        // --- the first polar body (invented position and size) ---
-        {
-          const d = EGG_R + GAP * 0.5, r = POLAR_BODY_R * 0.5;
-          h.blob(Math.cos(PB_ANG) * d, Math.sin(PB_ANG) * d, r, r, { key: 'pb', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.3, irregular: 0.1, n: 8, tag: false });
-        }
-
-        // --- granules under the surface, emptying (invented) ---
-        if (v.span < 420) {
-          const big = sc * 0.5 > 5;
-          for (let i = 0; i < this.granules.length; i++) {
-            const gr = this.granules[i];
-            const p = clamp((T - gr.t0) / 60, 0, 1);
-            if (p >= 1) continue;
-            const r = R_m(gr.a) - 2.4 + 3.9 * p;
-            const x = Math.cos(gr.a) * r, y = Math.sin(gr.a) * r;
-            if (h.offscreen({ x0: x - 2, x1: x + 2, y0: y - 2, y1: y + 2 }, 6)) continue;
-            const al = 0.85 * (1 - 0.9 * p);
-            if (big) h.blob(x, y, 0.5, 0.5, { key: 'gr' + i, standing: 'invented', tag: false, alpha: al, n: 7, irregular: 0.15, wash: PALETTE.ochre, washAlpha: 0.3, layers: 1, edge: false });
-            else h.mark(x, y, { key: 'gr' + i, size: 1.5, alpha: al });
-          }
-        }
-
-        // --- the egg's own line: ink, open where the membranes are becoming one ---
+        // --- the cloud's remains, then the egg: the shared egg (figures-egg.js), the same cloud and egg as the scenes before ---
         const merge = ss(0, T_TOUCH, T) * (1 - ss(T_JOIN, T_JOIN + 180, T));
+        if (v.span > 120) drawCumulus(e, { x: 0, y: 0, egg: { x: 0, y: 0 }, seed: this.seed, life: this.life, loosen: 0.75, key: 's6.cu' });
         {
-          const dInk = ((HEAD_A + 0.6) / R_m(TH)) * merge;
-          if (dInk < 0.002) {
-            h.contour(MEM_PTS, { key: 'oo.e', standing: 'dish', tag: false, weight: 1 });
-          } else {
-            const pts = [];
-            const n = 180;
-            for (let i = 0; i <= n; i++) {
-              const a = TH + dInk + (i / n) * (TAU - 2 * dInk);
-              const r = R_m(a);
-              pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-            }
-            h.stroke(pts, { key: 'oo.eo', standing: 'dish', tag: false, weight: 1 });
+          const sp = ss(T_ANA, T_TAIL, T); // the last division: anaphase, telophase, the second polar body (placing INVENTED)
+          g.save();
+          if (merge > 0.01) { // the skin's line is open where the two membranes are becoming one: a thin band is cut out of the drawing
+            const half = (HEAD_A + 0.6) * merge / R_m(TH), bw = Math.max(0.6, 3 / sc);
+            g.beginPath();
+            g.rect(-5e3, -5e3, 1e4, 1e4);
+            for (let i = 0; i <= 12; i++) { const a = TH - half + (i / 12) * 2 * half, r = R_m(a) + bw; (i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r)) }
+            for (let i = 12; i >= 0; i--) { const a = TH - half + (i / 12) * 2 * half, r = R_m(a) - bw; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+            g.closePath();
+            g.clip('evenodd');
           }
-        }
-
-        // --- the tiny fingers on the membrane (invented) ---
-        if (near && sc > 7) {
-          const step = 2.3 / R_m(TH);
-          for (let k = -12; k <= 12; k++) {
-            const a = TH + k * step + 0.2 * step * Math.sin(k * 2.3);
-            const r0 = R_m(a), len = 1.7 + 0.5 * Math.sin(k * 1.7 + 1);
-            // leaning toward the head near it
-            const lean = (-k * step) * 1.6 * Math.exp(-(k * k) / 40);
-            h.stroke([[Math.cos(a) * (r0 - 0.1), Math.sin(a) * (r0 - 0.1)], [Math.cos(a + lean * 0.5) * (r0 + len * 0.6), Math.sin(a + lean * 0.5) * (r0 + len * 0.6)], [Math.cos(a + lean) * (r0 + len), Math.sin(a + lean) * (r0 + len)]],
-              { key: 'mv' + k, standing: 'invented', weight: 0.8, alpha: 0.8, tag: false, smooth: true });
-          }
+          drawEgg(e, {
+            x: 0, y: 0, key: 's6', tag: eggRung, life: this.life, loosen: 0.75, corona: 0.8, processes: 0.3,
+            spindle: sp <= 0 ? true : sp, pb2: ss(0.45, 0.8, sp), pb1: true,
+            granules: 1, release: clamp((T - T_TOUCH) / 480, 0, 1), releaseFrom: TH,
+            zonaChange: ss(T_TOUCH, 3600 + T_TOUCH, T), organelles: 0.15 * ss(T_TOUCH, T_TAIL, T),
+          });
+          g.restore();
         }
 
         // --- waves (invented look; rhythm from the dish) ---
@@ -347,7 +307,10 @@ export default {
           if (hs.q > 0.01) {
             g.save();
             clipEgg(g, true);
-            h.contour(hp, { key: 's1.hu', standing: 'unseen', tag: false });
+            // inside, the head's outline swells after it is in (INVENTED pace and size; white paper: nobody has seen it)
+            const sw = 1 + 1.4 * ss(T_JOIN, T_JOIN + 7200, T);
+            const hu = sw > 1.001 ? hp.map(([x, y]) => [hs.cx + (x - hs.cx) * sw, hs.cy + (y - hs.cy) * sw]) : hp;
+            h.contour(hu, { key: 's1.hu', standing: 'unseen', tag: false });
             g.restore();
           }
           // the membranes becoming one: a dotted line, no light, nothing added (invented)
@@ -467,26 +430,34 @@ export default {
         const out = [
           {
             id: 'cloud', label: 'What is left of the cloud', standing: 'invented',
-            shape: { type: 'ring', x: 0, y: 0, r0: ZR + 6, r1: 330 },
-            what: "The faint remains of the cloud of cells around the shell.",
+            shape: { type: 'ring', x: 0, y: 0, r0: ZR + 26, r1: 330 },
+            what: "The faint remains of the cloud of cells around the shell, loosened and thinned.",
             setting: 'nobody has seen it in a woman',
-            how: 'Whether any of the cloud is still there at the joining is not known. In the dish films the cloud had been stripped an hour after the sperm were added, so they show a bare shell. Its size, density and look here are invented, and so is how faint it is.',
-            source: 'our own drawing; no source',
+            how: 'Whether any of the cloud is still there at the joining is not known. In the dish films the cloud had been stripped an hour after the sperm were added, so they show a bare shell. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, number of cells drawn (330), density and look here are invented, and so is how faint it is; far out the cells are dotted.',
+            source: 'corpus note 29 §6, §11; corpus note 39 §6',
+          },
+          {
+            id: 'corona', label: 'The cells touching the shell (corona)', standing: 'animal', standingWords: 'Textbook drawing',
+            shape: { type: 'ring', x: 0, y: 0, r0: ZR + 1, r1: ZR + 22 },
+            what: 'The innermost cells of the cloud, standing against the shell and loosening from it. Fine threads from them reach through the shell toward the egg.',
+            setting: 'textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman',
+            how: 'Textbooks name the innermost cells the corona radiata and show fine threads crossing the shell to the egg while it is in the follicle; whether the threads are still there after ovulation is not stated. Here the ring has lost a fifth of its cells and the rest have drifted a little outward, so the third sperm has room at the shell. The 44 cells, their size, shape and how far they have loosened are ours.',
+            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6',
           },
           {
             id: 'zona', label: 'The shell (zona pellucida)', standing: 'dish',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R + GAP - 1, r1: ZR + 4 },
-            what: 'The clear shell around the egg. Over the hour it is tinted a little, to show that the closing changes it.',
+            what: 'The clear shell around the egg, with a faint grain of fibres across it. Over the hour it is tinted a little and its inner fibres are drawn firmer, to show that the closing changes it.',
             setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: the shell 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). The shell does change after the first sperm: a day or two later it is measurably stiffer (33 eggs, 24 women; modelled). The human shell does not visibly lift off the egg; no source gives a human measurement. Whether and how it looks different in the first hour is not known: the tint is ours.',
-            source: 'corpus note 29 §4, §6; corpus note 12 §2.8',
+            how: 'Measured in human eggs in a dish: the shell 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). The shell does change after the first sperm: a day or two later it is measurably stiffer (33 eggs, 24 women; modelled). The human shell does not visibly lift off the egg; no source gives a human measurement. Whether and how it looks different in the first hour is not known: the tint is ours. Scanning pictures of fixed shells show fine filaments and a spongy outer face; the fibres drawn are ours in number and place.',
+            source: 'corpus note 29 §4, §6; corpus note 39 §6; corpus note 12 §2.8',
           },
           {
             id: 'gap', label: 'The space under the shell', standing: 'invented',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R + 0.5, r1: EGG_R + GAP },
             what: 'The narrow space between the egg and its shell, where the sperm lies.',
             setting: 'present in humans (textbook); width not known',
-            how: 'Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometres" is unsourced). Drawn 4 micrometres wide, our choice, so its inner edge is dotted. Its other name is the perivitelline space.',
+            how: 'Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometres" is unsourced). Drawn 4 micrometres wide, our choice, and a little wider round the polar bodies. Its other name is the perivitelline space.',
             source: 'corpus note 07 §2b; corpus note 12 §2.8',
           },
           {
@@ -498,12 +469,12 @@ export default {
             source: 'corpus note 29 §6',
           },
           {
-            id: 'granules', label: 'Small granules under the egg’s surface', standing: 'invented',
+            id: 'granules', label: 'The granules under the egg’s skin', standing: 'specimen',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 6, r1: EGG_R },
-            what: 'The closing: small granules under the surface empty into the space, and the shell changes. Drawn as dotted specks that go out one by one over about eight minutes.',
-            setting: 'timing in humans: cited from reviews; look: nobody has seen it',
-            how: 'Granules about 1 micrometre across (mammal, cited); thousands in the egg (about 4,500 in a mouse; "a higher number is likely" in a human). The slow closing is said to take "within approximately 5 to 8 min of oocyte activation" in humans, quoted from reviews. In mice the egg’s membrane sheds its sperm receptor over about 40 minutes and the shell hardens over an hour or more; no human value for either. We draw 138 granules, their order and look. The timing in humans is not known. The shell does not visibly lift off; not drawn.',
-            source: 'corpus note 29 §4; corpus note 19 §3d, §5; corpus note 12 §2.8',
+            what: 'The closing: the tiny granules under the skin move up to it and empty into the space, and the shell changes. They go out in a wave from the place the sperm touches, over about eight minutes.',
+            setting: 'the granules: electron microscopy of fixed human eggs; the timing in humans: cited from reviews; how it looks: nobody has seen it',
+            how: 'Fixed human eggs hold thousands of granules about 0.3 micrometres across in a layer, or up to three, just under the skin. About 300 are drawn, larger than true size so that they show; their number and clumping are ours. The slow closing is said to take "within approximately 5 to 8 min of oocyte activation" in humans, quoted from reviews. In mice the egg’s membrane sheds its sperm receptor over about 40 minutes and the shell hardens over an hour or more; no human value for either. The order and look of the emptying, and the wave, are ours. The shell does not visibly lift off; not drawn.',
+            source: 'corpus note 39 §7; corpus note 29 §4; corpus note 19 §3d, §5; corpus note 12 §2.8',
           },
           {
             id: 'wave', label: 'The calcium wave', standing: 'invented', standingWords: 'Rhythm from a dish (cited); look made up',
@@ -514,12 +485,12 @@ export default {
             source: 'corpus note 29 §5, §12 item 5; corpus note 07 §4',
           },
           {
-            id: 'villi', label: 'The egg’s tiny fingers', standing: 'invented',
+            id: 'villi', label: 'The egg’s skin and its tiny fingers', standing: 'specimen',
             shape: { type: 'circle', x: Math.cos(TH) * R_m(TH), y: Math.sin(TH) * R_m(TH), r: 12 },
-            what: 'The egg’s surface is covered with tiny finger-like microvilli; the side of the sperm head meets it among them.',
-            setting: 'textbook; no measurement',
-            how: 'Textbooks say the head fuses with "the microvilli surrounding the egg". Their number, length and spacing: no source. Drawn short and dotted, leaning toward the head, all ours.',
-            source: 'corpus note 12 §2.8',
+            what: 'The egg’s skin is covered all over with tiny finger-like microvilli; the side of the sperm head meets it among them. Where the two skins are becoming one, the line is left open.',
+            setting: 'electron microscopy of fixed human eggs; the touch itself: nobody has seen it',
+            how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long, also over the place where the chromosomes lie; the bare patch that textbook drawings of other animals show is not found in human eggs. Textbooks say the head fuses with "the microvilli surrounding the egg". How many there are is not given; about 140 round the edge are drawn, ours in place and lean.',
+            source: 'corpus note 39 §6; corpus note 12 §2.8',
           },
           {
             id: 'touch', label: 'The touch', standing: 'invented',
@@ -562,12 +533,20 @@ export default {
             source: 'corpus note 29 §3',
           },
           {
-            id: 'pb', label: 'The first polar body', standing: 'invented',
-            shape: { type: 'circle', x: Math.cos(PB_ANG) * (EGG_R + GAP * 0.5), y: Math.sin(PB_ANG) * (EGG_R + GAP * 0.5), r: 5 },
-            what: 'A small cell the egg gave off before ovulation, lying in the space.',
-            setting: 'textbook; size: no source',
-            how: 'The first polar body "lies between the zona pellucida and the cell membrane" (textbook). Its size: no source. Drawn at half the figure used elsewhere so that it fits the space; position ours.',
-            source: 'corpus note 12 §2.8',
+            id: 'pb', label: 'The polar bodies', standing: 'invented',
+            shape: { type: 'circle', x: eggGeometry().pb1Pos[0], y: eggGeometry().pb1Pos[1], r: 8 },
+            what: 'A small cell the egg gave off before ovulation lies in the space under the shell. Later in the hour the egg gives off a second one beside it.',
+            setting: 'textbook; seen in living human eggs in a dish, but no size is given; timing of the second: human eggs in a dish (cited)',
+            how: 'The first polar body "lies between the zona pellucida and the cell membrane" (textbook). The dish films put the giving-off of the second at about the time the sperm’s tail is lost; in ordinary IVF it is seen about 2.5 hours after the sperm are added, after injection about 3.4. Sizes, shapes and places, and where in the hour it is drawn, are ours.',
+            source: 'corpus note 12 §2.8; corpus note 29 §4, §11; corpus note 20 §2b',
+          },
+          {
+            id: 'spindle', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+            shape: { type: 'circle', x: SPINDLE_AT[0], y: SPINDLE_AT[1], r: 10 },
+            what: 'The egg’s last division. The chromosomes wait on a small barrel of fibres under the skin next to the first polar body; when the sperm joins, the barrel turns, one set is pushed out as the second polar body and the other stays.',
+            setting: 'textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish (cited)',
+            how: 'At ovulation the egg is stopped in the middle of its second division; the sperm sets it going again. Its size and the count of chromosome bars (9), the turn of the spindle and the pace are ours; the textbook drawing is not a human photograph.',
+            source: 'corpus note 12 §2.8, §2.11; corpus note 29 §4',
           },
           {
             id: 'clock', label: 'The two clocks', standing: 'invented', standingWords: 'The reading is real; the dial and marks are ours',
