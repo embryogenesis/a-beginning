@@ -109,12 +109,13 @@ export default async (page, shot) => {
   assert(REFLECTION.intro.length === 3 && (await ev(() => document.querySelectorAll('.rintro p').length)) === 3, 'the opening has three paragraphs');
   assert(introText.includes('We are all responsible.'), 'the opening says it: We are all responsible.');
   const closingFirst = await ev(() => document.querySelector('.rclosing p').textContent);
-  assert(closingFirst === REFLECTION.closing[0] && closingFirst.startsWith('Sills does not read a life off its beginning'), 'the new closing paragraph comes first');
+  assert(closingFirst === REFLECTION.closing[0] && closingFirst.startsWith('Sills does not read a life off its beginning'), 'the Sills closing paragraph comes first');
+  assert(REFLECTION.closing[1].startsWith('Thomas Harms, who has worked with crying babies') && REFLECTION.closing.length === 5, 'the Harms paragraph follows it, before the older ones');
 
   // ---- what a beginning needs, in general: after How to read this, before the contents, no chapter link
-  assert(REFLECTION.needs.length === 12, '12 general needs in the data');
+  assert(REFLECTION.needs.length === 20, '20 general needs in the data');
   const gen = await ev(() => { const g = document.querySelector('.rgen'); return { h: g.querySelector('h2').textContent, n: g.querySelectorAll('.claim.need').length, link: !!g.querySelector('.tochap'), prev: g.previousElementSibling.className, next: g.nextElementSibling.className, who: [...g.querySelectorAll('.claim.need')].map((c) => ({ st: c.querySelector('.stmt').textContent, by: c.querySelector('.who .by').textContent, open: c.querySelector('details').open, kind: c.querySelector('.who .kind').textContent })), bg: getComputedStyle(g.querySelector('.claim.need')).backgroundColor, bgp: getComputedStyle(document.querySelector('.rsec .claim')).backgroundColor }; });
-  assert(gen.h === 'What a beginning needs' && gen.n === 12 && !gen.link && gen.prev === 'rhow' && gen.next === 'rtoc', 'the general needs: title, 12 lines, no chapter link, between How to read this and the contents: ' + JSON.stringify({ ...gen, who: 0 }));
+  assert(gen.h === 'What a beginning needs' && gen.n === 20 && !gen.link && gen.prev === 'rhow' && gen.next === 'rtoc', 'the general needs: title, 20 lines, no chapter link, between How to read this and the contents: ' + JSON.stringify({ ...gen, who: 0 }));
   gen.who.forEach((w, i) => assert(!w.open && w.st === REFLECTION.needs[i].text && w.by === REFLECTION.needs[i].who && w.kind === 'what it needs', 'general need ' + i + ': text and who show unopened'));
   assert(gen.bg !== gen.bgp, 'a need has its own tint: ' + gen.bg + ' vs ' + gen.bgp);
   assert(REFLECTION.needs.slice(-2).every((n) => /does not break|can still be given|was not given/.test(n.text)), 'the two lines on what fails early and what can still be given come last');
@@ -140,8 +141,8 @@ export default async (page, shot) => {
     assert(s.chapter == null ? got.link === null : got.link === `to chapter ${s.chapter}`, `${s.id}: link to its chapter: ${got.link}`);
     nItems += s.items.length;
   }
-  assert(nItems === 131, '131 items');
-  assert(nNeeds === 13 && nNeeds + REFLECTION.needs.length === 25, '13 needs by stage and 12 in general');
+  assert(nItems === 141, '141 items');
+  assert(nNeeds === 35 && nNeeds + REFLECTION.needs.length === 55, '35 needs by stage and 20 in general');
   const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims:not(.needs), .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
   assert(lastKinds, 'the resources come last, under their label');
   const nres = await ev(() => document.querySelectorAll('.reslab').length);
@@ -213,6 +214,20 @@ export default async (page, shot) => {
   const nopen = await ev(() => { const c = document.querySelector('#s-13 .claim.need'); return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, research: !!c.querySelector('.rresearch') }; });
   assert(nopen.open && nopen.q === REFLECTION.sections.find((x) => x.id === 's-13').needs[0].quote && nopen.src === REFLECTION.sections.find((x) => x.id === 's-13').needs[0].source && !nopen.research, 'an opened need shows its quotation and source');
   await shot(name('need-opened'));
+  await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });
+  // a need with a German quotation: the gloss, the original marked as German (the caesarean section has three)
+  const cs = REFLECTION.sections.find((x) => x.id === 's-12-caesarean');
+  const dn = cs.needs.findIndex((x) => x.quoteLang === 'de');
+  assert(dn >= 0 && REFLECTION.needs.some((x) => x.quoteLang === 'de'), 'needs with German quotations exist');
+  await ev((k) => { const c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; c.scrollIntoView({ block: 'start' }); }, dn);
+  const dp = await ev((k) => { const r = document.querySelectorAll('#s-12-caesarean .claim.need summary')[k].getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, dn);
+  await page.mouse.click(dp.x, dp.y);
+  await settle(150);
+  const dnd = await ev((k) => { const c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, dn);
+  assert(dnd.q === cs.needs[dn].quoteGloss && dnd.orig === cs.needs[dn].quote && dnd.lang === 'de' && dnd.note.startsWith('Translated from German') && dnd.h4.includes('Original, in German'), 'a need with a German quotation shows its gloss and the original marked German');
+  await ev((k) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 120; }, dn);
+  await settle(100);
+  await shot(name('need-german'));
   await ev(() => { for (const d of document.querySelectorAll('.claim details[open]')) d.open = false; });
   assert(await ev(() => document.querySelector('.rtoc a').dataset.section) === 's-needs', 'the contents begin with What a beginning needs');
 

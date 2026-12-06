@@ -4445,6 +4445,24 @@ export const VOICES = [
     who: "Kalef, It's Never Too Late, 2018",
     source: "Mia Kalef, It's Never Too Late: Healing Prebirth and Birth At Any Age, Red Alder (Denman Island, Canada), 2018, Chapter 5 ‘Birth Imprints’, Case Study: Sylvie and Terrence; corpus note 46",
   },
+  {
+    id: "voice.13.35",
+    chapter: 13,
+    scenes: ["c13"],
+    moment: "a blow at the navel, linked by the author to a cord cut too early",
+    phase: "cord",
+    text: "Das war wie ein Schlag hierhin (sie zeigte auf ihren Bauchnabel)",
+    lang: "de",
+    gloss: "That was like a blow right here (she pointed to her navel).",
+    speaker: "client",
+    speakerWords: "a woman who came to R. D. Laing, as Appleton quotes him",
+    notRegression: true,
+    setting: "A woman client of R. D. Laing whose husband wanted a divorce; not a regression; quoted by Laing (1976, p. 73) and given by Appleton in German translation (translator Marc Rackelmann)",
+    assignedBy: "Appleton (“Körpererinnerung” of the cord cut too early and separation from the mother); the client only points to her navel",
+    quality: "struck, cut off",
+    who: "Laing, The Facts of Life, 1976, as quoted by Appleton in Harms (ed.), 2016",
+    source: "R. D. Laing, The Facts of Life (1976), p. 73, as quoted in Matthew Appleton, chapter “Jedes Baby hat eine Geschichte zu erzählen”, in Thomas Harms (ed.), Körperpsychotherapie mit Säuglingen und Eltern. Grundlagen und Praxis (Psychosozial-Verlag, 2016), p. 53 (extract L1657); corpus note 46",
+  },
 ];
 
 export const VOICE_BY_ID = Object.fromEntries(VOICES.map((v) => [v.id, v]));
@@ -4465,5 +4483,5 @@ export const VOICE_THIN = {
   c8: 'Five are held: two from one psychiatrist’s LSD session, two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression, and one from R. D. Laing, writing about himself, as Sills quotes him.',
   c9: 'Twenty-one are held, almost all painful; two, from one woman’s written testimony, are of making peace with a mother who tried to end the pregnancy. Four are sentences we invented from case reports.',
   c10: 'Three are held: two from one woman’s regression and one from a woman’s written report after constellation sessions.',
-  c13: 'Thirty-four are held. Many arrivals are cold, rough or lonely; some are warm: being held, being welcomed, the joy of being alive. Five are sentences we invented from case reports.',
+  c13: 'Thirty-five are held. Many arrivals are cold, rough or lonely; some are warm: being held, being welcomed, the joy of being alive. Five are sentences we invented from case reports.',
 };
