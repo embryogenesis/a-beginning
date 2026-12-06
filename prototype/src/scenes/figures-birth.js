@@ -47,6 +47,15 @@
 //     away), the ear and the line of the nose and chin say where the face points; flexion about the pivot tips the face to the chest, then
 //     back (extension) around the pubic arch. Moulding: the doubling of the seam lines is not drawn; the head's length front to back
 //     shrinks 9.7 % at most (AP shortening 11.6 mm of about 120, MRI of 7 women, note 21 s2b-c).
+//   LEGS AND FEET (fourth pass, after the owner's look: the feet sat oddly; the old leg overbent the knee past the thigh, through the body,
+//     and ended in a tube with no heel): hip, knee, ankle as a thigh piece and a shank piece laid over it, so a folded knee reads as calf
+//     against thigh and always bends forward; a foot of its own outline (round heel behind the ankle, sole with the arch line, toes with
+//     their clefts, instep), 72 mm = about a seventh of the 500 mm crown-heel length (no foot length in the notes, note 23 s2: ours).
+//     Poses, textbook posture, angles ours: in the womb hips bent about 134 deg, knees about 152, ankles drawn up, the feet by the
+//     buttocks with the heels and soles toward the top of the womb (the far leg crossed a little apart, its foot drawn up along the
+//     shin); stretched (hips 40, knees 34) only once the hips are past the opening (q 0.893-0.918); tucked under the body on her chest
+//     (hips 100, knees 140, feet by the bottom, soles up). The legs swing out sideways a little (8-30 deg, feet 20 more) so that a body
+//     seen from the back still shows two legs; a foot never shows less than 55 % of its length.
 //   WHAT THE SCHOOL SAYS (crayon) is not in this file.
 // Everything between described positions is interpolation (ours).
 
@@ -218,8 +227,26 @@ const trAt = (r) => { const T = TR_ROWS; if (r <= T[0][0]) return T[0].slice(1);
 // limbs: joints from the root, the angle of every segment (deg from the spine toward the crown's opposite, + toward the belly), lengths, radii. folded / relaxed
 const LIMBS = {
   arm: { root: [142, 8, 52], len: [64, 44, 17, 19], rad: [14, 10.5, 7, 8.5, 6], fold: [5, 135, 160, 165], free: [40, 100, 120, 125] },
-  leg: { root: [318, 6, 28], len: [73, 74, 34, 18], rad: [23, 14.5, 9, 9, 5.5], fold: [150, -50, -100, -95], free: [100, 20, 80, 90] },
 };
+// the legs: hip, knee, ankle, then a foot of its own shape. Angles in degrees: the thigh from the spine's line toward the rump (+ toward
+// the belly: 90 = the hip bent at a right angle), the knee's bend (the shank turns back from the thigh's line by it, so the knee always
+// points forward), the ankle (the foot's line from the shank's, 90 = a right angle, more = toes drawn up toward the shin). Three poses:
+// folded in the womb (hips and knees bent, the shanks in front of the buttocks, the ankles drawn up, the soles toward the top of the
+// womb), stretched as the hips are born, tucked under the body lying prone on her chest (knees under it, feet by the buttocks, soles up).
+// The fourth number of a pose is how far the legs swing out sideways from the belly's plane (degrees; the feet turn out by FOOT_OUT more),
+// so that a child seen from the back still shows its legs apart. All angles are ours; the far leg is set a little apart so that the two
+// shanks cross and the feet lie side by side.
+const LEG = {
+  root: [318, 6, 20], len: [73, 74], rad: [23, 15.5, 14, 9.5], foot: 72,
+  fold: [134, 152, 110, 8], free: [40, 34, 80, 22], chest: [100, 140, 70, 30],
+  far: { fold: [-6, -6, 40, -6], free: [-6, -6, 4, 0], chest: [-6, -6, 4, 0] },
+};
+const FOOT_OUT = 20, FOOT_SEEN = 0.55; // the foot never shows less than this share of its length (ours: a foot seen end-on reads as a spike)
+// the foot in profile, in units of its length (x from the ankle toward the toes, y from the ankle toward the sole): the front of the
+// ankle, the instep, the toes, the ball, the arch, the round heel, the back of the heel up to the ankle (a newborn's short, broad, plump foot)
+const FOOT = [[0.11, -0.12], [0.2, -0.04], [0.36, 0.02], [0.56, 0.07], [0.74, 0.1], [0.86, 0.13], [0.95, 0.17], [0.99, 0.23], [0.97, 0.29], [0.9, 0.32], [0.74, 0.33], [0.56, 0.31], [0.38, 0.3], [0.2, 0.33], [0.04, 0.36], [-0.12, 0.35], [-0.24, 0.29], [-0.29, 0.19], [-0.26, 0.08], [-0.17, 0.0], [-0.11, -0.1]];
+const FOOT_TOES = [[[0.9, 0.165], [0.915, 0.2]], [[0.84, 0.13], [0.86, 0.17]], [[0.77, 0.1], [0.795, 0.14]]];
+const FOOT_ARCH = [[0.04, 0.3], [0.24, 0.26], [0.46, 0.255], [0.64, 0.28]];
 
 /** Remove the small loops a tight bend leaves in an offset outline (first self-crossing, repeated). */
 function dropLoops(P, closed) {
@@ -356,7 +383,29 @@ export function childGeom(o) {
     }
     return { joints, ...tube(joints, Lm.rad) };
   };
-  const armN = limb('arm', 1), armF = limb('arm', -1, 10), legN = limb('leg', 1), legF = limb('leg', -1, 8);
+  const armN = limb('arm', 1), armF = limb('arm', -1, 10);
+  // the legs: hip, knee, ankle as one tube, the foot as its own outline (heel, sole with the arch, toes, instep)
+  const lf = clampH(o.legFold ?? fold, 0, 1), tk = clampH(o.tuck || 0, 0, 1);
+  const leg = (z) => {
+    const far = z < 0, F = LEG.far;
+    const A3 = [0, 1, 2, 3].map((i) => lerp(lerp(LEG.free[i] + (far ? F.free[i] : 0), LEG.fold[i] + (far ? F.fold[i] : 0), lf), LEG.chest[i] + (far ? F.chest[i] : 0), tk));
+    const [r0, dv0, zz] = LEG.root, H = at(r0, dv0 * cbt + z * zz * sbt);
+    const et = tan(r0), e_r = [-et[0], -et[1]], nn = nbOf(et), side = far ? -1 : 1;
+    // a direction in the body (deg from the spine's line toward the belly, swung out sideways by ab deg), seen in the picture: the belly's
+    // part shows by the body's turn (cos), the sideways part by its sine, as the hips themselves do
+    const prj = (ab) => { const b = (ab * Math.PI) / 180; return Math.cos(b) * cbt + Math.sin(b) * side * sbt; };
+    const dirW = (deg, ab = A3[3], fl = 0) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), p = prj(ab), s = Math.sin(a) * (p < 0 ? -1 : 1) * Math.max(Math.abs(p), fl); return [c * e_r[0] + s * nn[0], c * e_r[1] + s * nn[1]]; };
+    const th = A3[0], sh = th - A3[1], ft = sh + A3[2];
+    const dT = dirW(th), dS = dirW(sh);
+    const K = [H[0] + LEG.len[0] * dT[0], H[1] + LEG.len[0] * dT[1]], An = [K[0] + LEG.len[1] * dS[0], K[1] + LEG.len[1] * dS[1]];
+    // the thigh and the shank as two pieces, the shank laid over the thigh, so that a folded knee reads as calf against thigh
+    const R = LEG.rad, tT = tube([H, K], [R[0], R[1]], 8), tS = tube([[K[0] - dS[0] * 4, K[1] - dS[1] * 4], An], [R[2], R[3]], 8);
+    const Fd = dirW(ft, A3[3] + FOOT_OUT, FOOT_SEEN), Nd = dirW(ft - 90, A3[3] + FOOT_OUT, FOOT_SEEN), L = LEG.foot;
+    const FP = (p) => [An[0] + L * (p[0] * Fd[0] + p[1] * Nd[0]), An[1] + L * (p[0] * Fd[1] + p[1] * Nd[1])];
+    const foot = FOOT.map(FP);
+    return { joints: [H, K, An], poly: tT.poly, path: tT.path, shank: tS, foot, toes: FOOT_TOES.map((s) => s.map(FP)), arch: FOOT_ARCH.map(FP), heel: FP([-0.12, 0.2]), sole: FP([0.4, 0.3]) };
+  };
+  const legN = leg(1), legF = leg(-1);
   const Vn = trAt(252)[1], belly = at(252, Vn * cbt + 2);
   const B = {
     head, hl, HP: HPx, marks, neck, trunk, O, uh, wh, th, mold, J,
@@ -364,7 +413,7 @@ export function childGeom(o) {
     armN, armF, legN, legF,
     near: cbt >= 0 ? 1 : -1,
     belly, shoulder: at(142, 6 * cbt), rump: at(346, 0), crown: HPx(0, 68), chin: HPx(46, -52),
-    polys: { legN: legN.poly, armN: armN.poly },
+    polys: { legN: legN.poly, armN: armN.poly, shankN: legN.shank.poly, footN: legN.foot, footF: legF.foot },
     trunkPoly: trunk,
   };
   if (o.key) { if (childMemo.size > 6) childMemo.clear(); childMemo.set(o.key, B); }
@@ -387,11 +436,24 @@ export function drawChild(e, B, o = {}) {
   const HP = B.HP;
   // far limbs, lighter (the side away from the viewer changes as the body turns over)
   const [aF, lF, aN, lN] = B.near > 0 ? [B.armF, B.legF, B.armN, B.legN] : [B.armN, B.legN, B.armF, B.legF];
+  // a foot: filled over the end of its shank, outlined from the front of the ankle round the toes and the heel to the back of the ankle,
+  // with the toes' clefts and the arch as fine lines
+  const foot = (L, k, col, w, al) => {
+    paper(L.foot);
+    h.wash(L.foot, { key: key + k + 'w', color: col, washAlpha: 0.55, layers: 1, edge: false, alpha: a });
+    h.stroke(L.foot, { key: key + k, ...ink, weight: w, alpha: a * al });
+    L.toes.forEach((s, i) => h.stroke(s, { key: key + k + 't' + i, ...ink, weight: w * 0.6, alpha: a * al * 0.7 }));
+    h.stroke(L.arch, { key: key + k + 'ar', ...ink, weight: w * 0.5, alpha: a * al * 0.45 });
+  };
   piece(aF.poly, aF.path, 'af', SKF, 0.5, wt * 0.8, 0.7);
   piece(lF.poly, lF.path, 'lf', SKF, 0.5, wt * 0.8, 0.7);
+  piece(lF.shank.poly, lF.shank.path, 'lfs', SKF, 0.5, wt * 0.8, 0.7);
+  foot(lF, 'ff', SKF, wt * 0.8, 0.7);
   piece(B.trunk, loop(B.trunk), 'tr', SK, 0.55, wt * 1.1);
   piece(B.head, loop(B.head, 0.07), 'hd', SK, 0.55, wt * 1.15);
   piece(lN.poly, lN.path, 'ln', SK, 0.55, wt);
+  piece(lN.shank.poly, lN.shank.path, 'lns', SK, 0.55, wt);
+  foot(lN, 'fn', SK, wt, 1);
   piece(aN.poly, aN.path, 'an', SK, 0.55, wt);
   // marks on the head
   const hand = (pts, k, al, w, closed, wash) => {

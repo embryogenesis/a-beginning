@@ -46,6 +46,14 @@
 //   placenta at term 15-25 cm across, ~3 cm thick, 500-600 g (textbook consensus); cord median 57.5-62 cm (5th-95th
 //     about 40-85 cm; Norway 797,096 cords); one coil every ~5 cm, mostly left (delivered cords)       l.811, l.800; note 23 s3; note 31 s6c
 //   amniotic fluid at term: median 450 mL (250-953), 17 women at elective caesarean                    l.799; note 23 s7
+//   membranes at term: chorion 188 um, amnion 44 um (cited); fused to one line in all 325 women at 37-42 wk  note 31 s5, s3c
+//   when the sac breaks: intact to full opening 40 %, before regular pains 31 %, only to 4-7 cm 29 % (1,001 term births,
+//     1930s, abstract excerpt, secondary); before 4 cm 24.4 % (447 first labours, Korea, abstract only); ruptured in 6 of
+//     7 at the second-stage MRI, one intact sac at full opening; no incidence of birth in the caul found
+//                                                                                                      note 31 s5; note 21 s1; note 24 s3b
+//     -> drawn breaking between 8.05 h and full opening (RUP_T0; the moment is ours, the card says it varies widely)
+//   fluid made by the child: urine 700-900 mL/day at term (cited, review)                              note 31 s7
+//   newborn foot length: not in the notes (note 23 s2: "no foot length") -> the foot, 72 mm, is ours
 //   skin between her blood and the child's about 3 um; her blood among the villi at mm per second or less (modelled
 //     on preserved tissue)                                                                             l.812, l.1122; note 21 s4c-d
 //   placenta delivered ~15 min in 90 % / ~30 min (textbook) - NOT drawn here (chapter 13)
@@ -88,6 +96,7 @@ const TAU = Math.PI * 2;
 const T_FULL = 8.4; // h, median from admission at 2-2.5 cm to full opening (first labours)
 const T_95 = 20; // h, 95th percentile
 const T_MAX = 20;
+const RUP_T0 = 8.05; // h: the sac opens from here to full opening, at about 9.5 to 10 cm of the drawn opening (ours: the moment varies widely)
 const WAVE_EVERY = 180; // s, inside "every 2-4 min" (invented spacing)
 const WAVE_LEN = 70; // s, "60-90 s", "about 69 s"
 const S2_SECONDS = 60; // wall seconds at the hours clock for the second stage (invented pace)
@@ -242,6 +251,8 @@ const MONS = [[-62, 18], [-84, -2], [-100, -34], [-104, -64], [-102, -92]];
 const THIGH_UP = [[-102, -60], [-170, -50], [-260, -34], [-360, -12], [K13[0] - 10, K13[1] - 40]];
 const THIGH_DN = [[-40, 70], [-120, 96], [-230, 118], [-350, 128], [K13[0] - 6, K13[1] + 46]];
 const WALL_T = 12; // the womb's wall drawn this thick (ours); the cavity lies inside it
+const SAC_IN = 2.4; // the sac's double line drawn this far inside the wall's inner line (ours)
+const SAC_GAP = 2.4; // the two layers drawn this far apart: far thicker than the membranes, about 0.2 mm in all (ours)
 const backWallX = (y, sq, inset) => { const w = (interp(WU, y) - inset * (interp(WU, y) > 8 ? 1 : 0)) * sq; return UCX(y) + w * 1.03; };
 // the open outline of a wall: from the front of the cervix, up round the top, down the back
 const wombOpen = (sq, inset = 0) => { const { front, back } = wombWalls(sq, inset); return [...front.slice().reverse(), ...back]; };
@@ -307,10 +318,14 @@ const KEYS = [
   [0.76, 528, -20, -30, 0, -45, 1, 1, 0.6, 0],
   [0.81, 548, 0, -20, -45, -45, 0.9, 1, 0.3, 0],
   [0.86, 578, 0, -10, -90, -90, 0.8, 1, 0.2, 0],
-  [0.90, 840, 0, 0, -90, -90, 0.45, 1, 0, 0],
-  [0.93, 840, 0, 0, -90, -90, 0.45, 1, 0, 0],
-  [1.00, 840, 0, 0, -90, -180, 0.55, 1, 0, 1],
+  [0.90, 900, 0, 0, -90, -90, 0.45, 1, 0, 0],
+  [0.93, 900, 0, 0, -90, -90, 0.45, 1, 0, 0],
+  [1.00, 900, 0, 0, -90, -180, 0.55, 1, 0, 1],
 ];
+// the legs' folding by q (1 folded as in the womb, 0 stretched): they stay folded until the hips are born (the rump passes the opening
+// near q = 0.895), then stretch as they come out;
+// lifted onto her chest they tuck under the body (the tuck follows the lift). Ours.
+const LEG_FOLD = [[0, 1], [0.893, 1], [0.918, 0.12], [1, 0.12]];
 function keyAt(q) {
   const K = KEYS;
   if (q <= K[0][0]) return K[0].slice(1);
@@ -333,7 +348,7 @@ let chestMemo = null;
 function chestPose() {
   if (chestMemo) return chestMemo;
   const fv = (u) => interp(C13.FRONT, u);
-  const ptW = (r) => { const u = 450 + (r - 252) * 0.95; return W13(u, fv(u) + 60 + 6 * Math.sin(Math.PI * clamp01((r - 120) / 230))); };
+  const ptW = (r) => { const u = 450 + (r - 252) * 0.95; return W13(u, fv(u) + 60 + 6 * Math.sin(Math.PI * clamp01((r - 120) / 230)) + 14 * smoothstep(250, 346, r)); }; // the bottom a little up over the tucked knees (ours)
   const pt = (r) => toM(ptW(r));
   const up = vM([-Math.cos(C13.PSI), -Math.sin(C13.PSI)]), aU = Math.atan2(up[1], up[0]);
   const J = pt(106), anc = pt(220), A = pt(320), Bq = pt(120);
@@ -383,7 +398,7 @@ function openingCm(T) {
 const bump = (tau) => (tau <= 0 || tau >= WAVE_LEN ? 0 : Math.pow(Math.sin((Math.PI * tau) / WAVE_LEN), 2));
 
 const SCENE = {
-  _dbg: { KEYS, pathAt, offs, toW, toM, lean },
+  _dbg: { KEYS, pathAt, offs, toW, toM, lean, wombOpen: (sq, inset) => wombOpen(sq, inset), WALL_T },
   id: 'c12',
   chapter: 12,
   title: 'Birth',
@@ -434,7 +449,10 @@ const SCENE = {
     'the head: the sizes are measured (342 mm round, 96 mm across, 116 mm front to back at 40 weeks, ultrasound); its face, ear, seams and soft spots are drawn from textbook anatomy; the turned and bent views of it are ours',
     'the small plan from below: the angles of the head (only the labels, the left occiput front at the upper level and the occiput straight to the front at the lower, are measured); after the head’s birth, its turning back and the bar of the shoulders (nobody has scanned that part)',
     'the four steps of the head’s way: where each begins on the line, how long each takes on the screen, and the dotted lines across the canal at the top, middle and bottom of the pelvis (the division and its names are a school’s; the way it is drawn here is ours)',
-    'the cord’s course and slack, its length as drawn, the coils; where the placenta sits; the sac and the fluid, and what happens to them in labour (not drawn)',
+    'the cord’s course and slack, its length as drawn, the coils; where the placenta sits',
+    'the sac: its double line drawn many times thicker than the membranes are (about a fifth of a millimetre), its course along the wall and over the placenta, the bulge of the forewaters and its size as the cervix opens, the pale wash of the waters',
+    'the moment the waters break, drawn near full opening (in the sources it varies widely, and some children are born in the unbroken sac), how the sac tears, how the waters drain and how the torn rim lies on the child and is left behind as it passes',
+    'the legs: the angles of hip, knee and ankle in every pose (folded in the womb, stretched as the hips are born, tucked under the body on her chest), how far they turn out, and when they stretch; the shank, the foot (about a seventh of the body length, 72 mm) and the foot’s shape; no source held gives a newborn’s foot length',
     'the spacing of the waves (one every three minutes, inside the two to four the sources give for the active phase, shown through the whole first stage) and how far the womb tightens in each',
     'the lumbar bones above the fourth: copies of her traced fourth lumbar bone stepped up a curve of our making, and the discs between all of them drawn as the space between the bones (the scan shows no discs)',
     'the womb after the birth: it is drawn smaller as the child leaves; how far and how fast are ours',
@@ -497,7 +515,9 @@ const SCENE = {
         const funnel = full ? smoothstep(0.42, 0.68, q) * (1 - smoothstep(0.8, 0.9, q)) : 0;
         const sq = 1 - 0.04 * W;
         const born = full ? smoothstep(0.84, 0.9, q) : 0; // the body is out
-        return { stage, T, q, qs, ph: full ? phaseOf(qs) : -1, W, full, cm, tauT, sC: sC + 3 * W * (1 - born), dC, mold, funnel, sq, head: turnD * D2R, shoulders: shD * D2R, flex: flexD * D2R, fold, give, lift, born };
+        const legFold = full ? keys(LEG_FOLD, q) : 1;
+        const rup = full ? 1 : clamp01((T - RUP_T0) / (T_FULL - RUP_T0)); // the sac opening and the waters going, near full opening (ours)
+        return { stage, T, q, qs, ph: full ? phaseOf(qs) : -1, W, full, cm, tauT, sC: sC + 3 * W * (1 - born), dC, mold, funnel, sq, head: turnD * D2R, shoulders: shD * D2R, flex: flexD * D2R, fold, legFold, rup, give, lift, born };
       },
 
       // the child, the canal, the cord: all in one place for draw and elements
@@ -532,8 +552,8 @@ const SCENE = {
           J = [anc[0] + jl[0], anc[1] + jl[1]];
           a = aH + dA * L + wrapA(ch.a - (aH + dA)) * L;
         }
-        const ckey = [sC.toFixed(1), dC.toFixed(1), G.flex.toFixed(3), G.head.toFixed(3), G.shoulders.toFixed(3), G.fold.toFixed(3), mold.toFixed(3), G.lift.toFixed(3), G.born.toFixed(3)].join('|');
-        const B = childGeom({ pt, head: { J, a }, turn: G.head, body: G.shoulders, fold: G.fold, mold, key: ckey });
+        const ckey = [sC.toFixed(1), dC.toFixed(1), G.flex.toFixed(3), G.head.toFixed(3), G.shoulders.toFixed(3), G.fold.toFixed(3), G.legFold.toFixed(3), mold.toFixed(3), G.lift.toFixed(3), G.born.toFixed(3)].join('|');
+        const B = childGeom({ pt, head: { J, a }, turn: G.head, body: G.shoulders, fold: G.fold, legFold: G.legFold, tuck: smoothstep(0, 1, G.lift), mold, key: ckey });
         // the placenta on the back wall of the womb: a lens, its inner face towards the child
         const plWall = [];
         for (let y = PL_Y0; y <= PL_Y1 + 0.1; y += 14) plWall.push(this.shr(lean([backWallX(y, sq, WALL_T), y]), G));
@@ -557,7 +577,80 @@ const SCENE = {
         const ins = PG.insertion;
         route.push(lean([lerp(ins[0], 60, 0.5), -130])); route.push(lean([lerp(ins[0], 100, 0.4), -185])); route.push(ins);
         const cord = this.cordCurve(route);
-        return { B, PG, plSpec, canal, inner, ss, cord, belly, ins };
+        const sac = this.sacGeom(G, B, PG);
+        return { B, PG, plSpec, canal, inner, ss, cord, belly, ins, sac };
+      },
+
+      // the sac: the membranes (amnion and chorion, fused, one thin double line) lining the womb's wall and the placenta's face; below the
+      // head the forewaters bulge into the opening cervix until the sac opens near full opening; then its torn rim lies on the child at
+      // the cervix while the child passes, and after the birth the membranes stay inside with the placenta. Every shape here is ours.
+      sacGeom(G, B, PG) {
+        const W = G.full ? 0 : G.W;
+        const k = [G.stage, G.cm.toFixed(2), G.rup.toFixed(3), G.sq.toFixed(4), W.toFixed(3), G.born.toFixed(3), G.sC.toFixed(1), G.dC.toFixed(1), G.flex.toFixed(3), G.head.toFixed(3)].join('|');
+        if (this._sacKey === k) return this._sac;
+        const shr = (p) => this.shr(p, G);
+        // along the wall, just inside its inner line, and over the placenta's inner face (2.4 mm off it)
+        const base = wombOpen(G.sq, WALL_T + SAC_IN).map(shr);
+        const nF = Math.ceil(base.length / 2);
+        const near = (P, from) => { let bi = from, bd = 1e18; for (let i = from; i < base.length; i++) { const d = (base[i][0] - P[0]) ** 2 + (base[i][1] - P[1]) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
+        const plFace = PG.inner.map((p, i) => [p[0] + PG.norms[i][0] * SAC_IN, p[1] + PG.norms[i][1] * SAC_IN]);
+        const iA = near(plFace[0], nF - 1), iB = Math.max(iA + 1, near(plFace[plFace.length - 1], iA + 1));
+        const wall = [...base.slice(0, iA), ...plFace, ...base.slice(iB + 1)];
+        const F0 = wall[0], B0 = wall[wall.length - 1]; // the lowest points of the sac on the wall: in front and behind
+        // the child's outline here (to keep the sac off it)
+        const polys = G.born > 0.5 ? [] : [B.head, B.trunk];
+        const inside = (x, y) => polys.some((P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; });
+        // ---- intact: across the cervix, between the lips' inner ends, the forewaters bulge below the head (their depth grows as it opens)
+        const e1 = G.tauT, d = G.cm * 10 * 0.5, Lc = lerp(30, 6, e1), P0 = pathAt(392 + 6 * e1 + 3 * W), n = [-Math.sin(P0.a), Math.cos(P0.a)], t = [Math.cos(P0.a), Math.sin(P0.a)];
+        const o = (kk, l) => [P0.x + n[0] * kk + t[0] * l, P0.y + n[1] * kk + t[1] * l];
+        const head = B.head.map((p) => [(p[0] - P0.x) * n[0] + (p[1] - P0.y) * n[1], (p[0] - P0.x) * t[0] + (p[1] - P0.y) * t[1]]); // (across, along) at the cervix
+        const lowAt = (kk) => { let m = -1e9; for (const [a, b] of head) if (Math.abs(a - kk) < 6) m = Math.max(m, b); return m; };
+        const depth = lerp(3, 13, smoothstep(3, 9.5, G.cm)); // ours
+        const wB = Math.max(d + 4, 12), fore = [];
+        const fl = [], loc = (P) => [(P[0] - P0.x) * n[0] + (P[1] - P0.y) * n[1], (P[0] - P0.x) * t[0] + (P[1] - P0.y) * t[1]], lF = loc(F0), lB = loc(B0);
+        const rimAt = (kk) => lerp(lB[1], lF[1], clamp01((kk - lB[0]) / (lF[0] - lB[0] || 1))); // the line between the sac's two lowest points on the wall
+        for (let i = 0; i <= 12; i++) { const u = 1 - i / 6, kk = u * wB; fl.push([kk, Math.max(Lc * 0.5, lowAt(kk) + 2.5, rimAt(kk) - 2), depth * Math.pow(Math.max(0, 1 - u * u), 0.7)]); }
+        for (let pass = 0; pass < 3; pass++) for (let i = 1; i < 12; i++) fl[i][1] = Math.max(fl[i][1], (fl[i - 1][1] + fl[i][1] * 2 + fl[i + 1][1]) / 4); // a smooth floor under the head
+        for (const [kk, b0, dp] of fl) fore.push(o(kk, b0 + dp));
+        const tipF = o(d + 4, Lc * 0.5), tipB = o(-(d + 4), Lc * 0.5);
+        const closeF = [F0, lerp2(F0, tipF, 0.5), ...fore.slice(0, 7)]; // from the front wall to the bulge's lowest point
+        const closeB = [B0, lerp2(B0, tipB, 0.5), ...fore.slice(6).reverse()]; // from the back wall to it
+        // ---- opened: the torn rim lies on the child at the cervix (pushed off its outline), or hangs inside once the child is out
+        const rimOf = (P) => {
+          // to the nearest point of the child's outline (2 mm off it) if it is close, else hanging a little into the womb
+          let best = null, bd = 60 * 60;
+          for (const Q of polys) for (const q of Q) { const dd = (q[0] - P[0]) ** 2 + (q[1] - P[1]) ** 2; if (dd < bd) { bd = dd; best = q; } }
+          let end;
+          if (best) { const m = Math.sqrt(bd) || 1; end = [best[0] + ((P[0] - best[0]) / m) * 2, best[1] + ((P[1] - best[1]) / m) * 2]; }
+          else { const c = offs(sOfY(P[1]) + 10, 0), dx = c[0] - P[0], dy = c[1] - P[1], m = Math.hypot(dx, dy) || 1; end = [P[0] + (dx / m) * 14, P[1] + (dy / m) * 14 + 6]; }
+          const pts = [];
+          for (let jj = 0; jj <= 9; jj++) pts.push(lerp2(P, end, jj / 9));
+          return pts;
+        };
+        const rF = rimOf(F0), rB = rimOf(B0);
+        const tear = smoothstep(0, 0.35, G.rup), drain = smoothstep(0.2, 1, G.rup);
+        const mix = (A, Bp) => { const a = resample(A, 14), b = resample(Bp, 14); return a.map((p, i) => lerp2(p, b[i], tear)); };
+        const lowF = tear > 0 ? mix(closeF, rF) : closeF, lowB = tear > 0 ? mix(closeB, rB) : closeB;
+        const loop = [...wall, lerp2(B0, tipB, 0.5), ...fore.slice().reverse(), lerp2(F0, tipF, 0.5)];
+        const open = [...lowF.slice().reverse(), ...wall.slice(1, -1), ...lowB];
+        // never across the cut bones: a point that falls on the sacrum, the lowest lumbar bones or the pubic joint is moved toward the
+        // canal's middle until it is clear of them by 2 mm
+        const PGm = pelvisGeom(), bones = [PGm.sag.sac, PGm.sag.l4, PGm.sag.sym, PGm.sag.sacB];
+        const inB = (x, y) => bones.some((P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; });
+        const clear = (p) => {
+          if (!inB(p[0], p[1])) return p;
+          const c = offs(sOfY(p[1]), 0), dx = c[0] - p[0], dy = c[1] - p[1], m = Math.hypot(dx, dy) || 1;
+          let q = p; for (let g = 0; g < 40 && inB(q[0], q[1]); g++) q = [q[0] + (dx / m) * 1.5, q[1] + (dy / m) * 1.5];
+          return [q[0] + (dx / m) * 2, q[1] + (dy / m) * 2];
+        };
+        const line = (tear > 0.02 ? open : loop).map(clear), fluid = line;
+        // the waters leaving: a thin pale wash down the canal while they drain
+        const lead = head.reduce((m, p) => Math.max(m, p[1]), -1e9), sLead = 392 + 6 * e1 + 3 * W + lead;
+        const trickA = G.full ? 0 : Math.sin(Math.PI * clamp01((G.rup - 0.2) / 0.8));
+        const trick = trickA > 0.02 ? bandW([...Array(14).keys()].map((i) => offs(lerp(sLead + 4, S_OUT + 8, i / 13), 0)), 2.4) : null;
+        this._sac = { line, closed: tear <= 0.02, fluid, fluidA: 1 - drain, tear, drain, trick, trickA, fore: tear <= 0.02 ? fore : null, foreMid: fore[6], frontPt: wall[Math.round(nF * 0.55)], fluidPt: (() => { const p = wall[Math.round(nF * 0.35)], q = wall[Math.round(nF * 0.35) + 1], dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy) || 1; return [p[0] - (dy / m) * 10, p[1] + (dx / m) * 10]; })(), rim: [rF, rB] };
+        this._sacKey = k;
+        return this._sac;
       },
 
       // the walls of the soft canal at s: they lie on the child where it is (the child's outline across the line), else closed (ours)
@@ -675,14 +768,20 @@ const SCENE = {
         h.wash(ring, { key: 'ut-w', color: PALETTE.rose, washAlpha: 0.16 + 0.1 * W, layers: 1, edge: false });
         h.stroke(open, { key: 'ut', standing: st, tag: false, alpha: 0.9, weight: 0.8 });
         h.stroke(openIn, { key: 'ut-i', standing: st, tag: false, alpha: 0.5, weight: 0.6 });
-        if (G.born < 0.5) drawMembranes(e, openIn, { key: 'mem', alpha: 0.6 * (1 - G.born * 2), weight: 0.7, gap: 3, washAlpha: 0.1 });
         drawPlacentaSection(e, C.plSpec);
 
         // ---------- her bones, from the side, cut down the middle ----------
         drawPelvisSide(e, G.give, 1 - 0.7 * end, { near: near * (1 - end) }); // at the end, as the frame widens to all of her, the bones step back
 
+        // ---------- the sac (the child's own tissue, in the middle plane, so in front of the hip bone beyond the cut): the waters as a very
+        // pale clear wash, the membranes as one thin double line ----------
+        const SG = C.sac;
+        if (SG.fluidA > 0.01) h.wash(SG.fluid, { key: 'aq-w', color: PALETTE.mist, washAlpha: 0.22 * SG.fluidA, layers: 1, edge: false });
+        drawMembranes(e, SG.line, { key: 'mem', standing: 'animal', closed: SG.closed, alpha: 0.8 - 0.3 * end, weight: 0.55, gap: SAC_GAP, washAlpha: 0.12, color: PALETTE.mist });
+
         // ---------- the soft canal: the cervix (first stage: thick, then thinning; second: drawn back over the head), the vagina, the floor ----------
         h.wash(C.canal, { key: 'can-w', color: PALETTE.rose, washAlpha: 0.12, layers: 1, edge: false });
+        if (SG.trick) h.wash(SG.trick, { key: 'aq-t', color: PALETTE.mist, washAlpha: 0.35 * SG.trickA, layers: 1, edge: false }); // the waters leaving, quietly
         h.stroke(C.inner.map((o) => o.l), { key: 'canl', standing: st, alpha: 0.8, weight: 0.8, tag: false });
         h.stroke(C.inner.map((o) => o.r), { key: 'canr', standing: st, alpha: 0.8, weight: 0.8, tag: false });
         // the floor of the pelvis: from behind the pubic joint and from the tail bone to the canal's walls, a hammock pressed into a funnel
@@ -724,7 +823,7 @@ const SCENE = {
         // ---------- a few words, each on a thin leader; set in screen pixels, never over another word, a form, the title or the bars ----------
         const placed = [];
         const toS = (poly) => poly.map((p) => eM.toScreen(p[0], p[1]));
-        const forms = [C.B.head, C.B.trunk, C.B.legN.poly, C.B.armN.poly, C.B.legF.poly, C.B.armF.poly, PGm.sag.sac, PGm.sag.sym].map(toS);
+        const forms = [C.B.head, C.B.trunk, C.B.legN.poly, C.B.armN.poly, C.B.legF.poly, C.B.armF.poly, C.B.legN.shank.poly, C.B.legF.shank.poly, C.B.legN.foot, C.B.legF.foot, PGm.sag.sac, PGm.sag.sym].map(toS);
         const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
         const hit = (r, q) => r[0] < q[2] + 5 && r[2] > q[0] - 5 && r[1] < q[3] + 3 && r[3] > q[1] - 3;
         const onForm = (r) => forms.some((P) => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]], [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]].some(([x, y]) => inPoly(x, y, P)));
@@ -765,11 +864,17 @@ const SCENE = {
           if (wide && !far) call('floor of the pelvis', 60, 50, C.inner[iF].r[0] + 8, C.inner[iF].r[1] + 10, 'left', 'floor');
           if (wide && (G.q < 0.8 || !G.full)) call('the birth canal', -90, 50, offs(S_OUT - 30, 6)[0], offs(S_OUT - 30, 6)[1], 'right', 'canal');
           if (!G.full && lipA > 0.3) call('the cervix', -90, -36, pathAt(392).x - 30, pathAt(392).y, 'right', 'cerv');
+          const SGl = C.sac;
+          call(SGl.tear > 0.02 ? 'the sac (membranes), opened' : 'the sac (membranes)', -80, -40, SGl.frontPt[0], SGl.frontPt[1], 'right', 'sacm');
+          if (SGl.fluidA > 0.5) call('the waters', 70, -40, SGl.fluidPt[0], SGl.fluidPt[1], 'left', 'aq');
+          if (!G.full && SGl.fore && G.cm > 4.5 && !far) call('the forewaters', 70, 46, SGl.foreMid[0], SGl.foreMid[1], 'left', 'fore');
+          if (!G.full && SGl.tear > 0.02 && SGl.drain < 1 && !far) call('the waters breaking', 70, 46, SGl.rim[1][4][0], SGl.rim[1][4][1], 'left', 'brk');
           if (wide && !far) call('perineum', -60, 50, SEAT[2][0], SEAT[2][1], 'right', 'per');
         } else {
           call('the child, on her chest', 90, -70, C.B.shoulder[0], C.B.shoulder[1], 'right', 'kid');
           call('the cord', -80, 30, ci[0], ci[1], 'right', 'cord');
           call('the placenta, still inside', 70, 30, PLm[0] + 6, PLm[1], 'left', 'pla');
+          call('the sac, still inside', -70, -30, C.sac.frontPt[0], C.sac.frontPt[1], 'right', 'sacm');
         }
         // the plane of the step the head is in: the top, the middle, the bottom of the pelvis (one thin dotted line)
         let plane = null;
@@ -963,7 +1068,7 @@ const SCENE = {
           this._boxes = {
             body: this.wbox([...womb, ...pel, ...SEAT.slice(0, 9), ...MONS, [-140, -40]]).map((v, i) => v + [-20, 20, -20, 20][i]),
             pelvis: this.wbox(pel).map((v, i) => v + [-14, 14, -10, 16][i]),
-            born: this.wbox([...pel, ...Cb.B.head, ...Cb.B.trunk, ...Cb.B.legN.poly, ...Cb.B.legF.poly]).map((v, i) => v + [-16, 16, -16, 16][i]),
+            born: this.wbox([...pel, ...Cb.B.head, ...Cb.B.trunk, ...Cb.B.legN.poly, ...Cb.B.legF.poly, ...Cb.B.legN.shank.poly, ...Cb.B.legF.shank.poly, ...Cb.B.legN.foot, ...Cb.B.legF.foot]).map((v, i) => v + [-16, 16, -16, 16][i]),
             cord: this.wbox([...womb.filter((p) => p[1] < -60), ...P.hip.out]).map((v, i) => v + [-10, 10, -10, 10][i]),
           };
         }
@@ -990,7 +1095,8 @@ const SCENE = {
         if (!G.full) {
           const cm = G.cm;
           if (G.T < 0.05) return 'On admission: the opening 2 to 2.5 cm (measured). Between here and 10 cm the opening is drawn by us.';
-          if (G.T >= T_FULL - 0.01) return 'Fully open, 10 cm. In the US records half of first labours had got here by 8.4 hours.';
+          if (G.T >= T_FULL - 0.01) return 'Fully open, 10 cm. In the US records half of first labours had got here by 8.4 hours. The sac has opened.';
+          if (G.rup > 0) return 'The sac opens and the waters drain away. It is drawn near full opening; when it happens varies widely.';
           return 'The opening, drawn: about ' + cm.toFixed(0) + ' cm. Only its two ends are measured.';
         }
         const q = G.q;
@@ -1254,12 +1360,12 @@ const SCENE = {
             source: 'corpus note 07 §2f; corpus note 32 §7; corpus note 37 (INTERGROWTH-21st fundal height)',
           },
           {
-            id: 'sac', label: 'The sac and the fluid', standing: 'invented',
-            shape: mp([bandW(wombWalls(G.sq, 9).front.map(shr), 9), bandW(wombWalls(G.sq, 9).back.map(shr), 9)]),
-            what: 'The membranes and the fluid round the child, lining the womb. They are part of the child, as are the cord and the placenta.',
-            setting: 'the fluid at term: women at an elective caesarean',
-            how: 'At term the fluid is a median of 450 mL (250 to 953; 17 women). The look of the sac, and what becomes of it as the cervix opens, are not drawn here.',
-            source: 'corpus note 23 §7',
+            id: 'sac', label: G.rup > 0.02 ? 'The sac (membranes), opened' : 'The sac (membranes)', standing: 'animal',
+            shape: sh(bandW(C.sac.line, 6)),
+            what: 'The sac that holds the child and its waters: two thin layers, the amnion inside and the chorion outside, grown together into one, lining the wall of the womb and covering the face of the placenta, where the cord leaves from inside it. It grows from the fertilised egg, as the child, the cord and the placenta do: it is the child’s own tissue.' + (G.born > 0.5 ? ' After the birth it stays inside, still joined at the rim of the placenta, and is born with it in the next chapter.' : G.rup > 0.02 ? ' It has opened over the cervix; the torn rim lies against the child as it passes, and the rest stays lining the womb.' : ''),
+            setting: 'thicknesses: term membranes in mechanical studies (cited in a modelling paper); the two layers seen as one line on ultrasound in women at 37 to 42 weeks; the drawn line is ours',
+            how: 'The chorion is about 188 micrometres thick and the amnion about 44; the thin amnion is the strong one (these figures are cited second-hand). On ultrasound of 325 women the two layers had grown into a single line in every one at 37 to 42 weeks. The double line here is drawn many times thicker than the real sac, about a fifth of a millimetre, so that it can be seen; its course is ours. Its area at term has not been measured.',
+            source: 'corpus note 31 §5, §3c; corpus note 13 (amnion and chorion)',
           },
           {
             id: 'placenta', label: 'The placenta', standing: 'invented',
@@ -1279,7 +1385,7 @@ const SCENE = {
           },
           {
             id: 'child', label: 'The child’s body', standing: 'animal',
-            shape: mp([C.B.trunk, C.B.polys.legN, C.B.polys.armN]),
+            shape: mp([C.B.trunk, C.B.polys.legN, C.B.polys.armN, C.B.polys.shankN, C.B.polys.footN]),
             what: 'The child, drawn the way a term child is taught to lie: back bowed to her front, chin on the chest, a hand on the chest, thighs drawn up with the knees bent, the cord from the navel. It turns about its long axis as it comes down, so that the head is seen first from behind and the side, then in profile with the face toward her back, then turned back.',
             setting: 'taught from examination and models, and measured on newborns; filmed from inside only once, by MRI (37 5/7 weeks, the birth itself not imaged); this figure is drawn by us in pencil, not traced from that film',
             how: 'Sizes: head 342 mm round, 96 mm across, 125 mm from crown to chin; thigh bone 73 mm and upper arm bone 64 mm at 40 weeks (the shafts only); belly 363 mm round; about 50 cm from head to heel. The lower leg, forearm, hand and foot take the rest of the length, and the angle of every joint is ours, as is the way the body follows the head. Only one birth has been filmed from inside, and that stopped before the head was out.',
@@ -1335,6 +1441,15 @@ const SCENE = {
             source: 'corpus note 24 §5d–§5e',
           },
         );
+        const SGc = C.sac;
+        if (SGc.fluidA > 0.3) els.push({
+          id: 'waters', label: SGc.fore && G.cm > 4.5 ? 'The waters and the forewaters' : 'The waters', standing: 'woman',
+          shape: mp([ellipse(SGc.fluidPt[0], SGc.fluidPt[1], 14, 14, 12).map((p) => p), ...(SGc.fore ? [bandW(SGc.fore, 7)] : [])]),
+          what: 'The fluid round the child inside the sac, drawn as a very pale wash.' + (SGc.fore ? ' Below the head the sac and a little of the fluid, the forewaters, bulge into the opening cervix.' : ''),
+          setting: 'the amount: women at an elective caesarean at term; where it comes from: a review of studies in women and sheep',
+          how: 'At term it is a median of 450 mL (250 to 953; 17 women). Near term most of it comes from the child, as urine, about 700 to 900 mL a day, and the child swallows some of it back, so it is renewed roughly once a day. The shape of the bulge below the head and how much it bulges as the cervix opens are ours.',
+          source: 'corpus note 23 §7; corpus note 31 §7',
+        });
         if (lipA > 0.3) {
           const d = G.cm * 10, yl = lerp(-30, -14, G.tauT);
           els.push({
@@ -1346,6 +1461,14 @@ const SCENE = {
             source: 'corpus note 24 §2c–§2e',
           });
         }
+        if (G.full || G.T > 6) els.push({
+          id: 'breaking', label: 'The waters breaking', standing: 'woman',
+          shape: mp([bandW(SGc.rim[0], 7), bandW(SGc.rim[1], 7), ...(SGc.trick ? [SGc.trick] : []), ...(SGc.fore ? [bandW(SGc.fore, 7)] : [])]),
+          what: G.rup > 0.02 ? 'The sac opens over the cervix and the waters drain away quietly. It is drawn here near full opening, as the course pictured implies; when it happens varies widely, and in some births the sac stays whole until the child is out.' : 'The sac is still whole. In this picture it opens near full opening; when it happens varies widely.',
+          setting: '1,001 uncomplicated births at term in the 1930s, before the sac was commonly opened by hand (an abstract quoted second-hand); 447 first labours in Korea (abstract only); 7 women scanned by MRI in the second stage',
+          how: 'In the old series the sac stayed whole until full opening in 40 per cent, broke before regular pains in 31 per cent, and lasted only to 4 to 7 cm in 29 per cent (some of those opened by hand). In the Korean labours it broke before 4 cm in about a quarter. Of the seven women scanned in the second stage, six had broken waters; in the seventh the whole sac was seen at full opening, bulging down toward the perineum. Before labour a zone of the sac over the cervix is weaker than the rest. No source read gives how often a child is born in the unbroken sac. The moment drawn, the tear and the way the fluid leaves are ours.',
+          source: 'corpus note 31 §5; corpus note 21 §1; corpus note 24 §3b',
+        });
         if (G.full) {
           const pp = this.panels(this.layout(e.free), G).find((q) => q.id === 'plan');
           const a = tl(pp ? pp.x : -99, pp ? pp.y : -99), b = tl(pp ? pp.x + pp.w : -99, pp ? pp.y + pp.h : -99);
@@ -1353,7 +1476,7 @@ const SCENE = {
             id: 'plan', label: 'The head from below', standing: 'invented',
             what: 'The pelvis seen from below, from her feet, front up, at the level the head has reached (the top, the middle, the bottom), with the head turning: slanted at the top, straight to the front at the bottom. Its crown with the two soft spots shows where the face is: toward the brow end, the front soft spot (diamond); toward the back of the head, the small one (triangle).',
             setting: 'bone traced from the CT of one adult woman (a slab at each level, bone only); the head’s places from MRI of the second stage in 7 women, lying down, under epidural',
-            how: 'At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them, and nobody has scanned the head turning back and the shoulders turning after it is born. The angles drawn are ours. At the middle and the bottom the bones do not close round the opening: the line round it is drawn by us, closing the gap the ligaments close in life; the three levels have their own planes, which are ours too.',
+            how: 'At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them, and nobody has scanned the head turning back and the shoulders turning after it is born. The angles drawn are ours. At the middle and the bottom the bones do not close round the opening: the line round it is drawn by us, closing the gap the ligaments close in life; the three levels have their own planes, which are ours too. The sac is not drawn in this view: by the head’s way it has opened, and its torn rim stays higher, at the cervix.',
             source: 'corpus note 24 §3b, §5c, §6d; NIH 3D 3DPX-014841 (CC BY-NC-SA 4.0), traced',
           };
           if (pp) els.push({ ...planCard, shape: { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y } });
@@ -1434,16 +1557,17 @@ const SCENE = {
       describe(e) {
         const G = this.G();
         if (!G.full) {
-          if (G.T < 1.5) return 'A cut down the middle of her lower body, in labour’s first hours. The child lies head down, filling the womb, with the placenta and the cord. A small white patch above stands for what starts labour: not known in women.';
-          if (G.T < T_FULL - 0.05) return 'The first stage. The womb tightens in waves and the cervix thins and opens, drawn by us between the two measured ends, 2 to 2.5 cm and 10 cm. The head sinks a little.';
-          return 'The cervix is fully open. The head lies low, the womb and the vagina one tube.';
+          if (G.T < 1.5) return 'A cut down the middle of her lower body, in labour’s first hours. The child lies head down and folded, its feet near its bottom at the top of the womb, inside its sac of thin membranes and its waters, with the placenta and the cord. A small white patch above stands for what starts labour: not known in women.';
+          if (G.rup <= 0) return 'The first stage. The womb tightens in waves and the cervix thins and opens, drawn by us between the two measured ends, 2 to 2.5 cm and 10 cm. The head sinks a little; below it the sac bulges into the opening (the forewaters).';
+          if (G.T < T_FULL - 0.01) return 'Near full opening the sac opens over the cervix and the waters drain away quietly. When this happens varies widely; in some births the sac stays whole until the child is out.';
+          return 'The cervix is fully open and the sac has opened. The head lies low, the womb and the vagina one tube; the membranes still line the womb.';
         }
         const q = G.q, ph = PHASES[G.ph];
         const lead = 'A school marks the head’s way in four steps; this is step ' + ph.n + ', ' + ph.name + '. Marks along the line below name them. ';
-        if (q < 0.42) return lead + 'The second stage. The head goes down through the pelvis and turns, with the back of the head toward her front. The bony pelvis stays as it is.';
+        if (q < 0.42) return lead + 'The second stage. The head goes down through the pelvis and turns, with the back of the head toward her front. The bony pelvis stays as it is. The opened sac still lines the womb; its rim lies on the child.';
         if (q < 0.87) return lead + 'The head is low; the floor of the pelvis stretches into a funnel and the head tips back under the pubic bone.';
-        if (q < 0.995) return lead + 'The head is born and turns back, then the shoulders turn and are born and the body follows. The cord runs back through the canal to the placenta.';
-        return lead + 'The child’s body is born. The cord still joins it to the placenta inside her.';
+        if (q < 0.995) return lead + 'The head is born and turns back, then the shoulders turn and are born and the body follows; the legs stay folded until the hips are out, then stretch. The cord runs back through the canal to the placenta.';
+        return lead + 'The child’s body is born and lies on her chest, knees drawn under it. The cord still joins it to the placenta inside her; the membranes of the sac are still inside too, joined at the placenta’s rim.';
       },
 
       done() { return this.reached; },
