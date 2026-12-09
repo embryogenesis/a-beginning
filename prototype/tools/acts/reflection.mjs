@@ -141,8 +141,8 @@ export default async (page, shot) => {
     assert(s.chapter == null ? got.link === null : got.link === `to chapter ${s.chapter}`, `${s.id}: link to its chapter: ${got.link}`);
     nItems += s.items.length;
   }
-  assert(nItems === 143, '143 items');
-  assert(nNeeds === 40 && nNeeds + REFLECTION.needs.length === 60, '40 needs by stage and 20 in general');
+  assert(nItems === 144, '144 items');
+  assert(nNeeds === 42 && nNeeds + REFLECTION.needs.length === 62, '42 needs by stage and 20 in general');
   const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims:not(.needs), .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
   assert(lastKinds, 'the resources come last, under their label');
   const nres = await ev(() => document.querySelectorAll('.reslab').length);

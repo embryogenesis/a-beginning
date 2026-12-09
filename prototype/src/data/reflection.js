@@ -13,12 +13,12 @@
 //                           needs[] (what this time needs from those around it; may be empty)
 //   item   text (the statement), kind (relating | behaviour | body | struggle | sentence | resource), who (the author or school: always
 //          shown with the statement), quote + quoteLang ('en' | 'de') + quoteGloss (the English of a German quotation), source,
-//          research (one line on what research shows and does not, or ''), note48, note49, note50 or note51 (the entry id in corpus note 48, 49, 50 or 51)
-//   need   a line on what a beginning needs from those around it and whose it is to give, from Sills (note 49), Harms (note 50) or Ruppert (note 51): text, who (always
-//          shown with it), quote (+ quoteLang 'de' and quoteGloss when German), source, note49, note50 or note51. .needs[] at the top is the general list (before the contents); a section's needs[]
+//          research (one line on what research shows and does not, or ''), note48, note49, note50, note51 or note52 (the entry id in corpus note 48, 49, 50, 51 or 52)
+//   need   a line on what a beginning needs from those around it and whose it is to give, from Sills (note 49), Harms (note 50), Ruppert (note 51) or Kafkalides (note 52): text, who (always
+//          shown with it), quote (+ quoteLang 'de' and quoteGloss when German), source, note49, note50, note51 or note52. .needs[] at the top is the general list (before the contents); a section's needs[]
 //          is shown under the section's patterns. A need is an author's statement, not a claim about later life.
 //
-// 27 sections, 143 items, 60 needs (20 general).
+// 27 sections, 144 items, 62 needs (20 general).
 
 export const REFLECTION = {
  "title": "Reflection",
@@ -1161,6 +1161,15 @@ export const REFLECTION = {
      "quoteGloss": "Confrontation with overwhelming medical news (for example during ultrasound examinations, when the parents receive the unexpected news of a possible disability of the child, etc.)",
      "source": "Thomas Harms, Verkörperte Bindung. Frühes Trauma heilen, Emotionen regulieren, Beziehungsfähigkeit stärken (Kösel-Verlag, 2026), Kapitel IV Physiologie der Bindungsverletzung, section “Frühe Blutungen und Ungewissheit, ob das Ungeborene überleben wird” (extract L566)",
      "note50": "T57"
+    },
+    {
+     "text": "A pregnant woman should not be pressed into sex. One patient’s mother told Kafkalides that her husband insisted on sex while she was pregnant, and that it upset her greatly. In his sessions the son felt welcome in the womb “except for the painful moments of my mother’s sexual activity”.",
+     "who": "Kafkalides (a patient, and his mother’s report)",
+     "quote": "Except for the painful moments of my mother’s sexual activity, I felt welcome within her womb.",
+     "quoteLang": "en",
+     "quoteGloss": "",
+     "source": "Athanassios Kafkalides, The Knowledge of the Womb: Autopsychognosia with Psychedelic Drugs, transl. Sandra Morris (first Greek edition 1980; first English edition 1995; © 2004), Part II, ch. IV, “R’s Fixation to the Womb”, with the author’s note, case R12; and case R10 in ch. III",
+     "note52": "K07"
     }
    ]
   },
@@ -1227,6 +1236,17 @@ export const REFLECTION = {
      "note51": "R06"
     },
     {
+     "text": "Where a child of the other sex was wanted: feeling that one’s own sex is wrong or worth nothing, or straining to be perfect to make up for it. Five of Kafkalides’ sixteen patients said they relived this in the womb.",
+     "kind": "struggle",
+     "who": "Kafkalides (five of his cases)",
+     "quote": "For example, the reason for my perfectionism is that my mother wanted a boy and so only a boy can be perfect.",
+     "quoteLang": "en",
+     "quoteGloss": "",
+     "source": "Athanassios Kafkalides, The Knowledge of the Womb: Autopsychognosia with Psychedelic Drugs, transl. Sandra Morris (first Greek edition 1980; first English edition 1995; © 2004), Part I, “R10’s Answers to the History Questionnaire after Autopsychognosia Sessions”; the category in Part II, ch. III",
+     "research": "",
+     "note52": "K10"
+    },
+    {
      "text": "Acknowledgement, a safe and welcoming surround now, and repair from parents at any age are what this school says helps.",
      "kind": "resource",
      "who": "Menzam-Sills",
@@ -1238,7 +1258,17 @@ export const REFLECTION = {
      "note48": "H59"
     }
    ],
-   "needs": []
+   "needs": [
+    {
+     "text": "A child should not have to be a boy, or a girl, to be welcome. The mother of one of Kafkalides’ patients already had eight children and desperate finances; she tried again and again to end the pregnancy, then accepted it on condition that the child was a boy. In her sessions the daughter relived being unwanted as a girl.",
+     "who": "Kafkalides, from a patient’s mother",
+     "quote": "R6’s mother related to me that when she was pregnant with R6 she had repeatedly tried to terminate her pregnancy as she already had eight children and her financial situation was desperate. Finally she accepted the fact that she was pregnant but on condition that the foetus was a boy. She added that the period of her pregnancy was a time of tremendous stress, worry and privation.",
+     "quoteLang": "en",
+     "quoteGloss": "",
+     "source": "Athanassios Kafkalides, The Knowledge of the Womb: Autopsychognosia with Psychedelic Drugs, transl. Sandra Morris (first Greek edition 1980; first English edition 1995; © 2004), Part II, ch. III, “Remarks on the Experiences of the 16 of Table 1”, case R6, her mother’s report",
+     "note52": "K11"
+    }
+   ]
   },
   {
    "id": "s-12-onset",
@@ -2417,6 +2447,7 @@ export const REFLECTION = {
   "Frank Lake, in Carol Christian (ed.), In the Spirit of Truth: A Reader in the Work of Frank Lake. Darton, Longman and Todd, 1991.",
   "Stanislav Grof, Psychology of the Future. State University of New York Press, 2000.",
   "Stanislav Grof, Realms of the Human Unconscious. 1975.",
+  "Athanassios Kafkalides, The Knowledge of the Womb: Autopsychognosia with Psychedelic Drugs. Translated by Sandra Morris. First Greek edition 1980; English edition 1995.",
   "Arthur Janov, Primal Healing. 2007.",
   "Arthur Janov, Frühe Prägungen (German edition of Imprints, 1983).",
   "D. W. Winnicott, \"Birth Memories, Birth Trauma, and Anxiety\" (1949). In Through Paediatrics to Psycho-Analysis, 1958.",

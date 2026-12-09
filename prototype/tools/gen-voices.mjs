@@ -355,6 +355,7 @@ const M46 = {
     ["flying into life with joy", "joining", "s6", "when I experienced my co"],
     ["dropping through", "joining", "s6", "I am a ball of light, dr"],
     ["a painted conception", "joining", "s6", "I painted my conception "],
+    ["a conception in violence, and love beside it", "joining", "s6", "Against the horror of my"],
   ],
   6: [
     ["the first cells", "tube", "c6", "In a condensed and accel"],
@@ -437,6 +438,8 @@ const M46 = {
     ["the mother’s body closing in", "crowding", "c11", "Der Leib meiner Mutter k"],
     ["tight in the amniotic sac", "crowding", "c11", "Es ist wie in der Frucht"],
     ["huddling still in the womb", "crowding", "c11", "My mother did not want m"],
+    ["the mother’s breathing, the only breathing", "mother", "c11", "I can hear breathing, he"],
+    ["a hungry mother", "mother", "c11", "She wants to kill me. Sh"],
   ],
   12: [
     ["a calm start, then pressure", "onset", "c12", "I experienced at first a"],
