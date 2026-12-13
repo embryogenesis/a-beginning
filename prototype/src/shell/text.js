@@ -86,11 +86,11 @@ export const VOICES_UI = {
   cardStandingInvented: 'Invented by us, from what a source tells of one person. Not a quotation, and not a finding about the child.',
 };
 
-// The layer of forces (experimental): arrows of two authors' readings, mostly Erich Blechschmidt's, four marks Jean-Paul Höppner's after him
+// The layer of forces: arrows of two authors' readings, mostly Erich Blechschmidt's, four marks Jean-Paul Höppner's after him
 // (src/data/forces.js). Plain words; the substance is taken from the suggested sentences and the cautions of the corpus notes on which the data rests.
 export const FORCES_UI = {
   switchLabel: 'Forces',
-  switchTitle: 'Arrows for forces read in preserved embryos by the anatomist Erich Blechschmidt and, in four marks, by Jean-Paul Höppner, who follows him. Off until you turn it on.',
+  switchTitle: 'Arrows for forces read in preserved embryos by the anatomist Erich Blechschmidt and, in four marks, by Jean-Paul Höppner, who follows him.',
   line: 'Arrows: readings of preserved embryos, mostly Blechschmidt’s, four by a later author; not measurements. Hold one for more details.',
   aboutButton: 'About these arrows',
   noteTitle: 'About these arrows',

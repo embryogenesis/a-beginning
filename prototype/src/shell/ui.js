@@ -550,7 +550,7 @@ export function makeMarker(container, onOpen) {
 
 // ------------------------------------------------------------ the layer of forces
 
-/** What these arrows are (the note that comes once per session and stays reachable from the line under the hint). */
+/** What these arrows are (the note that opens only from its button in the line under the hint). */
 export function forcesNoteBody(body, { onOff }) {
   for (const t of FORCES_UI.note) body.appendChild(el('p', null, t));
   const row = el('div', 'vpanel-row');

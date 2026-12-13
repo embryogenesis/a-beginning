@@ -93,7 +93,7 @@ reproduced exactly.
                          hands.js and figuresheet.js (dev test sheets)
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
-                         voices.js (the 267 voices: 99 regression statements of note 40 and 168 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
+                         voices.js (the 313 voices: 99 regression statements of note 40 and 214 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
                          reflection.js (the chapter "Reflection": 27 sections, 144 lines and 62 lines on what a beginning needs; generated; see its section),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
@@ -308,7 +308,7 @@ block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit
 **The layer of voices** (on by default on wide screens, off on phones; `src/data/voices.js`, `src/shell/voices.js`)
 
 What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds 99 statements
-said in regression sessions (verbatim, with locators); corpus note 46 adds 168 (136 verbatim, 32 invented): constellation work, primal
+said in regression sessions (verbatim, with locators); corpus note 46 adds 214 (182 verbatim, 32 invented): constellation work, primal
 therapy and breathwork, dreams, small children's words as their parents or practitioners reported them (speaker `second-hand`),
 artists' and authors' own accounts, practitioners telling of their own births. Per chapter, old / new verbatim / new invented:
 0: 6/10/4 · 1: 3/1/1 · 2: 7/4/0 · 3: 4/1/1 · 4: 4/2/3 · 5: 4/5/2 · 6: 3/3/2 · 7: 4/7/4 · 8: 1/3/0 · 9: 4/13/4 · 10: 2/1/0 · 11: 22/28/4 ·
@@ -355,7 +355,7 @@ into the picture.
   crayon mark and the words "a school's reading".
 - *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer are in the dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
 
-**The layer of forces (experimental, branch blechschmidt-forces)** (off by default; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
+**The layer of forces (branch blechschmidt-forces)** (on by default wherever a scene has arrows, on every screen; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
 
 What it is: arrows, and two kinds of line, for the growth movements, "fluid" flows and restraints that Erich Blechschmidt read from series of sections through preserved
 embryos (corpus note 45: his arrow table by stage, the grade of each placement, the standing), and, in four marks, for the same kind of reading by a later author in his line,
@@ -387,9 +387,12 @@ the picture only when the viewer turns the layer on, never in the ink or pencil 
   drawn here, placed roughly". c10's face rung carries A27, A31, A32 (placed on the front face's features, kept by `draw` in `_ffBox`/`_ff` and converted to the
   world), the hand rung A41 (the digit rays of the two plates, from `handParams`).
 - *Behaviour.* The switch "Forces" in the top bar, after Voices, only in scenes that have `forces(env)` (c6, c7, c8, c10); `aria-pressed`; independent of Voices. The
-  address: `forces=1` in the anchor, `&forces=1` in the query (`?scene=c8&forces=1&rung=plan...`), written by the switch in both forms. On: the arrows
-  over the picture, a line under the hint (a row of its own, taken out of the free area) with the button "About these arrows" (the note, seven sentences,
-  comes once per session from the switch), a hold on an arrow (or on its name in "In words") opens its card (name, what he reads, "Drawn in the crayon
+  on by default for every way of arriving, on every screen size; the switch turns it off, and off stays off for the session across chapters. Address: no
+  parameter = on; once the viewer has set the layer by hand it is written in both states, `forces=1` / `forces=0` in the anchor and `&forces=1` / `&forces=0`
+  in the query (`?scene=c8&forces=0&rung=plan...`), so that a copied address restores what the viewer had. Old addresses with `forces=1` keep meaning on;
+  old addresses without the parameter used to mean off and now mean on (accepted: nothing was published). On: the arrows
+  over the picture, a line under the hint (a row of its own, taken out of the free area; it is the standing notice) with the button "About these arrows" (the note, seven sentences,
+  opens only from that button, never by itself), a hold on an arrow (or on its name in "In words") opens its card (name, what he reads, "Drawn in the crayon
   line: one author's reading", Setting, How we know, His words, where present-day embryology stands, Source), and "In words" gains a sentence per
   arrow on show. Off: nothing is drawn, nothing is asked of the scene, the same pixels and texts as without the layer (checked by comparing the canvas with the `main`
   branch on 28 scene and rung states). Text: `FORCES_UI` in `src/shell/text.js` and the data file; `tools/lint-text.mjs` reads both.
@@ -408,11 +411,11 @@ the picture only when the viewer turns the layer on, never in the ink or pencil 
 
 - *Standing.* Never drawn or worded as a measurement or a fact. Note 45 section 5 gives what is accepted today (mechanical forces in the closing of the neural tube),
   what is explained otherwise (signalling) and what is contradicted; the cards say it only where the note does.
-- *Tools.* `tools/acts/forces.mjs` (off by default, hidden where there are no arrows, on draws, the address, the card by a real hold, off gives the same pixels; also
+- *Tools.* `tools/acts/forces.mjs` (on by default, hidden where there are no arrows, the note closed until its button, the address silent until the switch is used and then explicit in both states, the card by a real hold, off gives the same pixels as a fresh off state and on again the default; also
   `--size 390x844`; and the check on the words: every quoted sentence of every mark occurs word for word in the corpus note of its author, note 47 for `by: 'hoeppner'` and note 45 for the rest, read from
-  the corpus folder beside the project; each of Höppner's marks is drawn at its stage and its card opened and read), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=1`
-  round-trips and restores the same picture in c8), the Tab / Enter / Space path of the switch in `tools/acts/keys.mjs`. Pictures:
-  `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&forces=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks clock: stage = 6 + t * 0.01466).
+  the corpus folder beside the project; each of Höppner's marks is drawn at its stage and its card opened and read), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=0` and `forces=1`
+  round-trip and restore the same picture in c8), the Tab / Enter / Space path of the switch in `tools/acts/keys.mjs`. Pictures:
+  `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks clock: stage = 6 + t * 0.01466).
 
 **The chapter "Reflection"** (no number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in `index.html`)
 

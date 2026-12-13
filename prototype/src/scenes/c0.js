@@ -494,7 +494,7 @@ export default {
           }
           // the count for the age shown, in words, above the readout
           const cw = countWords(this.Y);
-          if (cw) h.label(cw, st.x0, y - 49, { key: 'cw', size: 12, alpha: 0.9 });
+          if (cw) h.label(cw, st.x0, y - 57, { key: 'cw', size: 12, alpha: 0.9 }); // a clear row above the readout: the two lines must never touch
           // the numbers, each under its own age; on a narrow screen every second one stands on a lower row
           SERIES.forEach((s, i) => {
             const x = xOf(s.t), low = compact && i % 2 === 1 ? row2 : 0;

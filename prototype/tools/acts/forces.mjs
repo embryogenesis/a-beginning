@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The layer of forces (experimental, branch blechschmidt-forces): the arrows of two authors' readings, Blechschmidt's (corpus note 45) and, in four marks,
+// The layer of forces (branch blechschmidt-forces): the arrows of two authors' readings, Blechschmidt's (corpus note 45) and, in four marks,
 // Höppner's (corpus note 47).
-//   - off by default; the switch is hidden in c0 and shown in c8
-//   - on: arrows are drawn (the canvas differs from off), the address says forces=1, the note "About these arrows" opens once
+//   - on by default wherever a scene has arrows; the switch is hidden in c0 and shown in c8; the line under the hint is showing; the note stays closed
+//   - the address is silent until the viewer uses the switch; then it says forces=0 (off) or forces=1 (on again), explicitly in both states
+//   - the note "About these arrows" never opens by itself: only from its button (f-about) in the line
+//   - arrows are drawn (the canvas differs from off)
 //   - an arrow's card opens by a real hold and names Blechschmidt, says "Drawn in the crayon line: one author's reading", has setting, how we know,
 //     his words and the source; a card of Höppner's names him, says it is not a measurement and not seen in living embryos, and gives his page
 //   - every quoted sentence of every mark occurs word for word in the corpus note of its author (`by`: note 47 for Höppner, note 45 otherwise)
 //   - "In words" gains a sentence per visible arrow
-//   - off again: the canvas is the same as before it was turned on, and the card and the note are gone
+//   - off: the canvas is the same as a fresh off state (forces=0 in the address), and the card and the note are gone; on again: the same as the default
 //   - every scene that has arrows (c6, c7, c8, c10) shows the switch, and the layer shows at least one arrow there at a stage of its range
 // Run with the layer's scenes at a still, reduced page so that the picture is deterministic:
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1&reduced=1" --script tools/acts/forces.mjs --out shots/forces-end.png
@@ -28,15 +30,17 @@ export default async (page, shot) => {
   const ev = (f, a) => page.evaluate(f, a);
   const settle = (ms = 400) => page.waitForTimeout(ms);
   const canvas = () => ev(() => document.getElementById('stage').toDataURL());
+  // the picture once it stands still (the free area and the camera glide for a moment after a switch)
+  const still = async () => { let p = md5(await canvas()); for (let k = 0; k < 20; k++) { await page.waitForTimeout(250); const q = md5(await canvas()); if (q === p) return q; p = q; } return p; };
   // The layer of voices is on by default on wide screens and shows a voice picked at random per chapter; this check compares pictures
   // of the forces alone, so the voices are switched off first.
   await page.waitForFunction(() => window.womb && window.womb.S && window.womb.S.inst);
   if (await ev(() => window.womb.S.layer)) { await page.click('#t-voices'); await settle(400); }
   const tag = phone ? 'phone-' : '';
 
-  assert(await ev(() => !window.womb.S.forces), 'the layer of forces is off at the start');
+  assert(await ev(() => window.womb.S.forces), 'the layer of forces is on at the start (the default)');
   assert(!(await page.isVisible('#t-forces')), 'the switch is hidden in c0 (no arrows there)');
-  assert(!(await page.isVisible('#forces-line')), 'no line under the hint while the layer is off');
+  assert(!(await page.isVisible('#forces-line')), 'no line under the hint where there are no arrows');
 
   // every quoted sentence of a mark is in the note of its author, word for word
   const marks = await ev(async () => { const m = await import('/src/data/forces.js'); return m.FORCES.map((f) => ({ id: f.id, arrow: f.arrow, by: f.by || 'blechschmidt', words: f.words, source: f.source, says: f.says })); });
@@ -58,20 +62,36 @@ export default async (page, shot) => {
   await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; i.dragAt = 1e9; i.update(0, w.env); });
   await settle();
   assert(await page.isVisible('#t-forces'), 'the switch is shown in c8');
-  assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'false', 'the switch starts off');
+  assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch starts pressed (on)');
+  assert(await page.isVisible('#forces-line'), 'the line under the hint shows from the start');
+  assert(!(await page.isVisible('#panel')), 'the note does not open by itself');
+  assert(await ev(() => !location.search.includes('forces') && !location.hash.includes('forces')), 'the address is silent about forces until the viewer uses the switch');
   assert((await page.textContent('#t-forces')).trim() === 'Forces', 'the switch says Forces');
   // it fits the top bar: inside the viewport and not wrapped below the tools' row
   const box = await page.locator('#t-forces').boundingBox();
   assert(box && box.x >= 0 && box.x + box.width <= vp.width + 0.5, `the switch lies inside the page (x ${box && Math.round(box.x)}, w ${box && Math.round(box.width)})`);
-  const before = md5(await canvas());
-  assert(await ev(() => window.womb.S.fItems.length === 0), 'no arrow is drawn while the layer is off');
-
+  const dflt = (await still());
+  assert(await ev(() => window.womb.S.fItems.length > 0), 'arrows are drawn by default');
+  // off: the canvas is a fresh off state (the address then says forces=0); the note stays closed on either switch
   await page.click('#t-forces');
   await settle(600);
-  assert(await ev(() => window.womb.S.forces), 'the switch turns the layer on');
+  assert(await ev(() => !window.womb.S.forces), 'the switch turns the layer off');
+  assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'false', 'the switch shows it is off');
+  assert(await ev(() => location.search.includes('forces=0')), 'the address bar says forces=0');
+  assert(!(await page.isVisible('#forces-line')), 'the line is gone while the layer is off');
+  assert(await ev(() => window.womb.S.fItems.length === 0), 'no arrow is drawn while the layer is off');
+  const before = (await still());
+  assert(before !== dflt, 'the canvas differs with the layer off');
+  await page.click('#t-forces');
+  await settle(600);
+  assert(await ev(() => window.womb.S.forces), 'the switch turns the layer on again');
   assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch shows it is on');
-  assert(await ev(() => location.search.includes('forces=1')), 'the address bar says forces=1');
-  assert(await page.isVisible('#panel'), 'the note "About these arrows" opens the first time');
+  assert(await ev(() => location.search.includes('forces=1')), 'the address bar says forces=1 once the viewer has set it');
+  assert(!(await page.isVisible('#panel')), 'the note does not open when the layer is switched on by hand');
+  assert((await still()) === dflt, 'on again: the canvas is the same as the default');
+  await page.click('#f-about');
+  await settle();
+  assert(await page.isVisible('#panel'), 'the note "About these arrows" opens from its button');
   assert((await page.textContent('#panel h2')) === 'About these arrows', 'the note has its title');
   const note = await page.textContent('#panel .body');
   for (const need of ['two authors', 'Blechschmidt', 'Höppner', 'Nobody has measured', 'neural tube', 'gastrulation']) assert(note.includes(need), 'the note says: ' + need);
@@ -220,17 +240,28 @@ export default async (page, shot) => {
   await page.click('#panel .close');
   void w4;
 
-  // off again: the picture is the same as before
+  // off: the picture is the same as the fresh off state; on again: the same as the default
   await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; w.view.set(w.S.scene, 2, i, true); i.update(0, w.env); });
   await settle(600);
+  const cur = await still(); // after the long walk through the scenes the phone's framing is not the first one's: compare with this picture
+  if (!phone) assert(cur === dflt, 'back at the first picture: the same as the default');
+  await page.click('#f-about'); await settle(300);
+  assert(await page.isVisible('#panel'), 'the note is open before the switch');
   await page.click('#t-forces');
   await settle(600);
   assert(await ev(() => !window.womb.S.forces), 'the switch turns the layer off');
   assert(!(await page.isVisible('#forces-line')), 'the line is gone');
-  assert(await ev(() => !location.search.includes('forces')), 'the address no longer says forces');
+  assert(await ev(() => location.search.includes('forces=0')), 'the address says forces=0');
   assert(!(await page.isVisible('#panel')), 'no card or note stays');
-  const after = md5(await canvas());
-  assert(after === before, 'off again: the canvas is the same as before it was turned on');
+  const after = (await still());
+  if (!phone) assert(after === before, 'off: the canvas is the same as a fresh off state'); // (on the phone the fresh off state was compared at the start)
+  assert(after !== cur, 'off: the canvas differs from the picture with arrows');
+  await page.click('#t-forces');
+  await settle(600);
+  assert((await still()) === cur, 'on again: the canvas is the same as the default');
+  assert(!(await page.isVisible('#panel')), 'the note stays closed');
+  await page.click('#t-forces');
+  await settle(400);
 
   // the other scenes with arrows show the switch; the others hide it
   for (const [id, probe] of [['c6', { T: 23 }], ['c7', { D: 8 }], ['c10', { D: 40 }]]) {

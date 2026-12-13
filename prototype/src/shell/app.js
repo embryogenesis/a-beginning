@@ -59,8 +59,8 @@ export function start() {
     strip: null, // the time strip a scene drew this frame: {spec, L}
     layer: window.innerWidth >= 1000, // the layer of voices: on by default where the margin is a column at the left (the wide layout), off on a phone or narrow window; decided once when the page opens; the viewer's switch wins for the session
     layerSet: false, // the viewer (or an address that names it) has set the layer: the address then carries it, on or off
-    forces: false, // the layer of forces (experimental; off by default; kept for the session)
-    forcesNoteShown: false, // the note "About these arrows" has been shown this session
+    forces: true, // the layer of forces: on by default wherever a scene has arrows, on every screen; the viewer's switch wins for the session
+    forcesSet: false, // the viewer (or an address that names it) has set the layer of forces: the address then carries it, on or off
     fItems: [], // the arrows drawn in the last frame
     vWall: 0, // wall seconds, paused or not: the voices' own clock
     v: { list: [], i: 0, moment: null, changedAt: -1e9, fade: 1, fadeRate: 0.4, geom: null, cache: null }, // the voice on show
@@ -731,33 +731,33 @@ export function start() {
   }
 
   // ---------------------------------------------------------- the forces
-  // A second layer, off by default (experimental): arrows of two authors' readings (mostly Blechschmidt's, four Höppner's), placed by each scene's forces(env) in its own
+  // A second layer, on by default wherever a scene has arrows: arrows of two authors' readings (mostly Blechschmidt's, four Höppner's), placed by each scene's forces(env) in its own
   // world units and drawn over the picture in the crayon hand (src/draw/forces.js, data in src/data/forces.js).
   const hasForces = () => !!(S.mode === 'scene' && S.inst && S.inst.forces);
   const forcesNow = () => {
     if (!S.forces || !hasForces()) return [];
     try { return S.inst.forces(env) || []; } catch (e) { console.error(e); return []; }
   };
+  /** The viewer's switch, or the address bar. The note "About these arrows" never opens by itself: only from its button in the line. */
   function setForces(on, { fromUrl = false } = {}) {
+    S.forcesSet = true;
     if (S.forces === on) return;
     S.forces = on;
     $('t-forces').setAttribute('aria-pressed', String(on));
     if (!A.pretty) {
       try {
         const u = new URL(location.href);
-        if (on) u.searchParams.set('forces', '1'); else u.searchParams.delete('forces');
+        u.searchParams.set('forces', on ? '1' : '0'); // written once the viewer has set it, in both states; no parameter = on
         history.replaceState(null, '', u.href);
       } catch (e) { /* the address bar is a convenience */ }
     }
     if (!on && ['force', 'forcesnote'].includes(panel.kind)) panel.hide();
     if (!on) S.fItems = [];
     layout();
-    if (on && !fromUrl && !S.forcesNoteShown && hasForces()) openForcesNote();
     refreshWords();
     if (!fromUrl) flushAddress();
   }
   function openForcesNote() {
-    S.forcesNoteShown = true;
     panel.show('forcesnote', 'forcesnote', FORCES_UI.noteTitle, (body) => ui.forcesNoteBody(body, { onOff: () => setForces(false) }));
   }
   function openForce(f) {
@@ -930,7 +930,7 @@ export function start() {
     } catch (e) { console.error(e); }
     const aw = ageWords(age);
     const sw = sizeWords(size);
-    const sig = JSON.stringify([aw, S.conv, sw, size && [size.wholeMm, size.innerMm, size.standing], S.metaOpen]);
+    const sig = JSON.stringify([aw, S.conv, sw, size && [size.wholeMm, size.innerMm, size.standing], S.metaOpen, S.scene.id]);
     if (sig === metaSig) return;
     metaSig = sig;
     const hadFocus = box.contains(document.activeElement) ? document.activeElement.dataset.conv ?? (document.activeElement.classList.contains('size') ? 'size' : 'pill') : null;
@@ -972,8 +972,12 @@ export function start() {
       const b = ui.el('button', 'size');
       b.type = 'button';
       b.setAttribute('aria-label', [sw[0], sw[1], sw[2]].filter(Boolean).join('. ') + '. Open how this is known.');
-      b.appendChild(ui.el('div', 's1', sw[0]));
-      if (sw[1]) b.appendChild(ui.el('div', 's2', sw[1]));
+      // From chapter 8 to chapter 12 the row "The whole child: ..." is left out of the block (the owner's word): the body's own row leads there. It
+      // stays in the card this block opens, and is back in chapter 13. A scene that gives no second row keeps the first.
+      const chN = chapterOf(S.scene.id)?.n;
+      const wholeRow = !(sw[1] && chN >= 8 && chN <= 12);
+      if (wholeRow) b.appendChild(ui.el('div', 's1', sw[0]));
+      if (sw[1]) b.appendChild(ui.el('div', wholeRow ? 's2' : 's1', sw[1]));
       if (sw[2]) b.appendChild(ui.el('div', 's3', sw[2]));
       b.appendChild(sizeStrip(size));
       b.addEventListener('click', () => {
@@ -1474,7 +1478,7 @@ export function start() {
     // a scene that opens by itself on another rung: the default rung is written once the opening has happened
     if (view.rungIndex !== sc.defaultRung || (sc.opening && S.openingDone)) pairs.push(['zoom', view.rungIndex]);
     if (S.layerSet) pairs.push(['voices', S.layer ? 1 : 0]); // only once set by hand, in both states; no pair = the device's default
-    if (S.forces && hasForces()) pairs.push(['forces', 1]);
+    if (S.forcesSet && hasForces()) pairs.push(['forces', S.forces ? 1 : 0]); // only once set by hand, in both states; no pair = on
     if (S.conv === 'ga') pairs.push(['age', 'ga']);
     if (S.touched && S.inst.state) {
       let st = {};
@@ -1535,7 +1539,7 @@ export function start() {
       S.touched = Object.keys(st).length > 0 || clock != null || (zoom != null && zoom !== openingRung);
       if (pause || a.t != null) setPaused(true);
       if (a.voices === '1' || a.voices === '0') setLayer(a.voices === '1', { fromUrl: true });
-      setForces(a.forces === '1', { fromUrl: true });
+      if (a.forces === '1' || a.forces === '0') setForces(a.forces === '1', { fromUrl: true });
       simulate(t, S.touched && Object.keys(st).length ? st : null);
       settle();
       refreshControls();
@@ -1596,6 +1600,7 @@ export function start() {
   A.search = keptSearch();
   document.body.classList.toggle('layer-voices', S.layer); // the default of this screen, decided once
   $('t-voices').setAttribute('aria-pressed', String(S.layer));
+  $('t-forces').setAttribute('aria-pressed', String(S.forces)); // on by default
   if (P.layer && !directScene && !linkedChapter) setLayer(P.layer === 'voices', { fromUrl: true }); // ?layer=... at the root
   if (directScene) {
     $('arrival').hidden = true;
@@ -1603,7 +1608,7 @@ export function start() {
     enter(P.scene, { rung: queryRung, clock: P.clock ?? undefined });
     setPaused(S.paused);
     if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });
-    if (P.forces) setForces(true, { fromUrl: true });
+    if (P.forces != null) setForces(P.forces, { fromUrl: true });
     if (P.t > 0) simulate(P.t);
     settle();
     refreshControls();
@@ -1624,7 +1629,7 @@ export function start() {
   } else if (P.nodialog) {
     goScene('s3', { rung: queryRung });
     if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });
-    if (P.forces) setForces(true, { fromUrl: true });
+    if (P.forces != null) setForces(P.forces, { fromUrl: true });
   } else {
     showArrival();
     if (P.t > 0) simulate(P.t);

@@ -66,11 +66,12 @@
 
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep } from '../draw/rng.js';
+import { smoothstep, rngFor } from '../draw/rng.js';
+import { drawLabel } from '../draw/hand.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
-import { drawLine, drawFront, rootExtent } from './figures-cord.js';
+import { drawLine, drawFront } from './figures-cord.js';
 import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
 
 const TAU = Math.PI * 2;
@@ -137,13 +138,15 @@ const livingAt = (D, key) => {
 const YOLK_STEPS = [[13, 3.7], [16, 4.3], [18, 4.8], [20, 5.0], [23, 5.3]];
 const yolkAt = (S) => { let v = 3.0; for (const [s0, val] of YOLK_STEPS) v = lerp(v, val, sm(s0 - 0.15, s0 + 0.15, S)); return v; };
 const yolkWeekOf = (S) => (S < 13 ? 5 : S < 16 ? 6 : S < 18 ? 7 : S < 20 ? 8 : S < 23 ? 9 : 10);
-// where the cord meets the wall, in the body's frame (millimetres): at the first stages, when the body is a few millimetres long, the closer rung takes it in (the child lies towards the placenta side
-// by its place in the sac: see G); from stage 14 on it stands too far out and has its own small inset (see draw)
-const insertionX = (B, sacMm) => {
-  const Rw = (sacMm / 2) * U, amR = (0.55 * B.extMm + 3) * U, off = Math.max(0, Rw - amR) * 0.55;
-  return (Math.cos(Math.PI - 0.3) * (Rw - 1.5 - off)) / U;
-};
+// from stage 14 on the cord's insertion stands too far out for the body rung and has its own small inset (see draw)
 const insetOn = (S) => sm(14.0, 14.7, S);
+// the frame of the body rung, in millimetres in the body's frame: the box of the traced outline (as the figures give it by stage) with a margin of 0.22 (0.2 on a phone) of the greatest length on every side
+// (the root at the belly, the ring and the gut loop lie inside it); the centre is the box's centre, so it follows the child as it grows and changes posture
+const bodyFrame = (B, port) => {
+  const m = (port ? 0.2 : 0.22) * B.glMm, bw = B.box[2] - B.box[0], bh = B.box[3] - B.box[1];
+  return { cx: (B.box[0] + B.box[2]) / 2, cy: (B.box[1] + B.box[3]) / 2, w: bw + 2 * m, h: bh + 2 * m };
+};
+const SHIFT_L = 0.11, SHIFT_D = 0.10; // shares of the free width / height the body rung's picture stands left of and below the middle on a wide screen (clear of the words of the stage at the top right)
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---------------------------------------------------------------- first movements (living women, ultrasound)
@@ -301,17 +304,10 @@ const SCENE = {
         R[0].span = Math.max(60, fit2(1.2 * sac * U * 1.0, 1.2 * sac * U * 1.0));
         R[0].spanUm = (R[0].span / U) * 1000;
         const B = bodyAt(Sof(D), null, gl);
-        // body rung: the body with the first stretch of its cord and the near part of the amnion; the sac runs off, clipped to the free area
-        const xl0 = Math.min(B.box[0], rootExtent(B).tip[0] - 0.42 * gl - yolkAt(B.S) * 0.5), xl = lerp(Math.min(xl0, insertionX(B, sac) - 0.05 * gl - 1.2), xl0, insetOn(B.S)); // the root of the cord and the first stretch of it stay in view; at the first stages the insertion too
-        const bw = (B.box[2] - xl) + 0.06 * gl, bh = (B.box[3] - B.box[1]);
-        R[1].span = Math.max(40, fit2(bw * 1.12 * U, bh * 1.2 * U));
-        if (!L.port) { // desktop: the head is held left of the words of the stage (see focus), so the root of the cord must fit between the head and the voices
-          const WR1 = this.wordRows(e ?? this.e, { D, wk: gaWeek(D) });
-          let hxm = -1e9;
-          for (const p of B.outline) if (p[1] < B.heart[1]) hxm = Math.max(hxm, p[0]);
-          const avail = Math.max(120, WR1.x - WR1.w - 20 - 12 - f.x0 - 24), need = (hxm - xl) * U;
-          R[1].span = Math.max(R[1].span, (L.base * need) / avail);
-        }
+        // body rung: the EMBRYO, centred, whole (crown to rump, limbs included) with a margin that keeps the root of the cord at the belly, the ring and the gut loop in view;
+        // the yolk sac and the far cord run off (the whole-child rung shows them). The frame follows the traced outline's box by stage (bodyFrame).
+        const fr1 = bodyFrame(B, L.port);
+        R[1].span = Math.max(20, fit2(fr1.w * U, fr1.h * U));
         R[1].spanUm = (R[1].span / U) * 1000;
         const lay = insets(B, L.port);
         const sh = Math.min(f.w, f.h);
@@ -377,15 +373,9 @@ const SCENE = {
         const shift = (e.free.cy - L.cy) / (L.base / SCENE.rungs[r].span); // the picture sits in its place
         let c = [0, 0];
         if (r === 1) {
-          const xl0 = Math.min(B.box[0], rootExtent(B).tip[0] - 0.42 * B.glMm - yolkAt(B.S) * 0.5), xl = lerp(Math.min(xl0, insertionX(B, G.sacMm) - 0.05 * B.glMm - 1.2), xl0, insetOn(B.S));
-          c = [G.ax + ((xl + B.box[2]) / 2) * U, G.ay];
-          if (!L.port) { // the head (above the heart) must stay left of the words of the stage: slide the picture left when it would run under them
-            const WR = this.wordRows(e, G), sc1 = L.base / SCENE.rungs[1].span, left = WR.x - WR.w - 20;
-            let hx = -1e9;
-            for (const p of B.outline) if (p[1] < B.heart[1]) hx = Math.max(hx, G.W(p)[0]);
-            const need = hx - (left - 12 - e.view.cx) / sc1;
-            if (need > c[0]) c = [need, c[1]];
-          }
+          const B0 = bodyAt(Sof(G.D), null, glOf(G.D)), fr1 = bodyFrame(B0, L.port), sc1 = L.base / SCENE.rungs[1].span; // unposed: the camera does not twitch with the movements
+          c = [G.ax + fr1.cx * U, G.ay + fr1.cy * U];
+          if (!L.port) { c[0] += (SHIFT_L * e.free.w) / sc1; c[1] -= (SHIFT_D * e.free.h) / sc1; } // desktop: the picture stands a little left of the middle, away from the words of the stage at the right (still well inside the middle)
         }
         if (r === 2) { // the head sits right of the middle (the front view stands at the left), or high on a phone
           const hw = G.W(B.head), f = e.free, sc2 = L.base / SCENE.rungs[2].span;
@@ -398,8 +388,81 @@ const SCENE = {
         return { x: c[0], y: c[1] + shift };
       },
 
+      // ------------------------------------------------------------ labels kept as pictures (a memo of pictures, not state)
+      // The hand writes a label glyph by glyph, which is what costs in this chapter: the words of the stage, the strip's days, the legend. The hand re-seeds its
+      // lines only when the boil index changes, so a label that stands at the same place from one frame to the next is the same picture in each of them. Such a label
+      // is drawn once into a small picture of its own (device pixels, the very place it has on the canvas) and laid down again while its key stands; the key holds
+      // everything the label draws from: its text and options, the seed, the boil index, the place in device pixels and the canvas's pixel ratio, so that a resize,
+      // a zoom, a switch of the voices, a rung change or a stage step gives a new key and never a stale picture. A label seen for the first time is drawn directly
+      // (a word that moves every frame, like the ones on the swaying body, never pays for a picture); the next boil's pictures are made ahead, a few a frame.
+      lcache() { return this._lc || (this._lc = { ls: new Map(), seen: new Set(), fl: [], boil: -1, pi: 0, built: 0 }); },
+      lkey(e, s, boil) { const o = s.o; return [s.text, o.size, o.align, o.alpha, o.color, o.angle, o.halo, o.key, e.seed, boil, s.D, s.X, s.Y].join('\u0001'); },
+      chand(e, base) {
+        const p = Object.create(base);
+        p.label = (text, x, y, o) => this.clabel(e, base, text, x, y, o);
+        return p;
+      },
+      clabel(e, base, text, x, y, o) {
+        if (this.noLabelMemo || !o || !o.key || !text || o.scale !== undefined || o.angle) return base.label(text, x, y, o);
+        const lc = this.lcache(), g = base.ctx, m = g.getTransform(), dpr = e.dpr || 1;
+        const D = Math.hypot(m.a, m.b) / (Math.abs(Math.hypot(m.a, m.b) / dpr - 1) < 1e-6 ? 1 : e.view.scale); // the hand's scale: 1 in the screen, the view's in the world
+        if (Math.abs(D - dpr) > 1e-6 || m.b !== 0 || m.c !== 0) return base.label(text, x, y, o);
+        const s = { text, o, X: m.a * x + m.c * y + m.e, Y: m.b * x + m.d * y + m.f, D };
+        const key = this.lkey(e, s, e.boil);
+        let c = lc.ls.get(key);
+        if (!c) {
+          if (!lc.seen.has(key) || lc.built >= 12) { lc.seen.add(key); return base.label(text, x, y, o); }
+          c = this.llabel(e, s, e.boil, key); lc.built++;
+        }
+        s.c = c; lc.fl.push(s);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c.cv, c.ox, c.oy); g.restore();
+        const px = s.X / s.D, py = s.Y / s.D, size = o.size ?? 14, al = o.align ?? 'left';
+        return { x: al === 'center' ? px - c.w / 2 : al === 'right' ? px - c.w : px, y: py - size, w: c.w, h: size * 1.3 };
+      },
+      llabel(e, s, boil, key) {
+        const { text, o, X, Y, D } = s, size = o.size ?? 14, al = o.align ?? 'left';
+        const tw = Math.ceil(text.length * size * 0.8 + 30), th = Math.ceil(size * 2.4 + 12);
+        const ax = al === 'center' ? Math.floor(tw / 2) : al === 'right' ? tw - 15 : 15, ay = Math.ceil(size * 1.5) + 4;
+        const ox = Math.floor(X) - Math.ceil(ax * D), oy = Math.floor(Y) - Math.ceil(ay * D);
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil(tw * D); cv.height = Math.ceil(th * D);
+        const tg = cv.getContext('2d');
+        tg.setTransform(D, 0, 0, D, -ox, -oy);
+        const r = drawLabel(tg, rngFor(e.seed, o.key, 'label', boil), text, X / D, Y / D, { ...o, scale: 1 });
+        const c = { cv, ox, oy, w: r.w, boil, nextOK: -1 };
+        this.lcache().ls.set(key, c);
+        return c;
+      },
+      lbegin(e) {
+        const lc = this.lcache();
+        lc.fl.length = 0; lc.built = 0;
+        if (lc.boil !== e.boil) { lc.boil = e.boil; for (const [k, c] of lc.ls) if (c.boil < e.boil) lc.ls.delete(k); }
+        if (lc.ls.size > 700) lc.ls.clear();
+        if (lc.seen.size > 900) lc.seen.clear();
+      },
+      lahead(e) {
+        if (e.still || e.reduced || this.noLabelMemo || !this._lc) return;
+        const lc = this._lc, nb = e.boil + 1;
+        let n = 0;
+        for (let k = 0; k < lc.fl.length && n < 6; k++) {
+          const s = lc.fl[(lc.pi + k) % lc.fl.length];
+          if (s.c.nextOK === nb) continue;
+          s.c.nextOK = nb;
+          const key = this.lkey(e, s, nb);
+          if (!lc.ls.has(key)) { this.llabel(e, s, nb, key); n++; }
+        }
+        lc.pi = (lc.pi + 6) % Math.max(1, lc.fl.length);
+      },
+
       // ------------------------------------------------------------ draw
       draw(g, e) {
+        const real = e.hand;
+        this.lbegin(e);
+        e.hand = this.chand(e, real); // the shell's strip draws with e.hand too, so its labels are kept as well
+        try { this.drawNow(g, e); } finally { e.hand = real; this.lahead(e); }
+      },
+
+      drawNow(g, e) {
         const h = e.hand, v = e.view, sc = v.scale;
         const G = this.G(e), { B, D } = G;
         const inv = (n) => n / Math.max(sc, 1e-3);
@@ -590,7 +653,7 @@ const SCENE = {
           if (ip[0] < fi.x0 + 14 || ip[1] < fi.y0 + 4 || ip[1] > fi.y1 - 8) {
             const rho = portL ? 46 : 66, cands = portL ? [[fi.x0 + rho + 8, fi.y1 - rho - 44], [fi.x0 + rho + 8, fi.y0 + 120]] : [[fi.x0 + rho + 12, fi.y0 + rho + 12], [fi.x0 + rho + 12, fi.cy - 10], [fi.x0 + rho + 12, fi.y1 - rho - 70], [fi.x0 + rho + 12, fi.y1 - rho - 46]];
             const clear = ([x, y]) => { const lb = [x - rho, y + rho, x + rho + 70, y + rho + 34]; for (const b of obst.concat(bodyBox, placed)) { const dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]); if (dx * dx + dy * dy < (rho + 6) * (rho + 6)) return false; if (b[0] < lb[2] && b[2] > lb[0] && b[1] < lb[3] && b[3] > lb[1]) return false; } return true; };
-            const at = cands.find(clear) ?? (portL ? null : cands[cands.length - 1]); // (on a phone, with no clear place, the whole-child picture shows the insertion instead)
+            const at = cands.find(clear); // (with no clear place the inset is not drawn: the whole-child picture shows the insertion)
             if (at) { inset = { at, rho, a: near * insetOn(B.S) }; placed.push([at[0] - rho - 4, at[1] - rho - 4, at[0] + rho + 4, at[1] + rho + 36]); }
           }
         }
