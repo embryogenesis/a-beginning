@@ -13,9 +13,9 @@
 // reduced 1 = behave as under prefers-reduced-motion
 // card    an element id of the scene, or a factoid id: opens its card (card=voice: the voice on show)
 // panel   words | legend | hard | stories | voices | note | centre: opens that panel (voices = "All voices here", note = what the voices are, centre = the centring meditation)
-// layer   voices = the layer of voices is on (it is off by default; the viewer's switch writes it here too)
+// layer   voices | none = the layer of voices on | off (without it: on on a wide screen, off on a phone; the viewer's switch writes it here, in both states)
 // forces  1 = the layer of forces (arrows, experimental) is on (off by default; the switch writes it here too)
-// voice   a voice id (voice.12.3) or a number from 1: which voice of the scene shows first (with layer=voices)
+// voice   a voice id (voice.12.3) or a number from 1: which voice of the scene shows first (with the layer of voices on)
 
 export function readParams(search = location.search) {
   const q = new URLSearchParams(search);
@@ -31,7 +31,7 @@ export function readParams(search = location.search) {
     reduced: q.get('reduced') === '1',
     card: q.get('card'),
     panel: q.get('panel'),
-    layer: q.get('layer') === 'voices',
+    layer: q.get('layer') === 'voices' ? 'voices' : q.get('layer') === 'none' ? 'none' : null, // null = the screen's default
     forces: q.get('forces') === '1',
     voice: q.get('voice'),
   };

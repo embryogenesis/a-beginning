@@ -8,7 +8,7 @@
 import { readParams } from './params.js';
 import { View } from './view.js';
 import * as ui from './ui.js';
-import { DIALOG, ARRIVAL, VOICES_UI, CENTRE_UI, FORCES_UI, REFLECTION_UI } from './text.js';
+import { DIALOG, ARRIVAL, ABOUT_UI, VOICES_UI, CENTRE_UI, FORCES_UI, REFLECTION_UI } from './text.js';
 import { buildReflection } from './reflection.js';
 import { REFLECTION } from '../data/reflection.js';
 import { drawForces, drawForcesLegend, forceElements, forcesOnShow } from '../draw/forces.js';
@@ -57,8 +57,8 @@ export function start() {
     metaOpen: window.innerWidth >= 700, // the age and size block: open (desktop) or one line (phone); the viewer's choice
     snapFree: true, // the next layout puts the free area in place at once (no glide)
     strip: null, // the time strip a scene drew this frame: {spec, L}
-    layer: false, // the layer of voices (off by default; the viewer's switch, kept for the session)
-    layerNoteShown: false, // the note on what the voices are has been shown this session
+    layer: window.innerWidth >= 1000, // the layer of voices: on by default where the margin is a column at the left (the wide layout), off on a phone or narrow window; decided once when the page opens; the viewer's switch wins for the session
+    layerSet: false, // the viewer (or an address that names it) has set the layer: the address then carries it, on or off
     forces: false, // the layer of forces (experimental; off by default; kept for the session)
     forcesNoteShown: false, // the note "About these arrows" has been shown this session
     fItems: [], // the arrows drawn in the last frame
@@ -134,6 +134,7 @@ export function start() {
     const r = (e) => e.getBoundingClientRect();
     const R = env.regions;
     const inScene = !$('frame').hidden;
+    placeAbout();
     if (inScene) {
       insets.top = Math.max(0, r($('top')).bottom - 4);
       insets.bottom = S.mode === 'reflection' ? 0 : Math.max(0, H - r($('controls')).top - 4); // the controls are hidden on the page "Reflection"
@@ -237,6 +238,14 @@ export function start() {
     else for (const key of ['x0', 'y0', 'x1', 'y1']) { f[key] += (t[key] - f[key]) * k; if (Math.abs(t[key] - f[key]) < 0.4) f[key] = t[key]; }
     f.w = f.x1 - f.x0; f.h = f.y1 - f.y0; f.cx = (f.x0 + f.x1) / 2; f.cy = (f.y0 + f.y1) / 2;
   }
+  /** The one link "About" stands at the bottom of whichever view is up: under "Begin", after the clock in the controls, at the end of the page "Reflection". */
+  function placeAbout() {
+    const l = $('about-link');
+    const to = !$('arrival').hidden ? $('arrival')
+      : S.mode === 'reflection' ? document.querySelector('#reflection .rpage')
+      : document.querySelector('#controls .clock');
+    if (to && l.parentElement !== to) to.appendChild(l);
+  }
   window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; layout(); });
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(layout);
@@ -305,7 +314,7 @@ export function start() {
     const rungIndex = typeof rung === 'number' ? Math.max(0, Math.min(scene.rungs.length - 1, rung)) : Math.max(0, scene.rungs.findIndex((r) => r.id === rung));
     view.rung = scene.rungs[0];
     view.set(scene, rung == null ? scene.defaultRung : rungIndex, S.inst, instant);
-    $('scene-title').textContent = scene.title;
+    $('scene-name').textContent = scene.title;
     ribbon.mark(id);
     S.strip = null;
     // one short line; leaves after ~8 s or at the first touch (under reduced motion it waits for the first touch or Resume)
@@ -337,7 +346,7 @@ export function start() {
   }
 
   function backdrop(mode) {
-    enter('s3', { rung: 1, clock: 'real', mode });
+    enter('c0', { rung: 0, clock: 'decades', mode });
   }
 
   // Deterministic seek: whole fixed steps, then the exact remainder as one last step, so the
@@ -500,7 +509,7 @@ export function start() {
 
 
   // ---------------------------------------------------------- the voices
-  // A layer, off by default: things people said or wrote about their beginnings, and sentences invented by us, marked (src/data/voices.js),
+  // A layer, on by default on wide screens and off on phones (the viewer's switch decides from then on): things people said or wrote about their beginnings, and sentences invented by us, marked (src/data/voices.js),
   // one at a time in a margin of their own, written in the crayon hand. Nothing here ever draws into the free area.
   const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const voiceKey = () => {
@@ -508,8 +517,9 @@ export function start() {
   };
   const currentVoice = () => S.v.list[S.v.i] ?? null;
 
-  /** The viewer's switch, or the address bar. The note on what the voices are comes once per session, from the switch. */
+  /** The viewer's switch, or the address bar. The note on what the voices are never opens by itself: only from "About these". */
   function setLayer(on, { fromUrl = false } = {}) {
+    S.layerSet = true;
     if (S.layer === on) return;
     S.layer = on;
     document.body.classList.toggle('layer-voices', on);
@@ -518,7 +528,7 @@ export function start() {
     if (!A.pretty) {
       try {
         const u = new URL(location.href);
-        if (on) u.searchParams.set('layer', 'voices'); else u.searchParams.delete('layer');
+        u.searchParams.set('layer', on ? 'voices' : 'none'); // written once the viewer has set it, in both states; no parameter = the device's default
         history.replaceState(null, '', u.href);
       } catch (e) { /* the address bar is a convenience */ }
     }
@@ -528,10 +538,7 @@ export function start() {
       S.v.sceneId = null; // turning the layer on again brings a new random voice
     }
     layout();
-    if (on) {
-      startVoices();
-      if (!fromUrl && !S.layerNoteShown) openVoiceNote();
-    }
+    if (on) startVoices();
     refreshWords();
     if (!fromUrl) flushAddress();
   }
@@ -704,7 +711,6 @@ export function start() {
     panel.show('voice', v.id, VOICES_UI.cardTitle, (body) => ui.voiceCardBody(body, v));
   }
   function openVoiceNote() {
-    S.layerNoteShown = true;
     panel.show('layer', 'layer', VOICES_UI.noteTitle, (body) => ui.layerNoteBody(body, { onAll: openVoices, onOff: () => setLayer(false) }));
   }
 
@@ -845,6 +851,63 @@ export function start() {
     }
     // arrows, PageUp/PageDown, Home/End and Space scroll the text natively; Space never toggles the journey's pause from behind the sheet
     e.stopPropagation();
+  }, true);
+
+  // ------------------------------------------------ About: what this is, the imprint, the privacy policy
+  // A box in the look of the dialog. It joins S.modal (nothing advances, the picture's keys and pointer do nothing) and
+  // changes neither the address nor the scene. Focus goes into the box and comes back to the link.
+  const AB = { open: false, wasModal: false };
+  function aboutFill() {
+    $('about-title').textContent = ABOUT_UI.title;
+    const t = $('about-text');
+    t.innerHTML = '';
+    ABOUT_UI.paragraphs.forEach((p) => t.appendChild(ui.el('p', null, p)));
+    $('about-contact').textContent = ABOUT_UI.contactTitle;
+    const ext = (spec) => { const a = ui.el('a', null, spec.label); a.href = spec.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+    const ad = $('about-address');
+    ad.innerHTML = '';
+    ABOUT_UI.address.forEach((line) => { ad.appendChild(document.createTextNode(line)); ad.appendChild(document.createElement('br')); });
+    ad.appendChild(ext(ABOUT_UI.site));
+    const pv = $('about-privacy');
+    pv.innerHTML = '';
+    pv.appendChild(ext(ABOUT_UI.privacy));
+    $('about-cookies').textContent = ABOUT_UI.noCookies;
+    $('about-close').textContent = ABOUT_UI.close;
+  }
+  function openAbout() {
+    if (AB.open || S.modal) return;
+    AB.open = true;
+    AB.wasModal = S.modal;
+    S.modal = true;
+    $('about-link').setAttribute('aria-expanded', 'true');
+    $('about').hidden = false;
+    $('about-box').scrollTop = 0;
+    $('about-box').focus({ preventScroll: true });
+  }
+  function closeAbout() {
+    if (!AB.open) return;
+    AB.open = false;
+    $('about').hidden = true;
+    S.modal = AB.wasModal;
+    $('about-link').setAttribute('aria-expanded', 'false');
+    $('about-link').focus({ preventScroll: true });
+  }
+  aboutFill();
+  $('about-link').textContent = ABOUT_UI.link;
+  $('about-link').addEventListener('click', openAbout);
+  $('about-close').addEventListener('click', closeAbout);
+  $('about').addEventListener('click', (e) => { if (e.target === $('about')) closeAbout(); }); // a click on the backdrop
+  window.addEventListener('keydown', (e) => {
+    if (!AB.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAbout(); return; }
+    if (e.key === 'Tab') { // the focus stays in the box: its two links and its button
+      const fs = [...$('about').querySelectorAll('a[href], button')];
+      const at = fs.indexOf(document.activeElement);
+      const to = e.shiftKey ? (at <= 0 ? fs.length - 1 : at - 1) : (at < 0 || at >= fs.length - 1 ? 0 : at + 1);
+      e.preventDefault(); fs[to].focus({ preventScroll: true });
+      return;
+    }
+    e.stopPropagation(); // the picture's keys (Space, +, -, v) do nothing from behind the box; Enter and Space still press a focused button
   }, true);
 
   const ribbon = ui.buildRibbon($('ribbon'), {
@@ -1185,6 +1248,9 @@ export function start() {
   function fillArrival() {
     const a = $('arrival');
     a.querySelector('h1').textContent = ARRIVAL.title;
+    // the short name of the piece in the top bar of every chapter and of Reflection: a link back to the front page
+    $('home-link').textContent = ARRIVAL.short;
+    $('home-link').title = ARRIVAL.homeTitle;
     a.querySelector('.lede').textContent = ARRIVAL.lede;
     a.querySelector('.caption').textContent = ''; // kept empty: the picture's lower edge is measured from it
     a.querySelector('.small').textContent = '';
@@ -1362,7 +1428,7 @@ export function start() {
     $('arrival').hidden = true;
     $('frame').hidden = false;
     document.body.classList.add('reflecting');
-    $('scene-title').textContent = REFLECTION_UI.title;
+    $('scene-name').textContent = REFLECTION_UI.title;
     document.title = REFLECTION_UI.documentTitle;
     ribbon.closeList();
     ribbon.mark(REFLECTION_PAGE.id);
@@ -1407,7 +1473,7 @@ export function start() {
     if (S.clockId !== sc.defaultClock) pairs.push(['clock', S.clockId]);
     // a scene that opens by itself on another rung: the default rung is written once the opening has happened
     if (view.rungIndex !== sc.defaultRung || (sc.opening && S.openingDone)) pairs.push(['zoom', view.rungIndex]);
-    if (S.layer) pairs.push(['voices', 1]);
+    if (S.layerSet) pairs.push(['voices', S.layer ? 1 : 0]); // only once set by hand, in both states; no pair = the device's default
     if (S.forces && hasForces()) pairs.push(['forces', 1]);
     if (S.conv === 'ga') pairs.push(['age', 'ga']);
     if (S.touched && S.inst.state) {
@@ -1468,7 +1534,7 @@ export function start() {
       const openingRung = sc.opening ? sc.rungs.findIndex((r) => r.id === sc.opening.rung) : -1;
       S.touched = Object.keys(st).length > 0 || clock != null || (zoom != null && zoom !== openingRung);
       if (pause || a.t != null) setPaused(true);
-      setLayer(a.voices === '1', { fromUrl: true });
+      if (a.voices === '1' || a.voices === '0') setLayer(a.voices === '1', { fromUrl: true });
       setForces(a.forces === '1', { fromUrl: true });
       simulate(t, S.touched && Object.keys(st).length ? st : null);
       settle();
@@ -1480,6 +1546,7 @@ export function start() {
   /** Back, Forward, or an edited anchor: the address says what to show. */
   function applyLocation() {
     if (!A.pretty || !A.ready || location.href === A.last) return;
+    closeAbout();
     A.last = location.href;
     if (reflectionAtLocation()) { // Back or Forward to the page "Reflection", or its anchor edited by hand
       $('dialog').hidden = true;
@@ -1527,12 +1594,15 @@ export function start() {
   const linkedChapter = directScene || directReflection || linkedReflection ? null : chapterAtLocation();
   A.pretty = !directScene && !directReflection; // opened with ?scene=: the address is left as it is
   A.search = keptSearch();
+  document.body.classList.toggle('layer-voices', S.layer); // the default of this screen, decided once
+  $('t-voices').setAttribute('aria-pressed', String(S.layer));
+  if (P.layer && !directScene && !linkedChapter) setLayer(P.layer === 'voices', { fromUrl: true }); // ?layer=... at the root
   if (directScene) {
     $('arrival').hidden = true;
     showFrame(true);
     enter(P.scene, { rung: queryRung, clock: P.clock ?? undefined });
     setPaused(S.paused);
-    if (P.layer) setLayer(true, { fromUrl: true });
+    if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });
     if (P.forces) setForces(true, { fromUrl: true });
     if (P.t > 0) simulate(P.t);
     settle();
@@ -1553,7 +1623,7 @@ export function start() {
     if (!P.nodialog) showDialog({ then: () => {} });
   } else if (P.nodialog) {
     goScene('s3', { rung: queryRung });
-    if (P.layer) setLayer(true, { fromUrl: true });
+    if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });
     if (P.forces) setForces(true, { fromUrl: true });
   } else {
     showArrival();

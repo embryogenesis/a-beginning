@@ -285,7 +285,7 @@ export function voiceWords(v) {
 
 const shownText = (v) => (v.lang === 'de' ? v.gloss : v.text);
 
-/** What these voices are (the note that comes once per session and stays reachable from the layer's panel). */
+/** What these voices are (the note that opens only from "About these" or the layer's panel; never by itself). */
 export function layerNoteBody(body, { onAll, onOff }) {
   for (const t of VOICES_UI.note) body.appendChild(el('p', null, t));
   const row = el('div', 'vpanel-row');

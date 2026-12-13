@@ -65,7 +65,7 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep, rngFor } from '../draw/rng.js';
 import { crayonTextCanvas, CRAYON_FONT } from '../draw/hand.js';
 import { hardIdsForChapter } from '../data/hard.js';
-import { drawBody, bodyGeometry, drawCord, cordVia, drawPlacentaDisc } from './body.js';
+import { drawBody, bodyGeometry, drawCord, cordVia, drawPlacentaDisc, POSES, blendPose } from './body.js';
 
 const sm = smoothstep;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -95,6 +95,10 @@ const E = {
   crawl: 2160, lick: 2580, suckle: 3720, sleep: 4200,
 };
 const T_MAX = 5400; // 90 minutes
+// the child's first pose: as chapter 12 leaves it on her chest, the knees drawn under it and the feet lying back along her (ours, fitted to
+// chapter 12's last picture); it eases into the pose of the rest of the hour while the eyes open, before the child becomes active
+const OPEN_POSE = { ...POSES.prone, leg: [-25, 140, 60], legF: [-25, 130, 50] };
+const poseAt = (T) => { const k = sm(E.eyes - 60, E.active - 60, T); return k <= 0 ? OPEN_POSE : k >= 1 ? 'prone' : blendPose(OPEN_POSE, 'prone', k); };
 
 // the strip: units 0-30 are the first two minutes (seconds), 30-120 the rest (minutes)
 const U_MAX = 120;
@@ -297,7 +301,7 @@ const SCENE = {
         const wv = Math.sin(life * 2.1), wv2 = Math.sin(life * 1.7 + 1);
         const mouth = Math.max(0.75 * cryA * (0.6 + 0.4 * Math.sin(life * 3.1)), 0.35 * lickA * (1 - sm(E.sleep - 60, E.sleep, T)) * (0.5 + 0.5 * Math.sin(life * 2.2)), 0.25 * swell);
         const bo0 = {
-          x: 0, y: 0, angle: 0, mirror: true, lengthMm: 355, weeks: 38, pose: 'prone', key: 'kid',
+          x: 0, y: 0, angle: 0, mirror: true, lengthMm: 355, weeks: 38, pose: poseAt(T), key: 'kid',
           swell: breathe, head: 0.28 - 0.55 * looking * (1 - 0.5 * lickA) + 0.12 * wig * wv, mouth,
           arm: 0.28 * wig * wv2, elbow: 0.2 * wig * wv, handToFace: handMouth,
           leg: crawlA * 0.4 * Math.sin(life * 2.3) + 0.1 * wig * wv, knee: crawlA * 0.35 * Math.sin(life * 2.3 + 1.6) + 0.1 * wig * wv2,

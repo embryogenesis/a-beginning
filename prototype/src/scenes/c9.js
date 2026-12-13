@@ -90,7 +90,7 @@ function model(D) {
   else if (day >= 27 && day <= 31) { m.kind = 'fixed'; m.fx = FIXED.band; m.standing = 'specimen'; m.disc = interpLog(INNER_ANCH, day); }
   else if (day >= 42) {
     m.kind = 'living'; m.lv = LIVING[day >= 49 ? 7 : 6];
-    m.sac = m.lv.sac; m.emb = m.lv.crl; m.yolk = m.lv.yolk; m.amn = m.emb * 1.7; m.standing = 'woman';
+    m.sac = m.lv.sac; m.emb = m.lv.crl; m.yolk = m.lv.yolk; m.amn = m.emb * 1.3; m.standing = 'woman';
   } else if (day >= 32) { m.emb = interpLog(INNER_ANCH, day); m.amn = m.emb * 1.7; }
   else if (day >= 22) m.disc = day <= 26 ? 0.15 : 0;
   if (m.kind === 'between' && day >= 22 && day <= 25) m.disc = 0.15;
@@ -104,6 +104,16 @@ function embryoAt(m) {
   const away = -1.15 + Math.PI;
   const off = Math.max(0, (R - ar) * 0.4);
   return { x: Math.cos(away) * off, y: Math.sin(away) * off };
+}
+
+/** The yolk sac's place: the figure's rule (beside the embryo, outside the amnion), but kept 0.8 mm clear of the sac's wall: the human yolk sac floats free in the space of the
+ *  outer sac and never touches it (corpus note 55, section A2: Burton 2025, Cindrova-Davies 2017). The figure's own rule put it against the wall at week 7. */
+function yolkAt(m) {
+  const R = (m.sac * U) / 2, ar = (m.amn * U) / 2, yr = (m.yolk * U) / 2, E = embryoAt(m);
+  const ya = -1.15 + Math.PI * 0.62, ux = Math.cos(ya), uy = Math.sin(ya);
+  const lim = R - yr - 0.8 * U, b = E.x * ux + E.y * uy, c = E.x * E.x + E.y * E.y - lim * lim;
+  const d = Math.min(ar + yr * 1.4, -b + Math.sqrt(Math.max(0, b * b - c)));
+  return { x: E.x + ux * d, y: E.y + uy * d, r: yr };
 }
 
 // ---- the band, one line of words -------------------------------------------
@@ -170,7 +180,7 @@ export default {
     'the range the mark can stand on, days 20 to 49 of her count: from the earliest day the child’s signal can be read in urine to the end of the window in which a first heartbeat was seen',
     'the two weeks between her count and the child’s: the usual count (a 28-day cycle, ovulation on day 14), which can be off by days for one woman',
     'every size drawn between two measured days (dotted): the sac, the disc and the embryo are drawn at a size between their neighbours, with no number',
-    'the shapes: the sac as a circle, its fringe of villi (length and number), the amnion (its size and form), the cord (length, width, path), the flat disc, the curled silhouette of the embryo, the limb buds and the tail',
+    'the shapes: the sac as a circle, its fringe of villi (length and number), the amnion (its size and form), where the yolk sac lies (beside the embryo, outside the amnion and clear of the sac\'s wall, which it does not touch; the stalk\'s course), the cord (length, width, path), the flat disc, the curled silhouette of the embryo, the limb buds and the tail',
     'the middle value of a week is drawn for every day of that week, so the sac changes only when a new week begins',
     'colours, the washes, and the little bands on the lines (their height)',
     'the speeds: four hours a second, or one hour a second; starting at day 42, where the last chapter ends; and the clock standing still once the mark has been touched',
@@ -215,13 +225,18 @@ export default {
 
         // ---- the whole child, true proportion (world units: micrometres) ----
         const dotted = m.standing === 'invented';
-        drawWholeChild(e, {
+        const whole = drawWholeChild(e, {
           x: 0, y: 0, unit: U, key: 'child',
-          sacMm: m.sac, embryoMm: m.emb || undefined, yolkMm: m.yolk || undefined,
+          sacMm: m.sac, embryoMm: m.emb || undefined,
           amnionMm: m.amn || undefined, amnionInvented: true,
           curl: day >= 49 ? 0.6 : 0.8, limbs: day >= 42 ? 'buds' : false, tail: day >= 42,
           standing: m.standing, villi: 'all',
         });
+        if (m.yolk && whole?.embryo?.belly) { // the yolk sac and its stalk: after the figure's own, but clear of the wall
+          const Yk = yolkAt(m), bl = whole.embryo.belly;
+          h.stroke([bl, [(bl[0] + Yk.x) / 2 + (Yk.y - bl[1]) * 0.1, (bl[1] + Yk.y) / 2 - (Yk.x - bl[0]) * 0.1], [Yk.x, Yk.y]], { key: 'child.ystalk', standing: m.standing, alpha: 0.85, weight: 0.9, tag: false });
+          h.blob(Yk.x, Yk.y, Yk.r, Yk.r, { key: 'child.yolk', standing: m.standing, wash: PALETTE.ochre, washAlpha: 0.4, irregular: 0.04, n: 12, tag: false });
+        }
         if (m.disc > 0 && !m.emb) {
           const rx = (m.disc * U) / 2;
           h.blob(0, 0, rx, rx * 0.42, { key: 'disc', standing: m.discStanding, wash: PALETTE.clay, washAlpha: 0.4, tag: false, irregular: 0.05, n: 12, weight: 0.9 });
@@ -399,10 +414,10 @@ export default {
             how: `The same ${lv.n} pregnancies. Crown to rump is measured on the scan; limb buds and a tail at this age are what textbooks say of an embryo of four to five weeks since fertilisation.`,
             source: 'corpus note 31 §3a; corpus note 13 §2',
           });
-          const ya = -1.15 + Math.PI * 0.62, yr = (lv.yolk * U) / 2, d = ar + yr * 1.4;
+          const Yk = yolkAt(m), yr = Yk.r;
           out.push({
             id: 'yolk', label: 'The yolk sac', standing: 'woman',
-            shape: { type: 'circle', x: emb.x + Math.cos(ya) * d, y: emb.y + Math.sin(ya) * d, r: yr },
+            shape: { type: 'circle', x: Yk.x, y: Yk.y, r: yr },
             what: `A small round bag on a stalk beside the embryo, outside its amnion. It measures ${lv.yolk} mm across in the middle of this week (nine in ten between ${lv.yolkR[0]} and ${lv.yolkR[1]} mm). What it does in a person is not settled; one proposal is that with the early villi it supplies the child before the placenta works.`,
             setting: `living women, scans, week ${wk} of her count`,
             how: 'Measured at the middle of the bag’s wall. Other studies give slightly different sizes because the callipers sit at the inner or outer wall.',

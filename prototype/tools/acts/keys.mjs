@@ -154,13 +154,19 @@ export default async (page, shot) => {
   // the layer of voices: the switch, "Another voice", the card, all by keyboard
   await page.evaluate(() => { window.womb.goScene('c12'); window.womb.simulate(3); });
   await page.waitForTimeout(300);
-  assert(!(await visible('#voices')), 'no voices margin while the layer is off');
-  await page.focus('#t-voices');
-  await key('Enter');
-  await page.waitForTimeout(300);
-  assert(await page.evaluate(() => window.womb.S.layer), 'Enter on the switch turns the layer on');
+  const defOn = page.viewportSize().width >= 1000; // the layer starts on on a wide screen, off on a phone
+  assert((await visible('#voices')) === defOn, 'the voices margin shows at the start exactly on a wide screen');
+  if (!defOn) {
+    await page.focus('#t-voices');
+    await key('Enter');
+    await page.waitForTimeout(300);
+    assert(await page.evaluate(() => window.womb.S.layer), 'Enter on the switch turns the layer on');
+  }
   assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'true', 'the switch says it is on');
-  assert(await visible('#panel'), 'the note on what the voices are comes up');
+  assert(!(await visible('#panel')), 'the note on what the voices are does not come up by itself');
+  await page.focus('#v-about');
+  await key('Enter');
+  assert((await page.textContent('#panel h2')) === 'What these voices are', 'Enter on "About these" opens the note');
   await key('Escape');
   assert(await visible('#voices'), 'the margin shows');
   const vid = () => page.evaluate(() => document.getElementById('voice-text').dataset.id);

@@ -28,6 +28,10 @@ export default async (page, shot) => {
   const ev = (f, a) => page.evaluate(f, a);
   const settle = (ms = 400) => page.waitForTimeout(ms);
   const canvas = () => ev(() => document.getElementById('stage').toDataURL());
+  // The layer of voices is on by default on wide screens and shows a voice picked at random per chapter; this check compares pictures
+  // of the forces alone, so the voices are switched off first.
+  await page.waitForFunction(() => window.womb && window.womb.S && window.womb.S.inst);
+  if (await ev(() => window.womb.S.layer)) { await page.click('#t-voices'); await settle(400); }
   const tag = phone ? 'phone-' : '';
 
   assert(await ev(() => !window.womb.S.forces), 'the layer of forces is off at the start');

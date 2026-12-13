@@ -84,8 +84,18 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---- layout ------------------------------------------------------------------
+// 'stack': a landscape picture whose free area is nearly square (the voices' column at 1024 wide leaves about 450 px): the dish lies above the
+// tube and the uterus instead of beside them, so that the whole fits at a larger scale. Chosen where it gains at least an eighth over the
+// side-by-side layout (the row of the "Go on" box is counted in, so that the choice does not flip when it appears).
+const STACK_X = [-230, 745], STACK_Y = [-690, 205]; // the stacked composition's extent, world units (dish above, uterus's far wall, its foot)
+function wantsStack(env) {
+  const f = env.free, g = env.regions && env.regions.goOn, h = f.h + (g ? Math.max(0, g.y1 - g.y0) : 0);
+  const side = Math.min(h / 780, f.w / 1480), stack = Math.min(f.w / (STACK_X[1] - STACK_X[0] + 20), (h - 70) / (STACK_Y[1] - STACK_Y[0] + 20));
+  return stack > side * 1.125;
+}
 function layout(env) {
-  return { portrait: env.width < env.height * 0.9 };
+  const portrait = env.width < env.height * 0.9;
+  return { portrait, stack: !portrait && wantsStack(env) };
 }
 const OFF = 30; // centres the whole composition on the rung's origin
 // a = along the picture's axis, c = across it
@@ -154,7 +164,7 @@ function dishWords(T) {
   return 'the blastocyst';
 }
 
-export default {
+const SCENE = {
   id: 'c6',
   chapter: 6,
   title: 'Down the tube',
@@ -224,10 +234,34 @@ export default {
 
       G(e) {
         const L = layout(e);
-        const D = L.portrait ? [-125, -26] : P(L, -480, 0);
+        const D = L.portrait ? [-125, -26] : L.stack ? [100, -490] : P(L, -480, 0);
         const [ea, ec] = eggAt(this.T, this.life);
         const m = P(L, ea, ec);
         return { L, T: this.T, dx: D[0], dy: D[1], mx: m[0], my: m[1], ea, ec };
+      },
+
+      // the first rung draws the dish and the tube and the uterus side by side: fitted to the free area (which leaves out the margin of the
+      // voices) so that the dish's drop and the words under it do not run past its left edge. Where the usual framing already clears it
+      // (the layer off, a roomy screen) nothing changes.
+      updateRungs(e) {
+        const r0 = SCENE.rungs[0], f = e.free;
+        r0.x = 0; r0.y = -30; r0.span = 780;
+        const L = layout(e);
+        if (L.portrait) return;
+        if (L.stack) { // the dish above, the tube and the uterus below; the foot keeps 70 px for the two closing lines
+          const sh = Math.min(f.w, f.h), s = Math.min((f.w - 20) / (STACK_X[1] - STACK_X[0]), (f.h - 70) / (STACK_Y[1] - STACK_Y[0]));
+          r0.x = (STACK_X[0] + STACK_X[1]) / 2; r0.y = (STACK_Y[0] + STACK_Y[1]) / 2 + 35 / s; r0.span = sh / s;
+          return;
+        }
+        const sh = Math.min(f.w, f.h), s0 = sh / 780;
+        const dx = P({ portrait: false }, -480, 0)[0], xr = Math.max(...UTW.map(([a]) => a)) + OFF + 50; // the dish's centre, the uterus's far wall
+        const half = (s) => Math.max(190, 125 / s); // the drop, or the words under it (about 250 px wide), whichever is wider
+        const pl = f.x0 - 16, pr = f.x1 - 4; // the left bound may use the gap the shell leaves between the margin and the free area
+        if (f.cx + dx * s0 - half(s0) * s0 >= pl) return;
+        let s = s0;
+        for (let i = 0; i < 4; i++) s = Math.min(s0, (pr - pl) / (xr - dx + half(s)));
+        r0.x = dx - half(s) - (pl - f.cx) / s; // the left edge of the dish's words at pl
+        r0.span = sh / s;
       },
 
       focus() {
@@ -240,11 +274,19 @@ export default {
         const h = e.hand, v = e.view, sc = v.scale;
         const G = this.G(e), { L, T } = G;
         const inv = (n) => n / Math.max(sc, 1e-3);
+        const W = (sx, sy) => [v.x + (sx - v.cx) / sc, v.y + (sy - v.cy) / sc];
+        // nothing of the picture (washes that run on at the close rungs, labels) is drawn into the margin of the layer of voices
+        const vc = e.regions.voices;
+        g.save();
+        if (vc) {
+          const [qx0, qy0] = W(vc.mode === 'col' ? vc.x1 : -1e4, vc.mode === 'col' ? -1e4 : -1e4), [qx1, qy1] = W(1e4, vc.mode === 'col' ? 1e4 : vc.y0);
+          g.beginPath(); g.rect(qx0, qy0, qx1 - qx0, qy1 - qy0); g.clip();
+        }
         this.drawBody(g, e, G, inv);
         if (!(G.L.portrait && e.view.rungIndex === 3)) this.drawDish(g, e, G, inv); // on a phone the tube rung keeps to the tube; the dish has its own rungs
+        g.restore();
         this.drawStrip(g, e, G);
 
-        const W = (sx, sy) => [v.x + (sx - v.cx) / sc, v.y + (sy - v.cy) / sc];
         const endA = smoothstep(T_END - 1.5, T_END, T);
         if (endA > 0.02 && !L.portrait && v.rungIndex !== 2) {
           const bt = e.free.y1 + 104; // the two lines stand at the foot of the picture, just above the shell's strip row
@@ -336,10 +378,20 @@ export default {
         drawEarlyScaled(e, { x: G.mx, y: G.my, k: 0.3, key: 'be', standing: 'invented', tag: false, rot: 0.35, ...earlyParams(T) });
 
         // words
+        // at the closer rungs the camera shows part of the body: a word whose place has run to the edge of the picture's area fades out there
+        // (it would stand in the hint row, under the age block or beside the voices' column) instead of being drawn over them
+        const f = e.free, v = e.view, ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+        const fade = (x, y) => {
+          if (v.rungIndex === 0) return 1;
+          const sx = v.cx + (x - v.x) * sc, sy = v.cy + (y - v.y) * sc;
+          return ramp(sy, f.y0 + 4, f.y0 + 30) * ramp(f.y1 - 4 - sy, 0, 26) * ramp(sx, f.x0 + 90, f.x0 + 150) * ramp(f.x1 - 90 - sx, 0, 50);
+        };
         const lab = (lines, a, c, o = {}) => {
           lines.forEach((t, i) => {
             const [x, y] = P(L, a, c);
-            h.label(t, x, y + (i ? inv(14) * i : 0), { key: 'lb' + (o.key ?? '') + i, size: o.size ?? 12, align: 'center', alpha: o.alpha ?? 0.9, color: o.color });
+            const al = (o.alpha ?? 0.9) * fade(x, y);
+            if (al < 0.02) return;
+            h.label(t, x, y + (i ? inv(14) * i : 0), { key: 'lb' + (o.key ?? '') + i, size: o.size ?? 12, align: o.align ?? 'center', alpha: al, color: o.color });
           });
         };
         if (L.portrait) {
@@ -347,9 +399,10 @@ export default {
           lab(['the narrow part:', 'about 8 hours'], 245, 100, { key: 'n' });
         } else {
           const [bx, by] = P(L, 80, -225);
-          h.label('in the body: nobody has seen this', bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 });
-          lab(['the wide part: about 3 days'], -75, -140, { key: 'w' });
-          lab(['the narrow part:', 'about 8 hours'], 215, -80, { key: 'n' });
+          if (fade(bx, by) > 0.02) h.label('in the body: nobody has seen this', bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 * fade(bx, by) });
+          // where the whole composition is fitted small (a narrow free area) the words over the dish and over the tube would meet: the second then starts at its place
+          lab(['the wide part: about 3 days'], -75, -140, { key: 'w', align: 405 * sc < 130 ? 'left' : 'center' });
+          lab(['the narrow part:', 'about 8 hours'], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows
           lab(['the uterus'], 470, 95, { key: 'u' });
         }
       },
@@ -633,6 +686,7 @@ export default {
     };
   },
 };
+export default SCENE;
 
 // the tube as a polygon, for the hit test
 function ring2(L) {

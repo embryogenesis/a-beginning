@@ -3,8 +3,7 @@
 //   node tools/shot.mjs --url "?scene=c12&nodialog=1&still=1&t=3" --script tools/acts/c12-cards.mjs --out shots/c12-cards-end.png
 export default async (page, shot) => {
   await page.waitForTimeout(400);
-  await page.getByRole('button', { name: 'The head’s way' }).click();
-  await page.evaluate(() => { const i = window.womb.S.inst; i.q = 0.55; i.dragAt = i.life + 99; window.womb.view.set(window.womb.S.scene, 1, i, true); });
+  await page.evaluate(() => { const i = window.womb.S.inst; i.x = window.womb.S.scene._dbg.xOfU(0.55); i.dragAt = i.life + 99; window.womb.view.set(window.womb.S.scene, 1, i, true); });
   await page.waitForTimeout(500);
   for (const id of ['sacrum', 'pelvis', 'spine', 'head']) {
     const pos = await page.evaluate((id) => {

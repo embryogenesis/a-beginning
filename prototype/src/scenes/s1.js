@@ -5,8 +5,9 @@
 // plate: organs and bones as cut shapes, no faces, no skin line. The woman lies
 // on her back, head to the left; the man is above her, head to the left.
 //
-// World units are MILLIMETRES (real size). The body rung shows 340 mm across the
+// World units are MILLIMETRES (real size). The body rung shows 380 mm across the
 // shorter side of the free area; the drawn penis is 220 mm, as the MRI sheet says.
+// The outlines are in figures-parents.js (read its drawing sheet first).
 //
 // What is measured (standing "woman", the ink line) and what is not:
 //   penis: boomerang, root = one third of the length, outer part ~120 deg to the root,
@@ -15,12 +16,20 @@
 //       sheet beat 1; note 07 s2a (Schultz 1999). Drawn: ONLY the thin ink axis.
 //   glans in the anterior fornix at full penetration (3 of 4 experiments)   sheet beat 1
 //   uterus raised 2.4 cm during intromission                                sheet beat 1
+//   the woman's pubic bone about 4 cm nearer her head than the man's        note 07 s2a (kept in the drawing)
 //   anterior vaginal wall lengthens about 1 cm                              sheet beat 1 (card only)
 //   ejaculation: not imaged (Schultz 1999 imaged arousal and penetration only) -> white, "unseen"
 //   semen near the mouth of the cervix: a review citing a 1962 paper, unchecked  note 25 s4b
 //   gel within about a minute; loosens 15 min to 1 h; some flows back           sheet beat 2
-// Everything else (every outline, the vagina, cervix, bladder, bones, the pool,
-// the gel's look, the flowback's drawing, the tempo) is INVENTED and drawn dotted.
+// Traced (hand "specimen", the same outlines and standing as the birth chapter): her pubic joint, sacrum with its tail bone and
+//   promontory, the last two lumbar bones, from the CT surface of one woman's pelvis (figures-birth.js); turned into her lying
+//   posture and placed against the penis by us.
+// Drawn after textbook description (dotted, "invented": a shape drawn after a book is not a measurement): her vagina and its vault, cervix,
+//   womb, bladder, urethra, peritoneal pouches, rectum, anal canal, perineal body, pelvic floor, clitoris; his bones, bladder, prostate,
+//   seminal vesicle and duct, bulb and root, the sections of the penis, scrotum, testis, rectum. Womb size: 7-8 cm long, 2-3 cm thick
+//   (Moore, corpus note 12 s2.5); the other sizes are taught in anatomy, held in no source of ours, and are listed under `invented`.
+// Still invented: the pool, the gel's look, the flowback's drawing, the tempo, the posture of the pelvis, where the man lies, that he comes in
+//   2.4 cm as the womb rises, and every size or position not named above.
 // Atlases and reference organ sets are not traced (SAFETY-AND-ETHICS s6).
 
 // Added from Grossinger 2000 via corpus note 41: one lineage story, fact.1.intimacy-of-cells (his reading, quoted).
@@ -28,6 +37,9 @@
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
+import * as FP from './figures-parents.js';
+
+const { A, B, G, D, NUP, L_PENIS, ROOT, BODY, RISE_MM, SHIFT, R_PEN, OS, POOL_AT, WOMB_TOP, pen, ribbon, slideVec, femaleBones, femaleParts, malePartsFinal, penisParts, scrotumParts } = FP;
 
 // ---- the clocks ----------------------------------------------------------
 const T_RISE0 = 0.5, T_RISE1 = 38; // body time (s): the uterus rises (tempo invented)
@@ -35,122 +47,32 @@ const T_VEIL0 = 38, T_VEIL1 = 41.5, T_VEIL2 = 44, T_VEIL3 = 48; // the white mom
 const T_RELEASE = 43; // body time at which the pool appears
 const GEL_SET = 60; // s, "within about a minute" (cited)
 const LOOSE0 = 900, LOOSE1 = 3600; // s: 15 min .. 1 h (sources 15-30 min and 1/2-1 h)
-const RISE_MM = 24; // 2.4 cm (measured)
-const L_PENIS = 220, ROOT = L_PENIS / 3, BODY = L_PENIS - ROOT; // 22 cm, a third is root
-
-// ---- geometry (mm; x to the feet, y to the back; invented except as noted) ---
-const D = [-0.93, 0.37]; // direction of the outer part, near-parallel to her spine
-const NUP = [-0.37, -0.93]; // normal, pointing to her front (up the page)
-// the bend, the glans tip and the root's end. Outer part = BODY mm; root = ROOT mm at 120 deg.
-const B = [57, -36];
-const G = [B[0] + D[0] * BODY, B[1] + D[1] * BODY];
-const rot = (v, deg) => { const a = (deg * Math.PI) / 180; return [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)]; };
-const U_ROOT = rot(D, 120); // 120 deg between the root (B->A) and the outer part (B->G)
-const A = [B[0] + U_ROOT[0] * ROOT, B[1] + U_ROOT[1] * ROOT];
-const R_PEN = 15, R_ROOT = 17;
-const K = [G[0] - D[0] * R_PEN, G[1] - D[1] * R_PEN]; // glans cap centre
-const C = (s) => [B[0] + D[0] * s, B[1] + D[1] * s]; // centre line of the outer part
-const wall = (s, k) => { const c = C(s); return [c[0] + NUP[0] * k, c[1] + NUP[1] * k]; };
 
 const lerp = (a, b, t) => a + (b - a) * t;
-const pointInPoly = (poly, x, y) => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
 
-/** Closed outline round a polyline: mitred sides, round ends. */
+/** Closed outline round a polyline: mitred sides, round ends (used for the thin shapes of the cards). */
 function band(pts, hw0, hw1 = hw0) {
-  const n = pts.length, L = [], R = [];
-  const cum = [0];
-  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const tot = cum[n - 1];
-  for (let i = 0; i < n; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-    let tx = b[0] - a[0], ty = b[1] - a[1];
-    const m = Math.hypot(tx, ty); tx /= m; ty /= m;
-    let k = 1;
-    if (i > 0 && i < n - 1) {
-      const p = pts[i - 1], q = pts[i + 1];
-      const t1 = [pts[i][0] - p[0], pts[i][1] - p[1]], t2 = [q[0] - pts[i][0], q[1] - pts[i][1]];
-      const m1 = Math.hypot(...t1), m2 = Math.hypot(...t2);
-      const c = (t1[0] * t2[0] + t1[1] * t2[1]) / (m1 * m2);
-      k = 1 / Math.max(0.5, Math.sqrt((1 + c) / 2));
-    }
-    const hw = lerp(hw0, hw1, cum[i] / tot) * k;
-    L.push([pts[i][0] - ty * hw, pts[i][1] + tx * hw]);
-    R.push([pts[i][0] + ty * hw, pts[i][1] - tx * hw]);
-  }
-  const cap = (c, dir, hw) => {
-    const out = [], a0 = Math.atan2(dir[1], dir[0]);
-    for (let j = 1; j < 6; j++) { const a = a0 + Math.PI / 2 - (j / 6) * Math.PI; out.push([c[0] + Math.cos(a) * hw, c[1] + Math.sin(a) * hw]); }
-    return out;
-  };
-  const dEnd = [pts[n - 1][0] - pts[n - 2][0], pts[n - 1][1] - pts[n - 2][1]];
-  const dBeg = [pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]];
-  return [...L, ...cap(pts[n - 1], dEnd, hw1), ...R.reverse(), ...cap(pts[0], dBeg, hw0)];
+  return ribbon(pts, (t) => lerp(hw0, hw1, t), 6);
 }
 
-const arc = (c, r, a0, a1, n) => {
-  const o = [];
-  for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); o.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); }
-  return o;
-};
-
-// shifts: the part of the picture that the uterus carries with it
-const SHIFT = [RISE_MM, 6]; // rest = final + SHIFT (x to the feet = lower), pure drawing choice
-const mv = (pts, w, r) => pts.map(([x, y]) => [x + SHIFT[0] * (1 - r) * w, y + SHIFT[1] * (1 - r) * w]);
-
-// ---- fixed, resting shapes (mm) -------------------------------------------
+// the measured line (the one firm ink stroke): root end, bend, tip
 const PEN_AXIS = [A, B, G];
-const PEN_OUT = band([A, B, [G[0] + D[0] * -R_PEN, G[1] + D[1] * -R_PEN]], R_ROOT, R_PEN);
-const GLANS = arc(K, R_PEN + 1, 0, 6.2832, 12); // not drawn; kept for the card
 
-// woman
-const SYMPH = band([[-2, -74], [-12, -52]], 7);
-const BLADDER = [[-60, -52], [-52, -68], [-32, -72], [-16, -60], [-14, -44], [-30, -34], [-52, -38]];
-const URETHRA = [[-28, -36], [-14, -33], [-2, -30]];
-const SACRUM = band([[-205, 78], [-170, 112], [-110, 130], [-50, 122], [-14, 106]], 9, 6);
-const RECTUM_TOP = [[-150, 96], [-100, 92], [-60, 90], [-30, 82], [-8, 66]];
-const RECTUM = band([[-170, 108], [-120, 108], [-70, 104], [-34, 98], [-12, 74]], 12, 8);
+// the pool of semen on the floor of the vault, near the mouth of the cervix (final position)
+const POOL_C = POOL_AT;
+// the body's cut edges: faint dotted lines, no skin drawn. Hers (front line, back line) and his (front line against hers, the side of his perineum)
+const EDGE_W_FRONT = [[-290, -104], [-200, -108], [-140, -104], [-100, -95], [-72, -82], [-52, -68], [-38, -57], [-27, -48]];
+const EDGE_W_BACK = [[-290, 158], [-200, 160], [-100, 162], [-45, 153], [-5, 134], [24, 106], [40, 76], [45, 50], [42, 33], [37, 24]];
+const EDGE_W_PERINEUM = [[33, 14], [26, 6], [18, 1]];
+const EDGE_M_FRONT = [[-290, -196], [-200, -152], [-130, -124], [-100, -108], [-72, -90], [-52, -74], [-34, -61], [-18, -50], [2, -43], [25, -38], [44, -35], [54, -35]];
+const EDGE_M_SIDE = [[74, -46], [84, -62], [92, -86], [97, -115], [97, -140], [94, -153], [98, -172], [108, -204], [122, -246], [135, -300]];
+const BODY_W = [...EDGE_W_FRONT, [-27, -44], [18, 1], [26, 6], [33, 14], [37, 24], [42, 33], [45, 50], [40, 76], [24, 106], [-5, 134], [-45, 153], [-100, 162], [-200, 160], [-290, 158]];
+const BODY_M = [...EDGE_M_FRONT, B, ...EDGE_M_SIDE, [-290, -300]];
 
-// man
-const M_SYMPH = band([[100, -42], [104, -80]], 8);
-const M_BLADDER = [[14, -190], [24, -208], [52, -206], [72, -186], [66, -160], [40, -150], [20, -166]];
-const M_PROSTATE = [[60, -138], [72, -146], [84, -134], [80, -118], [66, -114]];
-const M_SACRUM = band([[128, -150], [108, -196], [70, -236], [10, -256]], 8, 11);
-const M_URETHRA = [[52, -160], [66, -132], A];
+// flow of the loosened semen: a few drops along the floor, then along the underside of the penis towards the opening
+const FLOW = [[-70, 68], [-60, 64], [-52, 55], [-47, 44], pen(116, -17.2), pen(96, -17.2), pen(76, -17.2), pen(58, -17.2)];
 
-// vault polygons depend on the rise
-function vagina(r) {
-  const up = [wall(58, 18), wall(86, 18), wall(110, 18)];
-  const tip = arc(K, 19, -2.0, -3.5, 5); // round the front of the glans (a pocket of the front fornix)
-  const roof = [[-96, -5], w([-112, -7], 1), w([-128, -2], 1), w([-137, 22], 1), w([-135, 50], 1), w([-118, 72], 1), w([-92, 80], 1), w([-66, 78], 0.8), w([-46, 68], 0.4)];
-  function w(p, k) { return [p[0] + SHIFT[0] * (1 - r) * k, p[1] + SHIFT[1] * (1 - r) * k]; }
-  const lo = [wall(70, -18), wall(40, -18)];
-  return [...up, ...tip.slice(0, 3), ...roof, ...lo].map((p) => p);
-}
-const CERV_AX = (r) => mv([[-112, 10], [-103, 28], [-93, 46]], 1, r);
-const cervix = (r) => band(CERV_AX(r), 15, 12);
-const UTERUS = (r) => mv([[-126, 6], [-146, -8], [-166, -30], [-176, -58], [-164, -84], [-136, -90], [-112, -76], [-104, -50], [-104, -22], [-108, 4]], 1, r);
-
-// the pool of semen on the posterior fornix, near the mouth of the cervix (posterior, final position)
-const OS = [-93, 52]; // the cervix's mouth, final
-const POOL_C = [-82, 71];
-
-const EDGES = [
-  [[-290, -112], [-210, -120], [-130, -118], [-60, -104], [-22, -92], [-10, -84]],
-  [[-290, 158], [-200, 160], [-100, 165], [-20, 150], [30, 110], [40, 70], [26, 24], [10, 6]],
-  [[-290, -196], [-200, -150], [-120, -122], [-50, -110], [0, -96], [30, -70], [46, -46]],
-  [[74, -30], [100, -38], [130, -70], [150, -150], [165, -260]],
-];
-const BODY_W = [[-290, -112], [-210, -120], [-130, -118], [-60, -104], [-22, -92], [-10, -84], [12, 2], [26, 24], [40, 70], [30, 110], [-20, 150], [-100, 165], [-200, 160], [-290, 158]];
-const BODY_M = [[-290, -196], [-200, -150], [-120, -122], [-50, -110], [0, -96], [30, -70], [46, -46], [57, -36], [74, -30], [100, -38], [130, -70], [150, -150], [165, -300], [-290, -300]];
-
-const FLOW = [[-56, 68], [-42, 54], [-28, 40], [-14, 24], [-4, 12]]; // flowback path along the floor (invented)
+const COL_BONE = '#cdb27d'; // the cut bone (as in the birth chapter)
 
 export default {
   id: 's1',
@@ -182,9 +104,11 @@ export default {
   hard: ['hard.con.violence', 'hard.con.substances', 'hard.con.unwanted'],
 
   invented: [
-    'every outline except the thin ink line of the penis: pelvis, bones, bladder, urethra, vagina, cervix, uterus (no shape dataset of the vagina or cervix exists; atlases are not traced)',
-    "the width of the penis and the look of its outline; the bodies' posture beyond the one imaged position",
-    'that nothing moves but the uterus (no thrusting is drawn); where the man lies; that there is no skin line',
+    "every outline of the soft parts, drawn after textbook description and not traced: her vagina and its vault, cervix, womb (its angle, thickness and curve), bladder, urethra, the two peritoneal pouches, rectum, anal canal, perineal body, pelvic floor and clitoris; his bladder, prostate, seminal vesicle and ducts, bulb and root, scrotum, testis and rectum (no shape dataset of the living vagina, cervix, or of a man's pelvis exists in our library; atlases are not traced)",
+    "his bones (pubic joint, sacrum and tail bone), drawn by us; and for her bones the posture they are turned into (the small of the back flattened, the hips bent, about 22 degrees from the scan), and where her pelvis lies along the penis (the opening of the vagina on the penis's line, the pubic joint kept clear of it)",
+    'the sizes taught in anatomy but held in no source of ours: the length of the vagina and the depth of its vault, the thickness of its wall in arousal, the urethra (about 4 cm), the half-full bladder, the prostate, seminal vesicle, testis and epididymis, the bulb, the width of the bowel; only the womb (7-8 cm long, 2-3 cm thick) is from a source',
+    "the width of the penis and the look of its section (the two cavernous bodies, the spongy body with the urethra, the glans); the bodies' posture beyond the one imaged position",
+    'that the womb keeps its angle while it rises (the study gives the lift, not an angle) and goes up with a slight lean forward (the 6 mm in the second direction); that the man comes in by 2.4 cm along the penis as it does so, so that the penis never lies in the cervix; that nothing else moves (no thrusting is drawn); where the man lies against her; that there is no skin line',
     'the tempo of the rise (36 s) and the length of the white moment (about 6 s)',
     'the pool of semen: its place on the floor of the vault, its size and shape, the second it appears',
     "the gel's look: its web, how it loosens (strands first), and its edge; the flowback's drawing and speed",
@@ -211,6 +135,10 @@ export default {
     // flecks standing for sperm (texture; invented)
     const flecks = [];
     for (let i = 0; i < 90; i++) flecks.push({ a: rng() * 6.28, r: Math.sqrt(rng()), ang: rng() * 6.28, ph: rng() * 6.28, tau: 0.1 + rng() * 0.8 });
+
+    // the outlines, kept for the last rise they were made for
+    let memoR = null, memoP = null;
+    const parts = (r) => { if (memoR !== r) { memoP = femaleParts(r); memoR = r; } return memoP; };
 
     return {
       bodyT: 0, // seconds on the bodies' own time
@@ -240,7 +168,7 @@ export default {
       poolGeom() {
         const s = this.set(), l = this.loose();
         const grow = smoothstep(0, 5, this.T) * 0.7 + 0.3 * s + 0.35 * l;
-        return { cx: POOL_C[0] + 6 * l, cy: POOL_C[1] - 1.5 * grow, rx: 9 + 12 * grow, ry: 3.5 + 3.6 * grow };
+        return { cx: POOL_C[0] + 6 * l, cy: POOL_C[1] - 1.5 * grow, rx: 9 + 12 * grow, ry: 2.6 + 2.5 * grow };
       },
 
       // -------------------------------------------------------------- draw
@@ -249,41 +177,93 @@ export default {
         const r = this.rise();
         const far = smoothstep(90, 200, v.span); // 1 at the body rung
         const near = 1 - far;
-        const bodyOn = this.bodyT > 0 || true;
-        void bodyOn;
+        // nothing of the plate (its washes run on past the free area) is drawn into the margin of the layer of voices
+        const vc = e.regions.voices;
+        g.save();
+        if (vc) {
+          const col = vc.mode === 'col', [qx0, qy0] = e.toWorld(col ? vc.x1 : -1e4, -1e4), [qx1, qy1] = e.toWorld(1e4, col ? 1e4 : vc.y0);
+          g.beginPath(); g.rect(qx0, qy0, qx1 - qx0, qy1 - qy0); g.clip();
+        }
+        const P = parts(r);
+        const bones = femaleBones();
+        const inv = { standing: 'invented', tag: false };
+        const box = (pts) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return { x0, y0, x1, y1 }; };
+        const wash = (pts, o) => { if (!h.offscreen(box(pts), 24)) h.wash(pts, o); };
+        const bone = (key, pts, alpha = 1) => h.contour(pts, { key, standing: 'specimen', tag: false, alpha, weight: 1.4, wash: COL_BONE, washAlpha: 0.675, layers: 2, edge: false });
 
-        // ---------- the two bodies' cut edges: faint wash, open dotted lines (no skin drawn) ----------
-        h.wash(BODY_W, { key: 'tissue-w', color: PALETTE.blush, washAlpha: 0.13, layers: 2, edge: false });
-        h.wash(BODY_M, { key: 'tissue-m', color: PALETTE.apricot, washAlpha: 0.13, layers: 2, edge: false });
-        EDGES.forEach((pts, i) => h.stroke(pts, { key: 'edge' + i, standing: 'invented', alpha: 0.55, weight: 0.9 }));
+        // ---------- her body's cut face: faint wash, open dotted lines (no skin drawn) ----------
+        wash(BODY_W, { key: 'tissue-w', color: PALETTE.blush, washAlpha: 0.13, layers: 2, edge: false });
+        h.stroke(EDGE_W_FRONT, { key: 'ew0', standing: 'invented', alpha: 0.55, weight: 0.9 });
+        h.stroke(EDGE_W_BACK, { key: 'ew1', standing: 'invented', alpha: 0.55, weight: 0.9 });
+        h.stroke(EDGE_W_PERINEUM, { key: 'ew2', standing: 'invented', alpha: 0.5, weight: 0.8 });
 
-        // ---------- the woman ----------
-        const vag = vagina(r);
-        h.wash(vag, { key: 'vag-w', color: PALETTE.rose, washAlpha: 0.2, layers: 2, edge: false });
-        h.contour(vag, { key: 'vag', standing: 'invented', tag: false, alpha: 0.9 });
-        h.contour(UTERUS(r), { key: 'ut', standing: 'invented', tag: false, wash: PALETTE.rose, washAlpha: 0.3 });
-        h.contour(BLADDER, { key: 'bl', standing: 'invented', tag: false, wash: PALETTE.mist, washAlpha: 0.3 });
-        h.stroke(URETHRA, { key: 'ur', standing: 'invented', alpha: 0.7 });
-        h.contour(RECTUM, { key: 'rec', standing: 'invented', tag: false, wash: PALETTE.sage, washAlpha: 0.2, alpha: 0.7 });
-        h.contour(SYMPH, { key: 'sy', standing: 'invented', tag: false, wash: PALETTE.cream, washAlpha: 0.5 });
-        h.contour(SACRUM, { key: 'sa', standing: 'invented', tag: false, wash: PALETTE.cream, washAlpha: 0.5 });
-        // the cervix
-        const cx = cervix(r);
-        h.contour(cx, { key: 'cx', standing: 'invented', tag: false, wash: PALETTE.clay, washAlpha: 0.28 });
-        const ax = CERV_AX(r);
-        h.stroke([ax[0], ax[1], ax[2]], { key: 'canal', standing: 'invented', alpha: 0.55, weight: 0.8 });
-        h.blob(ax[2][0] + 0.8, ax[2][1] + 3, 3.4, 1.8, { key: 'os', standing: 'invented', tag: false, wash: PALETTE.brick, washAlpha: 0.5 });
+        // ---------- the woman: deep to shallow ----------
+        h.stroke(P.floorLine, { key: 'pfl', standing: 'invented', alpha: 0.5, weight: 0.8 });
+        h.contour(P.rectum, { key: 'rec', ...inv, wash: PALETTE.sage, washAlpha: 0.297, alpha: 0.7, layers: 2, edge: false });
+        h.stroke(P.rectumLumen, { key: 'rec-l', standing: 'invented', alpha: 0.4, weight: 0.6 });
+        h.contour(P.anal, { key: 'anal', ...inv, wash: PALETTE.sage, washAlpha: 0.324, alpha: 0.7, layers: 2, edge: false });
+        h.stroke(P.analLumen, { key: 'anal-l', standing: 'invented', alpha: 0.4, weight: 0.6 });
+        h.contour(P.perineal, { key: 'pbody', ...inv, wash: PALETTE.cream, washAlpha: 0.54, alpha: 0.6, layers: 2, edge: false });
+        bone('w-sa', bones.sac);
+        bone('w-l4', bones.l4, 0.9);
+        bone('w-l4sp', bones.l4sp, 0.85);
+        bone('w-l5sp', bones.l5sp, 0.85);
+        bone('w-sy', bones.sym);
+        h.contour(P.bladder, { key: 'bl', ...inv, wash: PALETTE.mist, washAlpha: 0.405, layers: 2, edge: false });
+        h.contour(P.urethra, { key: 'ur', ...inv, wash: PALETTE.mist, washAlpha: 0.608, alpha: 0.8, layers: 2, edge: false });
+        h.contour(P.clitBody, { key: 'cl', ...inv, wash: PALETTE.clay, washAlpha: 0.405, alpha: 0.7, layers: 2, edge: false });
+        h.contour(P.clitGlans, { key: 'clg', ...inv, wash: PALETTE.brick, washAlpha: 0.472, alpha: 0.7, layers: 2, edge: false });
+        // the vagina: its wall, and the hollow of the vault in front of it
+        h.contour(P.wall, { key: 'vag', ...inv, wash: PALETTE.rose, washAlpha: 0.459, alpha: 0.9, layers: 2, edge: false });
+        wash(P.lum, { key: 'vag-lum', color: PALETTE.paper, washAlpha: 0.8, layers: 1, edge: false });
+        h.contour(P.lum, { key: 'vag-in', ...inv, alpha: 0.5, weight: 0.7 });
+        // the womb and the cervix hanging in the vault, with the canal through them
+        h.contour(P.womb, { key: 'ut', ...inv, wash: PALETTE.rose, washAlpha: 0.459, layers: 2, edge: false });
+        wash(P.cervix, { key: 'cx-w', color: PALETTE.clay, washAlpha: 0.2, layers: 2, edge: false });
+        h.stroke(P.canal, { key: 'canal', standing: 'invented', alpha: 0.55, weight: 0.8 });
+        const osP = P.canal[P.canal.length - 1];
+        h.blob(osP[0] + 0.2, osP[1] - 0.3, 3.4, 1.7, { key: 'os', ...inv, wash: PALETTE.brick, washAlpha: 0.675, layers: 2, edge: false });
+        // the lining of the belly: the shallow pouch in front of the womb and the deep one behind it
+        h.stroke(P.peri, { key: 'peri', standing: 'invented', alpha: 0.85, weight: 1 });
+        h.stroke(P.peri2, { key: 'peri2', standing: 'invented', alpha: 0.85, weight: 1 });
 
-        // ---------- the man ----------
-        h.contour(M_BLADDER, { key: 'mbl', standing: 'invented', tag: false, wash: PALETTE.mist, washAlpha: 0.3 });
-        h.contour(M_PROSTATE, { key: 'mpr', standing: 'invented', tag: false, wash: PALETTE.clay, washAlpha: 0.25 });
-        h.contour(M_SYMPH, { key: 'msy', standing: 'invented', tag: false, wash: PALETTE.cream, washAlpha: 0.5 });
-        h.contour(M_SACRUM, { key: 'msa', standing: 'invented', tag: false, wash: PALETTE.cream, washAlpha: 0.5 });
-        h.stroke(M_URETHRA, { key: 'mur', standing: 'invented', alpha: 0.6 });
+        // ---------- the man: all of it comes in a little with the rise ----------
+        const sl = slideVec(r);
+        g.save();
+        g.translate(sl[0], sl[1]);
+        const M = malePartsFinal(), PP = penisParts(), SC = scrotumParts();
+        wash(BODY_M, { key: 'tissue-m', color: PALETTE.apricot, washAlpha: 0.13, layers: 2, edge: false });
+        h.stroke(EDGE_M_FRONT, { key: 'em0', standing: 'invented', alpha: 0.55, weight: 0.9 });
+        h.stroke(EDGE_M_SIDE, { key: 'em1', standing: 'invented', alpha: 0.55, weight: 0.9 });
+        h.contour(M.rectum, { key: 'mrec', ...inv, wash: PALETTE.sage, washAlpha: 0.297, alpha: 0.7, layers: 2, edge: false });
+        h.contour(M.anal, { key: 'manal', ...inv, wash: PALETTE.sage, washAlpha: 0.324, alpha: 0.7, layers: 2, edge: false });
+        h.contour(M.perineal, { key: 'mpb', ...inv, wash: PALETTE.cream, washAlpha: 0.54, alpha: 0.6, layers: 2, edge: false });
+        h.contour(M.sacrum, { key: 'msa', ...inv, wash: COL_BONE, washAlpha: 0.743, weight: 1.2, layers: 2, edge: false });
+        h.contour(M.symphysis, { key: 'msy', ...inv, wash: COL_BONE, washAlpha: 0.743, weight: 1.2, layers: 2, edge: false });
+        h.contour(M.bladder, { key: 'mbl', ...inv, wash: PALETTE.mist, washAlpha: 0.405, layers: 2, edge: false });
+        h.contour(M.vesicle, { key: 'msv', ...inv, wash: PALETTE.ochre, washAlpha: 0.378, alpha: 0.8, layers: 2, edge: false });
+        h.contour(M.ampulla, { key: 'mam', ...inv, wash: PALETTE.ochre, washAlpha: 0.405, alpha: 0.8, layers: 2, edge: false });
+        h.stroke(M.deferens, { key: 'mdd', standing: 'invented', alpha: 0.5, weight: 0.7 });
+        h.contour(M.prostate, { key: 'mpr', ...inv, wash: PALETTE.clay, washAlpha: 0.338, layers: 2, edge: false });
+        h.stroke(M.ejac, { key: 'mej', standing: 'invented', alpha: 0.6, weight: 0.7 });
+        h.stroke(M.urethraM, { key: 'mur', standing: 'invented', alpha: 0.65, weight: 0.9 });
+        h.stroke(M.membrane, { key: 'mmem', standing: 'invented', alpha: 0.5, weight: 0.8 });
+        h.contour(M.susp, { key: 'msu', ...inv, wash: PALETTE.graphite, washAlpha: 0.297, alpha: 0.7, layers: 2, edge: false });
+        // scrotum, testis, epididymis, the duct (the plane passes between the two testes: one is drawn as the plates draw it)
+        h.contour(SC.sac, { key: 'msc', ...inv, wash: PALETTE.blush, washAlpha: 0.243, alpha: 0.6, layers: 2, edge: false });
+        h.contour(SC.testis, { key: 'mte', ...inv, wash: PALETTE.cream, washAlpha: 0.54, alpha: 0.75, layers: 2, edge: false });
+        h.contour(SC.epi, { key: 'mep', ...inv, wash: PALETTE.ochre, washAlpha: 0.472, alpha: 0.75, layers: 2, edge: false });
+        h.stroke(SC.duct, { key: 'mdu', standing: 'invented', alpha: 0.6, weight: 0.8 });
 
-        // ---------- the penis: outline invented, axis measured ----------
-        h.contour(PEN_OUT, { key: 'pen', standing: 'invented', tag: false, wash: PALETTE.apricot, washAlpha: 0.3 });
+        // ---------- the penis: section invented, axis measured ----------
+        wash(PP.outline, { key: 'pen-bg', color: PALETTE.paper, washAlpha: 0.85, layers: 1, edge: false });
+        h.contour(PP.outline, { key: 'pen', ...inv, wash: PALETTE.apricot, washAlpha: 0.405, layers: 2, edge: false });
+        h.contour(PP.cav, { key: 'pcav', ...inv, wash: PALETTE.clay, washAlpha: 0.27, alpha: 0.55, weight: 0.8, layers: 2, edge: false });
+        h.contour(PP.spongy, { key: 'psp', ...inv, wash: PALETTE.dusk, washAlpha: 0.297, alpha: 0.55, weight: 0.8, layers: 2, edge: false });
+        h.contour(PP.glans, { key: 'pgl', ...inv, wash: PALETTE.rose, washAlpha: 0.432, alpha: 0.8, layers: 2, edge: false });
+        h.stroke(PP.urethra, { key: 'pur', standing: 'invented', alpha: 0.7, weight: 0.9 });
         h.stroke(PEN_AXIS, { key: 'axis', standing: 'woman', smooth: false, weight: 1.2 });
+        g.restore();
 
         // ---------- the pool and the gel (invented) ----------
         this.drawPool(g, e, near);
@@ -304,9 +284,10 @@ export default {
           g.fillRect(v.x - w, v.y - w, 2 * w, 2 * w);
           g.restore();
           if (vl > 0.25) {
-            h.blob(-84, 24, far > 0.5 ? 46 : 12, far > 0.5 ? 34 : 9, { key: 'white', standing: 'unseen', tag: 'nobody has seen this moment', tagSide: 'bottom', alpha: Math.min(1, vl * 1.2), irregular: 0.1 });
+            h.blob(-86, 34, far > 0.5 ? 48 : 12, far > 0.5 ? 34 : 9, { key: 'white', standing: 'unseen', tag: 'nobody has seen this moment', tagSide: 'bottom', alpha: Math.min(1, vl * 1.2), irregular: 0.1 });
           }
         }
+        g.restore();
       },
 
       drawPool(g, e, near) {
@@ -370,7 +351,7 @@ export default {
             if (t <= 0) continue;
             const k = t * (FLOW.length - 1), j = Math.min(FLOW.length - 2, Math.floor(k)), f = k - j;
             const x = lerp(FLOW[j][0], FLOW[j + 1][0], f) - i * 1.2, y = lerp(FLOW[j][1], FLOW[j + 1][1], f) + (i % 2) * 1.2;
-            g.globalAlpha = 0.8 * (1 - 0.5 * t * 0);
+            g.globalAlpha = 0.8;
             g.setLineDash([2 * px, 2 * px]);
             g.lineWidth = px;
             g.beginPath(); g.ellipse(x, y, 2.4, 1.6, 0.4, 0, 6.2832); g.fill(); g.stroke();
@@ -381,15 +362,15 @@ export default {
 
       drawRise(g, e, r, far) {
         const h = e.hand, sc = e.view.scale;
-        // the uterus's top edge at rest and now: the bracket measures the measured 2.4 cm
-        const y = -98;
-        const xr = -176 + RISE_MM + SHIFT[0] * 0; // rest top x (final top -176 + 24)
-        const xn = -176 + SHIFT[0] * (1 - r) * 1;
+        // the womb's left edge at rest and now: the bracket measures the measured 2.4 cm
+        const y = WOMB_TOP[1] - 30;
+        const xr = WOMB_TOP[0] + RISE_MM; // rest edge x (raised edge + 24)
+        const xn = WOMB_TOP[0] + SHIFT[0] * (1 - r);
         const a = Math.min(xr, xn), b = Math.max(xr, xn);
         // the bracket is shown only once the rise is over, with its number: never a bare bracket
         const ba = far * smoothstep(0.88, 1, r);
         if (ba < 0.02) return;
-        h.stroke([[-176 + RISE_MM, y], [-176 + RISE_MM, y + 7]], { key: 'br0', standing: 'woman', smooth: false, alpha: ba, weight: 1.2 });
+        h.stroke([[xr, y], [xr, y + 7]], { key: 'br0', standing: 'woman', smooth: false, alpha: ba, weight: 1.2 });
         h.stroke([[xn, y], [xn, y + 7]], { key: 'br1', standing: 'woman', smooth: false, alpha: ba, weight: 1.2 });
         h.stroke([[a, y + 3], [b, y + 3]], { key: 'br2', standing: 'woman', smooth: false, alpha: ba, weight: 1.2 });
         h.label('2.4 cm', (a + b) / 2, y - 6 / Math.max(sc, 1e-3), { key: 'l24', size: 13, align: 'center', alpha: ba });
@@ -399,28 +380,27 @@ export default {
         const h = e.hand, sc = Math.max(e.view.scale, 1e-3), v = e.view;
         const lab = (t, x, y, a, o = {}) => a > 0.04 && h.label(t, x, y, { key: 'w' + t, size: 13, alpha: a, ...o });
         // body rung
-        lab('uterus', -150, -104 + 0, far * 0, { align: 'center' });
-        lab('uterus', -142, -52, far * (1 - r * 0.0), { align: 'center' });
-        lab('bladder', -38, -56, far, { align: 'center' });
-        lab('vagina', -26, 52, far, { align: 'center' });
-        lab('cervix', -128, 66, far, { align: 'right' });
-        lab('penis', 14, -14, far * 0, { align: 'left' });
+        lab('uterus', -138, 10, far, { align: 'right' });
+        lab('bladder', -76, -34, far, { align: 'center' });
+        lab('vagina', -38, 52, far, { align: 'center' });
+        lab('cervix', -122, 56, far, { align: 'right' });
         if (e.width < 600) {
-          lab('about 22 cm,', 56, -84, far, { align: 'right', size: 11 });
-          lab('a third is root', 56, -72, far, { align: 'right', size: 11 });
+          lab('about 22 cm,', 150, -108, far, { align: 'right', size: 11 });
+          lab('a third is root', 150, -96, far, { align: 'right', size: 11 });
         } else {
-          lab('about 22 cm in all,', 46, -74, far, { align: 'right', size: 12 });
-          lab('a third of it root', 46, -61, far, { align: 'right', size: 12 });
+          lab('about 22 cm in all,', 112, -100, far, { align: 'left', size: 12 });
+          lab('a third of it root', 112, -87, far, { align: 'left', size: 12 });
         }
-        lab('about 120°', 74, -22, far, { align: 'left', size: 12 });
-        lab('the woman', -172, 40, far * 0.9, { align: 'center', size: 14 });
+        if (e.width < 600) lab('about 120°', 150, -44, far, { align: 'right', size: 11 }); else lab('about 120°', 110, -44, far, { align: 'left', size: 12 });
+        lab('the woman', e.width < 600 ? -178 : -222, e.width < 600 ? 40 : 60, far * 0.9, { align: 'center', size: 14 });
         lab('the man', 40, -228, far * 0.9, { align: 'center', size: 14 });
-        lab('sacrum', -108, 150, far * 0.8, { align: 'center', size: 12 });
-        lab('pubic bone', -22, -80, far * 0.8, { align: 'right', size: 12 });
-        lab('measured by MRI in one position', 150, -52, far * smoothstep(8, 14, this.bodyT) * 0, { align: 'left', size: 12 });
+        lab('sacrum', -70, 122, far * 0.8, { align: 'center', size: 12 });
+        lab('rectum', -86, 91, far * 0.8, { align: 'center', size: 11 });
+        lab('prostate', 18, -94, far * 0.8, { align: 'center', size: 11 });
+        lab('pubic bone', -66, -62, far * 0.8, { align: 'right', size: 12 });
         // vault rung
-        lab('mouth of the cervix', OS[0] - 16, OS[1] + 6, near * 0.9, { align: 'right', size: 14 });
-        lab('floor of the vault', -50, 84, near * 0.8, { align: 'center', size: 12 });
+        lab('mouth of the cervix', OS[0] - 18, OS[1] + 6, near * 0.9, { align: 'right', size: 14 });
+        lab('floor of the vault', OS[0] - 8, 69, near * 0.8, { align: 'right', size: 12 }); // left of the gel and its words, clear of the caption at the foot's right edge
         if (this.T > 0) {
           const pg = this.poolGeom();
           const ph = this.T < GEL_SET ? 'the semen' : this.loose() < 0.1 ? 'the gel' : this.loose() < 0.9 ? 'the gel, loosening' : 'loosened';
@@ -428,21 +408,25 @@ export default {
           lab('sperm drawn as texture only', pg.cx, pg.cy + pg.ry * 1.2 + 26 / sc, near * smoothstep(0.1, 0.4, this.loose()) * 0.8, { align: 'center', size: 11 });
         }
         // a caption on the page, bottom, fades with the picture
-        const by = v.y + (e.height / 2 - 92) / sc;
+        const by = v.y + (e.free.y1 - 2 - v.cy) / sc; // the caption stands at the foot and the right edge of the free area, not of the window
         const cap = this.bodyT < T_VEIL0 ? 'The uterus rises a little.' : this.veil() > 0.2 ? '' : this.T < GEL_SET ? 'The semen sets.' : this.loose() < 0.1 ? 'The gel, within about a minute of the semen.' : this.loose() > 0.97 ? 'The gel has loosened.' : 'The gel slowly loosens.';
-        if (cap) lab(cap, v.x + (e.width / 2 - 36) / sc, by, 0.85, { align: 'right', size: 15, key: 'cap' + cap });
+        if (cap) lab(cap, v.x + (e.free.x1 - 36 - v.cx) / sc, by, 0.85, { align: 'right', size: 15, key: 'cap' + cap });
       },
 
       // ------------------------------------------------------- the rest
       elements(e) {
         const r = this.rise();
         const els = [];
-        const thin = (pts, k) => band(pts, k);
         const pg = this.poolGeom();
+        const P = parts(r);
+        const bones = femaleBones();
+        const sl = slideVec(r);
+        const sh = (pts) => pts.map(([x, y]) => [x + sl[0], y + sl[1]]);
+        const M = malePartsFinal(), PP = penisParts(), SC = scrotumParts();
         if (this.veil() > 0.25) {
           els.push({
             id: 'white', label: 'The moment of release', standing: 'unseen',
-            shape: { type: 'circle', x: -84, y: 24, r: 46 },
+            shape: { type: 'circle', x: -86, y: 34, r: 48 },
             what: 'The picture goes white. This is where the semen is released.',
             setting: 'nobody has imaged it',
             how: 'The one MRI study of intercourse (Schultz 1999) imaged arousal and penetration only, and did not image ejaculation. No source gives the number or interval of spurts, the volume of each, or where exactly the semen lands.',
@@ -453,55 +437,135 @@ export default {
         els.push(
           {
             id: 'bodies', label: 'The two bodies, as a drawing', standing: 'invented',
-            shape: { type: 'poly', polys: [[[-240, -20], [-120, -120], [30, -110], [80, -30], [60, 60], [20, 140], [-120, 160], [-240, 110]], [[-70, -260], [90, -270], [150, -200], [130, -90], [112, -30], [80, -40], [40, -90], [-60, -110]]] },
-            what: 'The woman lies on her back, the man above her, both seen from the side in a cut down the middle.',
+            shape: { type: 'poly', polys: [BODY_W, sh(BODY_M)] },
+            what: 'The woman lies on her back, the man above her, both seen from the side in a cut down the middle, as in an anatomy plate.',
             setting: 'a drawing; one position, the one the MRI study imaged',
-            how: 'Only the penis and the uterus come from measurement. The pelvis, bladder, bowel, vagina and cervix are drawn from imagination: no shape of the living vagina or cervix exists in any dataset we found, and anatomical atlases are not traced. The posture beyond the one imaged position, and the lack of any movement, are our choice. No skin line is drawn on purpose.',
-            source: 'corpus note 07 §2a',
+            how: 'Measured: the penis (its shape and length), the place of its tip, the womb rising by 2.4 cm, and that her pubic bone lies about 4 cm nearer her head than his. Traced: her pelvic bones, from one CT scan of a woman\'s bones. Everything else is drawn after textbook description, not from a living body: no shape of the living vagina or cervix, or of a man\'s pelvis, exists in the datasets we hold, and anatomical atlases are not traced. The posture beyond the one imaged position is our choice. No skin line is drawn on purpose.',
+            source: 'corpus note 07 §2a; the bones: the chapter on birth',
+          },
+          {
+            id: 'pelvis', label: 'Her pelvis and spine, in the middle plane', standing: 'specimen',
+            shape: { type: 'poly', polys: [bones.sym, bones.sac, bones.l4, bones.l5sp, bones.l4sp] },
+            what: 'The cut of the pubic joint in front, the sacrum with its promontory at the top and the tail bone hooking forward at the foot, and the last two lumbar bones with their spines.',
+            setting: 'one adult woman\'s pelvis, bone only (a CT scan); turned into this posture by us',
+            how: 'The outlines are the ones of the birth chapter: traced from the CT surface of one woman\'s pelvis (NIH 3D Print Exchange, set 3DPX-014841, CC BY-NC-SA 4.0), enlarged to the mean size of a woman\'s pelvis late in pregnancy (corpus note 24). No cartilage, discs or soft tissue are in a bone scan. The turn into this lying posture, with the small of the back flattened and the hips bent, and the place of the pelvis along the penis, are ours. The cut of the pubic joint in the scan is where the two pubic bones nearly meet.',
+            source: 'NIH 3D Print Exchange 3DPX-014841; corpus note 24 §4; the chapter on birth',
+          },
+          {
+            id: 'rectum', label: 'Her rectum, anal canal and pelvic floor', standing: 'invented',
+            shape: { type: 'poly', polys: [P.rectum, P.anal, P.perineal] },
+            what: 'The rectum lies in the hollow of the sacrum, flattened and empty, and turns down into the anal canal. The perineal body is the wedge between the lower back wall of the vagina and the anal canal. The thin line is the pelvic floor, the muscle sling that holds the organs up and is pierced by urethra, vagina and anal canal.',
+            setting: 'drawn after textbook description; no size from a source of ours',
+            how: 'The levator muscles of the floor lie to the sides of the middle plane, so in this cut the floor can only be drawn as a line. The rectum and the anal canal follow the sacrum and tail bone: where they turn at the floor is as taught, the sizes and the emptiness are ours.',
+            source: 'our own drawing after textbook description',
+          },
+          {
+            id: 'bladder', label: 'Her bladder and urethra', standing: 'invented',
+            shape: { type: 'poly', polys: [P.bladder, P.urethra] },
+            what: 'The bladder, half full, behind the pubic joint and resting on the front wall of the vagina. The urethra runs down inside that wall, about 4 cm, to its mouth just in front of the opening of the vagina.',
+            setting: 'drawn after textbook description',
+            how: 'Textbooks give the female urethra about 4 cm; this is not in our library. Here the penis presses the urethra against the lower edge of the pubic joint. How full the bladder is, and its shape, are ours.',
+            source: 'our own drawing after textbook description',
+          },
+          {
+            id: 'pouches', label: 'The two pouches of the lining of the belly', standing: 'invented',
+            shape: { type: 'paths', r: 3, paths: [P.peri, P.peri2] },
+            what: 'The peritoneum, the thin lining of the belly, dips down in front of the womb into a shallow pouch above the bladder, and behind it into a deep pouch above the back wall of the vagina, in front of the rectum.',
+            setting: 'drawn after description; the line is ours',
+            how: 'The deep one is the rectouterine pouch (pouch of Douglas), the shallow one the uterovesical pouch; both are named in the embryology texts (Sadler). Where the line runs here is our drawing.',
+            source: 'Sadler, Langman\'s Medical Embryology (the pouches are named in its figures)',
+          },
+          {
+            id: 'clitoris', label: 'The clitoris', standing: 'invented',
+            shape: { type: 'poly', polys: [P.clitBody, P.clitGlans] },
+            what: 'The glans and the body of the clitoris, lying along the front of the pubic joint. Its two legs run to the sides along the pubic bones, out of this plane, so they are not cut here.',
+            setting: 'drawn after textbook description',
+            how: 'The cut passes between the labia, so they are not drawn. Size and place are ours.',
+            source: 'our own drawing after textbook description',
+          },
+          {
+            id: 'uterus', label: 'The uterus, raised', standing: 'woman', standingWords: 'The rise: measured by MRI',
+            shape: { type: 'poly', pts: P.womb },
+            what: 'The womb. During penetration it rises by 2.4 cm, which is what the bracket above it measures.',
+            setting: 'MRI during intercourse, one position (missionary); abstract read only',
+            how: 'Measured in 13 experiments with 8 couples and 3 single women: the uterus rose 2.4 cm during intromission. Its outline here is made up: the resting womb is textbook 7–8 cm long and 2–3 cm thick, seen from the side a bean, leaning forward over the bladder at about a right angle to the vagina (corpus note 12 §2.5); only the 2.4 cm is measured. The study reports the lift, not a change of angle, so the womb keeps its angle here. The speed of the rise is also ours: it is drawn in about half a minute. It is the same size as the womb seen from the front in the next chapter.',
+            source: 'corpus note 07 §2a; corpus note 12 §2.5',
           },
           {
             id: 'vagina', label: 'The vagina', standing: 'invented',
-            shape: { type: 'poly', pts: vagina(r) },
-            what: 'The vagina in cross-section, widening at the top.',
+            shape: { type: 'poly', pts: P.wall },
+            what: 'The vagina, here holding the penis: its front wall lies on the penis along its upper side, its back wall along its underside. Round the cervix it opens into the vault, shallow in front, deep behind.',
             setting: 'no shape measured',
-            how: 'In the MRI study the front wall of the vagina lengthened by about 1 cm in arousal. Its shape is not given anywhere; this one is made up, with no tracing. The vagina is acid before semen arrives (about pH 4.3, a textbook figure) and is buffered within seconds (one fertile couple, cited, unchecked).',
+            how: 'At rest the vagina is a flat slit, its walls touching, and its back wall is longer than its front wall (textbook; held in no source of ours). In the MRI study the front wall lengthened by about 1 cm in arousal. Its shape is not given anywhere; this one is made up, with no tracing. The vagina is acid before semen arrives (about pH 4.3, a textbook figure) and is buffered within seconds (one fertile couple, cited, unchecked).',
             source: 'corpus note 07 §2a; corpus note 25 §4b; corpus note 12 §2.3',
           },
           {
             id: 'cervix', label: 'The cervix', standing: 'invented',
-            shape: { type: 'poly', pts: cervix(r) },
-            what: 'The neck of the womb, with its canal and its mouth, where the vagina ends.',
+            shape: { type: 'poly', pts: P.cervix },
+            what: 'The neck of the womb, hanging into the top of the vagina, with its canal and its mouth at the tip. The tip of the penis lies in the shallow pocket in front of it.',
             setting: 'no shape measured',
-            how: 'The shape and size of the cervix and the canal are made up. Textbooks say the canal is 2–3 cm, not sourced here. The mouth of the cervix is the next place the story goes.',
-            source: 'corpus note 07 §2a',
+            how: 'The cervix is the lower third of the womb. Textbooks say the canal is 2–3 cm, not sourced here (corpus note 12 §2.4). The shape and size are made up after description. The mouth of the cervix is the next place the story goes.',
+            source: 'corpus note 07 §2a; corpus note 12 §2.4–2.5',
           },
           {
-            id: 'uterus', label: 'The uterus, raised', standing: 'woman', standingWords: 'The rise: measured by MRI',
-            shape: { type: 'poly', pts: UTERUS(r) },
-            what: 'The womb. During penetration it rises by 2.4 cm, which is what the bracket above it measures.',
-            setting: 'MRI during intercourse, one position (missionary); abstract read only',
-            how: 'Measured in 13 experiments with 8 couples and 3 single women: the uterus rose 2.4 cm during intromission. Its outline here is made up (the resting womb is textbook 7–8 cm long, 2–3 cm thick); only the 2.4 cm is measured. The speed of the rise is also ours: it is drawn in about half a minute.',
-            source: 'corpus note 07 §2a; corpus note 12 §2.5',
-          },
-          {
-            id: 'bladder', label: 'The bladder, bones and bowel', standing: 'invented',
-            shape: { type: 'poly', polys: [BLADDER, SYMPH, SACRUM, RECTUM, M_BLADDER, M_PROSTATE, M_SYMPH, M_SACRUM] },
-            what: 'Bladder, pubic bone, sacrum and bowel of each body, as quiet shapes.',
-            setting: 'drawn from imagination; not traced from any atlas',
-            how: 'Reference sets of organs exist, but the female ones come from a 59-year-old woman and the pelvic bone sets have unchecked enlargement factors, so none is traced. The woman\'s pubic bone sits about 4 cm nearer her head than the man\'s in the MRI study; here the bones are placed by eye.',
+            id: 'm-bones', label: 'His pubic joint and sacrum', standing: 'invented',
+            shape: { type: 'poly', polys: [sh(M.symphysis), sh(M.sacrum)] },
+            what: 'The cut of his pubic joint and his sacrum with the tail bone, behind his bladder and rectum. His pubic joint lies about 4 cm lower, toward his feet, than hers.',
+            setting: 'drawn by us after description; no scan of a man\'s pelvis is among our datasets',
+            how: 'In the MRI study the woman\'s pubic bone lay about 4 cm nearer her head than the man\'s; the drawing keeps that. The shapes are ours: a man\'s sacrum is taught as longer and less curved than a woman\'s, his pubic arch narrower.',
             source: 'corpus note 07 §2a (the offset of the pubic bones); the rest is our own drawing',
           },
           {
-            id: 'penis', label: 'The penis, outline', standing: 'invented',
-            shape: { type: 'poly', pts: PEN_OUT },
-            what: 'The outline of the penis. Its width and its look are made up; the thin ink line inside it is the measured part.',
+            id: 'm-bladder', label: 'His bladder', standing: 'invented',
+            shape: { type: 'poly', pts: sh(M.bladder) },
+            what: 'His bladder, half full, behind the pubic joint, its neck resting on the prostate.',
+            setting: 'drawn after textbook description',
+            how: 'How full it is, and its shape, are ours.',
+            source: 'our own drawing after textbook description',
+          },
+          {
+            id: 'prostate', label: 'The prostate, seminal vesicle and ducts', standing: 'invented',
+            shape: { type: 'poly', polys: [sh(M.prostate), sh(M.vesicle), sh(M.ampulla)] },
+            what: 'The prostate lies under the bladder like a chestnut, with the urethra through its front third. Behind the bladder lie the seminal vesicle and the widened end (ampulla) of the sperm duct; from them the ejaculatory duct runs through the back of the prostate into the urethra.',
+            setting: 'drawn after textbook description; sizes are ours',
+            how: 'The seminal vesicles and the ducts are paired and lie to the sides of the middle plane; as the textbooks draw it, one side is shown. In the order of emission the prostate\'s fluid comes first, then the vesicles\', then the sperm from the duct (Williams). The sizes (the prostate about 3 by 4 cm, the vesicle about 5 cm) are those taught in anatomy and are held in no source of ours.',
+            source: 'corpus note 12 §2.1; our own drawing after textbook description',
+          },
+          {
+            id: 'm-floor', label: 'His pelvic floor, rectum and anal canal', standing: 'invented',
+            shape: { type: 'poly', polys: [sh(M.rectum), sh(M.anal), sh(M.perineal)] },
+            what: 'The membranous urethra runs down through the pelvic floor (the thin line) into the bulb of the penis. Behind lie the rectum, flattened, the anal canal, and between bulb and anal canal the perineal body.',
+            setting: 'drawn after textbook description',
+            how: 'The muscles of the floor lie to the sides of the middle plane, so it is drawn as a line. Sizes are ours.',
+            source: 'our own drawing after textbook description',
+          },
+          {
+            id: 'root', label: 'The root of the penis and the bulb', standing: 'invented',
+            shape: { type: 'poly', pts: sh(band([A, B], 17, 15)) },
+            what: 'The penis does not begin where it leaves the body: its root, a third of its length, runs back inside to the pelvic floor, where its back end, the bulb, lies under the prostate. A ligament from the front of the pubic joint holds the bend.',
+            setting: 'the third is measured by MRI; the parts of the root and the ligament are drawn after description',
+            how: 'The MRI study found that a third of the penis is root (the crura and bulb) and that the outer part leaves it at about 120°. The bulb, the two legs and the ligament are drawn after textbook description, not measured.',
+            source: 'corpus note 07 §2a; our own drawing after textbook description',
+          },
+          {
+            id: 'scrotum', label: 'The scrotum, testis and epididymis', standing: 'invented',
+            shape: { type: 'poly', polys: [sh(SC.sac)] },
+            what: 'The scrotum with one testis and its epididymis, and the sperm duct rising from it. The duct climbs beside the root of the penis and leaves this plane toward the pelvis, where it meets the ampulla behind the bladder.',
+            setting: 'drawn after textbook description; the sizes are ours',
+            how: 'A wall divides the scrotum in two and the cut passes along it, so one testis is drawn as the plates draw it, as if seen through. The epididymis is a coiled duct about 6 m long, where sperm spend about 12 days (Carlson; Larsen gives 15 to 20 feet).',
+            source: 'corpus note 12 §2.1',
+          },
+          {
+            id: 'penis', label: 'The penis, outline and section', standing: 'invented',
+            shape: { type: 'poly', pts: sh(PP.outline) },
+            what: 'The outline of the penis in section. Its width and its look are made up; the thin ink line inside it is the measured part. The two cavernous bodies lie on top, the spongy body with the urethra under them, ending in the glans.',
             setting: 'the shape of the outline is invented',
-            how: 'Hold the ink line to see what was measured. The outline round it, the width and the root are our drawing. Nothing here is a straight penis: that is not what was imaged.',
+            how: 'Hold the ink line to see what was measured. The outline round it, the width, the bodies and the urethra in it are our drawing after description. Nothing here is a straight penis: that is not what was imaged.',
             source: 'our own drawing; the measured line inside it: corpus note 07 §2a',
           },
           {
             id: 'axis', label: 'The bent penis (the ink line)', standing: 'woman', standingWords: 'Measured by MRI during intercourse',
-            shape: { type: 'poly', polys: [thin([A, B], 8), thin([B, G], 8)] },
+            shape: { type: 'poly', polys: [sh(band([A, B], 8)), sh(band([B, G], 8))] },
             what: 'The penis is not straight but bent like a boomerang: about a third of its length is root, the outer part lies at about 120° to it, nearly parallel to the woman\'s spine. Root and body together are about 22 cm.',
             setting: 'MRI during intercourse, missionary position; 13 experiments, 8 couples, 3 single women',
             how: 'Schultz 1999, read as an abstract only. One position; other positions are not imaged. At full penetration the tip lay in the front pocket (anterior fornix) of the vagina in three experiments, in the back pocket in one. The ink line is drawn from these figures; the width is not measured.',
@@ -548,15 +612,15 @@ export default {
       describe(e) {
         const r = e.view.rungIndex;
         if (r === 1) {
-          if (this.T <= 0) return 'Close up on the top of the vagina, drawn from imagination. The cervix hangs from the roof; its mouth is marked. The wall and the cervix move up a little as the uterus rises.';
-          if (this.T < GEL_SET) return 'Close up at the mouth of the cervix. A small pool of semen lies on the floor of the vault, and a faint web is forming in it as it sets into a loose gel.';
+          if (this.T <= 0) return 'Close up on the top of the vagina, drawn after description. The cervix hangs into it from above, its mouth at the tip; the tip of the penis lies in the shallow pocket in front of the cervix, and the deep pocket lies behind. The cervix and the roof move up a little as the uterus rises.';
+          if (this.T < GEL_SET) return 'Close up at the mouth of the cervix. A small pool of semen lies on the floor of the vault, below the cervix, and a faint web is forming in it as it sets into a loose gel.';
           return this.loose() < 0.1
             ? 'Close up at the mouth of the cervix. A loose gel lies on the floor of the vault, dotted with a web of fine strands. It is a loose gel, not a plug.'
             : 'Close up at the mouth of the cervix. The web of the gel is giving way strand by strand and fine marks, standing for sperm, drift in it. A few drops flow back along the floor.';
         }
         if (this.veil() > 0.3) return 'The picture is white. Nobody has imaged this moment; the words say so.';
         if (this.T > 0) return 'Two bodies in cross-section, drawn as an anatomy plate. In the vault of the vagina, near the mouth of the cervix, the semen has set into a loose gel. The penis is shown only by a thin ink line, the measured part.';
-        return 'Two bodies in cross-section, drawn as an anatomy plate, no faces and no skin line. The woman lies on her back, the man above her. The penis is bent like a boomerang, about 22 cm in all. The uterus rises slowly by 2.4 cm.';
+        return 'Two bodies in cross-section, drawn as an anatomy plate, no faces and no skin line. The woman lies on her back, the man above her. The penis is bent like a boomerang, about 22 cm in all. The uterus rises slowly by 2.4 cm and the man comes in a little with it.';
       },
 
       done(e) {

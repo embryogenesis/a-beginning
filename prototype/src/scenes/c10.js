@@ -34,7 +34,20 @@
 //   Sac, embryo and yolk sac by completed week from the last period (median, mm), IVF pregnancies, ultrasound,
 //     n 30,416: sac 19 / 26 / 36 / 40 / 46.5 and crown-rump 3.5 / 10.1 / 20.2 / 23.4 / 34.5 and yolk sac
 //     3.7 / 4.3 / 4.8 / 5.0 / 5.3 at weeks 6 / 7 / 8 / 9 / 10: corpus note 31 s3a (Ouyang 2020); TIMELINE ch. 10.
-//   Sac grows about 7.5 mm a week: note 31 s3a.  Yolk sac fades after week 10, never touches the sac: note 31 s3b.
+//   Sac grows about 7.5 mm a week: note 31 s3a.
+//   THE YOLK SAC AND ITS STALK (corpus note 55, read before this was redrawn; ids as in its section 1):
+//     size by stage, not by the day: each stage is matched to a week from the last period by the 1987 ages (note 55 section 2; GA = days after fertilisation + 14, arithmetic
+//       theirs) and takes that week's living median: about 3 mm at 5 weeks (BUR25 citing Jauniaux 1991, cited: stages 11, 12), 3.7 at week 6 (stages 13-15), 4.3 week 7 (16, 17),
+//       4.8 week 8 (18, 19), 5.0 week 9 (20-22), 5.3 week 10 (stage 23): OUY Table 3, ultrasound, IVF pregnancies, n 30,416.  The old sheet filed 3.7 mm under stage 11; by the 1987
+//       ages stage 11 is 5 w 3 d.  The strip counts the 2010 days (stage 11 from day 28), a few days later than the 1987 ages for stages 11-14: the two tables differ.
+//     place: free in the chorionic cavity, outside the amnion, never touching the chorion (BUR25; CIN17).  Distance sac to fetal pole on scans of 92 women (KUB21; 6-9 weeks in the
+//       text, 6-10 in its table; transvaginal; one plane, not the stalk's length; many with threatened miscarriage): mean 3.95 mm (1-16) in girls, 2.34 (1-12) in boys.  Drawn: 2.34 mm
+//       (the smaller mean) from stage 14, 0.8 mm at stage 11 growing to it (ours) where the room allows, never less than 1 mm from stage 14 on and never within 0.45 mm of the chorion.
+//     stalk by stage: wide opening at 11, narrowing at 12, slender with a lumen at 13, still open inside the umbilicus at 14 (ORM87; SOF15), interrupted at 15 (35-37 days), the distal
+//       vitelline artery gone at 16 (37-40 days; SOF15; JIN22), the vein a free vessel for weeks (JIN22; "9-10 weeks", authors' unpublished data); sheath: stalk outside the cord at 7.5 mm
+//       crown-rump (stage 15) and inside at 9 and 10 mm (stage 16) in one series of 20 preserved embryos (JIN22, figs 1, 3, 4; stage match to length ours).
+//     regression: degeneration "after 9 weeks" (JAU91, abstract only), size falling after 10 (JAU91, BUR25) or 11 weeks (STA96, abstract only), not seen after 12 weeks (STA96),
+//       25 of 282 still large at 12-13+6 (TAN12b, abstract only); week-10 remnant "pear-shaped, about 5 mm" (MOO, a textbook photograph).
 //   Amnion and chorion fuse about 14-16 weeks, 28 % still apart at 16 weeks (n 325): note 31 s3c.
 //   Villi all over the surface from day 16 (fixed): note 31 s3d.  Mother's blood among the villi: note 31 s3d.
 //   First movement 7 weeks + 2 days from the last period (18 IVF-dated women), 7+4 to 8+5 (11): note 27 s2b, s3b.
@@ -57,7 +70,8 @@ import { smoothstep } from '../draw/rng.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
-import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, drawPeriphery, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
+import { drawLine, drawFront, rootExtent } from './figures-cord.js';
+import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
 
 const TAU = Math.PI * 2;
 const U = 10; // world units per millimetre
@@ -116,6 +130,20 @@ const livingAt = (D, key) => {
   const prev = WEEKS[Math.max(6, w - 1)][key];
   return lerp(prev, WEEKS[w][key], sm(0, 3, ga));
 };
+// The yolk sac's diameter by STAGE, not by the day: corpus note 55 section 2 matches each stage to a week from the last period by the 1987 ages (GA = days after
+// fertilisation + 14; arithmetic mine) and gives the living figure of that week: about 3 mm at 5 weeks (a review's figure, cited; stages 11 and 12), 3.7 mm at week 6
+// (stages 13 to 15), 4.3 at week 7 (16, 17), 4.8 at week 8 (18, 19), 5.0 at week 9 (20 to 22), 5.3 at week 10 (stage 23); ultrasound, IVF pregnancies, medians. The
+// figure turns over a third of a stage round the stage where its week begins (ours).
+const YOLK_STEPS = [[13, 3.7], [16, 4.3], [18, 4.8], [20, 5.0], [23, 5.3]];
+const yolkAt = (S) => { let v = 3.0; for (const [s0, val] of YOLK_STEPS) v = lerp(v, val, sm(s0 - 0.15, s0 + 0.15, S)); return v; };
+const yolkWeekOf = (S) => (S < 13 ? 5 : S < 16 ? 6 : S < 18 ? 7 : S < 20 ? 8 : S < 23 ? 9 : 10);
+// where the cord meets the wall, in the body's frame (millimetres): at the first stages, when the body is a few millimetres long, the closer rung takes it in (the child lies towards the placenta side
+// by its place in the sac: see G); from stage 14 on it stands too far out and has its own small inset (see draw)
+const insertionX = (B, sacMm) => {
+  const Rw = (sacMm / 2) * U, amR = (0.55 * B.extMm + 3) * U, off = Math.max(0, Rw - amR) * 0.55;
+  return (Math.cos(Math.PI - 0.3) * (Rw - 1.5 - off)) / U;
+};
+const insetOn = (S) => sm(14.0, 14.7, S);
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---------------------------------------------------------------- first movements (living women, ultrasound)
@@ -211,14 +239,15 @@ const SCENE = {
     'the brain: its middle line, width and share of lumen are measured; the borders between forebrain, midbrain and hindbrain along it, the hemispheres\' lobes and how they grow back, the pinches between the parts, the hatching of the thin roof of the fourth ventricle, the plate of the cerebellum, the optic stalk and the fading of the brain as the skin thickens are ours, after the written descriptions; the number of lumen and wall is the specimens\', the look is ours',
     'in the atlas, the specimens are preserved: the brain, heart and gut are shown filled out as in life; no correction for fixation is applied to their size',
     'the living form: the traced surfaces are of fixed specimens in the posture they were fixed in; the picture keeps that posture (posture in life is not drawn from any source here), closes the stage 12 outline over the gap left at its throat, continues the cut stump of the cord as a cord to the placenta, and draws the brain, the heart chambers, the amnion, the yolk sac and the sac as fluid-filled, whole spaces; no correction for shrinkage by fixing is applied because none is given, so the body is drawn at the specimens\' size, not at the larger living crown-to-rump size shown in words',
-    'the width of the cord: from the stump of each traced model where it has one, a thin cord (ours) at stage 12 and 23, and its path and slack',
+    'the cord, stage by stage: its width (taken from the stump of each traced model at stages 14 to 20; broad at 11 to 13 and widening again from 21, ours, and always thinner than the first measured size at 13 weeks from the last period), its length (whatever the child\'s place in the sac gives; no length is held for these weeks), its path, slack, meander and the number of turns of its twist (none while it is a stalk, about three at the end), where the root slides from the tail end to the ring between stages 12.6 and 14, the flare of the skin at the ring and of the cord into the plate, and how the covering is drawn: one tube with a rim in paint and the amnion\'s dotted line on it, which starts where the traced stump still has about the cord\'s width and covers the rest of the stump (the rough edges of the traced stump are not shown)',
+    'the strands in the cord: how they lie and wind, their colours, the thin second vein fading between stages 14.5 and 18.5 (the books put its end from week 5 to the second month), the fine duct of the allantois drawn as a line until stage 15.6, how the strands gather at the insertion, the rim of the covering turning onto the plate and running along it, and the first vessels of the plate; all of these are drawn as thin brush lines, not as dotted pencil, so that the eye can follow them',
     'the number of somite marks (32) and where each sits; how fast they smooth over from the head end (the order is from the books)',
     'the front view of the face and the plates of hand and foot: the curves, the sizes (enlarged), the order in which the digits come free within each stage, the positions of the pads, and the difference between hand and foot beyond "about one stage behind"',
     'the days a stage starts at (read from the lower end of its range; stages 11 and 12 get one day each because their ranges overlap), the 1987 days beside them, and the line of lengths drawn between the stage means',
-    'where the body lies in the sac (on the placenta side, held by a short stalk), how the amnion looks and how large it is, and the shape of the sac wall (only its width is measured)',
-    'the yolk sac on its stalk: its place, the stalk and the colour (only its width is measured)',
+    'where the body lies in the sac (towards the placenta side, held by a short stalk: about half of the free room, ours), the shape of the sac wall (only its width is measured), and the amnion: how wide a margin it leaves round the body at each stage (close at stage 11 to 13, wider after, never more than 2.4 millimetres), the curve that turns it into the cord\'s covering at the ring and runs on along the cord, and where it is pressed in by the yolk sac',
+    'the yolk sac and its stalk: where the sac lies (free in the space between the amnion and the outer sac, beside the cord\'s root on its upper side, as near the child as the room allows, and never touching the outer sac: the distance is drawn at 2.34 millimetres from stage 14 on, the smaller of the two means that were reported (3.95 in the other), with 0.8 millimetres at stage 11 growing to it, ours, and no less than 1 millimetre from stage 14 where the room is short; the room itself, the child lying nearer the placenta side, is ours); the width of the wide mouth at stages 11 to 13; the course of the thread, a gentle S longer than the straight distance (the distance measured on scans is not the stalk\'s length); at which place along the stalk the duct breaks, how its two ends look and how quickly they draw back between stages 15 and 16 (the sections give the stage, not the picture); the two thin vessels beside the duct and the vein left to the sac, which is drawn to the end of the chapter and thinning in its last stage (the sources say only that the vein is a free vessel at 9 to 10 weeks and that the circulation is over by about ten); the stalk drawn outside the cord at stage 15 and inside it at stage 16 as two specimens of one series show, and as one textbook has it elsewhere (the books differ); the sac\'s size by stage, by matching each stage to a week with the 1987 ages (a few days off the days on the strip); that it turns pear-shaped from stage 22 to 23 (a textbook photograph of week 10; the scan papers call a healthy sac round) and is drawn at its living size, not the small remnant of the preserved embryos; and its colour',
     'the villi: their number, length and branching, which side thins and which side thickens, and the days when that begins',
-    'the placenta side: its thickness and look; the cord: its thickness, its coils, the three strands in it and how much longer it gets (no length for these weeks is held); the gut in the cord, with its small coil (turns and size)',
+    'the placenta side: its thickness and look; the gut in the cord: the size and length of the loop, its smooth hairpin at stage 17 and the gentle turn drawn from stage 20, the swelling of the cord round it, and the days it shows (the books put its start from the end of week 5 to week 7)',
     'the movements: how they look, the timing of when the next one comes, which kind comes (no rate is measured before about the eighth week from the last period), and the slight sway of the figure',
     'the heartbeat drawn as a small pulse at the heart: the picture of it (the rate is measured)',
     'the length of the sac wall between weeks: it follows each week\'s median and blends for three days at the turn of a week',
@@ -273,8 +302,16 @@ const SCENE = {
         R[0].spanUm = (R[0].span / U) * 1000;
         const B = bodyAt(Sof(D), null, gl);
         // body rung: the body with the first stretch of its cord and the near part of the amnion; the sac runs off, clipped to the free area
-        const bw = (B.box[2] - B.box[0]) + 0.34 * gl, bh = (B.box[3] - B.box[1]);
+        const xl0 = Math.min(B.box[0], rootExtent(B).tip[0] - 0.42 * gl - yolkAt(B.S) * 0.5), xl = lerp(Math.min(xl0, insertionX(B, sac) - 0.05 * gl - 1.2), xl0, insetOn(B.S)); // the root of the cord and the first stretch of it stay in view; at the first stages the insertion too
+        const bw = (B.box[2] - xl) + 0.06 * gl, bh = (B.box[3] - B.box[1]);
         R[1].span = Math.max(40, fit2(bw * 1.12 * U, bh * 1.2 * U));
+        if (!L.port) { // desktop: the head is held left of the words of the stage (see focus), so the root of the cord must fit between the head and the voices
+          const WR1 = this.wordRows(e ?? this.e, { D, wk: gaWeek(D) });
+          let hxm = -1e9;
+          for (const p of B.outline) if (p[1] < B.heart[1]) hxm = Math.max(hxm, p[0]);
+          const avail = Math.max(120, WR1.x - WR1.w - 20 - 12 - f.x0 - 24), need = (hxm - xl) * U;
+          R[1].span = Math.max(R[1].span, (L.base * need) / avail);
+        }
         R[1].spanUm = (R[1].span / U) * 1000;
         const lay = insets(B, L.port);
         const sh = Math.min(f.w, f.h);
@@ -319,9 +356,9 @@ const SCENE = {
         const R = (sacMm / 2) * U;
         const pa = Math.PI - 0.3; // the placenta side lies to the left, where the cord points
         const thin = sm(44, 58, D); // villi thin on one side, thicken at the placenta side: timing ours
-        const amR = (0.55 * B.extMm / 1 + 3) * U; // the amnion: radius ours
+        const amR = (0.55 * B.extMm / 1 + 3) * U; // where the body lies in the sac (the amnion's own bag is drawn close round it: figures-cord.js)
         const away = pa; // the body lies on the placenta side, held by its short stalk (placing ours)
-        const off = Math.max(0, R - amR) * 0.92;
+        const off = Math.max(0, R - amR) * 0.55; // (the child lies towards the placenta side; the cord's length is whatever this gives, and the yolk sac's room)
         const ax = Math.cos(away) * off, ay = Math.sin(away) * off;
         // the body lies in the amnion, its belly towards the placenta side; a slow sway of ours
         const sway = e.reduced || e.still ? 0 : 0.015 * Math.sin(this.life * 0.5);
@@ -331,7 +368,7 @@ const SCENE = {
         const dent = this.dent;
         const rWall = (a) => R - dent.depth * Math.exp(-Math.pow(wrapA(a - dent.a) / 0.5, 2));
         const lay = insets(B, layoutOf(e).port);
-        return { D, B, pose, sacMm, R, pa, thin, amR, ax, ay, W, rWall, S: B.S, wk: gaWeek(D), yolkMm: livingAt(D, 'yolk'), lay, faceC: W(lay.faceC), faceR: lay.faceR * U, handC: W(lay.handC), footC: W(lay.footC), plateR: lay.plateR * U };
+        return { D, B, pose, sacMm, R, pa, thin, amR, ax, ay, W, rWall, S: B.S, wk: gaWeek(D), yolkMm: yolkAt(B.S), lay, faceC: W(lay.faceC), faceR: lay.faceR * U, handC: W(lay.handC), footC: W(lay.footC), plateR: lay.plateR * U };
       },
 
       focus() {
@@ -340,7 +377,8 @@ const SCENE = {
         const shift = (e.free.cy - L.cy) / (L.base / SCENE.rungs[r].span); // the picture sits in its place
         let c = [0, 0];
         if (r === 1) {
-          c = [G.ax, G.ay];
+          const xl0 = Math.min(B.box[0], rootExtent(B).tip[0] - 0.42 * B.glMm - yolkAt(B.S) * 0.5), xl = lerp(Math.min(xl0, insertionX(B, G.sacMm) - 0.05 * B.glMm - 1.2), xl0, insetOn(B.S));
+          c = [G.ax + ((xl + B.box[2]) / 2) * U, G.ay];
           if (!L.port) { // the head (above the heart) must stay left of the words of the stage: slide the picture left when it would run under them
             const WR = this.wordRows(e, G), sc1 = L.base / SCENE.rungs[1].span, left = WR.x - WR.w - 20;
             let hx = -1e9;
@@ -380,14 +418,13 @@ const SCENE = {
         const beat = Math.pow(Math.max(0, Math.sin(TAU * ph)), 6);
 
         // ---- the periphery: sac wall, villi, placenta side, amnion, yolk sac on its stalk, the cord with its vessels and the gut loop
-        const cs = Wd(B.cord);
         // clipped to the free area: at the closer rungs the sac runs off and nothing of it is drawn over the strip, the age and size block or the header
         const fr = e.free, c0 = e.toWorld(fr.x0, fr.y0), c1 = e.toWorld(fr.x1, fr.y1);
         g.save();
         g.beginPath();
         g.rect(Math.min(c0[0], c1[0]), Math.min(c0[1], c1[1]), Math.abs(c1[0] - c0[0]), Math.abs(c1[1] - c0[1]));
         g.clip();
-        const per = drawPeriphery(e, { R, pa, thin: G.thin, rWall: G.rWall, amR: G.amR, ax: G.ax, ay: G.ay, start: cs, dir: B.cordDir, cordHalf: B.cordHalf, mode: wide + near > 0.5 ? 'full' : 'cord', D, S: B.S, yolkMm: G.yolkMm, U, wk: G.wk });
+        const per = drawLine(e, { R, pa, thin: G.thin, rWall: G.rWall, W: Wd, B, mode: wide + near > 0.5 ? 'full' : 'cord', D, S: B.S, yolkMm: G.yolkMm, U });
         g.restore();
         // a paper plate under the words of the stage where the sac's wall and villi run behind them
         const WR = this.wordRows(e, G);
@@ -404,7 +441,7 @@ const SCENE = {
             sg.restore();
           });
         }
-        this._cord = per.cord; this._yolk = per.yolk; this._gut = per.gut;
+        this._per = per; this._cord = per.cord; this._yolk = per.yolkP; this._gut = per.gutP;
 
         // ---- the body: traced outline of preserved specimens with what the sheet puts in it
         g.save(); // the body is clipped to the free area, so nothing runs into the strip or the controls
@@ -412,13 +449,19 @@ const SCENE = {
         g.rect(Math.min(c0[0], c1[0]), Math.min(c0[1], c1[1]), Math.abs(c1[0] - c0[0]), Math.abs(c1[1] - c0[1]));
         g.clip();
         const marks = drawBody(e, B, Wd, { U, near: clamp(0.2 + 0.8 * Math.max(near, faceL, handL)), pulse: beat });
+        if (wide + near > 0.5) drawFront(e, per, { S: B.S });
         g.restore();
         this._marks = marks;
         { // the greatest length of the stage, measured on preserved specimens: a caliper in the pencil of measured things
           const ga = (wide + near) * 0.5;
           if (ga > 0.02) {
-            const bx = B.box, ymax = bx[3], x0 = bx[0] - 0.05 * B.glMm, p = Wd([x0, bx[1]]), q = Wd([x0, bx[3]]);
-            const pp = [p[0] - inv(14), p[1]], qq = [q[0] - inv(14), q[1]];
+            // on the back of the body, away from the cord (which leaves on the belly side), so that nothing written lies across the cord
+            // just outside the amnion's bag, where nothing else is drawn
+            const bx = B.box, ymax = bx[3], x0 = bx[2] + 0.05 * B.glMm, p = Wd([x0, bx[1]]), q = Wd([x0, bx[3]]);
+            let bagX = -1e9;
+            for (const b of per.bag) bagX = Math.max(bagX, b[0]);
+            const cx = Math.max(p[0], q[0], bagX) + inv(12);
+            const pp = [cx, p[1]], qq = [cx, q[1]];
             const t = inv(5);
             h.stroke([pp, qq], { key: 'gl', standing: 'specimen', tag: false, weight: 0.9, alpha: 0.8 * ga, smooth: false });
             for (const c of [pp, qq]) h.stroke([[c[0] - t, c[1]], [c[0] + t, c[1]]], { key: 'glt' + (c === pp ? 'a' : 'b'), standing: 'specimen', tag: false, weight: 0.9, alpha: 0.8 * ga, smooth: false });
@@ -443,39 +486,113 @@ const SCENE = {
           if (a < 0.03) return;
           const sp = e.toScreen(x, y), sx0 = sp[0] + dx, sy0 = sp[1] + dy, w = text.length * 5.9 + 6;
           const align = o.align ?? (dx < 0 ? 'right' : dx > 0 ? 'left' : 'center');
-          const x0 = align === 'right' ? sx0 - w : align === 'left' ? sx0 : sx0 - w / 2;
+          let x0 = align === 'right' ? sx0 - w : align === 'left' ? sx0 : sx0 - w / 2;
+          // the words keep to the free area (which already leaves out the margin of the voices): a label that would run over its left
+          // or right edge is moved in by a few pixels; one that would need more than 60 is not written, unless the caller turns it
+          // (o.turn: written upwards beside its anchor instead)
+          if (!portL) {
+            const fl = e.free.x0 + 4, fr1 = e.free.x1 - 4, s = x0 < fl ? fl - x0 : x0 + w > fr1 ? fr1 - (x0 + w) : 0;
+            if (o.vert || Math.abs(s) > 60 || (s && w > e.free.w - 8)) {
+              if (!o.turn) return;
+              const ty = sy0, th = w, rt = dx > 0; // written upwards beside its anchor, on the right of it when dx > 0
+              if (rt ? sp[0] + dx + 16 > fr1 : sp[0] + dx - 14 < fl) return;
+              if (ty - th / 2 < e.free.y0 + 4 || ty + th / 2 > e.free.y1 - 8) return;
+              const box = rt ? [sp[0] + dx, ty - th / 2, sp[0] + dx + 16, ty + th / 2] : [sp[0] + dx - 16, ty - th / 2, sp[0] + dx, ty + th / 2];
+              placed.push(box);
+              return h.label(text, x + inv(rt ? dx + 8 : dx - 3), y + inv(dy), { size: 12, alpha: a, key: 'l.' + name, align: 'center', angle: -Math.PI / 2 });
+            }
+            x0 += s; dx += s;
+          }
           const box = [x0, sy0 - LH, x0 + w, sy0 + 4];
-          if (!o.force) for (const q of placed) if (box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]) return;
+          const hit = (qs) => { for (const q of qs) if (box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]) return true; return false; };
+          if (!o.force && (hit(placed) || (!o.cord && hit(obst)) || (o.body && hit(bodyBox)))) {
+            // a label that would lie on another word or on the cord tries the other sides of its anchor (o.alts), else it is not written
+            if (o.alts && !o.alt) for (const [ax, ay, al] of [[-dx, dy, dx < 0 ? 'left' : 'right'], [dx, dy - 18, align], [dx, dy + 18, align], [-dx, dy - 18, dx < 0 ? 'left' : 'right'], [-dx, dy + 18, dx < 0 ? 'left' : 'right']]) { if (put(name, text, x, y, ax, ay, a, { ...o, alt: true, align: al })) return true; }
+            return false;
+          }
           placed.push(box);
           label(text, x, y, dx, dy, { alpha: a, key: 'l.' + name, align });
+          return true;
         };
+        const bodyBox = []; // the body's box on the screen, a little shrunk: words that are not the body's own keep off it (o.body)
+        const obst = []; // the cord's tube and the thread of the yolk stalk, as boxes on the screen: the words of the body keep off them
         const mk = this._marks, S0 = B.S;
+        // the cord and its thread become boxes on the screen; words that are not the cord's own keep off them
+        for (let i = 0; i < per.cord.length; i += 2) { const q = e.toScreen(per.cord[i][0], per.cord[i][1]), r = per.hw[i] * sc + 3; obst.push([q[0] - r, q[1] - r, q[0] + r, q[1] + r]); }
+        for (const q0 of per.yolk.thread) { const q = e.toScreen(q0[0], q0[1]); obst.push([q[0] - 3, q[1] - 6, q[0] + 3, q[1] + 6]); }
+        { const q = e.toScreen(per.yolk.c[0], per.yolk.c[1]), r = per.yolk.r * sc + 2; obst.push([q[0] - r, q[1] - r, q[0] + r, q[1] + r]); }
+        { const bb = B.box, c1 = e.toScreen(...Wd([bb[0], bb[1]])), c2 = e.toScreen(...Wd([bb[2], bb[3]])), ix = 0.14 * Math.abs(c2[0] - c1[0]), iy = 0.14 * Math.abs(c2[1] - c1[1]); bodyBox.push([Math.min(c1[0], c2[0]) + ix, Math.min(c1[1], c2[1]) + iy, Math.max(c1[0], c2[0]) - ix, Math.max(c1[1], c2[1]) - iy]); }
+        let inset = null; // (decided after the words of the near rung, below)
         if (wide > 0.02) {
           const sx = Math.cos(pa + 2.5) * R, sy = Math.sin(pa + 2.5) * R;
           put('sac', 'the outer sac (chorion)', sx, sy, -8, -8, 0.9 * wide, { align: 'right' });
-          put('yolk', 'the yolk sac', this._yolk[0], this._yolk[1], 0, this._yolk[2] * sc + 16, 0.9 * wide, { align: 'center' });
-          if (!portL) { const aa = -2.45; put('amn', 'the amnion', G.ax + Math.cos(aa) * G.amR, G.ay + Math.sin(aa) * G.amR, 6, 16, 0.9 * wide, { align: 'left' }); }
-          if (!portL) put('cord', 'the cord', per.cord[Math.round(per.cord.length * 0.6)][0], per.cord[Math.round(per.cord.length * 0.6)][1], 0, -16, 0.9 * wide, { align: 'center' });
+          { // the vesicle's name on the side away from its thread (the thread arrives from the cord's side)
+            const Y0 = per.yolk, up = Y0.c[1] < Y0.X0[1];
+            put('yolk', 'the yolk sac', this._yolk[0], this._yolk[1], 0, up ? -(this._yolk[2] * sc + 8) : this._yolk[2] * sc + 16, 0.9 * wide, { align: 'center', cord: true });
+          }
+          if (!portL) { // the amnion: the bag's point farthest towards the upper left, or towards the next direction round where that place is taken
+            const Yv = per.yolk, clearOfYolk = (q) => Math.hypot(q[0] - Yv.c[0], q[1] - Yv.c[1]) > Yv.r + 0.25 * U + 5 / Math.max(sc, 1e-3); // not where the vesicle presses the bag in
+            for (const aa of [-2.45, -2.0, -1.57, -1.1, -0.7]) {
+              const ux = Math.cos(aa), uy = Math.sin(aa);
+              let bp = per.bag[0];
+              for (const q of per.bag) if (clearOfYolk(q) && (q[0] - per.bagC[0]) * ux + (q[1] - per.bagC[1]) * uy > (bp[0] - per.bagC[0]) * ux + (bp[1] - per.bagC[1]) * uy) bp = q;
+              if (put('amn', 'the amnion', bp[0], bp[1], 6, -6, 0.9 * wide, { align: 'left', body: true, alts: true })) break;
+            }
+          }
+          if (!portL) { const ci = Math.round((per.cord.length - 1) * 0.6); put('cord', B.S < 13.4 ? 'the connecting stalk' : 'the cord', per.cord[ci][0], per.cord[ci][1], 0, per.hw[ci] * sc + 14, 0.9 * wide, { align: 'center', cord: true }); }
+          if (!portL && per.ins) put('ins', 'the cord ends in the placenta side', per.ins.p[0], per.ins.p[1], -10, 22, 0.8 * wide, { align: 'right', cord: true });
           if (!portL) put('plac', 'the placenta side', Math.cos(pa) * (R + R * 0.09), Math.sin(pa) * (R + R * 0.09), -14, -6, 0.9 * wide, { align: 'right' });
         }
         // the greatest length, one decimal; on a phone it sits at the foot of the picture, not beside the bracket
         this._glText = `${STAGES[stageIndex(D)].gl.toFixed(1)} mm`;
-        if (this._gl && (wide + near) > 0.02 && !portL) put('gl', `greatest length ${this._glText}, preserved specimens`, this._gl[0], this._gl[1], -10, 0, 0.85 * (wide + near) * 0.5, { align: 'right', force: true });
+        if (this._gl && (wide + near) > 0.02 && !portL) put('gl', `greatest length ${this._glText}, preserved specimens`, this._gl[0], this._gl[1], 10, 0, 0.85 * (wide + near) * 0.5, { align: 'left', force: true, turn: true, vert: true });
         if (near > 0.02) {
           const m = mk, S = S0, a0 = 0.85 * near;
           const lim = (S > 12.6);
-          put('heart', 'the heart', m.heart[0], m.heart[1], -16, 0, a0);
-          put('liver', 'the liver', m.liver[0], m.liver[1], -16, 6, a0 * smoothstep(12.8, 13.6, S));
+          // the cord and its thread become boxes on the screen; the cord's own words come first (so they get their places), on the side of the cord away
+          // from the yolk stalk (the vesicle lies above it, so they lie below) and clear of it, stepping out until they are; then the words of the body, which
+          // keep off the same boxes
+          const ys = per.yolk.c[1] < per.yolk.X0[1] ? 1 : -1;
+          const beside = (name, text, p, hwPx, side, o = {}) => { for (const pad of [10, 20, 32]) if (put(name, text, p[0], p[1], o.dx ?? 0, side > 0 ? hwPx + pad + 5 : -(hwPx + pad), a0, { align: 'center', ...o })) return true; return false; };
+          if (per.cw * sc > 3) {
+            const nrs = per.rt.wst > 0.02 && per.f >= 0.999 ? per.ringW : per.tipW;
+            const gl = this._gut && S > 17.4; // with the loop of gut in the root, the ring's name goes on the other side of the cord, written from the ring over the belly
+            if (S >= 13.6) beside('ring', 'the umbilical ring', nrs, per.hw[0] * sc, gl ? -ys : ys, gl ? { dx: 6, align: 'left' } : {});
+            if (gl) beside('gut', 'the gut, in the cord', this._gut, per.hw[per.idxAt(per.lenG * 0.5)] * sc, ys);
+            const vtext = S < 14.5 ? 'vessels in the stalk' : S < 18.5 ? 'arteries and veins in the cord' : 'two arteries, one vein';
+            // the vessels' name sits on the cord where there is room for it on the picture: from the usual place back towards the root
+            vloop: for (const pad of [10, 20, 32]) for (const side of [ys, -ys]) for (let fr = S < 18 ? 0.5 : 0.62; fr > 0.12; fr -= 0.06) {
+              const vi = Math.round((per.cord.length - 1) * fr), q = e.toScreen(per.cord[vi][0], per.cord[vi][1]);
+              if (q[0] - e.free.x0 < vtext.length * 3 - 36) continue;
+              if (put('ves', vtext, per.cord[vi][0], per.cord[vi][1], 0, side > 0 ? per.hw[vi] * sc + pad + 5 : -(per.hw[vi] * sc + pad), a0, { align: 'center' })) break vloop;
+            }
+            // the sac named above it (or below), keeping off the cord, the body and the other words; while the duct is breaking, the stalk gets its own word beside the thread (corpus note 55, section C)
+            const yc = per.yolk.c, yp = this._yolk[2] * sc;
+            if (S >= 11) for (const [dx, dy] of [[-yp, -(yp + 10)], [-yp, yp + 17], [-yp, -(yp + 24)]]) if (put('ystalk', 'the yolk sac', yc[0], yc[1], dx, dy, a0 * 0.9, { align: 'left', body: true })) break;
+            if (S >= 15.1 && S < 16.3) { const tm = per.yolk.thread[Math.floor(per.yolk.thread.length * 0.5)]; for (const [dx, dy] of [[-4, 24], [-4, -22], [-60, 30]]) if (put('ybreak', 'the stalk breaks', tm[0], tm[1], dx, dy, a0 * 0.9, { align: 'left', body: true })) break; }
+          }
+          put('heart', 'the heart', m.heart[0], m.heart[1], -16, 0, a0, { alts: true });
+          put('liver', 'the liver', m.liver[0], m.liver[1], -16, 6, a0 * smoothstep(12.8, 13.6, S), { alts: true });
           if (lim) put('arm', S > 14.8 ? 'the arm' : 'the arm bud', m.arm[0], m.arm[1], 14, -6, a0);
           if (lim && S > 15.4) put('hand', 'the hand', m.hand[0], m.hand[1], -14, 14, a0 * smoothstep(15, 16, S));
-          if (S > 13) put('leg', S > 15.4 ? 'the leg' : 'the leg bud', m.leg[0], m.leg[1], 14, 8, a0);
-          if (S > 16.4) put('foot', 'the foot', m.foot[0], m.foot[1], -14, 14, a0 * smoothstep(16, 17, S));
-          if (this._gut && S > 17.4) put('gut', 'the gut, in the cord', this._gut[0], this._gut[1], 0, 28, a0);
+          if (S > 13) put('leg', S > 15.4 ? 'the leg' : 'the leg bud', m.leg[0], m.leg[1], 14, 8, a0, { alts: true });
+          if (S > 16.4) put('foot', 'the foot', m.foot[0], m.foot[1], -14, 14, a0 * smoothstep(16, 17, S), { alts: true });
           if (m.somites) put('som', 'the somites', m.somites[0], m.somites[1], 16, 0, a0 * (1 - smoothstep(14.4, 15.8, S)));
           if (m.tailA > 0.3 && S < 19.5) put('tail', 'the tail', m.tail[0], m.tail[1], 14, 14, a0 * m.tailA);
           if (m.ridge) put('ridge', 'mesonephric ridge', m.ridge[0], m.ridge[1], 14, 8, a0 * (1 - smoothstep(18.2, 19.6, S)));
-          if (m.genital && S > 15.4) put('gen', 'genital tubercle', m.genital[0], m.genital[1], -14, 8, a0);
+          if (m.genital && S > 15.4) put('gen', 'genital tubercle', m.genital[0], m.genital[1], -14, 8, a0, { alts: true });
           if (m.elbow && S > 18.4) put('elb', 'elbow', m.elbow[0], m.elbow[1], 12, -10, a0);
+        }
+        // the place where the cord meets the wall, as a small enlarged inset, when the closer rung has it out of the picture (ours: the shape is drawn after the books' descriptions);
+        // it stands in the first of a few places on the left of the free area that keeps clear of the cord, the yolk sac and the body, and the words keep off it
+        if (near * insetOn(B.S) > 0.3 && per.ins) {
+          const ip = e.toScreen(per.ins.p[0], per.ins.p[1]), fi = e.free;
+          if (ip[0] < fi.x0 + 14 || ip[1] < fi.y0 + 4 || ip[1] > fi.y1 - 8) {
+            const rho = portL ? 46 : 66, cands = portL ? [[fi.x0 + rho + 8, fi.y1 - rho - 44], [fi.x0 + rho + 8, fi.y0 + 120]] : [[fi.x0 + rho + 12, fi.y0 + rho + 12], [fi.x0 + rho + 12, fi.cy - 10], [fi.x0 + rho + 12, fi.y1 - rho - 70], [fi.x0 + rho + 12, fi.y1 - rho - 46]];
+            const clear = ([x, y]) => { const lb = [x - rho, y + rho, x + rho + 70, y + rho + 34]; for (const b of obst.concat(bodyBox, placed)) { const dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]); if (dx * dx + dy * dy < (rho + 6) * (rho + 6)) return false; if (b[0] < lb[2] && b[2] > lb[0] && b[1] < lb[3] && b[3] > lb[1]) return false; } return true; };
+            const at = cands.find(clear) ?? (portL ? null : cands[cands.length - 1]); // (on a phone, with no clear place, the whole-child picture shows the insertion instead)
+            if (at) { inset = { at, rho, a: near * insetOn(B.S) }; placed.push([at[0] - rho - 4, at[1] - rho - 4, at[0] + rho + 4, at[1] + rho + 36]); }
+          }
         }
         if (faceL > 0.02) {
           const m = mk, S = S0, a0 = 0.85 * faceL;
@@ -501,6 +618,9 @@ const SCENE = {
           put('hand2', `the hand: ${word(B.S)}`, G.handC[0], G.handC[1], 0, -G.plateR * sc * 1.0 - 14, 0.9 * handL, { align: 'center', force: true });
           put('foot2', `the foot: ${fword(B.S)}`, G.footC[0], G.footC[1], 0, -G.plateR * sc * 1.0 - 14, 0.9 * handL, { align: 'center', force: true });
         }
+
+        // ---- the place where the cord meets the wall: drawn here (the inset, decided above, was kept clear of by the words)
+        if (inset) this.drawInsertionInset(e, inset.a, inset.at, inset.rho);
 
         // ---- the face from the front: in free paper beside the child, joined to the head by a thin line (screen pixels)
         this._ff = null; this._ffBox = null;
@@ -531,6 +651,48 @@ const SCENE = {
 
         // ---- the strip of days
         this.drawStrip(e, G);
+      },
+
+      // A small enlarged picture of where the cord meets the placenta side, in screen pixels: the chorion's wall with its villi and the plate, the cord opening into the plate like a
+      // trumpet, its two arteries and vein fanning out in the plate, the amnion's line turning onto it. It is a drawing after the books (Sadler figs 8.1 and 8.9; Larsen), not to
+      // scale and not of one stage; it stands where the cord's end has run out of the closer picture.
+      drawInsertionInset(e, near, at, rho) {
+        const h = e.hand, cx = at[0], cy = at[1];
+        e.screen((g) => {
+          const A = clamp(near * 1.4 - 0.2), wallX = (y) => cx - 0.5 * rho - 0.26 * rho * Math.pow((y - cy) / rho, 2);
+          g.save();
+          g.globalAlpha = 0.97 * A;
+          g.beginPath(); g.arc(cx, cy, rho, 0, TAU); g.fillStyle = PALETTE.paper; g.fill();
+          g.clip();
+          const ys = []; for (let i = 0; i <= 16; i++) ys.push(cy - rho + (2 * rho * i) / 16);
+          // the plate and the wall
+          g.beginPath(); ys.forEach((y, i) => (i ? g.lineTo(wallX(y), y) : g.moveTo(wallX(y), y))); for (let i = ys.length - 1; i >= 0; i--) g.lineTo(wallX(ys[i]) - 0.22 * rho, ys[i]); g.closePath();
+          g.fillStyle = PALETTE.rose; g.globalAlpha = 0.34 * A; g.fill(); g.globalAlpha = 0.97 * A;
+          g.strokeStyle = PALETTE.graphite; g.lineCap = 'round';
+          g.lineWidth = 1.2; g.beginPath(); ys.forEach((y, i) => (i ? g.lineTo(wallX(y), y) : g.moveTo(wallX(y), y))); g.stroke();
+          g.lineWidth = 0.8; g.globalAlpha = 0.55 * A; g.beginPath();
+          for (let i = 1; i < ys.length - 1; i++) { const y = ys[i], x = wallX(y) - 0.22 * rho; g.moveTo(x, y); g.lineTo(x - 0.2 * rho, y + (i % 2 ? 6 : -6)); g.moveTo(x - 0.1 * rho, y + (i % 2 ? 3 : -3)); g.lineTo(x - 0.26 * rho, y + (i % 2 ? -4 : 4)); }
+          g.stroke(); g.globalAlpha = 0.97 * A;
+          // the cord, opening into the plate
+          const w0 = 0.12 * rho, w1 = 0.3 * rho, xr = cx + rho, xw = wallX(cy);
+          const top = [], bot = [];
+          for (let i = 0; i <= 14; i++) { const u = i / 14, x = xr + (xw - xr) * u, y0 = cy - 0.16 * rho * (1 - u), w = w0 + (w1 - w0) * Math.pow(u, 3); top.push([x, y0 - w]); bot.push([x, y0 + w]); }
+          g.beginPath(); top.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath();
+          g.fillStyle = PALETTE.cream; g.fill();
+          for (const rim of [top, bot]) { g.beginPath(); rim.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.strokeStyle = PALETTE.graphite; g.lineWidth = 2.6; g.globalAlpha = 0.5 * A; g.stroke(); g.strokeStyle = PALETTE.clay; g.lineWidth = 1.5; g.globalAlpha = 0.95 * A; g.stroke(); }
+          // the vessels: two arteries and the vein run in the cord and fan out along the plate
+          for (const [off, col, fan, lw] of [[-0.05, PALETTE.brick, -1, 1.4], [0.05, PALETTE.brick, 1, 1.4], [0, PALETTE.dusk, 0.35, 1.7]]) {
+            g.beginPath();
+            for (let i = 0; i <= 14; i++) { const u = i / 14, x = xr + (xw - xr) * u, y = cy - 0.16 * rho * (1 - u) + off * rho * (1 - 0.6 * u); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+            for (let j = 1; j <= 8; j++) { const y = cy + fan * 0.1 * rho * j; g.lineTo(wallX(y) - 0.04 * rho * j, y); }
+            g.strokeStyle = col; g.lineWidth = lw; g.globalAlpha = 0.9 * A; g.stroke();
+          }
+          g.restore();
+          g.save(); g.globalAlpha = A; g.beginPath(); g.arc(cx, cy, rho, 0, TAU); g.strokeStyle = PALETTE.graphite; g.lineWidth = 1; g.globalAlpha = 0.55 * A; g.stroke(); g.restore();
+          h.stroke(top.slice(5), { key: 'ins.amn', standing: 'invented', tag: false, weight: 1, alpha: 0.9 * A, smooth: false });
+          h.label('where the cord meets', cx - rho, cy + rho + 15, { key: 'l.insin', size: 11.5, align: 'left', alpha: 0.85 * A });
+          h.label('the placenta side (enlarged)', cx - rho, cy + rho + 28, { key: 'l.insin2', size: 11.5, align: 'left', alpha: 0.85 * A });
+        });
       },
 
       // the words of the stage at the top (right on a wide screen, left on a phone): rows and the box they fill, screen pixels
@@ -614,42 +776,101 @@ const SCENE = {
           how: 'Specimens from the first weeks show branching villi over the whole surface. A textbook phrase says the villi on the side facing the womb\'s cavity thin away later, in the third month; nobody has a measured week for it, and an explanation offered is that the higher oxygen there makes them regress. How many villi, how long, which side and when are drawn by us. In the placenta, her arterial blood is held back by plugs of the child\'s cells until about ten weeks; the placenta lives on gland secretions and plasma until then.',
           source: 'corpus note 31 §3d',
         });
-        out.push({
+        const per = this._per;
+        const Sx = B.S;
+        if (per) out.push({
           id: 'amnion', label: 'The amnion', standing: 'invented',
-          shape: { type: 'ring', x: G.ax, y: G.ay, r0: G.amR - 10, r1: G.amR + 8 },
-          what: 'The thin bag round the body, filled with fluid. It lies inside the outer sac; the space between the two holds the yolk sac.',
+          shape: { type: 'poly', polys: [per.bag.concat([per.tipW])] },
+          what: Sx < 14 ? 'The thin bag of fluid round the body, still close to it. Where the cord begins it turns into the cord\'s covering. The yolk sac lies outside it, in the space between it and the outer sac.' : 'The thin bag of fluid round the body. At the umbilical ring it turns into the covering of the cord, so that the cord is wrapped in the same skin as the bag: its line runs on along both sides of the cord. It widens as the weeks go. It still lies apart from the outer sac, and the yolk sac lies in the space between.',
           setting: 'its size here is ours; the later fusing is measured in women',
-          how: 'The two bags lie apart in these weeks (the women of one ultrasound study had them freely separate at 11 to 13 weeks from the last period), and they fuse at about 14 to 16 weeks; of 325 women, 28 % still had them apart at 16 weeks. No measured size for the amnion in these weeks is held; the size drawn is ours.',
-          source: 'corpus note 31 §3c',
+          how: 'The books say the folding of the body carries the amnion round the child and leaves it joined to the body at the umbilical ring, and that it widens until it fills the space of the outer sac. The margin drawn is never wider than 2.4 millimetres (ours), so that the yolk sac, which scans find a few millimetres from the embryo, lies outside it. The two bags lie apart in these weeks (the women of one ultrasound study had them freely separate at 11 to 13 weeks from the last period), and they fuse at about 14 to 16 weeks; of 325 women, 28 % still had them apart at 16 weeks. No measured size for the amnion in these weeks is held; the margin drawn round the body is ours.',
+          source: 'corpus note 31 §3c; Larsen, Human Embryology 6e, chapter 6; O\'Rahilly & Müller 1987, stage 13',
         });
         const [yx, yy, yr] = this._yolk ?? [0, 0, 20];
+        const yw = yolkWeekOf(Sx), wkTxt = yw === 5 ? 'about 5 weeks from the last period (a review\'s figure)' : `${yw} weeks from the last period`;
         out.push({
           id: 'yolk', label: 'The yolk sac', standing: 'woman',
           shape: { type: 'circle', x: yx, y: yy, r: Math.max(yr, 16) },
-          what: `The yolk sac, a small ball on a long stalk. Now about ${G.yolkMm.toFixed(1)} millimetres across. It grows until about ten weeks from the last period and then fades. It never touches the outer sac.`,
-          setting: 'living women, IVF pregnancies, ultrasound, medians of the week; the stalk and place are ours',
-          how: 'Measured by ultrasound in 30,416 IVF pregnancies: 3.7, 4.3, 4.8, 5.0 and 5.3 millimetres at weeks 6 to 10. A review cites about 3 millimetres at five weeks and nearly 6 at ten. What the yolk sac does for the human embryo is not known: no direct measurement of what passes through it has been made.',
-          source: 'corpus note 31 §3a, §3b',
+          what: `The yolk sac, a small ball floating free outside the amnion and never touching the outer sac; now about ${G.yolkMm.toFixed(1)} millimetres across, the size measured in living women at ${wkTxt}. Its wall makes the first blood cells and vessels, and the cells that may become eggs or sperm first appear in it; before the placenta works it probably also takes up and processes nutrients, which in people is read from its genes, not measured. The blood-making passes to the liver at about six to seven weeks after fertilisation; the sac shrinks and is mostly gone from scans after about twelve weeks from the last period${Sx >= 22.4 ? ', and its last look here is the pear-shaped remnant of week ten' : ''}.`,
+          setting: 'size: living women, IVF pregnancies, ultrasound, medians of the week; function: human specimens, and human cells and genes read in the lab; its place and look are ours',
+          how: `Size. 30,416 IVF pregnancies that ended in healthy births, by ultrasound: 3.7, 4.3, 4.8, 5.0 and 5.3 millimetres at weeks 6 to 10 from the last period. A review citing an older scan study gives about 3 millimetres at five weeks and a peak of nearly 6 at ten. Each stage is matched to a week by the 1987 ages: stages 11 and 12 to week 5, 13 to 15 to week 6, 16 and 17 to week 7, 18 and 19 to week 8, 20 to 22 to week 9, stage 23 to week 10. Those ages run a few days earlier than the days on the strip, so the size can turn over a few days before or after the age shown. Place. Scans of 92 women at 6 to 9 weeks (some with threatened miscarriage; the distance taken in one plane, which is not the length of the stalk) found the sac a mean 2.34 millimetres from the embryo in those who later had boys and 3.95 in girls, with 1 to 16 millimetres seen. It is drawn 2.34 millimetres away from stage 14, nearer at the first stages, where there is room; no difference between girls and boys is drawn (a second study of 190 women found girls' sacs 24 % larger at 10 weeks). Work. Blood islands are seen on the sac in preserved specimens from stage 6, and in a cell atlas of 169,798 human cells from 10 samples at 4 to 8 weeks after fertilisation the first blood cells came only from the sac while the liver was still pale before stage 14; the liver's cells begin to make the hormone that calls for red cells at 7 weeks (books say week 6, or day 60). Cells that may become eggs or sperm are found in its wall in specimens (by stage 11 at the latest; the books say week 3 or 4). A reading of the genes of 9 human first-trimester sacs, with mouse and chicken ones beside them, found those for taking up and processing nutrients and making proteins switched on; the atlas has its retinoic acid and fat handling running to about 7 weeks, then genes of cell stress and death. No direct measurement of what passes through the sac exists in people; its authors propose that with the villi and the fluid round it the sac stands in for a placenta, which is a hypothesis. Ending. Ten sacs from terminations showed signs of degeneration after 9 weeks (counted as weeks of gestation), and scans see the size fall from about 10 or 11 weeks and no sac after 12 (these papers read from the summary only); in one study 25 of 282 women still had a large one at 12 to 13 weeks and 6 days. A textbook photograph of week 10 shows a pear-shaped remnant of about 5 millimetres, so it is drawn pear-shaped from stage 22 to 23 (the scan papers call a healthy sac round); a book keeps a small remnant near the cord's insertion to about week 20, in rare cases to term.`,
+          source: 'corpus note 55 §A2, §B1, §B2, §D, §E; corpus note 31 §3a, §3b; Goh et al. 2023, Science (cell atlas, read in full); Cindrova-Davies et al. 2017, PNAS (gene reading, read in full); Kurban et al. 2021; Vietheer et al. 2023; Jauniaux et al. 1991; Stampone et al. 1996; Tan et al. 2012; O\'Rahilly & Müller 1987; Moore, Embryologie',
         });
-        const cp = this._cord ?? [[0, 0]];
-        const cm = cp[Math.min(cp.length - 1, Math.round(cp.length * 0.55))];
-        out.push({
-          id: 'cord', label: 'The cord', standing: 'invented',
-          shape: { type: 'circle', x: cm[0], y: cm[1], r: Math.max(30, R * 0.18) },
-          what: 'The cord, from the stump on the belly to the wall. Two arteries and one vein, winding inside it, carry the child\'s blood to and from the placenta side. The stalk of the yolk sac runs out of it. It gets longer, and begins to coil, over these weeks.',
-          setting: 'its length and look here are ours; the vessels are textbook, the early lengthening is cited',
-          how: 'The arteries beat with the child\'s heart. A review says the cord lengthens gradually in the first months, and that the lengthening goes with coiling. No measured cord length for these weeks is held (the first measurement is at 13 weeks and later); the cord here is drawn by us, with a width of our own.',
-          source: 'corpus note 31 §6b; corpus note 32 §10',
-        });
+        if (per) {
+          const ym = per.yolk.thread[Math.floor(per.yolk.thread.length * 0.5)];
+          const st = Sx < 12 ? 0 : Sx < 13 ? 1 : Sx < 15.1 ? 2 : Sx < 16.3 ? 3 : Sx < 22.6 ? 4 : 5;
+          const lab = ['The yolk stalk, wide open', 'The yolk stalk, narrowing', 'The yolk stalk', 'The yolk stalk, breaking', 'The vein of the yolk sac', 'The vein of the yolk sac, thinning'][st];
+          const wh = [
+            'The yolk sac opens widely into the gut: here the gut and the yolk sac are one space. Over the next days the opening narrows.',
+            'The wide opening between the gut and the yolk sac is narrowing; a stalk is taking form.',
+            Sx < 14 ? 'A slender stalk with a hollow centre joins the gut to the yolk sac, with the sac\'s own artery and vein beside it.' : 'A slender stalk with a hollow centre still joins the gut to the yolk sac, open inside the base of the cord; its artery and vein run beside it.',
+            'The stalk is breaking: its hollow duct is interrupted at about this stage, and the two ends draw back from each other. The artery and vein go on for now.',
+            'No duct is left. A thin vein, a free vessel, still runs to the yolk sac; the far part of the artery is gone by stage 16. The yolk sac floats free beside the child, a few millimetres from it.',
+            'A thin vein is all that joins the yolk sac to the child, and it is thinning: only a short tail of it is left at the sac by the end of this chapter.',
+          ][st];
+          out.push({
+            id: 'yolkstalk', label: lab, standing: 'invented',
+            shape: { type: 'circle', x: ym[0], y: ym[1], r: Math.max(14, per.cw * 1.4) },
+            what: wh,
+            setting: 'preserved specimens (sections and 3D reconstructions of preserved embryos, a few dozen); textbooks; the course and length drawn are ours',
+            how: `Stage by stage. O'Rahilly and Müller (preserved specimens): the yolk sac opens widely into the gut at stage 11, the opening narrows at stage 12, and by stage 13 it is a slender stalk full of vessels. Soffers and colleagues (sections and 3D reconstructions of preserved embryos, 2015): the duct is still open inside the umbilicus at stage 14, interrupted at stage 15 (35 to 37 days after fertilisation) and no longer open at stage 16, when the far part of the vitelline artery has gone too (37 to 40 days). Hikspoors and colleagues (2017): the stalk's width fell about threefold a day over stages 10 to 12 and it had ceased to exist at about 35 days, a date they take from Soffers. Jin and colleagues (2022; serial sections of 20 preserved embryos of stages 15 to 19, 7.5 to 20 millimetres, from miscarriages and ectopic pregnancies, so not necessarily the course of a healthy one): no duct lined with gut cells was found in any of them, the yolk sac remnant went first, then the artery, and a stretch of the vein outside the gut's mesentery was always found; they report it at 9 to 10 weeks in data they have not published. The textbooks put the stalk's loss of contact with the gut later (six weeks, the middle of the second month, the tenth week) and the books differ because they date different things: the lined duct, the artery, the sac remnant, the vein. What the picture follows: the duct to stage 15 as Soffers has it, the vein to the end as Jin has it. The stalk and the cord's covering: in Jin's series the stalk and the yolk sac remnant lay outside the cord in the embryo of 7.5 millimetres (stage 15) and inside it at 9 and 10 millimetres (stage 16); Larsen keeps the yolk sac inside the covering, Sadler puts it outside. The picture follows Jin at stages 15 and 16 (we matched their lengths to stages) and Sadler elsewhere, and draws the sac at its living size, not the small remnant, as thick as a vessel, that those preserved embryos had: the two do not agree. Where the break lies along the stalk, how the ends look and how fast they draw back are ours.`,
+            source: 'corpus note 55 §A3, §C1, §C2, §C3, §3; Soffers et al. 2015, BMC Dev Biol; Hikspoors et al. 2017, J Anat; Jin et al. 2022, Anat Cell Biol; O\'Rahilly & Müller 1987, stages 11 to 14; Larsen 6e; Sadler, Langman 15e; Moore, Embryologie',
+          });
+        }
+        if (per) {
+          const ci = Math.round((per.cord.length - 1) * 0.55), cm = per.cord[ci];
+          out.push({
+            id: 'cord', label: Sx < 13.4 ? 'The connecting stalk' : 'The cord', standing: 'invented',
+            shape: { type: 'circle', x: cm[0], y: cm[1], r: Math.max(26, per.cw * 2.2) },
+            what: Sx < 13.4 ? 'The connecting stalk: short and broad, at the tail end of the body, with a fine duct (the allantois) in it and the first vessels. It holds the child to the outer sac and carries its blood to and from the placenta side.' : Sx < 16.5 ? 'The cord forming: the amnion has closed round the stalk and the yolk stalk together, so the cord is covered by amnion. Arteries and veins run in a soft jelly. It carries the child\'s blood to the placenta side and back.' : 'The cord, covered by the amnion, with two arteries and one vein in a soft jelly. It carries the child\'s blood to the placenta side and back. It gets longer and begins to twist over these weeks; a loop of the gut lies in its root.',
+            setting: 'preserved specimens (the stump of the cut cord on the traced models) and textbooks; its length, thickness here, path and twists are ours',
+            how: 'The stalk is described at stage 11 as a short broad stalk at the tail end; at stage 13 the amnion closes round it and the yolk stalk and so begins the cord. The stump of each traced model gives its width at the belly (stages 14 to 20); other widths are ours. A review says the cord lengthens gradually in the first months, and that the lengthening goes with coiling. No measured cord length or width for these weeks is held (the first measurement is at 13 weeks from the last period, a jelly area of about 16 square millimetres, in living women); the cord drawn is thinner than that and its length is whatever the child\'s place in the sac gives.',
+            source: 'O\'Rahilly & Müller 1987, stages 11 and 13; Larsen 6e, chapter 6; corpus note 31 §6; corpus note 32 §10',
+          });
+          const rp = per.rt.wst > 0.02 && per.f >= 0.999 ? per.ringW : per.tipW;
+          if (Sx >= 12.6) out.push({
+            id: 'ring', label: 'The umbilical ring', standing: 'invented',
+            shape: { type: 'circle', x: rp[0], y: rp[1], r: Math.max(14, per.cw * 1.8) },
+            what: 'The ring in the belly wall where the child\'s skin ends and the cord begins. The amnion starts here: it is joined to the skin at the ring and covers the cord from there. The cord\'s vessels and the loop of gut pass through it.',
+            setting: 'textbooks; its place is on the traced outline of a preserved specimen, the rest is ours',
+            how: 'Larsen: after the body has folded shut, the amnion takes its origin from the umbilical ring round the roots of the yolk stalk and the connecting stalk. The ring lies below the bulge of heart and liver and above the leg buds. Its place here is set on the skin of the traced model; its look is drawn by us.',
+            source: 'Larsen 6e, chapter 6; Sadler, Langman 15e, chapters 6 and 7',
+          });
+          const vi = Math.round((per.cord.length - 1) * 0.35), vm = per.cord[vi];
+          if (Sx >= 11) out.push({
+            id: 'vessels', label: Sx < 14.5 ? 'The vessels of the stalk' : Sx < 18.5 ? 'Arteries and veins of the cord' : 'Two arteries and one vein', standing: 'invented',
+            shape: { type: 'circle', x: vm[0], y: vm[1], r: Math.max(16, per.cw * 1.4) },
+            what: Sx < 18.5 ? 'The child\'s own blood vessels in the cord: two arteries take blood to the placenta side, veins bring it back. The vein of the right side is shrinking away over these weeks (the books say week 5 to 7), leaving one.' : 'Two arteries take the child\'s blood out to the placenta side; one vein brings it back. They wind round one another as the cord twists.',
+            setting: 'textbooks; how they wind, and how many turns, is ours',
+            how: 'The arteries grow in the stalk from early in the fourth week. The right umbilical vein is gone by week 5 (Sadler), week 6 (England), by week 7 (O\'Rahilly and Müller) or in the second month (Larsen): the books differ, and the picture spreads it over stages 14 to 18. Where a strand lies in the cord and how often it turns are drawn by us.',
+            source: 'Larsen 6e, chapter 13; corpus note 36 §3 (vein row); corpus note 31 §6b',
+          });
+          if (Sx < 15.5) out.push({
+            id: 'allantois', label: 'The allantois', standing: 'invented',
+            shape: { type: 'circle', x: per.cord[Math.round((per.cord.length - 1) * 0.2)][0], y: per.cord[Math.round((per.cord.length - 1) * 0.2)][1], r: Math.max(12, per.cw) },
+            what: 'A fine duct from the hindgut that runs out into the stalk. The first vessels of the cord grow along it. Most of it later turns into part of the bladder; what stays in the cord is a thread.',
+            setting: 'preserved specimens and textbooks; drawn as a thin line, ours',
+            how: 'The textbooks put the allantois in the root of the connecting stalk; by the fifth week the yolk stalk, the allantois and the vessels are held together in the umbilical region. Its look here is invented.',
+            source: 'Larsen 6e, chapter 6; Sadler, Langman 15e, chapter 6',
+          });
+          out.push({
+            id: 'insertion', label: 'Where the cord meets the placenta side', standing: 'invented',
+            shape: { type: 'circle', x: per.ins.p[0], y: per.ins.p[1], r: Math.max(18, per.ins.w * 2.8) },
+            what: 'The cord ends on the inner face of the outer sac, on the side with the long villi, where the placenta is forming (the chorionic plate). The amnion turns from the cord onto the plate, and the first vessels fan out over it.',
+            setting: 'textbooks; for these weeks the plate is a thin layer; the look is ours',
+            how: 'The books describe the side of the outer sac with the long villi (the chorion frondosum) as the part that becomes the placenta, and the cord as inserted on its inner face, the chorionic plate. The thin plate and the fan of vessels are drawn after the descriptions of the placenta at term, which are not measured for these weeks.',
+            source: 'Sadler, Langman 15e, chapter 8 (figs 8.1 and 8.9); Carlson 3e, chapter 7; corpus note 31 §4',
+          });
+        }
         if (this._gut) {
           const [gx, gy, gr] = this._gut;
           out.push({
             id: 'gut', label: 'The gut, in the cord', standing: 'invented',
             shape: { type: 'circle', x: gx, y: gy, r: Math.max(gr * 1.4, 14) },
-            what: 'A loop of the gut slips out into the base of the cord and stays there for some weeks, then goes back inside.',
+            what: 'A loop of the gut slips out through the ring into the root of the cord and stays there for some weeks, then goes back inside. The belly is too small for it just now. The yolk stalk leaves from the tip of the loop.',
             setting: 'textbooks; preserved specimens; the drawing is ours',
-            how: 'The textbooks read put the start between the end of the fifth week and the seventh week after fertilisation (one horizon series at stage 17). It goes back at about the tenth and eleventh weeks, turning as it goes in; the picture ends before that. How it looks here, with its small coil, is invented.',
-            source: 'corpus note 36 §3i, §4; retold in Grossinger 2000, pp. 493–495; corpus note 41',
+            how: 'The textbooks read put the start between the end of the fifth week and the seventh week after fertilisation (one horizon series at stage 17, where the loop is smooth, without turns). It goes back at about the tenth and eleventh weeks, turning as it goes in; the picture ends before that. How it looks here, and the gentle turn drawn from about stage 20, is invented.',
+            source: 'corpus note 36 §3i, §4; O\'Rahilly & Müller 1987, stage 17; retold in Grossinger 2000, pp. 493–495; corpus note 41',
           });
         }
         // the body and its parts: the places come from the last drawing (this._marks, world units)
@@ -788,6 +1009,10 @@ const SCENE = {
         const G = this.G(e), D = G.D, st = STAGES[stageIndex(D)];
         const r = e.view.rungIndex;
         let s = `Stage ${st.n}, about ${Math.round(D)} days after fertilisation: ${st.what}. In living women the median crown to rump is ${WEEKS[G.wk].crl} millimetres (ultrasound); the body is drawn at ${G.B.extMm.toFixed(1)} millimetres, the greatest length of preserved specimens ( the outline is traced from 3D models of preserved specimens, the inner parts drawn after written descriptions) inside an outer sac about ${Math.round(G.sacMm)} millimetres across (from ultrasound in living women).`;
+        const S = G.B.S;
+        s += S < 13.4 ? ' A short broad connecting stalk joins the tail end of the body to the outer sac; the yolk sac, as large as the body, lies beside it outside the amnion on a wide-mouthed stalk.'
+          : S < 16.5 ? ' The amnion has closed round the stalk and the yolk stalk, and the cord leaves the belly at the umbilical ring and runs to the outer sac.' + (S < 15.1 ? ' The yolk sac floats free beside it on a slender stalk with a hollow centre.' : S < 16.3 ? ' The yolk stalk is breaking: its hollow duct has come apart and the ends draw back, while a thin artery and vein still run to the yolk sac.' : ' No duct is left; a thin vein runs on to the yolk sac, which floats free a few millimetres from the child.')
+            : ' The cord, covered by the amnion and carrying two arteries and one vein, runs from the umbilical ring on the belly to the placenta side of the outer sac, with a loop of gut in its root; the yolk sac floats free beside it, joined to the child only by a thin vein' + (S >= 22.6 ? ', which is thinning to a short tail, and the sac is turning pear-shaped' : '') + '.';
         if (D >= D_BEND) s += ' The body bends by itself now and then, for about a second.';
         if (D >= D1 - 0.5) s += ' The body has a face, hands and feet.';
         if (r === 2) s += ' You are close to the face, shown from the side and from the front.';

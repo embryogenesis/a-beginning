@@ -7,7 +7,7 @@ lifted the no-code rule. It is a prototype: everything in it may be thrown
 away. What it is meant to find out is whether the journey can be *played*
 and whether a procedural drawing can carry how well each thing is known.
 
-Scope of this build (and, off by default, the layer of voices): the whole journey as a frame (chapters 0–13 in a ribbon, two clocks for age,
+Scope of this build (and the layer of voices, on by default on wide screens, off on phones): the whole journey as a frame (chapters 0–13 in a ribbon, two clocks for age,
 the whole child's size, the band "what comes through the cord", a shared time strip, the data of
 every chapter) and all sixteen scenes of the passage: `c0`, `s1` … `s7` (the first chapter's seven scenes, which
 are chapters 1–5 of the journey) and `c6` … `c13`. Flat drawing throughout, English only, the course drawn
@@ -46,7 +46,7 @@ read those when in doubt.
    | `specimen` | measured on preserved specimens (which shrink in fixing) | the same pencil, with *preserved specimens* written beside it |
    | `invented` | our tempo, path, colour, number | dotted pencil |
    | `unseen` | nobody has seen it | white paper, thin outline, the words *nobody has seen this* |
-   | `lineage` | a school's reading, or words people said or wrote about their beginnings, and sentences invented by us, marked (the layer of voices is off by default) | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
+   | `lineage` | a school's reading, or words people said or wrote about their beginnings, and sentences invented by us, marked (the layer of voices is on by default on wide screens and off on phones; the viewer's switch decides) | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
 
    Nothing drawn claims more than the weakest thing it shows.
 4. **The pictures show the ideal course; hard things are named in words,
@@ -80,9 +80,9 @@ reproduced exactly.
     src/draw/hand.js     the procedural hand: seven standings, contour, stroke, wash, label, tap ring
     src/draw/paper.js    paper ground, grain, the small warm PALETTE
     src/draw/rng.js      seeded random numbers, smoothstep
-    src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar), ui.js (panels,
+    src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar, the About box), ui.js (panels,
                          markers, the journey ribbon, the voices' card and lists), view.js (rungs), params.js (the query form),
-                         address.js (the pretty form: chapter path and anchor; the page /reflection/), reflection.js (the page "Reflection"), text.js (dialog, the words of the voices layer), strip.js (the shared time strip),
+                         address.js (the pretty form: chapter path and anchor; the page /reflection/), reflection.js (the page "Reflection"), text.js (dialog, About, the words of the voices layer), strip.js (the shared time strip),
                          meta.js (age words, size words and strip, the band), voices.js (order and fit of the voices)
     0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with <base href="../"> (generated; keep them in the tree)
     tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
@@ -121,7 +121,7 @@ pairs joined by `&`, defaults left out, so an untouched chapter is just `/3-the-
 | `t` | the scene's own seconds (`S.t`: wall seconds, pauses not counted); on opening the shell plays the scene to it |
 | `clock` | clock id; left out when it is the scene's default |
 | `zoom` | rung index; left out when it is the default (written even then once a scene's own opening glide has run, so that the link does not glide again) |
-| `voices` | `1` = the layer of voices is on |
+| `voices` | `1` / `0` = the layer of voices is on / off. Written only once the viewer has set it (in both states); without it the screen's default holds |
 | `age` | `ga` = the age shown "since the last period" (left out for "since conception") |
 | anything else | the scene's own state (below), written only once the viewer has changed something by hand in this scene (the clock, the zoom, the strip, a drag, an action) |
 
@@ -136,8 +136,7 @@ rung layer voice card panel` are not carried over. Every address the app writes 
 **Query form** (opened with `?scene=`; every tool depends on it, so it never changes and the page never rewrites the address to the pretty form;
 if both are present the query wins): `?scene=s3&t=20&clock=hours&rung=1&still=1&nodialog=1&seed=7&reduced=1&card=egg&panel=hard&layer=voices&voice=2`.
 `card` is an element id of the scene or a factoid id (`card=voice` opens the voice on show); `panel` is `words | legend | hard | stories | centre`
-(with the layer on also `voices` = "All voices here" and `note` = what the voices are). `layer=voices` turns the layer of voices on (the
-switch in the top bar writes it here too); `voice` is a voice id or a number from 1 in the scene's order. The developer flags `still`,
+(with the layer on also `voices` = "All voices here" and `note` = what the voices are). `layer=voices` / `layer=none` turn the layer of voices on / off (without it the screen's default holds; the switch in the top bar writes it here, in both states); `voice` is a voice id or a number from 1 in the scene's order. The developer flags `still`,
 `nodialog`, `seed`, `reduced`, `card` and `panel` exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`;
 c12: `c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures (rungs: sperm, egg and cloud,
 days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
@@ -306,7 +305,7 @@ block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit
   standing})`, a flat side-view silhouette, invented in shape; it returns the places where a cord or stalk
   attaches. The sheet `?scene=figures` has them (rungs "Days 1 to 6", "The whole child", "Side view").
 
-**The layer of voices** (off by default; `src/data/voices.js`, `src/shell/voices.js`)
+**The layer of voices** (on by default on wide screens, off on phones; `src/data/voices.js`, `src/shell/voices.js`)
 
 What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds 99 statements
 said in regression sessions (verbatim, with locators); corpus note 46 adds 168 (136 verbatim, 32 invented): constellation work, primal
@@ -341,8 +340,11 @@ into the picture.
   `floating | cord | crowding` (voices also carry `twin`, `mother`), c12 `onset | opening | canal | emergence`, c13 `breath | cord | held`,
   s2 `start | way | waiting`. The voices of the scene come in the note's order with those of the current phase first, then the rest; nothing is
   sorted by how strong it is. Without the hook the scene's voices are in the note's order.
-- *Behaviour.* The switch "Voices" in the top bar (`aria-pressed`; the address bar gets `layer=voices`; it stays on from scene to scene
-  in the session). The first time it is turned on the note "What these voices are" opens; it stays reachable from "About these". One
+- *Behaviour.* The default is decided once, when the page opens: on if the window is 1000 px wide or more (the margin is then a column at the left), off
+  on a phone or a narrow window (it would be a row that takes picture height); it is not flipped by resizing or rotating. It holds in every chapter and for every way of arriving (Begin, a chapter's address, `?scene=`,
+  a permalink). The switch "Voices" in the top bar (`aria-pressed`) turns it on or off; what the viewer chose stays from scene to scene in the session. Once the viewer has set it
+  the address carries it in both states: `layer=voices` / `layer=none` in the query form, `voices=1` / `voices=0` in the anchor; without the parameter the screen's default holds, so a copied address restores what the viewer had on any device. The note "What these voices are"
+  never opens by itself, neither at the start nor when the switch is turned on: it opens only from "About these" (five short paragraphs; the voice itself still marks every invented sentence). One
   voice at a time, written on the canvas in crayon handwriting, wrapped to the margin in the largest size that fits (a long one is cut with
   "..." and whole in the card); under it who speaks and what it is placed at. "Another voice" and the back button, or the key `v` and
   `Shift+V`, move by hand. Turning the layer on, entering a chapter and "Another voice" each show a voice of the chapter picked at random
@@ -351,8 +353,7 @@ into the picture.
   scene's statements by moment (and says so where there are few); "In words" carries the voice, marked as a voice (or as invented).
 - *Marks elsewhere.* Entries of "What can be hard here" and stories with `lineage: true`, and the `reading` parts of hard entries, carry the
   crayon mark and the words "a school's reading".
-- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer, among them that some voices
-  are invented and marked, are in the dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
+- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer are in the dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
 
 **The layer of forces (experimental, branch blechschmidt-forces)** (off by default; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
 
@@ -484,6 +485,10 @@ count. Restored only nearly: the sperm of S2 pulled by a drag (they are let go),
 the rungs' label fades when the clock was changed late (they come from the replay at the last clock), a drag in c10 and a voice in c11 (only while
 they still show: their age is kept), the ring of a tap (never kept), the viewer's open panels and the age block's open state.
 
+**The About link and box** (`ABOUT_UI` in `src/shell/text.js`, `#about` and `#about-link` in `index.html`, `src/shell/app.js`)
+
+One link, "About", small type in `--soft`, stands at the bottom of every view and `placeAbout()` (called from `layout()`) moves the one element: under "Begin" on the arrival screen, at the end of the clock group in the control bar (Pause stays the last control) in a chapter, and as the last thing on the page "Reflection", after the list of works. It opens a box in the look of the dialog (description, "Contact and imprint", the privacy policy, the no-cookies line, "Close"). The box joins `S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click on the backdrop, and returns focus to the link; it changes neither address nor scene. Its two links to the association's site are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act. `tools/acts/about.mjs` checks all of it (also `--size 390x844`). On a phone, where the clock row is full (c12, s5), the link takes a line of its own under the controls (about 26 px).
+
 **Things that are not obvious**
 
 - *World units are yours.* A rung's `span` is how many world units fit across the
@@ -579,7 +584,7 @@ its list), "In words", the scene's play once, one picture at a telling moment (`
 "Go on". `WALK_ONLY=c8,c9` limits it to some scenes. Other act scripts: `keys.mjs` (keyboard only, with c7 and c8),
 `hash.mjs` (same URL, same pixels), `fps.mjs`, one per scene.
 
-The layer of voices: all 99 statements of the note, placed in the sixteen scenes (c0 6, s1 3, s2 7, s3 4, s4 2, s5 2, s6 4, s7 0, c6 3,
+The layer of voices (on by default on wide screens): the 99 statements of note 40 were the first, placed in the sixteen scenes (c0 6, s1 3, s2 7, s3 4, s4 2, s5 2, s6 4, s7 0, c6 3,
 c7 4, c8 1, c9 4, c10 2, c11 22, c12 28, c13 7), `voiceMoment` in s2, c7, c11, c12, c13. `tools/acts/voices.mjs` walks it (both sizes).
 
 Data: factoids for chapters 0–13, the band and "across the whole journey"; each factoid placed in at most one scene (22
@@ -622,7 +627,7 @@ Known to be weak:
   500-600 g (textbook) in c11 and c12 and 650-700 g untrimmed in c13; each card says which.
 - Ages: c8 shows the middle of the 1987 and the 2010 ages; the other chapters count from fertilisation as stated in their cards.
 
-- With the layer of voices on, a phone loses 70-120 px of picture (the free area of the tightest scenes, c7, c8, c9 and c12, falls to
+- With the layer of voices on (the default on wide screens; a phone's choice), a phone loses 70-120 px of picture (the free area of the tightest scenes, c7, c8, c9 and c12, falls to
   about 170-190 px; `tools/acts/free.mjs` prints the sizes); c12's small plans are then crowded. The voices' margin on a phone shows two
   lines of a long statement, the rest in the card.
 - While paused, a scene's glides (s5 "Turn the page", s6 "Show one wave") do not run: they are plays in time, not moves along a timeline.

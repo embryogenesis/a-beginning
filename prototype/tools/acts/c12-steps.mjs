@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// C12: the school's four steps on the head's way. Opens the head's way, steps with "Later step" / "Earlier step" and
-// checks the step each time, takes one picture per step (c12-step-1 ... 4), holds the marks on the line and the name
-// beside the picture (their card), and, when the layer of voices is on, the reading of the step.
-//   node tools/shot.mjs --url "?scene=c12&nodialog=1&still=1&t=3" --script tools/acts/c12-steps.mjs --out shots/c12-steps-end.png
-//   (add &layer=voices to include the reading; --size 390x844 for the phone)
+// C12: the stops of the one line. From the first wave, "Later step" walks every stop in order (the first wave, admission, 4 cm, 6 cm,
+// the waters breaking, full opening = step 1, steps 2 and 3, the five moments of step 4, the last at the end: the child born); at each
+// it checks the place, prints the readout over the line, and takes a picture (c12-stop-[ph-]NN-<id>). At step 2 it holds the marks on
+// the line, the name beside the picture and (layer on) the reading; at the first stop the card of the unmeasured stretch. Then
+// "Earlier step" walks back to the start, and the state keeps the place.
+//   node tools/shot.mjs --url "?scene=c12&nodialog=1&still=1&t=0" --script tools/acts/c12-steps.mjs --out shots/c12-steps-end.png
+//   (--size 390x844 for the phone)
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 export default async (page, shot) => {
   await page.waitForTimeout(400);
-  const I = () => page.evaluate(() => { const i = window.womb.S.inst; return { stage: i.stage, q: i.q, ph: i.G().ph, reached: i.reached }; });
   const phone = (await page.viewportSize()).width < 600;
   const tag = phone ? 'ph-' : '';
-  await page.getByRole('button', { name: 'The head’s way' }).click();
-  await page.waitForTimeout(200);
-  let s = await I();
-  assert(s.stage === 2 && s.ph === 0 && s.q === 0, 'the head’s way opens on step 1: ' + JSON.stringify(s));
+  const D = await page.evaluate(() => { const d = window.womb.S.scene._dbg; return { stops: d.STOPS, list: d.STOP_LIST.map((s) => s.id) }; });
+  const I = () => page.evaluate(() => { const w = window.womb, i = w.S.inst, G = i.G(); return { x: i.x, ph: G.ph, sub: G.sub, pre: G.pre, full: G.full, reached: i.reached, read: w.S.strip && w.S.strip.spec.readout, cap: i.caption(G) }; });
   const hold = async (id, name) => {
     const pos = await page.evaluate((id) => {
       const i = window.womb.S.inst; const e = i.e;
@@ -27,31 +26,33 @@ export default async (page, shot) => {
     await shot(name); await page.mouse.up(); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     return true;
   };
-  for (let k = 1; k <= 4; k++) {
-    s = await I();
-    assert(s.ph === k - 1, 'step ' + k + ' reached: ' + JSON.stringify(s));
-    await page.waitForTimeout(300);
-    await shot('c12-step-' + tag + k);
-    if (k === 2) {
+  await page.evaluate(() => { const i = window.womb.S.inst; i.x = 0; i.dragAt = i.life + 1e6; });
+  await page.waitForTimeout(300);
+  for (let n = 0; n < D.stops.length; n++) {
+    if (n > 0) { await page.getByRole('button', { name: 'Later step' }).click(); await page.waitForTimeout(350); }
+    const s = await I();
+    assert(Math.abs(s.x - D.stops[n]) < 1e-6, 'stop ' + n + ' (' + D.list[n] + ') reached: ' + JSON.stringify(s));
+    if (n > 0) assert(D.stops[n] > D.stops[n - 1], 'the stops come in order');
+    console.log('stop', String(n).padStart(2), D.list[n].padEnd(9), s.x.toFixed(3), '|', s.read, '|', s.cap);
+    await shot('c12-stop-' + tag + String(n).padStart(2, '0') + '-' + D.list[n]);
+    if (n === 0) assert(await hold('before-admission', 'c12-card-' + tag + 'before-admission'), 'the unmeasured stretch has a card');
+    if (D.list[n] === 'step2') {
       assert(await hold('phases', 'c12-card-' + tag + 'marks'), 'the marks have a card');
       assert(await hold('phase-now', 'c12-card-' + tag + 'name'), 'the name has a card');
       if (await page.evaluate(() => !!window.womb.S.layer)) assert(await hold('phase-reading', 'c12-card-' + tag + 'reading'), 'the reading has a card with the layer on');
       else assert(!(await page.evaluate(() => window.womb.S.inst.elements(window.womb.S.inst.e).some((x) => x.id === 'phase-reading'))), 'no reading without the layer');
     }
-    if (k < 4) await page.getByRole('button', { name: 'Later step' }).click();
-    await page.waitForTimeout(150);
+  }
+  let s = await I();
+  assert(s.x === 1 && s.reached, 'the last stop is the end of the line, the child born');
+  assert(await page.isDisabled('#actions [data-action="later"]'), 'Later step is off at the end');
+  for (let n = D.stops.length - 2; n >= 0; n--) {
+    await page.getByRole('button', { name: 'Earlier step' }).click();
+    s = await I();
+    assert(Math.abs(s.x - D.stops[n]) < 1e-6, 'Earlier step back to stop ' + n + ': ' + JSON.stringify(s));
   }
   await page.getByRole('button', { name: 'Later step' }).click();
-  s = await I();
-  assert(s.q === 1 && s.reached, 'Later step from the last step goes to the end');
-  await page.getByRole('button', { name: 'Earlier step' }).click();
-  s = await I();
-  assert(s.ph === 3 && Math.abs(s.q - 0.76) < 1e-6, 'Earlier step from the end goes back to the start of step 4: ' + JSON.stringify(s));
-  await page.getByRole('button', { name: 'Earlier step' }).click();
-  s = await I();
-  assert(s.ph === 2, 'Earlier step again goes to step 3');
-  // the permalink state keeps the step
   const st = await page.evaluate(() => window.womb.S.inst.state());
-  assert(Math.abs(st.q - 0.5) < 1e-6, 'state carries the line position: ' + JSON.stringify(st));
+  assert(Math.abs(st.x - D.stops[1]) < 1e-6, 'state carries the place on the line: ' + JSON.stringify(st));
   await shot('c12-steps-end');
 };

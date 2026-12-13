@@ -75,7 +75,7 @@ export default async (page, shot) => {
   assert((await mode()) === 'reflection', 'the chip opens the page');
   assert((await path()) === '/reflection/', 'its address is /reflection/: ' + (await path()));
   assert(await page.isVisible('#reflection h1'), 'the title shows');
-  assert((await page.textContent('#scene-title')) === 'Reflection', 'the bar names it');
+  assert((await page.textContent('#scene-name')) === 'Reflection', 'the bar names it');
   assert((await page.title()) === 'Reflection — A Beginning: Journey to Here', 'the document title');
   assert(await ev(() => !!document.querySelector('#ribbon .chip.refl[aria-current="step"]')) || phone, 'the chip is current');
   if (phone) assert((await page.textContent('#ribbon .chip.cur')) === 'Reflection', 'the compact bar names Reflection');
@@ -87,9 +87,10 @@ export default async (page, shot) => {
     assert(!(await page.isVisible('#' + id)), `#${id} is not shown on the page`);
   }
   assert(await page.isVisible('#t-centre'), 'Centre stays');
+  const layers0 = await ev(() => ({ v: window.womb.S.layer, f: window.womb.S.forces })); // the layer of voices starts on on a wide screen
   await ev(() => { document.getElementById('t-voices').click(); document.getElementById('t-forces').click(); document.getElementById('t-words').click(); });
   await key('v'); await key('Space');
-  assert(!(await ev(() => window.womb.S.layer)) && !(await ev(() => window.womb.S.forces)), 'the switches do nothing there');
+  assert((await ev(() => window.womb.S.layer)) === layers0.v && (await ev(() => window.womb.S.forces)) === layers0.f, 'the switches do nothing there');
   assert(!(await page.isVisible('#panel')), 'no panel opens there');
   assert((await ev(() => window.womb.S.paused)) === false, 'Space did not pause anything');
 

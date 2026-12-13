@@ -283,13 +283,14 @@ const SCENE = {
           let leader = !port;
           if (side < 0 ? lx - w < f.x0 + 4 : lx + w > f.x1 - 4) { leader = false; lx = sx; side = 0; }
           if (port) { leader = false; lx = sx; side = 0; }
+          if (side === 0 && !port) lx = Math.max(f.x0 + 4 + w / 2, Math.min(f.x1 - 4 - w / 2, lx)); // a label written centred keeps to the free area
           let ly = side === 0 ? sy - 7 : sy;
           let ok = false;
           for (let tries = 0; tries < 6 && !ok; tries++) {
             const rx0 = side === 0 ? lx - w / 2 : side < 0 ? lx - w : lx, rx1 = rx0 + w;
             if (!placed.some((q) => rx0 < q.x1 + 4 && rx1 > q.x0 - 4 && ly - 12 < q.y1 && ly + 4 > q.y0)) { placed.push({ x0: rx0, x1: rx1, y0: ly - 12, y1: ly + 4 }); ok = true; } else ly += 15;
           }
-          if (!ok || ly > f.y1 - 6 || out.length >= maxN) continue;
+          if (!ok || ly > f.y1 - 6 || ly - 11 < f.y0 + 2 || out.length >= maxN) continue; // (a word's top stays below the hint row too)
           out.push({ txt, sx, sy, lx, ly, side, leader, size });
         }
         e.screen((g) => {
@@ -318,7 +319,8 @@ const SCENE = {
         const h = e.hand, v = e.view, sc = v.scale;
         const S = this.S(e);
         // the picture stays above the strip and below the top bar (the lining runs on across the width)
-        const [fx0, fy0] = e.toWorld(0, e.free.y0), [fx1, fy1] = e.toWorld(e.width, e.free.y1);
+        // (and clear of the margin of the layer of voices, when it is a column at the left: nothing of the picture runs under it)
+        const vc = e.regions.voices, [fx0, fy0] = e.toWorld(vc && vc.mode === 'col' ? vc.x1 : 0, e.free.y0), [fx1, fy1] = e.toWorld(e.width, e.free.y1);
         g.save(); g.beginPath(); g.rect(fx0, fy0, fx1 - fx0, fy1 - fy0); g.clip();
         const wideA = smoothstep(7000, 3500, v.span); // 0 at the lining, 1 when close
         const upperA = smoothstep(4500, 12000, v.span);
@@ -503,7 +505,16 @@ const SCENE = {
           g.restore();
         }
         if (a2 > 0.02) {
-          drawImplanted(e, { cx, cy, a, b, D, A: a2, key: 'ch', tag: S.spec && a2 > 0.9 ? 'preserved specimens' : false });
+          drawImplanted(e, { cx, cy, a, b, D, A: a2, key: 'ch', tag: false });
+          if (S.spec && a2 > 0.9) { // the words "preserved specimens" go where they fit in the free area: left of the shell as the hand would, else right, else under it
+            const h = e.hand, sc = e.view.scale, f = e.free, wTag = 'preserved specimens'.length * 6 + 6, inv = (n) => n / Math.max(sc, 1e-3);
+            const [lx, ly] = e.toScreen(SX + cx - a * 1.06, SY + cy), [rx] = e.toScreen(SX + cx + a * 1.06, SY + cy), [, by] = e.toScreen(SX + cx, SY + cy + b * 1.06);
+            const o = { key: 'tag.spec', size: 12, alpha: a2, color: '#4a4239' };
+            if (lx - 8 - wTag >= f.x0 + 4) h.label('preserved specimens', cx - a * 1.06 - inv(8), cy + inv(2), { ...o, align: 'right' });
+            else if (rx + 8 + wTag <= f.x1 - 4) h.label('preserved specimens', cx + a * 1.06 + inv(8), cy + inv(2), { ...o, align: 'left' });
+            else if (by + 20 < f.y1 - 4) h.label('preserved specimens', cx, cy + b * 1.06 + inv(16), { ...o, align: 'center' });
+            void ly;
+          }
           drawPlug(e, { x: cx, y: cy - b - 3, D, A: a2, standing: 'specimen' });
         }
       },

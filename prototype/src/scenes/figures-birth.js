@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Figures of chapter 12 (Birth): the mother's bones traced from one CT pelvis, the term child, the view along the canal.
-// Plain geometry in millimetres of the scene's world (x to her back, y down; her front on the left). Used only by c12.js.
+// Plain geometry in millimetres of the scene's world (x to her back, y down; her front on the left). Drawn by c12.js; pelvisGeom, toScene
+// and BONE_K are also imported by figures-parents.js (keep their meaning).
 //
 // DRAWING SHEET (what each structure is, where it stands, its proportion, where that comes from, in which setting)
 //   PELVIS, SIDE (all steps and the opening): the middle cut of the bones (sacrum with its canal and tail bone, the cut pubic
@@ -20,9 +21,9 @@
 //     traced section. Its small nodding and the tail bone giving way are known as taught; MRI in 7 women (lying, epidural,
 //     second stage) measured the distance from the lower pubic joint to the tail bone +0.78 +- 0.41 cm (0.48-1.35) and from
 //     the tail bone to the promontory +0.80 +- 0.30 cm (note 24 s5d; the second figure cannot be right as printed). The Results say the tail bone was
-//     pushed backward, the Discussion says it swings forward relative to the sacrum: cause and direction unsettled. Drawn: a dotted
-//     ghost of the lower sacrum and tail bone 8 mm further back at the height of the second stage (ours: the size is the measured gain
-//     if the pubic joint stays put).
+//     pushed backward, the Discussion says it swings forward relative to the sacrum: cause and direction unsettled. Drawn: the lower
+//     sacrum and tail bone moved back by give x COCCYX_GIVE (the scene takes the give up to 1.3, 10.4 mm, inside the measured range, while
+//     the head passes the outlet), its resting place as a dotted line (giveShift; ours: direction and timing).
 //   VIEW ALONG THE CANAL (small plan and the large rung): three levels (top, middle, bottom of the pelvis) as bone traced from the same
 //     CT, each a slab of the bones seen along the normal of its plane (inlet: promontory to the top of the pubic joint; outlet:
 //     lower pubic margin to the tail bone tip; middle: the mean of the two through the ischial spines). The opening the child passes
@@ -30,7 +31,9 @@
 //     of the pieces, drawn in; the ligaments close it in life). Seen from below (from her feet), front up, her left on the right.
 //     Setting: specimen. The head turns: the back of the head toward her left front at the top (MRI, 7 women, note 24 s5c: LOA at
 //     the upper level in 6, OP in 1), straight to the front at the bottom (OA in 6 of 6), the turn back after the head is born
-//     (not scanned; textbook order); the angles between are ours.
+//     (not scanned; textbook order); the angles between are ours. After the head's birth (third pass): the head lighter (it is below the
+//     outlet, between it and the viewer), the shoulders' bar turning front to back with a round end at each shoulder, the front one
+//     fading first (born first: Sills S-F2 L2813-2815), then the trunk's oval passing; all ours in size and timing.
 //   CHILD (side, third pass): ONE jointed figure, drawn by us from proportion (nothing traced), in pencil (the hand of what is taught from
 //     models and measured on newborns; MRI has filmed one living birth, 37 5/7 wk, birth itself not imaged, note 28 s2c, so this outline is
 //     NOT that film). Setting: textbook posture + measured sizes. Skeleton of joints: head pivot on the spine (flexion), spine along the canal
@@ -53,8 +56,7 @@
 //     their clefts, instep), 72 mm = about a seventh of the 500 mm crown-heel length (no foot length in the notes, note 23 s2: ours).
 //     Poses, textbook posture, angles ours: in the womb hips bent about 134 deg, knees about 152, ankles drawn up, the feet by the
 //     buttocks with the heels and soles toward the top of the womb (the far leg crossed a little apart, its foot drawn up along the
-//     shin); stretched (hips 40, knees 34) only once the hips are past the opening (q 0.893-0.918); tucked under the body on her chest
-//     (hips 100, knees 140, feet by the bottom, soles up). The legs swing out sideways a little (8-30 deg, feet 20 more) so that a body
+//     shin); stretched (hips 40, knees 34) only once the hips are past the opening (q 0.937-0.958). The legs swing out sideways a little (8-30 deg, feet 20 more) so that a body
 //     seen from the back still shows two legs; a foot never shows less than 55 % of its length.
 //   WHAT THE SCHOOL SAYS (crayon) is not in this file.
 // Everything between described positions is interpolation (ours).
@@ -83,6 +85,7 @@ export const toScene = (p) => {
   return [P0[0] + x * cR - y * sR, P0[1] + x * sR + y * cR];
 };
 const T = (arr) => arr.map(toScene);
+const fromScene = (q) => { const dx = q[0] - P0[0], dy = q[1] - P0[1], x = dx * cR + dy * sR, y = -dx * sR + dy * cR; return [x / BONE_K + PROMc[0], y / BONE_K + PROMc[1]]; };
 
 const CT_BRIM = [[16, -33], [2, -14], [-13, 6], [-28, 26], [-43, 45], [-58, 63]]; // the arcuate and pectineal lines on the hip bone, read by eye (a, b)
 const CT_L5C = [-13, -65]; // centre of the fifth lumbar body, read by eye
@@ -152,15 +155,21 @@ export function pelvisGeom() {
   return memo.g;
 }
 
-/** the tail bone's give: how far back (mm) the lower sacrum is drawn at the height of the second stage (the measured gain of the distance 0.78 cm, ours) */
+/** the tail bone's give: how far back (mm, the scan's frame) the lower sacrum is drawn per unit of give. The scene takes the give up to 1.3
+ * (10.4 mm) while the head passes the outlet: inside the measured gain of the distance from the lower pubic joint to the tail bone,
+ * 0.78 cm on average, 0.48 to 1.35 (note 24 s5d); its direction is ours */
 export const COCCYX_GIVE = 8;
 
-/** Draw the mother's bones (side). give: the tail bone's give (0..1), a: alpha, o.near: detail 0..1 (hatching, small marks) */
+/** Draw the mother's bones (side). give: the tail bone's give (0..1), a: alpha, o.near: detail 0..1 (hatching, small marks).
+ * o.part (the scene keeps the two pictures apart, the second changes with the give): 'fixed' draws all but the sacrum's cut with its hatching
+ * and the dotted line where it rests; 'moving' draws only those; absent, all, in this order. The sacrum and the pubic joint do not touch. */
 export function drawPelvisSide(e, give = 0, a = 1, o = {}) {
   const h = e.hand, P = pelvisGeom(), st = 'specimen', near = o.near ?? 1;
   const base = { standing: st, tag: false, alpha: a };
   const BONE = '#d8c59b', CUT = '#cdb27d', PAPER = '#f4ecda';
+  const fixed = o.part !== 'moving', moving = o.part !== 'fixed';
   // the hip bone beyond the cut: lighter
+  if (fixed) {
   h.contour(P.hip.out, { key: 'hip', ...base, alpha: 0.95 * a, weight: 1.6, wash: BONE, washAlpha: 0.62, layers: 2 });
   h.contour(P.hip.hole, { key: 'obt', ...base, alpha: 0.6 * a, weight: 0.9, wash: PAPER, washAlpha: 0.92, layers: 1 });
   h.stroke(P.brim, { key: 'brim', ...base, alpha: 0.8 * a, weight: 1.3 });
@@ -171,22 +180,34 @@ export function drawPelvisSide(e, give = 0, a = 1, o = {}) {
     h.contour(v.body, { key: 'up' + i, ...base, alpha: al, weight: 1.3, wash: CUT, washAlpha: 0.42, layers: 1 });
     v.sp.forEach((s, j) => h.contour(s, { key: 'upsp' + i + j, ...base, alpha: 0.8 * al, weight: 1.0, wash: CUT, washAlpha: 0.32, layers: 1 }));
   });
-  // the cut bones: firm, a stronger wash, hatching
-  const cut = { ...base, weight: 1.6 };
-  for (const k of ['l4sp2', 'l4sp', 'l5sp', 'l4', 'sacB', 'sac', 'sym']) {
-    h.contour(P.sag[k], { key: 'c-' + k, ...cut, wash: CUT, washAlpha: 0.62, layers: 2 });
-    if (near > 0.25 && P.hatches[k]) P.hatches[k].forEach((r, i) => h.stroke(r, { key: 'ht-' + k + i, standing: st, tag: false, smooth: false, weight: 0.5, alpha: 0.4 * a * near }));
   }
-  // the tail bone's give: the lower sacrum and tail bone moved back (dotted ghost, ours)
-  if (give > 0.02) {
-    const d = COCCYX_GIVE * give, dir = [0.92, -0.39];
-    const ghost = P.ctSac.map(([x, y], i) => toScene([x + dir[0] * d * P.tailW[i], y + dir[1] * d * P.tailW[i]]));
+  // the cut bones: firm, a stronger wash, hatching. With the tail bone's give the lower sacrum and the tail bone are drawn moved back
+  // (the measured gain of the distance from the lower pubic joint, its direction ours), and where they rest as a dotted line
+  const cut = { ...base, weight: 1.6 };
+  const moved = giveShift(give);
+  for (const k of ['l4sp2', 'l4sp', 'l5sp', 'l4', 'sacB', 'sac', 'sym']) {
+    if (k === 'sac' ? !moving : !fixed) continue;
+    const mv = k === 'sac' && moved;
+    h.contour(mv ? moved.sac : P.sag[k], { key: 'c-' + k, ...cut, wash: CUT, washAlpha: 0.62, layers: 2 });
+    if (near > 0.25 && P.hatches[k]) P.hatches[k].forEach((r, i) => h.stroke(mv ? r.map(moved.move) : r, { key: 'ht-' + k + i, standing: st, tag: false, smooth: false, weight: 0.5, alpha: 0.4 * a * near }));
+  }
+  if (moved && moving) {
     let run = [];
-    const flush = () => { if (run.length > 3) h.stroke(run, { key: 'ghost' + (flush.n = (flush.n || 0) + 1) % 4, standing: 'invented', tag: false, weight: 1.0, alpha: 0.9 * give * a, smooth: true }); run = []; };
+    const flush = () => { if (run.length > 3) h.stroke(run, { key: 'ghost' + (flush.n = (flush.n || 0) + 1) % 4, standing: 'invented', tag: false, weight: 1.0, alpha: 0.9 * Math.min(1, give) * a, smooth: true }); run = []; };
     flush.n = 0;
-    ghost.forEach((p, i) => { if (P.tailW[i] > 0.08) run.push(p); else flush(); });
+    P.sag.sac.forEach((p, i) => { if (P.tailW[i] > 0.08) run.push(p); else flush(); });
     flush();
   }
+}
+
+/** The sacrum's outline with the tail bone's give (0..1.3; 1 = COCCYX_GIVE mm in the scan's frame), and a mover for any scene point
+ * on the sacrum (the same shift, by its height in the scan); null when there is no give. Used by drawPelvisSide and the scene. */
+export function giveShift(give) {
+  if (!(give > 0.02)) return null;
+  const P = pelvisGeom(), d = COCCYX_GIVE * give, dir = [0.92, -0.39];
+  const w = (b) => sstep(26, 48, b);
+  const move = (q) => { const s = fromScene(q), k = d * w(s[1]); return toScene([s[0] + dir[0] * k, s[1] + dir[1] * k]); };
+  return { sac: P.ctSac.map(([x, y], i) => toScene([x + dir[0] * d * P.tailW[i], y + dir[1] * d * P.tailW[i]])), move };
 }
 
 // ---------------------------------------------------------------------------------------------- the term child, side view
@@ -230,16 +251,16 @@ const LIMBS = {
 };
 // the legs: hip, knee, ankle, then a foot of its own shape. Angles in degrees: the thigh from the spine's line toward the rump (+ toward
 // the belly: 90 = the hip bent at a right angle), the knee's bend (the shank turns back from the thigh's line by it, so the knee always
-// points forward), the ankle (the foot's line from the shank's, 90 = a right angle, more = toes drawn up toward the shin). Three poses:
+// points forward), the ankle (the foot's line from the shank's, 90 = a right angle, more = toes drawn up toward the shin). Two poses:
 // folded in the womb (hips and knees bent, the shanks in front of the buttocks, the ankles drawn up, the soles toward the top of the
-// womb), stretched as the hips are born, tucked under the body lying prone on her chest (knees under it, feet by the buttocks, soles up).
+// womb), stretched as the hips are born.
 // The fourth number of a pose is how far the legs swing out sideways from the belly's plane (degrees; the feet turn out by FOOT_OUT more),
 // so that a child seen from the back still shows its legs apart. All angles are ours; the far leg is set a little apart so that the two
 // shanks cross and the feet lie side by side.
 const LEG = {
   root: [318, 6, 20], len: [73, 74], rad: [23, 15.5, 14, 9.5], foot: 72,
-  fold: [134, 152, 110, 8], free: [40, 34, 80, 22], chest: [100, 140, 70, 30],
-  far: { fold: [-6, -6, 40, -6], free: [-6, -6, 4, 0], chest: [-6, -6, 4, 0] },
+  fold: [134, 152, 110, 8], free: [40, 34, 80, 22],
+  far: { fold: [-6, -6, 40, -6], free: [-6, -6, 4, 0] },
 };
 const FOOT_OUT = 20, FOOT_SEEN = 0.55; // the foot never shows less than this share of its length (ours: a foot seen end-on reads as a spike)
 // the foot in profile, in units of its length (x from the ankle toward the toes, y from the ankle toward the sole): the front of the
@@ -296,6 +317,7 @@ const childMemo = new Map();
  * Geometry of the child in the picture. o.pt(r): the spine's point r mm from the crown along the child (head leading); o.flex: the head's
  * flexion (rad, + chin to chest, - tipped back); o.turn: the head's yaw about the long axis (rad, 0 = pure profile, face to the belly
  * side; + = the back of the head toward the viewer); o.body: the same for the shoulders; o.fold 0..1 the limbs' folding (1 folded); o.mold 0..1;
+ * o.shoulders: how far apart the shoulders are drawn (1 as built, less folded in);
  * o.key: a string that names the pose (the geometry is kept per key).
  */
 export function childGeom(o) {
@@ -330,9 +352,10 @@ export function childGeom(o) {
   const vis = (w, u, z) => { const nx = (w - H_CW) / (H_A * H_A), nz = z / (H_B * H_B), l = Math.hypot(nx, nz) || 1; return (-nx * sth + nz * cth) / l; };
   const head = hl.map(([x, u]) => HPx(x, u));
   // marks on the head, each a run of (x', u) with its own visibility 0..1
-  const marks = [];
+  const marks = [], marks3 = [];
   const faceVis = (z) => { const d = -0.82 * sth + (z >= 0 ? 0.62 : -0.62) * cth; return d; }; // a feature of the face on the near (z > 0) or far side
   const mk = (kind, pts3, closed = false, face = false) => { // pts3: [w, u, z]; split into the runs that face the viewer
+    marks3.push({ kind, pts3, closed, face });
     const v = pts3.map(([w, u, z]) => (face ? faceVis(z) : vis(w, u, z)));
     let run = [], al = 1;
     const flush = () => { if (run.length >= 2) marks.push({ kind, pts: run, alpha: al, closed: closed && run.length === pts3.length }); run = []; al = 1; };
@@ -372,8 +395,9 @@ export function childGeom(o) {
   const trunk = dors.concat(vent.slice().reverse());
   const neck = [HPx(-26 * cth, -41), HPx(-8 * cth, -47), at(116, trAt(116)[0] * -0.9 * cbt + 0), at(126, -trAt(126)[0] * cbt * 0.95), at(126, trAt(126)[1] * cbt * 0.95 + 2), at(114, 25 * cbt), HPx(30 * cth, -54), HPx(12 * cth, -51)];
   // ---- limbs
+  const shK = o.shoulders ?? 1; // the shoulders folded in toward the middle (1: as built; less in the tight canal: ours)
   const limb = (K, z, dAng = 0, k = 1) => {
-    const Lm = LIMBS[K], [r0, dv0, zz] = Lm.root, joints = [at(r0, dv0 * cbt + z * zz * sbt)];
+    const Lm = LIMBS[K], [r0, dv0, zz] = Lm.root, joints = [at(r0, dv0 * cbt + z * zz * shK * sbt)];
     const et = tan(r0), e_r = [-et[0], -et[1]], nn = nbOf(et);
     let p = joints[0];
     for (let i = 0; i < Lm.len.length; i++) {
@@ -385,10 +409,10 @@ export function childGeom(o) {
   };
   const armN = limb('arm', 1), armF = limb('arm', -1, 10);
   // the legs: hip, knee, ankle as one tube, the foot as its own outline (heel, sole with the arch, toes, instep)
-  const lf = clampH(o.legFold ?? fold, 0, 1), tk = clampH(o.tuck || 0, 0, 1);
+  const lf = clampH(o.legFold ?? fold, 0, 1);
   const leg = (z) => {
     const far = z < 0, F = LEG.far;
-    const A3 = [0, 1, 2, 3].map((i) => lerp(lerp(LEG.free[i] + (far ? F.free[i] : 0), LEG.fold[i] + (far ? F.fold[i] : 0), lf), LEG.chest[i] + (far ? F.chest[i] : 0), tk));
+    const A3 = [0, 1, 2, 3].map((i) => lerp(LEG.free[i] + (far ? F.free[i] : 0), LEG.fold[i] + (far ? F.fold[i] : 0), lf));
     const [r0, dv0, zz] = LEG.root, H = at(r0, dv0 * cbt + z * zz * sbt);
     const et = tan(r0), e_r = [-et[0], -et[1]], nn = nbOf(et), side = far ? -1 : 1;
     // a direction in the body (deg from the spine's line toward the belly, swung out sideways by ab deg), seen in the picture: the belly's
@@ -455,29 +479,33 @@ export function drawChild(e, B, o = {}) {
   piece(lN.shank.poly, lN.shank.path, 'lns', SK, 0.55, wt);
   foot(lN, 'fn', SK, wt, 1);
   piece(aN.poly, aN.path, 'an', SK, 0.55, wt);
-  // marks on the head
-  const hand = (pts, k, al, w, closed, wash) => {
-    const P = pts.map(([x, u]) => HP(x, u));
-    if (closed && wash) h.contour(P, { key: key + k, ...ink, weight: w, alpha: a * al, wash, washAlpha: 0.4 });
-    else h.stroke(closed ? P.concat([P[0]]) : P, { key: key + k, ...ink, weight: w, alpha: a * al });
-  };
-  const sm = o.small ? 0.8 : 1; // at a far rung the marks are thinner
-  for (const m of B.marks) {
-    const k = m.kind;
-    if (k.startsWith('seam-')) hand(m.pts, k, 0.7 * m.alpha, 0.7 * sm, false);
-    else if (k === 'fa' || k === 'fp') hand(m.pts, k, 0.9 * m.alpha, 0.65 * sm, m.closed, '#f6ecd2');
-    else if (k === 'eye' || k === 'eye2') hand(m.pts, k, 1, 1.5 * sm, false);
-    else if (k === 'brow' || k === 'brow2') hand(m.pts, k, 0.7 * m.alpha, 0.9 * sm, false);
-    else if (k === 'mouth' || k === 'mouth2') hand(m.pts, k, 1, 1.3 * sm, false);
-    else if (k === 'nostril' || k === 'nostril2') hand(m.pts, k, 0.95 * m.alpha, 1.0 * sm, false);
-    else if (k === 'ridge') hand(m.pts, k, 0.85 * m.alpha * clampH(Math.abs(B.th) * 1.5, 0, 1), 0.7 * sm, false);
-    else if (k === 'cheek' || k === 'cheek2') hand(m.pts, k, 0.3 * m.alpha * clampH(Math.abs(B.th) * 1.2, 0, 1), 0.55 * sm, false);
-    else if (k === 'chin') hand(m.pts, k, 0.5 * m.alpha * clampH(Math.abs(B.th), 0, 1), 0.6 * sm, false);
-    else if (k === 'ear' || k === 'earF') hand(m.pts, k, 0.75 * m.alpha, 0.8 * sm, false);
-    else if (k === 'ear2') hand(m.pts, k, 0.6 * m.alpha, 0.55 * sm, false);
-  }
+  headMarks();
   // the navel where the cord leaves
   h.blob(B.belly[0], B.belly[1], 2.6, 2.6, { key: key + 'nav', standing: 'animal', tag: false, wash: SKF, washAlpha: 0.9, alpha: a, n: 8, weight: 0.6 });
+  function headMarks() {
+    // marks on the head, in the head's own frame
+    const hand = (pts, k, al, w, closed, wash) => {
+      const P = pts.map(([x, u]) => HP(x, u));
+      if (closed && wash) h.contour(P, { key: key + k, ...ink, weight: w, alpha: a * al, wash, washAlpha: 0.4 });
+      else h.stroke(closed ? P.concat([P[0]]) : P, { key: key + k, ...ink, weight: w, alpha: a * al });
+    };
+    const sm = o.small ? 0.8 : 1 + 0.4 * (o.near || 0); // at a far rung the marks are thinner, at a close one firmer (the face must read)
+    const fa = 1 + 0.25 * (o.near || 0); // and the marks of the face a little darker there
+    for (const m of B.marks) {
+      const k = m.kind;
+      if (k.startsWith('seam-')) hand(m.pts, k, 0.7 * m.alpha, 0.7 * sm, false, null);
+      else if (k === 'fa' || k === 'fp') hand(m.pts, k, 0.9 * m.alpha, 0.65 * sm, m.closed, '#f6ecd2');
+      else if (k === 'eye' || k === 'eye2') hand(m.pts, k, 1, 1.5 * sm, false, null);
+      else if (k === 'brow' || k === 'brow2') hand(m.pts, k, Math.min(1, 0.7 * fa) * m.alpha, 0.9 * sm, false, null);
+      else if (k === 'mouth' || k === 'mouth2') hand(m.pts, k, 1, 1.3 * sm, false, null);
+      else if (k === 'nostril' || k === 'nostril2') hand(m.pts, k, 0.95 * m.alpha, 1.0 * sm, false, null);
+      else if (k === 'ridge') hand(m.pts, k, Math.min(1, 0.85 * fa) * m.alpha * clampH(Math.abs(B.th) * 1.5, 0, 1), 0.7 * sm, false, null);
+      else if (k === 'cheek' || k === 'cheek2') hand(m.pts, k, 0.3 * fa * m.alpha * clampH(Math.abs(B.th) * 1.2, 0, 1), 0.55 * sm, false, null);
+      else if (k === 'chin') hand(m.pts, k, Math.min(1, 0.5 * fa) * m.alpha * clampH(Math.abs(B.th), 0, 1), 0.6 * sm, false, null);
+      else if (k === 'ear' || k === 'earF') hand(m.pts, k, 0.75 * m.alpha, 0.8 * sm, false, null);
+      else if (k === 'ear2') hand(m.pts, k, 0.6 * m.alpha, 0.55 * sm, false, null);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------------------------- the view along the canal
@@ -519,13 +547,22 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
   const S = (x, s) => [cx + k * (occ[0] * s * HS * hs + per[0] * x * HX * hx), cy + k * (occ[1] * s * HS * hs + per[1] * x * HX * hx)];
   const hd = [];
   for (let j = 0; j < 40; j++) { const tt = (j / 40) * TAU, s = Math.cos(tt), x = Math.sin(tt) * headWidth(s); hd.push(S(x, s)); }
-  const inv = { standing: 'animal', tag: false, alpha: A };
+  // after its birth (o.headA < 1) the head is below the outlet, between it and the viewer: drawn lighter, so that the shoulders and the
+  // body passing the outlet behind it can be seen
+  const HA = A * (o.headA ?? 1);
+  if (o.body > 0.02) { // the trunk passing the outlet: its cross-section, an oval along the shoulders' line (ours)
+    const sa = o.shoulders ?? 0, ca = Math.cos(sa), sn = Math.sin(sa), tr = [];
+    for (let j = 0; j < 28; j++) { const tt = (j / 28) * TAU, x = Math.cos(tt) * 52, y = Math.sin(tt) * 44; tr.push([cx + k * (x * ca - y * sn), cy + k * (x * sn + y * ca)]); }
+    h.contour(tr, { key: 'cn-tr', standing: 'animal', tag: false, alpha: A * o.body, weight: 1.1, wash: '#efc59f', washAlpha: 0.45, layers: 1 });
+  }
+  if (HA < 0.03) return { S };
+  const inv = { standing: 'animal', tag: false, alpha: HA };
   h.contour(hd, { key: 'cn-h', ...inv, weight: 1.2, wash: '#efc59f', washAlpha: 0.5, layers: 1 });
   // brow ridge and nose beyond the brow end, ears at the sides
-  h.stroke([S(-0.5, -1.0), S(0, -1.1), S(0.5, -1.0)], { key: 'cn-brow', ...inv, weight: 1.0, alpha: 0.7 * A });
-  for (const sg of [-1, 1]) h.stroke([S(sg * 1.0, 0.0), S(sg * 1.1, 0.18), S(sg * 1.0, 0.34)], { key: 'cn-ear' + sg, ...inv, weight: 1.0, alpha: 0.8 * A });
+  h.stroke([S(-0.5, -1.0), S(0, -1.1), S(0.5, -1.0)], { key: 'cn-brow', ...inv, weight: 1.0, alpha: 0.7 * HA });
+  for (const sg of [-1, 1]) h.stroke([S(sg * 1.0, 0.0), S(sg * 1.1, 0.18), S(sg * 1.0, 0.34)], { key: 'cn-ear' + sg, ...inv, weight: 1.0, alpha: 0.8 * HA });
   // seams: sagittal, metopic, coronal, lambdoid; the soft spots
-  const ln = (pts, key, al = 0.9, w = 0.8) => h.stroke(pts.map(([x, s]) => S(x, s)), { key, ...inv, weight: w, alpha: al * A, smooth: true });
+  const ln = (pts, key, al = 0.9, w = 0.8) => h.stroke(pts.map(([x, s]) => S(x, s)), { key, ...inv, weight: w, alpha: al * HA, smooth: true });
   ln([[0, -0.02], [0, 0.74]], 'cn-sg'); ln([[0, -0.32], [0, -0.98]], 'cn-me', 0.7);
   for (const sg of [-1, 1]) {
     ln([[sg * 0.2, -0.16], [sg * 0.55, -0.2], [sg * 0.88, -0.38]], 'cn-co' + sg);
@@ -534,11 +571,13 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
   }
   h.contour([S(0, -0.34), S(0.2, -0.16), S(0, 0.02), S(-0.2, -0.16)], { key: 'cn-fa', ...inv, weight: 0.7, wash: '#f8eed2', washAlpha: 0.95, layers: 1 });
   h.contour([S(0, 0.7), S(0.09, 0.8), S(-0.09, 0.8)], { key: 'cn-fp', ...inv, weight: 0.7, wash: '#f8eed2', washAlpha: 0.95, layers: 1 });
-  // the shoulders: a bar behind the head
+  // the shoulders: a bar behind the head; once the head is born, a round end at each shoulder (o.shEnds: [front, back] alpha), the one
+  // that has been born faded
   if (o.shoulders != null) {
-    const sa = o.shoulders, bx = Math.cos(sa) * 60 * k, by = Math.sin(sa) * 60 * k, mx = cx + occ[0] * 14 * k, my = cy + occ[1] * 14 * k;
+    const sa = o.shoulders, bx = Math.cos(sa) * 60 * k, by = Math.sin(sa) * 60 * k, mx = cx + occ[0] * 14 * k * (1 - (o.born || 0)), my = cy + occ[1] * 14 * k * (1 - (o.born || 0));
     const pts = [[mx - bx, my - by], [mx + bx, my + by]];
     h.stroke(pts, { key: 'cn-sh', standing: 'animal', tag: false, weight: 3.2, alpha: 0.7 * (o.shA ?? 1) * A, smooth: false });
+    if (o.shEnds) pts.forEach((p, j) => { const al = o.shEnds[p[1] < my ? 0 : 1]; if (al > 0.03) h.blob(p[0], p[1], 9 * k, 9 * k, { key: 'cn-se' + j, standing: 'animal', tag: false, wash: '#efc59f', washAlpha: 0.7, alpha: A * al, n: 10, weight: 1 }); });
   }
   return { S };
 }

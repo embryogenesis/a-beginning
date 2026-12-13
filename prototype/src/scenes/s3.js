@@ -49,16 +49,17 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
 import { EGG_R, CLOUD_R } from './figures.js';
 import { drawEggComplex, ZONA_OUTER_R, ZONA_INNER_R, GAP, PB1_ANGLE, PB2_ANGLE, eggGeometry } from './figures-egg.js';
+import {
+  T_OPEN, T_OUT, T_GRIP, T_IN, T_HELD, H, T_STRIP_MAX, STAGE_WORDS, stageOf, phase, cl, OV, ovaryX, STIGMA, FOLL, ovarySurface, follicleShapes,
+  cloudPath, TRACK, LAP_R, LAP_SPEED, LAP_PERIOD, JUNCTION_X, uOfT, tOfU, words, drawLeaving,
+} from './figures-egg-way.js';
 
 void grab;
 const TAU = Math.PI * 2;
-const LAP_R = 330; // um (invented geometry inside the mouse's measured lap length)
-const LAP_SPEED = 13.8; // um/s, mouse
-const LAP_PERIOD = (2 * Math.PI * LAP_R) / LAP_SPEED; // about 150 s
+const LOOP_RATE = 12; // the loop is drawn at no more than twelve times life's pace, so that it can be watched on every clock (ours)
 
 // ---- the tube (shape invented; structure from textbooks, see the sheet above) ---------------------------------
 const X0 = -4800, X1 = 9000, DX = 100;
-const cl = (x) => [x, 650 * Math.sin(x / 4000) + 220 * Math.sin(x / 1500)];
 const taperR = (x) => 1 - 0.5 * smoothstep(4000, 9000, x); // narrowing toward the isthmus
 const funnel = (x) => 1 + 0.55 * smoothstep(-3300, -4800, x); // widening to the ostium
 const hU = (x) => (860 + 120 * Math.sin(x / 520 + 0.7) + 60 * Math.sin(x / 230 + 2)) * taperR(x) * funnel(x);
@@ -231,7 +232,7 @@ function buildTube() {
         Rg.push([p[0] + dy * ww, p[1] - dx * ww]);
         if (i > 1 && i < N) ticks.push([p[0] + dy * ww * s, p[1] - dx * ww * s, -dy * s, dx * s]);
       });
-      fim.push({ pts, poly: Lf.concat(rev(Rg)), ticks, s });
+      fim.push({ pts, poly: Lf.concat(rev(Rg)), ticks, s, base: [Sx, Sy] });
     });
   }
   T.fim = fim;
@@ -239,25 +240,9 @@ function buildTube() {
 }
 
 // ---- the ovary (shape invented; see the sheet) -------------------------------------------------------------------
-const OV = { cx: -13000, cy: -600, R: 6300 };
-const BULGE = (y) => 620 * Math.exp(-((y - OV.cy) ** 2) / (2 * 1250 * 1250)) + 210 * Math.exp(-((y - OV.cy) ** 2) / (2 * 150 * 150));
-function ovaryX(y) {
-  const dy = y - OV.cy;
-  return OV.cx + Math.sqrt(Math.max(0, OV.R * OV.R - dy * dy)) + BULGE(y);
-}
-const STIGMA = [ovaryX(OV.cy), OV.cy];
-const FOLL = { cx: -7650, cy: OV.cy, rx: 1330, ry: 1180 };
 
 function buildOvary() {
   const rng = makeRng(0x0a77);
-  const surf = [], surfA = [], surfB = [];
-  for (let y = OV.cy - 5600; y <= OV.cy + 5600; y += 140) {
-    const p = [ovaryX(y), y];
-    surf.push(p);
-    if (y < OV.cy - 50) surfA.push(p); else if (y > OV.cy + 50) surfB.push(p);
-  }
-  const poly = surf.concat([[-19000, OV.cy + 5600], [-19000, OV.cy - 5600]]);
-  const inner = surf.map(([x, y]) => [x - 70, y]);
   // stipple of the stroma (invented look)
   const dots = [];
   while (dots.length < 520) {
@@ -269,10 +254,7 @@ function buildOvary() {
   for (const [y, r, d] of [[-3500, 250, 330], [-2700, 170, 420], [-4400, 210, 380], [1500, 230, 360], [2300, 300, 340], [3300, 180, 410], [900, 150, 520]]) {
     small.push({ x: ovaryX(y) - d - r, y, r });
   }
-  // the follicle's wall layers: wavy ellipses (granulosa face, theca interna, theca externa), collapsed look
-  const wav = (rx, ry, amp, lobes, ph) => Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * TAU, k = 1 + (amp / rx) * (0.7 * Math.sin(a * lobes + ph) + 0.55 * Math.sin(a * (lobes + 5) + ph * 2.1) + 0.3 * Math.sin(a * 3 + 1)); return [FOLL.cx + Math.cos(a) * rx * k, FOLL.cy + Math.sin(a) * ry * k]; });
-  const fol = { cavity: wav(FOLL.rx, FOLL.ry, 120, 7, 0.4), gran: wav(FOLL.rx + 140, FOLL.ry + 130, 60, 6, 1.3), theca: wav(FOLL.rx + 285, FOLL.ry + 270, 14, 5, 2.1) };
-  return { surf, surfA, surfB, poly, inner, dots, small, fol };
+  return { dots, small };
 }
 
 const TUBE = buildTube();
@@ -293,67 +275,84 @@ const FLECK_LEVELS = [90, 360, 1440];
 const EGG_SKIN_AT = PB1_ANGLE; // the closer rung looks at the skin where the polar body and the spindle are
 
 // ---- the scene -----------------------------------------------------------
-export default {
+const SCENE = {
   id: 's3',
   title: "The egg's own way",
-  blurb: 'The egg, in its cloud, in the tube. Also the resting place.',
+  blurb: 'The egg leaves the ovary, is taken up by the fringes of the tube and comes to wait in its wide part.',
   built: true,
   hint: 'Drag through the water to stir it. Hold anything to ask how we know.',
   thresholdText: 'A few sperm reach the cloud. Watch them arrive?',
+  stripRows: 1,
+  // the first frame is this ovary, follicle and fringed end close up (chapter 2 ended on the body with them); the camera follows the egg and tightens as it comes to rest, to the framing chapter 4 opens on
 
+  // the id 'real' is the scene's default clock (the address and the acts name it); its words are "The way in"
   clocks: [
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. A lap takes a few minutes.' },
-    { id: 'hours', label: 'The hours', rate: 60, sentence: 'One second here is about a minute there.' },
+    { id: 'real', label: 'The way in', rate: 12, sentence: 'One second here is twelve seconds there. The release, the pick-up and the way into the wide part take under a minute; the times drawn are ours.' },
+    { id: 'life', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. The opening of the follicle and the sweep of the fringes can be followed; a lap of the loop takes a few minutes.' },
+    { id: 'hours', label: 'The hours', rate: 1200, sentence: 'One second here is twenty minutes there: a day of waiting passes in about a minute. The loop is drawn no faster than at "The way in".' },
   ],
   defaultClock: 'real',
 
   // span: world units (um) across the shorter side of the view.
   // spanUm: real size of that span, ONLY where the docs measured it (null = no scale bar).
+  // The first rung is fitted to the screen every frame (updateRungs): the whole way, ovary to the narrow part.
   rungs: [
-    { id: 'tube', label: 'The tube and the ovary', x: -3600, y: -250, span: 9500, spanUm: null },
-    { id: 'cloud', label: 'The cloud', x: 0, y: 0, span: 1500, spanUm: null },
+    { id: 'way', label: 'The whole way', x: -150, y: -150, span: 12500, spanUm: null },
+    { id: 'ovary', label: "The egg's way", x: -5700, y: -450, span: 4600, follow: 0.5, spanUm: null },
+    { id: 'cloud', label: 'The cloud', x: 0, y: 0, span: 1500, follow: 1, spanUm: null },
     { id: 'egg', label: 'The egg and its shell', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
     { id: 'skin', label: "The egg's skin", x: 0, y: 0, span: 70, follow: 1, spanUm: 70 },
   ],
   defaultRung: 1,
 
   factoids: [
-    { id: 'fact.3.egg-does-not-swim', at: 12 },
-    { id: 'fact.3.cloud-circles-in-mice', at: 35 },
-    { id: 'fact.3.cloud-size-unknown', at: 60 },
-    { id: 'fact.3.sperm-usually-first', at: 90 },
+    { id: 'fact.3.cloud-size-unknown', at: 6 },
+    { id: 'fact.3.egg-does-not-swim', at: 16 },
+    { id: 'fact.3.cloud-circles-in-mice', at: 50 },
+    { id: 'fact.3.egg-stays-days', at: 70 },
+    { id: 'fact.3.sperm-usually-first', at: 95 },
   ],
 
   hard: ['hard.pre.unwished', 'hard.pre.ancestral-trauma', 'hard.pre.previous-loss', 'hard.pre.leaving', 'hard.pre.egg-fall', 'hard.con.gelatin'],
 
   invented: [
-    'the egg\'s lap in a woman: whether it circles at all, its direction, its centre and its slow sway',
+    "the time each stretch takes on the page: the opening of the follicle and the release (about 2.5 minutes), the pick-up (2.5 minutes), the way through the funnel into the wide part (4 minutes), and that the egg then comes to rest; no source times any of these in a woman (the one timed passage, from a mouse, is 139 seconds from the fringe to the lower wide part)",
+    "the egg's way: the line from the opening in the ovary through the fringes, along the middle of the tube to the place where it waits, how it slows on the way (a speed set between the mouse's loop speed and a faster entry), the to-and-fro of its passage (15 seconds, after the mouse's swing of 10-20 seconds), and where in the wide part it waits",
+    'the sweep of the fringes over the ovary: how far, how fast (36 seconds a sweep) and which way; their swelling and its pulse (one beat a second); the hairs that hold the cloud and where they hold it',
+    "the follicle on the page: its size (a part of it, about 3 mm wide; the books give 2 to 2.5 cm), its swollen and its sunk look, the blister, the opening in the stigma, how wide it draws apart, and that the follicle sinks as the egg leaves",
+    'the fluid that leaves with the egg and the sticky strands between the cloud, the opening and the fringes: their look, their spread and how long they last',
+    "the egg's lap in a woman: whether it circles at all, its direction, its centre and its slow sway",
     "the cloud's size (radius drawn 210 um), density, number of cells drawn (330) and look of its cells and gel; the 44 cells of the innermost ring (their size, shape and number)",
-    "the tube's inside: width (drawn narrower than a real tube), the height, number, branching and spacing of the folds, the thickness and direction of the muscle layers, and their drawn shapes",
+    "the tube's inside: width (drawn narrower than a real tube), the height, number, branching and spacing of the folds, the thickness and direction of the muscle layers, and their drawn shapes; the funnel's width; where the wide part gives way to the narrow one",
     'the lining cells: their size, how many of each kind, and the beat of the hair-like cilia (speed and wave)',
-    'the ovary and the follicle on the page: sizes, the place of the opening, the small follicles; the number, length and curl of the fimbriae and the width of the opening of the tube',
-    'the fluid: the specks, and that they have no net direction',
-    'the movement of the cloud\'s cells (a slow shift) and where the egg sits in the cloud',
+    'the ovary on the page: its size, the small follicles; the number, length and curl of the fringes and the width of the opening of the tube',
+    'the fluid in the tube: the specks, and that they have no net direction',
+    "the movement of the cloud's cells (a slow shift) and where the egg sits in the cloud",
     'the egg: the width of the space under the shell (4 um), the size and place of the first polar body and of the spindle, the number and layout of the finest fibres, fingers and granules, the grain of the cytoplasm',
-    'the speed of "The hours" (x60)',
-    'colour of egg, cloud, wall, fluid, ovary; camera path; the four rungs\' framing',
-    'the time after which the threshold appears (45 s)',
+    'the clocks: "The way in" (x12) and "The hours" (x1200), the loop drawn no faster than x12 on every clock; the strip, which stretches the first minutes and squeezes the hours so that both can be seen',
+    'colour of egg, cloud, wall, fluid, ovary; camera path; the five rungs\' framing',
+    'the time after which the threshold appears (the egg has reached the wide part)',
   ],
 
   create(env) {
     const rng = makeRng((env.seed >>> 0) * 31 + 3);
     return {
-      t: 0, // world seconds (advances by dt x clock rate)
+      t: 0, // world seconds since the moment before the follicle opens (advances by dt x clock rate)
+      lp: 0, // seconds the cloud has circled in the wide part (advances by dt x the clock's rate, at most LOOP_RATE)
       life: 0, // wall seconds, for ambient movement that should not speed up
+      dragAt: -99, // the wall second until which the clock holds still while the strip is moved
       th0: rng() * 6.28,
       ph: [rng() * 6.28, rng() * 6.28, rng() * 6.28, rng() * 6.28],
       eggOff: { a: rng() * 6.28, b: rng() * 6.28 },
       seed: env.seed >>> 0,
       stirs: [],
+      _ticks: null,
 
       update(dt, e) {
-        this.t += dt * e.clock.rate;
+        const hold = this.life < this.dragAt;
         this.life += dt;
+        if (!hold) this.t = Math.min(T_STRIP_MAX, this.t + dt * e.clock.rate);
+        if (this.t >= T_HELD) { if (!hold) this.lp += dt * Math.min(e.clock.rate, LOOP_RATE); } else this.lp = 0;
         for (const s of this.stirs) s.age += dt;
         this.stirs = this.stirs.filter((s) => s.age < 6);
       },
@@ -366,11 +365,13 @@ export default {
           30 * Math.sin((2 * Math.PI * L) / 36 + this.ph[2]) + 18 * Math.sin((2 * Math.PI * L) / 58.3 + this.ph[3]),
         ];
       },
-      /** the cloud's centre: on the lap */
+      /** the cloud's centre: on the way until it is held, then on the lap */
       cloudAt() {
+        if (this.t < T_HELD) return cloudPath(this.t);
         const [cx, cy] = this.center();
-        const th = this.th0 + (2 * Math.PI * this.t) / LAP_PERIOD;
-        return [cx + LAP_R * Math.cos(th), cy + LAP_R * Math.sin(th)];
+        const w = smoothstep(0, 60, this.lp);
+        const th = -Math.PI / 2 + (2 * Math.PI * this.lp) / LAP_PERIOD;
+        return [cx * w + LAP_R * Math.cos(th), cy * w + LAP_R * Math.sin(th)];
       },
       /** the egg: a little off the cloud's centre, slowly shifting (invented) */
       eggAt() {
@@ -380,8 +381,8 @@ export default {
       },
       focus() {
         const [x, y] = this.eggAt();
-        if (env.view.rungIndex === 3) {
-          // the closer rung looks at the skin where the polar body and the spindle lie
+        if (env.view.rungIndex === 4) {
+          // the closest rung looks at the skin where the polar body and the spindle lie
           return { x: x + Math.cos(EGG_SKIN_AT) * 63, y: y + Math.sin(EGG_SKIN_AT) * 63 };
         }
         return { x, y };
@@ -398,44 +399,78 @@ export default {
         return [dx, dy];
       },
 
+      // the whole way fitted to the screen: from the ovary's surface to the narrowing, with the labels
+      updateRungs(e) {
+        const f = e.free, sh = Math.max(1, Math.min(f.w, f.h));
+        const sc = Math.min((f.w * 0.94) / 18600, (f.h * 0.9) / 6200);
+        const R = SCENE.rungs[0];
+        R.span = sh / sc; R.x = -150; R.y = -150;
+        // the second rung follows the egg and tightens as it comes to rest, until it is the framing chapter 4 opens on (span 1500, centred on the egg)
+        const w = smoothstep(T_IN, T_HELD, this.t), R1 = SCENE.rungs[1];
+        R1.span = 4600 + (1500 - 4600) * w; R1.follow = 0.5 + 0.5 * w;
+      },
+
       // ------------------------------------------------------------ draw
       draw(g, e) {
         const h = e.hand, v = e.view, sc = v.scale;
+        const T = this.t, ph = phase(T), stage = stageOf(T);
         const [cx, cy] = this.center();
         const [ex, ey] = this.eggAt();
         const [kx, ky] = this.cloudAt();
         const span = v.span;
-        const farness = smoothstep(2500, 6000, span); // 1 at the tube rung
+        const farness = smoothstep(2500, 6000, span); // 1 at the whole-way rung
         const nearness = 1 - smoothstep(250, 700, span); // 1 at the egg rungs
         const skinness = 1 - smoothstep(70, 150, span); // 1 at the skin rung
         const k1 = 1 / Math.max(sc, 1e-3);
+        this._ticks = null;
 
         // visible rectangle in world units, for cheap culling
         const [wa, wb] = e.toWorld(0, 0), [wc, wd] = e.toWorld(e.width, e.height);
         const view = [Math.min(wa, wc) - 80, Math.min(wb, wd) - 80, Math.max(wa, wc) + 80, Math.max(wb, wd) + 80];
         const inView = (b) => !(b[2] < view[0] || b[0] > view[2] || b[3] < view[1] || b[1] > view[3]);
 
-        // --- the tube: walls, lumen, muscle coat, folds, lining ---
-        if (farness > 0.02 || span > 1400) {
-          this.drawOvary(g, e, view, farness);
-          this.drawTube(g, e, view, inView, sc);
-          this.drawFimbriae(g, e, view, sc);
-        } else {
-          // at the closer rungs the lumen is simply water
-          h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
-          if (span > 600) this.drawTube(g, e, view, inView, sc);
+        // the washes of the tube and the ovary run on across the whole screen: nothing of the picture is drawn into the margin of the layer of
+        // voices (the column at the left, or the row above the strip) or up into the hint row, so that the voice and the hint stand on clean paper
+        g.save();
+        if (!e.frontPage && e.regions) {
+          const vc = e.regions.voices, col = !!vc && vc.mode === 'col';
+          const [qx0, qy0] = e.toWorld(col ? vc.x1 : 0, e.free.y0), [qx1, qy1] = e.toWorld(e.width, vc && !col ? vc.y0 : e.height);
+          g.beginPath(); g.rect(Math.min(qx0, qx1), Math.min(qy0, qy1), Math.abs(qx1 - qx0), Math.abs(qy1 - qy0)); g.clip();
         }
+
+        // --- the ovary and the follicle, the tube (walls, lumen, muscle coat, folds, lining), the fringes ---
+        this.drawOvary(g, e, view, ph);
+        drawLeaving(e, T, this.cloudAt(), null, 'fluid');
+        if (farness <= 0.02 && span <= 1400) h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
+        if (span > 600) this.drawTube(g, e, view, inView, sc);
+        this.drawFimbriae(g, e, view, sc, ph, T);
+
+        // --- the way: a faint line from the opening to the narrow part (ours) ---
+        const trackA = smoothstep(1500, 3800, span);
+        if (trackA > 0.02) {
+          const xe = T >= T_HELD ? 0 : kx;
+          const done = TRACK.filter((p) => p[0] <= xe), ahead = TRACK.filter((p) => p[0] >= xe);
+          if (done.length > 1) h.stroke(done, { key: 'trk.done', standing: 'invented', tag: false, weight: 1.1, alpha: 0.75 * trackA });
+          if (ahead.length > 1) h.stroke(ahead, { key: 'trk.ahead', standing: 'invented', tag: false, weight: 0.8, alpha: 0.4 * trackA });
+        }
+
+        // --- the fluid and the sticky strands that leave with the cloud (invented look) ---
+        drawLeaving(e, T, [kx, ky], this._ticks, 'strands');
 
         // --- specks in the fluid, without a clear direction (invented) ---
         this.drawFlecks(g, e);
 
-        // --- the lap: pencil, seen in living mice ---
-        const lap = [];
-        for (let i = 0; i < 28; i++) {
-          const a = (i / 28) * 6.2832;
-          lap.push([cx + LAP_R * Math.cos(a), cy + LAP_R * Math.sin(a)]);
+        // --- the lap, once the cloud is held: pencil, seen in living mice ---
+        const lapA = smoothstep(T_HELD - 150, T_HELD + 20, T);
+        if (lapA > 0.02) {
+          const lap = [];
+          const cw = smoothstep(0, 60, this.lp);
+          for (let i = 0; i < 28; i++) {
+            const a = (i / 28) * 6.2832;
+            lap.push([cx * cw + LAP_R * Math.cos(a), cy * cw + LAP_R * Math.sin(a)]);
+          }
+          h.contour(lap, { key: 'lap', standing: 'animal', tag: false, alpha: (0.9 - 0.4 * nearness) * lapA });
         }
-        h.contour(lap, { key: 'lap', standing: 'animal', note: 'seen in living mice', tag: e.frontPage ? false : undefined, tagSide: 'top', alpha: 0.9 - 0.4 * nearness });
 
         // --- the cloud and the egg (one figure, figures-egg.js); the egg is metaphase II, first polar body, whole corona ---
         drawEggComplex(e, {
@@ -443,23 +478,60 @@ export default {
           key: 's3', tag: nearness > 0.5, spindle: true, pb1: true, granules: 1, corona: 1, processes: 0.55, organelles: 0,
         });
 
+        // --- where the egg is, when it is too small to see: a ring in our own hand ---
+        const ringA = smoothstep(2200, 4200, span);
+        if (ringA > 0.02) {
+          const r = 15 * k1, ring = [];
+          for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU; ring.push([ex + r * Math.cos(a), ey + r * Math.sin(a)]); }
+          h.contour(ring, { key: 'eggring', standing: 'invented', tag: false, weight: 1.8, alpha: ringA });
+        }
+
         // --- a few words, only where they help ---
         const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, ...o, key: 'lab' + t });
         const midness = smoothstep(500, 1100, span) * (1 - smoothstep(2500, 4000, span));
         lab('the cloud — size not known', kx, ky + CLOUD_R * 1.4 + 18, e.frontPage ? 0 : midness, { size: 13, align: 'center' });
         lab('the egg', ex, ey - ZONA_OUTER_R - 14 * k1, nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });
-        if (farness > 0.05) this.farLabels(e, farness, lab, kx, ky);
+        this.wayLabels(e, ex, ey, lab, T, stage);
         if (nearness > 0.05) this.nearLabels(e, ex, ey, nearness, skinness, k1);
+        g.restore();
+
+        // --- the strip: seconds and hours on one line (our mapping), with the stretches as ticks ---
+        if (!e.frontPage) this.drawStrip(e, T, stage);
       },
 
-      // the ovary: a cut surface, the follicle it left, its opening; preserved-specimen hand
-      drawOvary(g, e, view, farness) {
+      drawStrip(e, T, stage) {
+        const F = e.free, narrow = F.w < 520;
+        e.strip({
+          key: 'way', from: 0, to: 1, value: uOfT(T), step: 0.004,
+          x0: F.x0 + 56, x1: F.x1 - 56,
+          ticks: [
+            { at: 0, label: 'release', up: false },
+            { at: uOfT(T_OUT), label: 'picked up', up: true },
+            { at: uOfT(T_IN), label: narrow ? 'funnel' : 'through the funnel', up: false },
+            { at: uOfT(T_HELD), label: narrow ? 'held' : 'held in the wide part', up: true },
+            { at: uOfT(12 * H), label: narrow ? '12 h' : '12 hours', up: false },
+            { at: uOfT(24 * H), label: narrow ? '24 h' : '24 hours', up: true },
+            { at: uOfT(T_STRIP_MAX), label: '3 days', up: false },
+          ],
+          unitLabel: 'time since the follicle opened',
+          readout: T < T_OPEN ? `${STAGE_WORDS[0]}: the follicle is still closed` : `${STAGE_WORDS[stage]}: ${words(T)}${narrow ? '' : ' after the follicle began to open'}`,
+          standing: 'invented', interactive: true,
+          onChange: (u, phase) => {
+            this.t = Math.max(0, Math.min(T_STRIP_MAX, tOfU(u)));
+            if (this.t < T_HELD) this.lp = 0;
+            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life; // the clock holds still while it is moved
+          },
+        });
+      },
+
+      // the ovary: a cut surface, the follicle (taut, then sunk), its stigma and the opening; preserved-specimen hand
+      drawOvary(g, e, view, ph) {
         const h = e.hand, sc = e.view.scale;
-        if (view[0] > -6000 || sc < 0) return;
-        const O = OVARY;
+        if (view[0] > -5300 || sc < 0) return;
+        const O = OVARY, S = ovarySurface(ph.blister, ph.gape), F = follicleShapes(ph.collapse);
         g.save();
         g.beginPath();
-        O.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+        S.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
         g.closePath();
         g.fillStyle = PALETTE.mist;
         g.globalAlpha = 0.2;
@@ -473,33 +545,49 @@ export default {
         for (const d of O.dots) { const rr = Math.max(d[2] * 14, 1.1 * r0); g.moveTo(d[0] + rr, d[1]); g.arc(d[0], d[1], rr, 0, TAU); }
         g.fill();
         g.restore();
-        // the surface, with the opening at the stigma left open
-        h.stroke(O.surfA, { key: 'ovA', standing: 'specimen', tag: false, weight: 1.1 });
-        h.stroke(O.surfB, { key: 'ovB', standing: 'specimen', tag: false, weight: 1.1 });
-        h.stroke(O.inner.filter((p) => Math.abs(p[1] - OV.cy) > 700), { key: 'ovI', standing: 'specimen', tag: false, weight: 0.6, alpha: 0.5 });
+        // the surface, with the opening at the stigma left open (close up, only the stretch near the view is stroked)
+        const cut = (pts) => {
+          if (e.view.span > 3000) return pts;
+          let i0 = -1, i1 = -1;
+          for (let i = 0; i < pts.length; i++) if (pts[i][0] > view[0] - 1500 && pts[i][0] < view[2] + 1500 && pts[i][1] > view[1] - 1500 && pts[i][1] < view[3] + 1500) { if (i0 < 0) i0 = i; i1 = i; }
+          return i0 < 0 ? null : pts.slice(Math.max(0, i0 - 1), i1 + 2);
+        };
+        const stk = (pts, o) => { const q = pts && cut(pts); if (q && q.length > 1) h.stroke(q, o); };
+        stk(S.A, { key: 'ovA', standing: 'specimen', tag: false, weight: 1.1 });
+        stk(S.B, { key: 'ovB', standing: 'specimen', tag: false, weight: 1.1 });
+        stk(S.inner.filter((p) => Math.abs(p[1] - OV.cy) > 700), { key: 'ovI', standing: 'specimen', tag: false, weight: 0.6, alpha: 0.5 });
         // the small follicles near the surface (invented count, size)
         O.small.forEach((f, i) => {
           h.blob(f.x, f.y, f.r, f.r * 0.92, { key: 'sf' + i, standing: 'specimen', tag: false, wash: PALETTE.cream, washAlpha: 0.22, irregular: 0.05, n: 10, weight: 0.8, layers: 1 });
           h.blob(f.x - f.r * 0.1, f.y + f.r * 0.05, f.r * 0.34, f.r * 0.34, { key: 'so' + i, standing: 'specimen', tag: false, wash: PALETTE.apricot, washAlpha: 0.3, irregular: 0.05, n: 8, weight: 0.7, layers: 1 });
         });
-        // the follicle just after it let go: a swollen pink wall, layers, a collapsed, folded lining
+        // the follicle: taut and swollen with a blister at the surface before it opens, sunk and folded after (the sinking is ours in pace)
         g.save();
         g.beginPath();
-        O.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+        S.poly.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
         g.closePath();
         g.clip();
-        h.wash(O.fol.theca, { key: 'fw3', color: PALETTE.rose, washAlpha: 0.34, layers: 2, edge: false });
-        h.wash(O.fol.gran, { key: 'fw2', color: PALETTE.blush, washAlpha: 0.3, layers: 2, edge: false });
-        h.wash(O.fol.cavity, { key: 'fw1', color: '#fbf5e6', washAlpha: 0.65, layers: 2, edge: false });
-        h.contour(O.fol.theca, { key: 'fl3', standing: 'specimen', tag: false, weight: 0.8, alpha: 0.8 });
-        h.contour(O.fol.gran, { key: 'fl2', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.7 });
-        h.contour(O.fol.cavity, { key: 'fl1', standing: 'specimen', tag: false, weight: 0.9 });
+        // close up the view lies inside these shapes: flat fills are enough there (the hand's washes of such large shapes are the dearest thing in the scene)
+        const close = e.view.span < 1500;
+        const flat = (pts, color, a) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fillStyle = color; g.globalAlpha = a; g.fill(); g.globalAlpha = 1; };
+        const wash = (pts, key, color, a) => (close ? flat(pts, color, a * 0.8) : h.wash(pts, { key, color, washAlpha: a, layers: 2, edge: false }));
+        const near = (pts) => !close || pts.some((p) => p[0] > view[0] - 400 && p[0] < view[2] + 400 && p[1] > view[1] - 400 && p[1] < view[3] + 400);
+        wash(F.theca, 'fw3', PALETTE.rose, 0.34);
+        wash(F.gran, 'fw2', PALETTE.blush, 0.3);
+        // the neck of the follicle up to the surface: the blister before it opens, the channel the cloud goes out by after
+        const nk = 1 - 0.65 * ph.collapse;
+        const ncx = (FOLL.cx + FOLL.rx + 120 + S.sx) / 2, ncy = OV.cy;
+        const nrx = Math.max(260, (S.sx - FOLL.cx - FOLL.rx) / 2 + 160), nry = 330 + 330 * ph.blister;
+        h.blob(ncx, ncy, nrx, nry, { key: 'fneck', standing: 'specimen', tag: false, wash: PALETTE.blush, washAlpha: 0.3 * nk, irregular: 0.04, n: 14, weight: 0.8, alpha: 0.7 * nk, layers: 2 });
+        wash(F.cavity, 'fw1', '#fbf5e6', 0.65);
+        h.blob(ncx, ncy, nrx * 0.72, nry * 0.62, { key: 'fneckin', standing: 'specimen', tag: false, wash: '#fbf5e6', washAlpha: 0.55 * nk, irregular: 0.04, n: 12, weight: 0.5, alpha: 0.35 * nk, layers: 1 });
+        if (near(F.theca)) h.contour(F.theca, { key: 'fl3', standing: 'specimen', tag: false, weight: 0.8, alpha: 0.8 });
+        if (near(F.gran)) h.contour(F.gran, { key: 'fl2', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.7 });
+        if (near(F.cavity)) h.contour(F.cavity, { key: 'fl1', standing: 'specimen', tag: false, weight: 0.9 });
         g.restore();
-        // the stigma: a small nipple with its lips drawn apart
-        const [sx, sy] = STIGMA;
-        h.stroke([[sx - 60, sy - 115], [sx - 15, sy - 40], [sx - 3, sy - 6]], { key: 'stL', standing: 'specimen', tag: false, weight: 1 });
-        h.stroke([[sx - 60, sy + 115], [sx - 15, sy + 40], [sx - 3, sy + 6]], { key: 'stR', standing: 'specimen', tag: false, weight: 1 });
-        void farness;
+        // the stigma: a small nipple with its lips, drawn apart as the egg is pushed out
+        h.stroke(S.lipU, { key: 'stL', standing: 'specimen', tag: false, weight: 1 });
+        h.stroke(S.lipL, { key: 'stR', standing: 'specimen', tag: false, weight: 1 });
       },
 
       drawTube(g, e, view, inView, sc) {
@@ -512,6 +600,41 @@ export default {
         // the wall's outer face (invented outline, dotted), the muscle layers (pencil, preserved sections)
         h.stroke(T.outer.up, { key: 'ue', standing: 'invented' });
         h.stroke(T.outer.lo, { key: 'le', standing: 'invented' });
+        const quiet = !!e.frontPage; // behind the title the lining stays a band
+        const far = sc < 0.18 || quiet;
+        // everything in the tube that does not move or boil (muscle lines, fibres, folds' fill, the lining band, the cells' outlines) is
+        // drawn once into a picture of the stretch round the view and laid down each frame; it is redrawn when the view leaves the stretch
+        // or the scale steps (the picture depends on the view only through the grid it is cut on, so a seek gives the same pixels)
+        this.blitTube(g, e, view, sc, quiet, far);
+        T.folds.forEach((f, i) => {
+          if (f.x < view[0] - 600 || f.x > view[2] + 600) return;
+          h.stroke(f.line, { key: 'fd' + i, standing: 'specimen', tag: false, weight: 0.85, alpha: quiet ? 0.45 : 0.85 });
+        });
+        if (!far && sc > 0.28) this.drawCilia(g, e, view, inView, sc);
+      },
+
+      blitTube(g, e, view, sc, quiet, far) {
+        const dpr = e.dpr || 1;
+        let q = Math.round(Math.log2(Math.max(sc, 1e-3) * dpr) * 16) / 16;
+        let ts = 2 ** q, G = 2 ** Math.round(Math.log2(640 / ts));
+        const rect = () => [Math.floor((view[0] - G) / G) * G, Math.floor((view[1] - G) / G) * G, Math.ceil((view[2] + G) / G) * G, Math.ceil((view[3] + G) / G) * G];
+        let R = rect();
+        while ((R[2] - R[0]) * (R[3] - R[1]) * ts * ts > 6.5e6 && q > -12) { q -= 1 / 16; ts = 2 ** q; G = 2 ** Math.round(Math.log2(640 / ts)); R = rect(); }
+        const key = R.join(',') + '|' + q + '|' + (quiet ? 1 : 0) + (far ? 1 : 0);
+        const tl = this._tile ?? (this._tile = { cv: document.createElement('canvas'), key: '' });
+        if (tl.key !== key) {
+          tl.key = key;
+          tl.cv.width = Math.max(1, Math.ceil((R[2] - R[0]) * ts));
+          tl.cv.height = Math.max(1, Math.ceil((R[3] - R[1]) * ts));
+          const tg = tl.cv.getContext('2d');
+          tg.setTransform(ts, 0, 0, ts, -R[0] * ts, -R[1] * ts);
+          this.plainTube(tg, R, ts / dpr, quiet, far);
+        }
+        g.drawImage(tl.cv, R[0], R[1], R[2] - R[0], R[3] - R[1]);
+      },
+
+      plainTube(g, view, sc, quiet, far) {
+        const T = TUBE;
         const kpx = 1 / Math.max(sc, 1e-3);
         g.save();
         g.lineCap = 'round';
@@ -547,10 +670,7 @@ export default {
           g.fill();
         }
         g.restore();
-
-        // folds: pale wash and a pencil outline (preserved specimens), the lining as a band or, nearer, as cells
-        const quiet = !!e.frontPage; // behind the title the lining stays a band
-        const far = sc < 0.18 || quiet;
+        // folds: pale wash, the lining as a band or, nearer, as cells
         g.save();
         g.fillStyle = PALETTE.blush;
         g.globalAlpha = 0.34;
@@ -580,77 +700,97 @@ export default {
         }
         g.stroke();
         g.restore();
-        T.folds.forEach((f, i) => {
-          if (f.x < view[0] - 600 || f.x > view[2] + 600) return;
-          h.stroke(f.line, { key: 'fd' + i, standing: 'specimen', tag: false, weight: 0.85, alpha: quiet ? 0.45 : 0.85 });
-        });
-        if (!far) this.drawLining(g, e, view, inView, sc);
+        if (!far) this.drawCells(g, view, sc);
       },
 
-      // the two kinds of lining cell; the ciliated ones carry cilia that beat slowly (speed and wave invented)
-      drawLining(g, e, view, inView, sc) {
-        const kpx = 1 / sc, L = this.life;
-        const cilia = sc > 0.28;
+      // the two kinds of lining cell: outlines and nuclei (drawn into the picture of the tube; built once per chunk as Path2D)
+      drawCells(g, view, sc) {
+        const kpx = 1 / sc;
         g.save();
         g.lineJoin = 'round';
         g.lineCap = 'round';
-        const outl = new Path2D(), nucl = new Path2D(), cil = new Path2D();
-        for (const ch of TUBE.chunks) {
-          if (!inView(ch.box)) continue;
+        const vis = TUBE.chunks.filter((ch) => !(ch.box[2] < view[0] || ch.box[0] > view[2] || ch.box[3] < view[1] || ch.box[1] > view[3]));
+        for (const ch of vis) {
+          if (ch.outl) continue;
+          const outl = new Path2D(), nucl = new Path2D();
           for (const c of ch.cells) {
             const tx = -c.ny, ty = c.nx;
             const w = (c.cil ? 4.2 : 5) * c.v, hgt = (c.cil ? 25 : 19) * c.v;
             const bx = c.x - tx * w, by = c.y - ty * w, cx2 = c.x + tx * w, cy2 = c.y + ty * w;
-            const pth = (P) => {
-              P.moveTo(bx, by);
-              P.lineTo(bx + c.nx * hgt * 0.9, by + c.ny * hgt * 0.9);
-              if (c.cil) P.lineTo(cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
-              else P.quadraticCurveTo(c.x + c.nx * hgt * 1.25, c.y + c.ny * hgt * 1.25, cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
-              P.lineTo(cx2, cy2);
-              P.closePath();
-            };
-            pth(outl);
+            outl.moveTo(bx, by);
+            outl.lineTo(bx + c.nx * hgt * 0.9, by + c.ny * hgt * 0.9);
+            if (c.cil) outl.lineTo(cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
+            else outl.quadraticCurveTo(c.x + c.nx * hgt * 1.25, c.y + c.ny * hgt * 1.25, cx2 + c.nx * hgt * 0.9, cy2 + c.ny * hgt * 0.9);
+            outl.lineTo(cx2, cy2);
+            outl.closePath();
             const ny = c.cil ? 0.5 : 0.28;
             nucl.moveTo(c.x + c.nx * hgt * ny + 3, c.y + c.ny * hgt * ny);
             nucl.arc(c.x + c.nx * hgt * ny, c.y + c.ny * hgt * ny, 3.4, 0, TAU);
-            if (cilia && c.cil) {
-              const ax = c.x + c.nx * hgt * 0.9, ay = c.y + c.ny * hgt * 0.9;
-              const base = Math.atan2(c.ny, c.nx);
-              for (let q = -1; q <= 1; q += 2) {
-                const ang = base + 0.5 * Math.sin(TAU * 0.8 * L - c.ph + q * 0.5) + q * 0.28;
-                const sx = ax + tx * q * 2.6, sy = ay + ty * q * 2.6;
-                cil.moveTo(sx, sy);
-                cil.quadraticCurveTo(sx + Math.cos(ang - 0.25) * 6, sy + Math.sin(ang - 0.25) * 6, sx + Math.cos(ang) * 12, sy + Math.sin(ang) * 12);
-              }
-            }
           }
+          ch.outl = outl; ch.nucl = nucl;
         }
         g.fillStyle = PALETTE.cream;
         g.globalAlpha = 0.35;
-        g.fill(outl);
+        for (const ch of vis) g.fill(ch.outl);
         g.strokeStyle = PALETTE.graphite;
         g.lineWidth = 0.9 * kpx;
         g.globalAlpha = 0.55;
-        g.stroke(outl);
+        for (const ch of vis) g.stroke(ch.outl);
         g.fillStyle = PALETTE.graphite;
         g.globalAlpha = 0.28;
-        g.fill(nucl);
-        if (cilia) {
-          g.lineWidth = 0.8 * kpx;
-          g.globalAlpha = 0.5;
-          g.stroke(cil);
-        }
+        for (const ch of vis) g.fill(ch.nucl);
         g.restore();
       },
 
-      drawFimbriae(g, e, view, sc) {
+      // the cilia of the ciliated cells: they beat, so they are drawn each frame (speed and wave invented)
+      drawCilia(g, e, view, inView, sc) {
+        const kpx = 1 / sc, L = this.life;
+        g.save();
+        g.lineCap = 'round';
+        g.strokeStyle = PALETTE.graphite;
+        const cil = new Path2D();
+        for (const ch of TUBE.chunks) {
+          if (!inView(ch.box)) continue;
+          for (const c of ch.cells) {
+            if (!c.cil) continue;
+            const tx = -c.ny, ty = c.nx, hgt = 25 * c.v;
+            const ax = c.x + c.nx * hgt * 0.9, ay = c.y + c.ny * hgt * 0.9;
+            const base = Math.atan2(c.ny, c.nx);
+            for (let q = -1; q <= 1; q += 2) {
+              const ang = base + 0.5 * Math.sin(TAU * 0.8 * L - c.ph + q * 0.5) + q * 0.28;
+              const sx = ax + tx * q * 2.6, sy = ay + ty * q * 2.6;
+              cil.moveTo(sx, sy);
+              cil.quadraticCurveTo(sx + Math.cos(ang - 0.25) * 6, sy + Math.sin(ang - 0.25) * 6, sx + Math.cos(ang) * 12, sy + Math.sin(ang) * 12);
+            }
+          }
+        }
+        g.lineWidth = 0.8 * kpx;
+        g.globalAlpha = 0.5;
+        g.stroke(cil);
+        g.restore();
+      },
+
+      // the fringed end: at rest, then sweeping over the ovary while the cloud is picked up (reach, pace, swelling and its pulse are ours)
+      drawFimbriae(g, e, view, sc, ph, T) {
         const h = e.hand;
         if (view[0] > -4000) return;
         const kpx = 1 / Math.max(sc, 1e-3);
+        const L = this.life, S = ph.sweep;
+        const pulse = 1 + 0.03 * S * Math.sin(TAU * 1.0 * L); // one beat a second (the woman's heartbeat is not timed in the source)
+        const ticks = [];
         TUBE.fim.forEach((f, i) => {
-          h.contour(f.poly, { key: 'fim' + i, standing: 'specimen', tag: false, wash: PALETTE.rose, washAlpha: 0.3, weight: 0.85, layers: 2 });
-          h.stroke(f.pts, { key: 'fimc' + i, standing: 'specimen', tag: false, weight: 0.5, alpha: 0.45 });
+          const ang = S * 0.14 * Math.sin((TAU * T) / 36 + i * 0.9) + 0.015 * Math.sin(L * 0.3 + i);
+          const c = Math.cos(ang) * pulse, s = Math.sin(ang) * pulse, bx = f.base[0], by = f.base[1];
+          const xf = (p) => { const dx = p[0] - bx, dy = p[1] - by; return [bx + dx * c - dy * s, by + dx * s + dy * c]; };
+          const poly = f.poly.map(xf), pts = f.pts.map(xf);
+          h.contour(poly, { key: 'fim' + i, standing: 'specimen', tag: false, wash: PALETTE.rose, washAlpha: 0.3 + 0.1 * S, weight: 0.85, layers: 2 });
+          h.stroke(pts, { key: 'fimc' + i, standing: 'specimen', tag: false, weight: 0.5, alpha: 0.45 });
+          for (const t of f.ticks) {
+            const p = xf(t), dx = t[2] * c - t[3] * s, dy = t[2] * s + t[3] * c, m = Math.hypot(dx, dy) || 1;
+            ticks.push([p[0], p[1], dx / m, dy / m]);
+          }
         });
+        this._ticks = ticks;
         // the ciliated fringe on the side facing the ovary: short strokes, a rim and not to scale
         g.save();
         g.strokeStyle = PALETTE.graphite;
@@ -658,38 +798,59 @@ export default {
         g.lineWidth = 0.8 * kpx;
         g.globalAlpha = 0.5;
         g.beginPath();
-        const L = this.life;
-        for (const f of TUBE.fim) {
-          for (const t of f.ticks) {
-            const wob = 0.28 * Math.sin(TAU * 0.5 * L + t[0] * 0.01);
-            const ca = Math.cos(wob), sa = Math.sin(wob);
-            const dx = t[2] * ca - t[3] * sa, dy = t[2] * sa + t[3] * ca;
-            g.moveTo(t[0], t[1]);
-            g.lineTo(t[0] + dx * Math.max(46, 5 * kpx), t[1] + dy * Math.max(46, 5 * kpx));
-          }
+        const len = Math.max(46, 5 * kpx);
+        for (const t of ticks) {
+          const wob = 0.28 * Math.sin(TAU * (0.5 + 0.4 * S) * L + t[0] * 0.01);
+          const ca = Math.cos(wob), sa = Math.sin(wob);
+          const dx = t[2] * ca - t[3] * sa, dy = t[2] * sa + t[3] * ca;
+          g.moveTo(t[0], t[1]);
+          g.lineTo(t[0] + dx * len, t[1] + dy * len);
         }
         g.stroke();
         g.restore();
       },
 
-      farLabels(e, far, lab, kx, ky) {
-        const a = far, F = e.free;
+      // the words on the far rungs: the whole way (all the parts), and the ovary and the fringes (the nearer parts)
+      wayLabels(e, ex, ey, lab, T, stage) {
+        const span = e.view.span, F = e.free;
+        const wide = smoothstep(5500, 8000, span);
+        const mid = (1 - smoothstep(5200, 8200, span)) * smoothstep(1100, 2600, span);
+        if (wide < 0.05 && mid < 0.05) return;
         const portrait = F.w < 520;
-        const fit = (text, wx, wy, o = {}) => {
+        const fit = (text, wx, wy, a, o = {}) => {
           // keep the whole text inside the free area (screen px; the width is estimated)
+          if (a < 0.05) return;
           const size = o.size ?? 13, w = text.length * size * 0.47;
           const [sx, sy] = e.toScreen(wx, wy);
+          if (sx < F.x0 - 30 || sx > F.x1 + 30 || sy < F.y0 - 10 || sy > F.y1 + 10) return; // its place is off the picture
           const cx = Math.min(F.x1 - 6 - w / 2, Math.max(F.x0 + 6 + w / 2, sx));
           const [x2, y2] = e.toWorld(cx, sy);
           lab(text, x2, y2, a, { size, align: 'center', ...o });
         };
-        fit(portrait ? 'the tube (ampulla)' : 'the tube — the widest part, the ampulla', 1500, -2950, { size: 14 });
-        fit('the egg, in its cloud', kx, ky + CLOUD_R * 1.5 + 120);
-        fit('the fringed end', -5700, -2750);
-        fit('the opening', -4300, 1750, { size: 12 });
-        fit('the ovary', -9500, -2500, { size: 14 });
-        fit('the follicle it left', -7600, 500, { size: 12 });
-        fit(portrait ? 'folds, lining: preserved specimens' : 'folds and lining, as in preserved specimens', 2600, 2400, { size: 12 });
+        const k1 = 1 / Math.max(e.view.scale, 1e-3);
+        fit('the egg', ex, ey + 24 * k1, wide, { size: 13 });
+        if (portrait) {
+          fit('the ovary', -10500, -2700, wide, { size: 13 });
+          fit('the wide part', 1200, -2700, wide, { size: 13 });
+          fit('where it waits', 0, 2500, wide, { size: 12 });
+          fit('the narrow part', 8300, 2500, wide, { size: 12 });
+        } else {
+          fit('the ovary', -10500, -2700, wide, { size: 14 });
+          fit('the follicle', FOLL.cx, FOLL.cy + 1900, wide, { size: 12 });
+          fit('the fringed end', -5700, -2750, wide, { size: 12 });
+          fit('the funnel', -4300, 1900, wide, { size: 12 });
+          fit('the wide part (ampulla)', 1200, -2500, wide, { size: 14 });
+          fit('where it waits', 0, 1800, wide, { size: 12 });
+          fit('the narrow part (isthmus)', 8300, 2100, wide, { size: 12 });
+          fit('its way: drawn by us', -1900, 1500, wide * 0.8, { size: 11 });
+        }
+        // nearer: the ovary and the fringes
+        fit('the ovary', -8800, -2500, mid, { size: 14 });
+        fit(T < 120 ? 'the follicle, a part of it' : 'the follicle it left', FOLL.cx, FOLL.cy + 1750, mid, { size: 12 });
+        fit('the stigma', STIGMA[0] + 80, OV.cy - 850, mid, { size: 12 });
+        fit('the fringes of the tube', -5300, -2300, mid, { size: 12 });
+        fit('the funnel', -3800, 1700, mid, { size: 12 });
+        fit(portrait ? 'the wide part' : 'the wide part, the ampulla', -1000, -1900, mid, { size: 13 });
       },
 
       // labels of the structures of the egg, near rungs; screen-size offsets so they never crowd the picture
@@ -801,12 +962,13 @@ export default {
         const at = (a, r) => [ex + Math.cos(a) * r, ey + Math.sin(a) * r];
         const [px1, py1] = at(PB1_ANGLE, (geo.pb1Pos[0] ** 2 + geo.pb1Pos[1] ** 2) ** 0.5);
         const [sx, sy] = [ex + geo.spindleSite[0], ey + geo.spindleSite[1]];
+        const P = phase(this.t), stage = stageOf(this.t), S0 = ovarySurface(P.blister, P.gape), F0 = follicleShapes(P.collapse);
         const foldPolys = TUBE.folds.map((f) => f.poly);
         const liningPaths = TUBE.folds.map((f) => f.dl.filter((_, i) => i % 5 === 0).map((d) => d.p)).concat([TUBE.edges.up.filter((_, i) => i % 2 === 0), TUBE.edges.lo.filter((_, i) => i % 2 === 0)]);
         return [
           {
             id: 'ovary', label: 'The ovary', standing: 'specimen',
-            shape: { type: 'poly', polys: [OVARY.poly] },
+            shape: { type: 'poly', polys: [S0.poly] },
             what: 'The surface of the ovary, cut open, on the side where the egg left.',
             setting: 'preserved human ovaries as described in textbooks; no measurement in this picture',
             how: 'Textbooks call the ovary almond-shaped and dull grey; none gives its size. Its size on the page, the small follicles near the surface and the grain of the tissue are ours. Nothing here is traced from a photograph.',
@@ -825,32 +987,80 @@ export default {
             shape: { type: 'poly', polys: [TUBE.muscleUp, TUBE.muscleLo] },
             what: 'The layers of smooth muscle in the tube wall. Waves of squeeze run along them and shuffle what is inside.',
             setting: 'preserved human tubes, as described in textbooks; contractions around ovulation described, not filmed here',
-            how: 'Textbooks say layers of smooth muscle run throughout the tube and make it contract in waves; around ovulation the contractions divide the tube into short compartments that churn the egg and sperm over a day or two. How many layers, in which direction and how thick is not given in what we read; the layers drawn are ours.',
+            how: 'Textbooks say layers of smooth muscle run throughout the tube and make it contract in waves; around ovulation the contractions divide the tube into short compartments that churn the egg and sperm over a day or two. In a living mouse the cloud was swung to and fro every 10 to 20 seconds by these squeezes, and it made no forward progress without the beating hairs; whether it is so in a woman nobody knows. How many layers, in which direction and how thick is not given in what we read; the layers drawn are ours.',
             source: 'corpus note 12 §2.6; corpus note 25',
           },
           {
-            id: 'follicle', label: 'The follicle it left', standing: 'specimen',
-            shape: { type: 'poly', polys: [OVARY.fol.theca] },
-            what: 'The follicle that held the egg, just after it let go: a fluid-filled space with a wall in layers, bulging at the surface.',
+            id: 'follicle', label: stage === 0 && P.collapse < 0.5 ? 'The follicle, about to let go' : 'The follicle it left', standing: 'specimen',
+            shape: { type: 'poly', polys: [F0.theca] },
+            what: 'The follicle that holds the egg: a bag of fluid with a wall in layers, bulging at the surface of the ovary. When the egg has left, it sinks and folds.',
             setting: 'preserved human ovaries as described in textbooks; one living woman seen at an operation (cited)',
-            how: 'Textbooks describe the follicle just before ovulation as pink, swollen and bulging like a blister; its width is given as almost 2 cm (Carlson), 25 mm or more (Sadler) or up to 2.5 cm (Moore). Only a part of it is drawn here, and much smaller. The wall is drawn in its layers (cells that line the fluid inside, a vessel-rich layer, a tougher layer outside); the rupture "is not explosive" and the egg with its cloud is pushed out slowly. The collapsed, folded look after the egg has left is ours.',
+            how: 'Textbooks describe the follicle just before ovulation as pink, swollen and bulging like a blister; its width is given as almost 2 cm (Carlson), 25 mm or more (Sadler) or up to 2.5 cm (Moore). Only a part of it is drawn here, and much smaller, about 3 mm wide. The wall is drawn in its layers (cells that line the fluid inside, a vessel-rich layer, a tougher layer outside). That it sinks and folds once the egg has gone, and how fast, is ours.',
             source: 'corpus note 12 §2.7',
           },
           {
             id: 'stigma', label: 'The stigma', standing: 'specimen',
-            shape: { type: 'circle', x: STIGMA[0] + 20, y: STIGMA[1], r: 150 },
+            shape: { type: 'circle', x: S0.sx + 20, y: STIGMA[1], r: 150 + 120 * P.gape },
             what: 'The small spot at the top of the bulge where the follicle opens.',
             setting: 'preserved human ovaries as described in textbooks',
-            how: 'Textbooks call it a spot without blood vessels, and a nipple-shaped protrusion. No source we read gives its size; the size and the open lips drawn here are ours.',
+            how: 'Textbooks call it a spot without blood vessels, and a nipple-shaped protrusion. No source we read gives its size or says how wide it opens; the size and the lips drawn apart here are ours.',
             source: 'corpus note 12 §2.7',
           },
           {
-            id: 'fimbriae', label: 'The fringed end of the tube and its opening', standing: 'specimen',
+            id: 'fimbriae', label: 'The fringed end of the tube', standing: 'specimen',
             shape: { type: 'poly', polys: TUBE.fim.map((f) => f.poly) },
             what: 'The finger-like fringes at the open end of the tube, lying against the ovary, and the opening between them.',
             setting: 'preserved human tubes as described in textbooks; seen once in a living woman at an operation (cited)',
-            how: 'The tube ends in a funnel with finger-like fringes; the fringed end lies close against the ovary and, in the one living woman seen, swollen fringes pulsing with the heartbeat swept the sticky cloud slowly off the ovary. The number and length of the fringes, the width of the opening, and the short strokes along their edge (cilia, drawn larger than true size) are ours. The egg is not being picked up in this view: it is already inside.',
+            how: 'The tube ends in a funnel with finger-like fringes; the fringed end lies close against the ovary and partly covers it. In the one living woman seen, swollen fringes pulsing with the heartbeat swept the sticky cloud slowly off the ovary. The number and length of the fringes, how far and how fast they sweep here, and the short strokes along their edge (hairs, drawn larger than true size) are ours.',
             source: 'corpus note 12 §2.6, §2.7; corpus note 39 §0 item 5',
+          },
+          ...(stage === 0 ? [{
+            id: 'release', label: 'The egg leaving the follicle', standing: 'animal', standingWords: 'Textbooks; not filmed in a woman',
+            shape: { type: 'circle', x: S0.sx - 300, y: OV.cy, r: 720 },
+            what: 'The egg and its cloud leaving the follicle with some of its fluid, pushed slowly out through the stigma onto the surface of the ovary.',
+            setting: 'textbook descriptions; nobody has filmed the opening of a follicle in a woman',
+            how: 'The follicle opens without a burst: textbooks say its rupture "is not explosive" and that the egg with its cloud is "slowly extruded onto the surface of the ovary"; within minutes the cloud comes away. The egg and some of the cloud float free in the fluid shortly before, and the fluid pushes them out. How many minutes it takes, how much fluid comes, and the look of the fluid and of the sticky strands are not known; the pace and the look drawn here are ours.',
+            source: 'corpus note 12 §2.7, §3 row 7',
+          }] : []),
+          ...(stage === 1 ? [{
+            id: 'pickup', label: 'The pick-up by the fringes', standing: 'woman', standingWords: 'Seen once, in one woman',
+            shape: { type: 'circle', x: kx, y: ky, r: CLOUD_R * 1.5 },
+            what: 'The fringes sweep over the ovary and take the sticky cloud up with their beating hairs, towards the opening of the tube.',
+            setting: 'one living woman at an operation (abstract only); the mechanism from hamsters, in a dish',
+            how: 'In the one woman watched, the fringes were swollen and pulsed with her heartbeat; they swept the cloud slowly off the ovary and the beating hairs carried it in. No time was given. In hamsters the cloud has to stick to the tips of the hairs: the hairs alone cannot move something so big, and the cloud glides over the funnel at 50 to 60 micrometres a second until it reaches the opening. How long it takes in a woman is not known; the sweep, its pace and the strands drawn here are ours.',
+            source: 'corpus note 39 §0 item 5; corpus note 56; corpus note 12 §2.7',
+          }] : []),
+          {
+            id: 'funnel', label: 'The funnel and its opening', standing: 'specimen',
+            shape: { type: 'circle', x: -4350, y: cl(-4350)[1], r: 900 },
+            what: 'The mouth of the tube: a funnel that narrows from the fringes into the wide part. The cloud goes in here.',
+            setting: 'preserved human tubes as described in textbooks',
+            how: 'Textbooks name the funnel (infundibulum) with its finger-like fringes, then the wide part. Its width and length are not given; they are ours. What carries the cloud through it in a woman has not been seen: in a mouse the beating hairs did, with the muscle waves only shuffling it to and fro.',
+            source: 'corpus note 12 §2.6; corpus note 22 §2c',
+          },
+          {
+            id: 'way', label: 'The way the egg takes', standing: 'invented',
+            shape: { type: 'paths', paths: [TRACK], r: 150 },
+            what: 'The line drawn from the ovary, through the fringes and the funnel, along the wide part to where the egg waits, and on to the narrow part.',
+            setting: 'nothing here is measured; the order of the places is from textbooks',
+            how: 'Textbooks give the order: from the ovary into the funnel, through the wide part, where the egg is met, and later on into the narrow part and the womb. The line, its slowing down, and the minutes given to each stretch are ours: nobody has timed the egg\'s way in a woman. In a mouse one egg took 139 seconds (34 to 222) from the fringe to the lower wide part; one textbook says 25 minutes for a woman and gives no source.',
+            source: 'corpus note 12 §2.6, §3 row 8; corpus note 22 §2c',
+          },
+          {
+            id: 'ampulla', label: 'The wide part (ampulla)', standing: 'specimen',
+            shape: { type: 'rect', x0: -3300, x1: 5600, y0: -1900, y1: 1900 },
+            what: 'The widest and longest part of the tube. The egg waits here, and the sperm meet it in its outer part.',
+            setting: 'preserved human tubes as described in textbooks; eggs recovered from women at operations (abstract only)',
+            how: 'Textbooks: the widest and longest part, with the most folds, where the egg is met (the outer third). Eggs that were not fertilised and were recovered from 23 women stayed about 72 hours in the wide part and reached the womb about 80 hours after release. In mice the cloud is held in the wide part behind a narrowing that opens over hours. Where exactly in the wide part a woman\'s egg waits is not known; the place drawn is ours.',
+            source: 'corpus note 12 §2.6; corpus note 29 §7; corpus note 22 §2a',
+          },
+          {
+            id: 'junction', label: 'Where the wide part gives way to the narrow part', standing: 'invented',
+            shape: { type: 'rect', x0: JUNCTION_X - 700, x1: 9100, y0: -1700, y1: 1700 },
+            what: 'Further on, the tube narrows into its narrow part (the isthmus). The egg is not here yet.',
+            setting: 'textbooks; in mice the cloud and the early embryos are held back at a narrowing',
+            how: 'Textbooks: the wide part, then the narrow part, then the stretch through the wall of the womb. The folds of the lining are fewer and simpler toward the womb. The narrow part is mostly drawn faint, and where exactly the one gives way to the other is ours. In mice the cloud is held at a narrowing for hours; nothing like it has been seen in a woman.',
+            source: 'corpus note 12 §2.6; corpus note 22 §2a',
           },
           {
             id: 'fluid', label: 'The fluid, and the specks in it', standing: 'invented',
@@ -873,8 +1083,8 @@ export default {
             shape: { type: 'paths', paths: liningPaths, r: 34 },
             what: 'The two kinds of cell in the lining: tall cells with hair-like cilia, and cells that make fluid.',
             setting: 'preserved human tubes as described in textbooks; the cilia beating is not filmed in a woman',
-            how: 'Textbooks: the lining holds ciliated cells, which help carry the egg, and secretory cells, which make a fluid; ciliated cells are commoner at the ovary end and secretory ones toward the womb, and the cells are tallest around ovulation. Their size, their number and the speed and direction of the cilia are not given; the ones drawn are ours, and the cilia beat slowly on purpose.',
-            source: 'corpus note 12 §2.6; corpus note 22',
+            how: 'Textbooks: the lining holds ciliated cells, which help carry the egg, and secretory cells, which make a fluid; ciliated cells are commoner at the ovary end and secretory ones toward the womb, and the cells are tallest around ovulation. In pieces of human tube kept in a dish the hairs beat 16 to 19 times a second by one method and about 5 by another; the beat in a living woman has not been measured. The size and number of the cells and the speed and direction of the hairs drawn are ours, and they beat slowly on purpose.',
+            source: 'corpus note 12 §2.6; corpus note 22; corpus note 29 §8',
           },
           {
             id: 'lap', label: 'The loop the cloud is carried round', standing: 'animal', standingWords: 'Seen in living mice',
@@ -959,16 +1169,30 @@ export default {
         ];
       },
 
-      state() { return { wt: this.t }; }, // 't' is the address's own key: the scene's world seconds are 'wt'
-      restore(s) { put(this, { t: s.wt }, { t: [0, 1e9] }); this.stirs = []; },
+      state() { return { wt: this.t, lp: this.lp }; }, // 't' is the address's own key: the scene's world seconds are 'wt'
+      restore(s) {
+        put(this, { t: s.wt, lp: s.lp }, { t: [0, T_STRIP_MAX], lp: [0, 1e9] });
+        if (this.t < T_HELD) this.lp = 0;
+        this.stirs = [];
+        this.dragAt = -99;
+      },
+
+      voiceMoment() { return this.t < T_IN ? 'leaving' : 'tube'; },
 
       describe(e) {
-        const r = e.view.rungIndex;
+        const r = e.view.rungIndex, T = this.t, st = stageOf(T);
         const rate = e.clock.rate;
         const speed = rate > 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        const stage = [
+          'The follicle, a bag of fluid with a pink wall, bulges at the surface of the ovary; at its tip the small spot, the stigma, draws open and the egg in its cloud is pushed slowly out with some of the fluid. It is not an explosion. The follicle sinks as it empties.',
+          'The fringed end of the tube lies on the ovary and its finger-like fringes sweep over the surface. The sticky cloud, with the egg inside, is held by their beating hairs and taken towards the opening of the funnel. In one woman this was seen once; the pace here is drawn by us.',
+          'The cloud has gone into the funnel and is carried along the middle of the wide tube, slowing as it goes, with a slow to-and-fro as the wall squeezes. Nobody has seen this in a woman; the way is drawn by us.',
+          'The cloud has come to the place where it waits in the wide part and is carried round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman. An egg that is not fertilised stays in this part of the tube for about three days.',
+        ][st];
         const base = [
-          "A wide, pale tube runs across the paper, drawn from imagination: its folds and walls have not been drawn from measurement. At its left end the tube opens in a fringe of finger-like ends that lie against the ovary, which is cut open to show the follicle the egg left. Near the middle a small soft cloud of cells carries one egg round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman.",
-          "The egg sits inside a soft cloud of small cells, with the tall folded lining of the tube close around it. The cloud has no hard edge because nobody has measured how large it is. The whole cloud is carried slowly round a loop drawn in pencil, as seen in living mice, while specks drift in the fluid without a clear direction. Nothing turns on its own axis. You can drag through the water to stir it.",
+          `The whole way: on the left the ovary with its follicle and the fringed end of the tube lying against it; to the right the funnel, the wide tube with its folds, and at the far right where it narrows. A faint line is the way the egg takes, drawn by us, and a ring marks where the egg is now. ${stage} The strip below marks release, pick-up, the way through the funnel, the wait, and 12 hours, 24 hours and three days.`,
+          `The ovary, the follicle and the fringed end of the tube, with the egg and its cloud. ${stage}`,
+          `The egg in its soft cloud of small cells, followed as it goes. ${stage} Specks drift in the fluid without a clear direction. You can drag through the water to stir it.`,
           "The egg, measured in human eggs in a dish: its body about 106 to 112 micrometres across, inside a clear shell, the zona, about 20 micrometres thick, with a faint grain of fibres. A ring of cloud cells stands against the shell like petals. A tiny polar body lies in the space under the shell. A scale bar shows 50 micrometres, and the view is being carried along with the egg.",
           "The egg's skin, close up: the clear shell with its faint fibres, the narrow space under it with the first polar body in it, the skin covered with tiny finger-like folds, a layer of granules just beneath it and, near the polar body, the spindle on which the egg's chromosomes wait. Ring of cloud cells at the top of the picture.",
         ][r];
@@ -976,7 +1200,7 @@ export default {
       },
 
       done(e) {
-        return e.t >= 45;
+        return this.t >= T_HELD + 30 || e.t >= 120;
       },
 
       onDrag(p) {
@@ -992,4 +1216,5 @@ export default {
     };
   },
 };
-void GAP; void PB2_ANGLE;
+export default SCENE;
+void GAP; void PB2_ANGLE; void T_OPEN; void T_GRIP; void LAP_SPEED; void JUNCTION_X; void stageOf;

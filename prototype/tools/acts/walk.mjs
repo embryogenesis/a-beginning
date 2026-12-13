@@ -178,7 +178,6 @@ export default async (page, shot) => {
     await shot(name(id));
 
     // run to done and go on (a scene with a strip is taken to its end by the End key first)
-    if (id === 'c12') await page.click('#actions [data-action="s2"]');
     let n = 0;
     while (!(await ev(() => window.womb.S.inst.done(window.womb.env))) && n++ < 500) {
       await sim(10);

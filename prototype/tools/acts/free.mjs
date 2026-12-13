@@ -7,14 +7,16 @@ export default async (page) => {
   for (const id of ids) {
     await page.evaluate((i) => { window.womb.goScene(i); window.womb.simulate(5); }, id);
     await page.waitForTimeout(150);
-    const off = await read();
+    const was = await page.evaluate(() => window.womb.S.layer); // on at the start on a wide screen, off on a phone
+    const first = await read();
     await page.click('#t-voices');
     await page.waitForTimeout(250);
     const note = await page.isVisible('#panel');
     if (note) await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
-    const on = await read();
+    const second = await read();
     await page.click('#t-voices');
+    const [off, on] = was ? [second, first] : [first, second];
     console.log(`${id}: free ${off} -> with voices ${on}`);
   }
 };

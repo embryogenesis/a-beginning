@@ -14,6 +14,8 @@ export default async (page) => {
     await page.waitForTimeout(700);
     for (const id of ['dlg-begin', 'begin']) { const b = await page.$('#' + id); if (b && await b.isVisible()) { await b.click(); await page.waitForTimeout(300); } }
     for (const b of await page.$$('button')) { try { if (await b.isVisible()) { const t = (await b.textContent()) ?? ''; if (/Voices|Forces|Another voice|About|Sources|More/i.test(t)) { await b.click({ timeout: 500 }); await page.waitForTimeout(150); } } } catch { /* covered or gone */ } }
+    // the About box (matched by /About/ above) may be open: close it; its two links to the association's site are never followed
+    if (await page.isVisible('#about')) await page.click('#about-close');
     await page.waitForTimeout(500);
   }
   const cookies = await page.context().cookies();

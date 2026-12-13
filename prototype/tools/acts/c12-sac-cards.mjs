@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// C12: holds the cards of the sac, the waters and their breaking on the opening page (rung 0 at 4 h, rung 1 at 8.2 h).
+// C12: holds the cards of the sac, the waters and their breaking in the opening (rung 0 at 4 h, rung 1 at 8.2 h from admission).
 //   node tools/shot.mjs --url "?scene=c12&nodialog=1&still=1&t=3" --script tools/acts/c12-sac-cards.mjs --out shots/c12-sac-cards-end.png
 export default async (page, shot) => {
   await page.waitForTimeout(400);
   for (const [T, r, id, which] of [[4, 0, 'sac', 'front'], [4, 1, 'waters', 'fore'], [8.2, 1, 'breaking', 'rim']]) {
-    await page.evaluate(([T, r]) => { const w = window.womb, i = w.S.inst; i.stage = 1; i.T = T; i.dragAt = i.life + 99; w.view.set(w.S.scene, r, i, true); }, [T, r]);
+    await page.evaluate(([T, r]) => { const w = window.womb, i = w.S.inst; i.x = w.S.scene._dbg.xOfT(T); i.dragAt = i.life + 99; w.view.set(w.S.scene, r, i, true); }, [T, r]);
     await page.waitForTimeout(700);
     const pos = await page.evaluate(([T, r, id, which]) => {
       const w = window.womb, i = w.S.inst;

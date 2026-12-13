@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The layer of voices, scene by scene. Turns the layer on at the start (the switch in the top bar; the note on what
-// the voices are comes once), walks all sixteen scenes with it on and in each: steps to another voice, opens the card
+// The layer of voices, scene by scene. The layer is on at the start on a wide screen and off on a phone (the switch in the top bar sets it; the note on what
+// the voices are never opens by itself, only from "About these"), walks all sixteen scenes with it on and in each: steps to another voice, opens the card
 // of a voice with a real hold, opens "All voices here" and a voice from it, and saves one picture
 // (shots/voices-<id>.png, shots/voices-phone-<id>.png on a phone). Checks that the margin never overlaps the picture's
 // area, the strip, the band, the age and size column, the marker or the controls. Also checks the rules of change:
@@ -25,32 +25,51 @@ export default async (page, shot) => {
   const settle = (ms = 300) => page.waitForTimeout(ms);
   const voiceId = () => ev(() => document.getElementById('voice-text').dataset.id ?? null);
 
-  assert(await ev(() => !window.womb.S.layer), 'the layer is off at the start');
-  assert(!(await page.isVisible('#voices')), 'no voices margin while the layer is off');
-
-  // the switch: Voices in the top bar; the note comes once
+  // the default depends on the screen: on where the margin is a column at the left (wide), off on a phone
+  const def = !phone;
+  assert((await ev(() => window.womb.S.layer)) === def, 'the layer is ' + (def ? 'on' : 'off') + ' at the start');
+  assert((await page.isVisible('#voices')) === def, 'the voices margin shows at the start exactly on a wide screen');
+  assert(!(await page.isVisible('#panel')), 'the note does not open by itself at the start');
+  assert(!(await ev(() => location.search.includes('layer='))), 'the address says nothing about the layer until the viewer sets it');
   assert(await page.isVisible('#t-voices'), 'the switch is in the top bar');
-  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'false', 'the switch starts off');
-  await page.click('#t-voices');
-  await settle();
-  assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on');
-  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'true', 'the switch shows it is on');
-  assert(await ev(() => location.search.includes('layer=voices')), 'the address bar says layer=voices');
-  assert(await page.isVisible('#panel'), 'the note on what the voices are opens the first time');
+  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === String(def), 'the switch starts ' + (def ? 'on' : 'off'));
+  if (!def) {
+    await page.click('#t-voices');
+    await settle();
+    assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on');
+    assert(await ev(() => location.search.includes('layer=voices')), 'the address bar says layer=voices');
+    assert(!(await page.isVisible('#panel')), 'switching on by hand does not open the note');
+  }
+
+  // the note never comes by itself, only from "About these"
+  await page.click('#v-about');
+  assert(await page.isVisible('#panel'), 'the note opens from "About these"');
   assert((await page.textContent('#panel h2')) === 'What these voices are', 'the note has its title');
   const noteText = await page.textContent('#panel .body');
-  for (const need of ['therapy sessions', 'dreams', 'small children', 'named the stage beforehand', 'Nobody can say whether', 'not evidence', 'sentences we wrote ourselves', 'invented', 'nobody said them', 'about 60 painful']) assert(noteText.includes(need), 'the note says: ' + need);
+  for (const need of ['therapy sessions', 'dreams', 'small children', 'named the stage beforehand', 'Nobody can say whether', 'not evidence']) assert(noteText.includes(need), 'the note says: ' + need);
+  for (const gone of ['sentences we wrote ourselves', 'nobody said them', 'painful than pleasant', 'about 60 painful']) assert(!noteText.includes(gone), 'the note no longer says: ' + gone);
+  assert((await page.$$('#panel .body p')).length === 5, 'the note has five paragraphs');
   await shot(name('note'));
   await page.keyboard.press('Escape');
-  await page.click('#v-about');
-  assert((await page.textContent('#panel h2')) === 'What these voices are', 'the note stays reachable from the layer\'s panel');
-  await page.keyboard.press('Escape');
-  await page.click('#t-voices');
-  assert(!(await ev(() => window.womb.S.layer)), 'the switch turns it off');
-  assert(!(await page.isVisible('#voices')), 'the margin is gone');
   await page.click('#t-voices');
   await settle();
-  assert(!(await page.isVisible('#panel')), 'the note does not come a second time in the session');
+  assert(!(await ev(() => window.womb.S.layer)), 'the switch turns it off');
+  assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'false', 'the switch shows it is off');
+  assert(await ev(() => location.search.includes('layer=none')), 'the address bar says layer=none');
+  assert(!(await page.isVisible('#voices')), 'the margin is gone');
+  assert(!(await page.isVisible('#panel')), 'switching off opens no note');
+  await page.click('#t-voices');
+  await settle();
+  assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on again');
+  assert(await ev(() => location.search.includes('layer=voices')), 'on again: the address says layer=voices');
+  assert(!(await page.isVisible('#panel')), 'the note does not open when the layer is switched on by hand');
+  // what the viewer chose stays from chapter to chapter
+  await page.click('#t-voices');
+  await ev(() => { window.womb.goScene('s1'); window.womb.goScene('c0'); });
+  await settle(300);
+  assert(!(await ev(() => window.womb.S.layer)) && !(await page.isVisible('#voices')), 'off stays off in the next scenes');
+  await page.click('#t-voices');
+  await settle(200);
 
   // an invented voice, a verbatim one and a small child's second-hand one, in c0: the strip, the card, the mark
   {

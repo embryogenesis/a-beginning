@@ -6,7 +6,7 @@
 //       pause, read the address, load that address afresh and compare scene id, time, clock, rung, the words of
 //       "In words" and the canvas
 //   (c) editing only the anchor applies without a reload     (d) #part=2 opens the second scene of a chapter
-//   (e) ?scene=s3&nodialog=1 leaves the address alone         (f) voices=1 round-trips         (h) forces=1 round-trips and restores the same picture in c8
+//   (e) ?scene=s3&nodialog=1 leaves the address alone         (f) voices=1 / voices=0 round-trip         (h) forces=1 round-trips and restores the same picture in c8
 //   (g) the same pages served under a sub-path (/womb/3-the-egg/): the root is found from <base>, pushState stays below it
 // How the canvas is compared: both canvases are read back, the md5 of the full pixels is compared, and if it differs
 // both are reduced to 160x100 luminance and the mean absolute difference (0..255) must stay below 1.0 (a single
@@ -118,21 +118,36 @@ export default async (page, shot) => {
   console.log('(c) ok');
 
   // ---------------------------------------------------------------- (f) voices round trip
+  // the layer starts on on a wide screen and off on a phone; the address carries it only once the viewer has set it, in both states
+  const defOn = page.viewportSize().width >= 1000;
+  const pressed = () => ev(() => document.getElementById('t-voices').getAttribute('aria-pressed'));
+  await load('/0-before/?nodialog=1');
+  assert((await ev(() => window.womb.S.layer)) === defOn, '(f) the default of this screen: ' + (defOn ? 'on' : 'off'));
+  assert(!/voices=/.test(await ev(() => location.hash)), '(f) an untouched chapter has no voices pair: ' + (await ev(() => location.hash)));
+  // an old on-form still means on
+  await load('/0-before/?nodialog=1#voices=1');
+  assert(await ev(() => window.womb.S.layer), '(f) the old voices=1 means on');
+  // the viewer turns it the other way: the address says so, and a reload restores it
   await load('/0-before/?nodialog=1');
   await page.click('#t-voices');
   await settle(300);
   await page.click('#b-pause').catch(() => {});
   await settle(300);
   let h = await ev(() => location.hash);
-  assert(/(^|[#&])voices=1(&|$)/.test(h), '(f) voices=1 is in the anchor: ' + h);
+  const want = defOn ? '0' : '1';
+  assert(new RegExp('(^|[#&])voices=' + want + '(&|$)').test(h), '(f) voices=' + want + ' is in the anchor: ' + h);
   assert(!(await ev(() => location.search.includes('layer'))), '(f) no layer= in the query');
   await load('/0-before/?nodialog=1' + h);
-  assert(await ev(() => window.womb.S.layer), '(f) the layer is on after loading it');
-  assert((await ev(() => document.getElementById('t-voices').getAttribute('aria-pressed'))) === 'true', '(f) the switch shows on');
+  assert((await ev(() => window.womb.S.layer)) === !defOn, '(f) the layer is restored as the viewer had it');
+  assert((await pressed()) === String(!defOn), '(f) the switch shows it');
+  assert((await page.isVisible('#voices')) === !defOn, '(f) the margin matches');
+  // and back: the other explicit form
   await page.click('#t-voices');
   await settle(300);
   h = await ev(() => location.hash);
-  assert(!/voices=1/.test(h), '(f) turning it off takes voices=1 away: ' + h);
+  assert(new RegExp('(^|[#&])voices=' + (defOn ? '1' : '0') + '(&|$)').test(h), '(f) turning it back writes voices=' + (defOn ? '1' : '0') + ': ' + h);
+  await load('/0-before/?nodialog=1' + h);
+  assert((await ev(() => window.womb.S.layer)) === defOn, '(f) and that restores too');
   console.log('(f) ok');
 
   // ---------------------------------------------------------------- (g) under a sub-path
