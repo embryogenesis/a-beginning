@@ -23,6 +23,7 @@ import { ageWords, sizeWords, sizeStrip, drawBand, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
 import { voicesForScene, VOICE_BY_ID, VOICE_THIN } from '../data/voices.js';
 import { orderVoices, fitText, shownText, SIZES } from './voices.js';
+const V_NOTCH = { w: 30, h: 27 }; // the corner of the voices' box that the small cross takes (24 px and a little air): the statement wraps round it
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30; // fixed step for the address-bar fast-forward
@@ -54,7 +55,8 @@ export function start() {
     clockId: 'real',
     hintUntil: 0,
     conv: 'pf', // how age is counted first: 'pf' since conception, 'ga' since the last period
-    metaOpen: window.innerWidth >= 700, // the age and size block: open (desktop) or one line (phone); the viewer's choice
+    metaOpen: window.innerWidth >= 700, // the age and size block: open (desktop) or one line (phone); from chapter 8 to 12 one line by default (metaDefault); the viewer's choice
+    metaSet: false, // the viewer has opened or folded the block by hand: that choice then holds for the session, in every chapter
     snapFree: true, // the next layout puts the free area in place at once (no glide)
     strip: null, // the time strip a scene drew this frame: {spec, L}
     layer: window.innerWidth >= 1000, // the layer of voices: on by default where the margin is a column at the left (the wide layout), off on a phone or narrow window; decided once when the page opens; the viewer's switch wins for the session
@@ -211,7 +213,7 @@ export function start() {
         const metaH = Math.max(14, $('voice-meta').offsetHeight || 28);
         const cv = currentVoice();
         const textMax = Math.max(24, cap - metaH - btnH - 2 * gap);
-        const fit = cv ? fitText(shownText(cv), W - insets.left - insets.right - 24, textMax, SIZES.row, 1.18) : null;
+        const fit = cv ? fitText(shownText(cv), W - insets.left - insets.right - 24, textMax, SIZES.row, 1.18, V_NOTCH) : null;
         const mh = Math.min(cap, (fit ? Math.ceil(fit.lines.length * fit.lh + 6) : 20) + metaH + btnH + 2 * gap);
         vRect = { x0: insets.left + 10, x1: W - insets.right - 10, y0: freeTarget.y1 - mh - 2, y1: freeTarget.y1 - 2, mode: 'row' };
         freeTarget.y1 = vRect.y0 - 6;
@@ -288,6 +290,9 @@ export function start() {
 
   function sceneRngSeed(id) { return (P.seed * 2654435761 + hashStr(id)) >>> 0; }
 
+  // The age and size block: open by default on a wide screen, one line on a phone; from chapter 8 to chapter 12 one line by default on every
+  // screen (the owner's word), open again by default in chapter 13. A click on its first line opens or folds it.
+  const metaDefault = (id) => { const n = chapterOf(id)?.n; return window.innerWidth >= 700 && !(n >= 8 && n <= 12); };
   const TITLE = ARRIVAL.title; // the full name (a chapter's own page comes with that chapter's title already set)
   function enter(id, { rung, clock, instant = true, mode = 'scene', skipOpening = false } = {}) {
     leaveReflection();
@@ -297,6 +302,7 @@ export function start() {
     // the tab's title: the chapter, then the piece (as the page Reflection has it); the front page keeps the full name
     { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? `${ch.short} — ${TITLE}` : TITLE; }
     env.frontPage = mode !== 'scene'; // the picture behind the title: a scene leaves its small notes out there
+    if (!S.metaSet) { const o = metaDefault(id); if (o !== S.metaOpen) { S.metaOpen = o; metaSig = ''; } }
     S.t = 0; S.boilTime = 0;
     S.avail = new Set();
     S.thresholdShown = false;
@@ -663,7 +669,7 @@ export function start() {
     tx.style.height = '';
     const tr = tx.getBoundingClientRect();
     if (tr.height < 16 || tr.width < 40) { S.v.geom = null; return; }
-    const fit = fitText(shownText(v), tr.width, tr.height, SIZES[R.mode], R.mode === 'row' ? 1.18 : 1.3);
+    const fit = fitText(shownText(v), tr.width, tr.height, SIZES[R.mode], R.mode === 'row' ? 1.18 : 1.3, V_NOTCH);
     const hh = Math.ceil(fit.lines.length * fit.lh + 6);
     tx.style.flex = '0 0 auto';
     tx.style.height = hh + 'px';
@@ -717,6 +723,9 @@ export function start() {
   $('t-voices').addEventListener('click', () => { if (S.mode === 'scene') setLayer(!S.layer); });
   $('v-next').addEventListener('click', () => stepVoice(1));
   $('v-back').addEventListener('click', () => stepVoice(-1));
+  $('v-close').setAttribute('aria-label', VOICES_UI.closeLabel);
+  $('v-close').title = VOICES_UI.closeLabel;
+  $('v-close').addEventListener('click', () => { if (S.mode === 'scene') { setLayer(false); $('t-voices').focus({ preventScroll: true }); } });
   $('v-all').addEventListener('click', () => (panel.kind === 'voices' ? panel.hide() : openVoices()));
   $('v-about').addEventListener('click', () => (panel.kind === 'layer' ? panel.hide() : openVoiceNote()));
   // a hold on the voice (or Enter) opens its card
@@ -930,7 +939,7 @@ export function start() {
     } catch (e) { console.error(e); }
     const aw = ageWords(age);
     const sw = sizeWords(size);
-    const sig = JSON.stringify([aw, S.conv, sw, size && [size.wholeMm, size.innerMm, size.standing], S.metaOpen, S.scene.id]);
+    const sig = JSON.stringify([aw, S.conv, sw, size && [size.wholeMm, size.innerMm, size.standing], S.metaOpen]);
     if (sig === metaSig) return;
     metaSig = sig;
     const hadFocus = box.contains(document.activeElement) ? document.activeElement.dataset.conv ?? (document.activeElement.classList.contains('size') ? 'size' : 'pill') : null;
@@ -945,7 +954,7 @@ export function start() {
     pill.setAttribute('aria-label', `${first[0].toUpperCase() + first.slice(1)}. ${S.metaOpen ? 'Fold away' : 'Show more'}: both counts of age${sw ? ' and the size' : ''}.`);
     pill.appendChild(ui.el('span', null, first[0].toUpperCase() + first.slice(1)));
     pill.appendChild(ui.el('i', null, S.metaOpen ? '▴' : '▾'));
-    pill.addEventListener('click', () => { S.metaOpen = !S.metaOpen; metaSig = ''; updateMeta(); layout(); });
+    pill.addEventListener('click', () => { S.metaOpen = !S.metaOpen; S.metaSet = true; metaSig = ''; updateMeta(); layout(); });
     box.appendChild(pill);
     const more = ui.el('div', 'more');
     more.id = 'meta-more';
@@ -972,12 +981,8 @@ export function start() {
       const b = ui.el('button', 'size');
       b.type = 'button';
       b.setAttribute('aria-label', [sw[0], sw[1], sw[2]].filter(Boolean).join('. ') + '. Open how this is known.');
-      // From chapter 8 to chapter 12 the row "The whole child: ..." is left out of the block (the owner's word): the body's own row leads there. It
-      // stays in the card this block opens, and is back in chapter 13. A scene that gives no second row keeps the first.
-      const chN = chapterOf(S.scene.id)?.n;
-      const wholeRow = !(sw[1] && chN >= 8 && chN <= 12);
-      if (wholeRow) b.appendChild(ui.el('div', 's1', sw[0]));
-      if (sw[1]) b.appendChild(ui.el('div', wholeRow ? 's2' : 's1', sw[1]));
+      b.appendChild(ui.el('div', 's1', sw[0]));
+      if (sw[1]) b.appendChild(ui.el('div', 's2', sw[1]));
       if (sw[2]) b.appendChild(ui.el('div', 's3', sw[2]));
       b.appendChild(sizeStrip(size));
       b.addEventListener('click', () => {

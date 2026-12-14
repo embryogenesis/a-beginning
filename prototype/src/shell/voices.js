@@ -30,8 +30,8 @@ function measurer() {
   return measureCtx;
 }
 
-/** Wrap `text` to `width` px at `size` px in the crayon font. */
-export function wrapText(text, size, width) {
+/** Wrap `text` to `width` px at `size` px in the crayon font. The first `cutLines` lines are `cut` px shorter (they pass a corner that is taken). */
+export function wrapText(text, size, width, cut = 0, cutLines = 0) {
   const g = measurer();
   g.font = `${size}px ${CRAYON_FONT}`;
   const words = text.split(/\s+/);
@@ -39,7 +39,7 @@ export function wrapText(text, size, width) {
   let cur = '';
   for (const w of words) {
     const t = cur ? cur + ' ' + w : w;
-    if (g.measureText(t).width <= width || !cur) cur = t;
+    if (g.measureText(t).width <= (lines.length < cutLines ? width - cut : width) || !cur) cur = t;
     else { lines.push(cur); cur = w; }
   }
   if (cur) lines.push(cur);
@@ -50,12 +50,15 @@ export function wrapText(text, size, width) {
  * The largest size from `sizes` at which the statement fits the box; if even the smallest does not, the lines that fit,
  * with "…" at the end of the last. Returns {size, lh, lines, cut}.
  */
-export function fitText(text, w, h, sizes, lead = 1.3) {
+export function fitText(text, w, h, sizes, lead = 1.3, notch = null) {
+  // notch {w, h}: the top right corner of the box is taken (the small cross that closes the voices); the lines beside it are shorter,
+  // the lines below it run the full width
+  const cutLines = (lh) => (notch ? Math.ceil(notch.h / lh) : 0);
   const t = text.replace(/\s+/g, ' ').trim();
   let last = null;
   for (const size of sizes) {
     const lh = Math.round(size * lead);
-    const lines = wrapText(t, size, w - 4);
+    const lines = wrapText(t, size, w - 4, notch ? notch.w : 0, cutLines(lh));
     last = { size, lh, lines, cut: false };
     if (lines.length * lh <= h + 2) return last;
   }
@@ -64,7 +67,8 @@ export function fitText(text, w, h, sizes, lead = 1.3) {
   let tail = lines[lines.length - 1] ?? '';
   const g = measurer();
   g.font = `${last.size}px ${CRAYON_FONT}`;
-  while (tail.length > 1 && g.measureText(tail + '…').width > w - 4) tail = tail.slice(0, -1);
+  const tw = w - 4 - (notch && lines.length - 1 < cutLines(last.lh) ? notch.w : 0);
+  while (tail.length > 1 && g.measureText(tail + '…').width > tw) tail = tail.slice(0, -1);
   lines[lines.length - 1] = tail.trimEnd().replace(/[,;:.\s]+$/, '') + '…';
   return { ...last, lines, cut: true };
 }

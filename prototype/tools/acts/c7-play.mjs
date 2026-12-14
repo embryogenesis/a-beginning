@@ -5,13 +5,14 @@ const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 export default async (page, shot) => {
   const inst = (f) => page.evaluate(f);
   const D = () => inst(() => window.womb.S.inst.D);
-  const pos = () => inst(() => { const i = window.womb.S.inst; const S = i.S(i.e); return [S.cx, S.cy]; });
+  // where the child lies at day 7 (a fixed day: the child's place is a function of the day only, the clock moves the day a little between the two looks)
+  const pos = () => inst(() => { const i = window.womb.S.inst, keep = i.D; i.D = 7; const S = i.S(i.e); i.D = keep; return [S.cx, S.cy]; });
   const d0 = await D();
   const p0 = await pos();
   // 1. a drag that starts in the lining (below the surface line): the mark, no days, no movement
-  await page.mouse.move(300, 450);
+  await page.mouse.move(300, 500);
   await page.mouse.down();
-  for (let i = 0; i < 20; i++) await page.mouse.move(300 + i * 20, 450 + i * 2);
+  for (let i = 0; i < 20; i++) await page.mouse.move(300 + i * 20, 500 + i * 2);
   const during = await inst(() => !!window.womb.S.inst.mark);
   await shot('c7-place-during');
   await page.mouse.up();

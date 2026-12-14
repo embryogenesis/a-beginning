@@ -34,6 +34,9 @@
 //     (not scanned; textbook order); the angles between are ours. After the head's birth (third pass): the head lighter (it is below the
 //     outlet, between it and the viewer), the shoulders' bar turning front to back with a round end at each shoulder, the front one
 //     fading first (born first: Sills S-F2 L2813-2815), then the trunk's oval passing; all ours in size and timing.
+//     THE OTHER SIDE (step 1, o.ghost): the head with the back of it toward her right, as a faint broken outline under the one drawn
+//     (the course drawn stays the left one). That both sides occur, and how often in labour: corpus note 59 (ultrasound, first stage,
+//     SHE14 98 left / 66 right of 165, WIA19 116 / 75 of 196). Its angle (the mirror of the drawn one) and its place are ours.
 //   CHILD (side, third pass): ONE jointed figure, drawn by us from proportion (nothing traced), in pencil (the hand of what is taught from
 //     models and measured on newborns; MRI has filmed one living birth, 37 5/7 wk, birth itself not imaged, note 28 s2c, so this outline is
 //     NOT that film). Setting: textbook posture + measured sizes. Skeleton of joints: head pivot on the spine (flexion), spine along the canal
@@ -527,6 +530,8 @@ const headWidth = (s) => Math.sqrt(Math.max(0, 1 - s * s)) * (0.9 + 0.1 * s);
 /**
  * The plan: bone at the level lv (0..2 fractional), the head turned by ang (rad; 0 = back of the head straight to the front, + = toward
  * her left, the picture's right), shoulders: the angle of the bar or null. k px per mm, (cx, cy) the centre of the opening.
+ * o.ghost {ang, alpha}: the head the other way round, faint and broken, under the head drawn. Returns { S, occ, gOcc } (screen px: the
+ * head's frame, the back of the head drawn, the back of the faint one or null).
  */
 export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
   const h = e.hand, A = o.alpha ?? 1, st = 'specimen';
@@ -543,6 +548,19 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
   if (t > 0.03) level(i0 + 1, A * t, true);
   // the head
   const mold = o.mold || 0, hs = 1 - 0.097 * mold, hx = 1 + 0.03 * mold;
+  // the other side (o.ghost = {ang, alpha}): the head the other way round, as a faint broken outline with its middle seam and the small
+  // back soft spot, laid over the head drawn (step 1: the back of the head to her right; its angle is ours)
+  let gOcc = null;
+  const drawGhost = () => {
+    if (!(o.ghost && o.ghost.alpha > 0.02)) return;
+    const ga = o.ghost.ang, gA = A * o.ghost.alpha, gq = [Math.sin(ga), -Math.cos(ga)], gp = [Math.cos(ga), Math.sin(ga)];
+    const GS = (x, s) => [cx + k * (gq[0] * s * HS * hs + gp[0] * x * HX * hx), cy + k * (gq[1] * s * HS * hs + gp[1] * x * HX * hx)];
+    const go = { standing: 'invented', tag: false, alpha: gA, smooth: true };
+    for (let j = 0; j < 40; j += 4) { const run = []; for (let m = 0; m <= 2; m++) { const tt = ((j + m) / 40) * TAU, s = Math.cos(tt); run.push(GS(Math.sin(tt) * headWidth(s), s)); } h.stroke(run, { key: 'cn-g' + j, ...go, weight: 1.5 }); }
+    h.stroke([GS(0, -0.02), GS(0, 0.74)], { key: 'cn-gsg', ...go, weight: 1.0, alpha: 0.8 * gA });
+    h.stroke([GS(0, 0.7), GS(0.09, 0.8), GS(-0.09, 0.8), GS(0, 0.7)], { key: 'cn-gfp', ...go, weight: 1.0, smooth: false });
+    gOcc = GS(0, 1);
+  };
   const occ = [Math.sin(ang), -Math.cos(ang)], per = [Math.cos(ang), Math.sin(ang)];
   const S = (x, s) => [cx + k * (occ[0] * s * HS * hs + per[0] * x * HX * hx), cy + k * (occ[1] * s * HS * hs + per[1] * x * HX * hx)];
   const hd = [];
@@ -555,7 +573,7 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
     for (let j = 0; j < 28; j++) { const tt = (j / 28) * TAU, x = Math.cos(tt) * 52, y = Math.sin(tt) * 44; tr.push([cx + k * (x * ca - y * sn), cy + k * (x * sn + y * ca)]); }
     h.contour(tr, { key: 'cn-tr', standing: 'animal', tag: false, alpha: A * o.body, weight: 1.1, wash: '#efc59f', washAlpha: 0.45, layers: 1 });
   }
-  if (HA < 0.03) return { S };
+  if (HA < 0.03) return { S, gOcc };
   const inv = { standing: 'animal', tag: false, alpha: HA };
   h.contour(hd, { key: 'cn-h', ...inv, weight: 1.2, wash: '#efc59f', washAlpha: 0.5, layers: 1 });
   // brow ridge and nose beyond the brow end, ears at the sides
@@ -571,6 +589,7 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
   }
   h.contour([S(0, -0.34), S(0.2, -0.16), S(0, 0.02), S(-0.2, -0.16)], { key: 'cn-fa', ...inv, weight: 0.7, wash: '#f8eed2', washAlpha: 0.95, layers: 1 });
   h.contour([S(0, 0.7), S(0.09, 0.8), S(-0.09, 0.8)], { key: 'cn-fp', ...inv, weight: 0.7, wash: '#f8eed2', washAlpha: 0.95, layers: 1 });
+  drawGhost();
   // the shoulders: a bar behind the head; once the head is born, a round end at each shoulder (o.shEnds: [front, back] alpha), the one
   // that has been born faded
   if (o.shoulders != null) {
@@ -579,5 +598,5 @@ export function drawCanal(e, cx, cy, k, lv, ang, o = {}) {
     h.stroke(pts, { key: 'cn-sh', standing: 'animal', tag: false, weight: 3.2, alpha: 0.7 * (o.shA ?? 1) * A, smooth: false });
     if (o.shEnds) pts.forEach((p, j) => { const al = o.shEnds[p[1] < my ? 0 : 1]; if (al > 0.03) h.blob(p[0], p[1], 9 * k, 9 * k, { key: 'cn-se' + j, standing: 'animal', tag: false, wash: '#efc59f', washAlpha: 0.7, alpha: A * al, n: 10, weight: 1 }); });
   }
-  return { S };
+  return { S, occ: S(0, 1), gOcc };
 }

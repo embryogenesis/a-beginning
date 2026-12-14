@@ -69,6 +69,7 @@ export const VOICES_UI = {
   about: 'About these',
   allTitle: 'All voices here',
   offButton: 'Turn the voices off',
+  closeLabel: 'Close the voices',
   noneHere: 'None of the statements held belongs to this scene.',
   said: 'Said by',
   about_: 'About',

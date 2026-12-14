@@ -94,7 +94,7 @@ reproduced exactly.
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
                          voices.js (the 313 voices: 99 regression statements of note 40 and 214 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
-                         reflection.js (the chapter "Reflection": 27 sections, 144 lines and 62 lines on what a beginning needs; generated; see its section),
+                         reflection.js (the chapter "Reflection": 27 sections, 146 lines and 62 lines on what a beginning needs; generated; see its section),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
                          run it also with --size 390x844), keys.mjs (keyboard only), journey, panels, play,
@@ -140,6 +140,8 @@ if both are present the query wins): `?scene=s3&t=20&clock=hours&rung=1&still=1&
 `nodialog`, `seed`, `reduced`, `card` and `panel` exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`;
 c12: `c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures (rungs: sperm, egg and cloud,
 days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
+
+**A deployable copy.** `node tools/build-static.mjs [out-dir]` writes the site as plain files (default `dist/`, not kept in the tree): `index.html`, the chapter directories, `reflection/`, and the scripts and stylesheet in one folder named after a hash of their contents (`assets-<hash>/`; nothing inside it is renamed or rewritten). The pages point at that folder, so it can be cached for good and a browser never mixes scripts of two versions; `_headers` and `.htaccess` carry the two cache rules (the hashed folder immutable for a year, everything else revalidated; `_headers` assumes the site sits at the web root). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs any check against the copy.
 
 **Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and `reflection/index.html`: `index.html` with `<base href="../">` and a
 comment saying it is generated; `node tools/gen-pages.mjs --check` exits 1 when one is missing or stale (run it after editing `index.html` or the
@@ -420,7 +422,7 @@ the picture only when the viewer turns the layer on, never in the ink or pencil 
 **The chapter "Reflection"** (no number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in `index.html`)
 
 What it is: a page after chapter 13 that lists what schools of prenatal and birth psychology say can repeat later in life when a stage
-was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 144 lines.
+was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 146 lines.
 Every line is a school's claim, never a finding about the child; it shows who says it (always), and opening it shows the quotation (a German
 one with its English gloss and the original marked German), what research shows and does not where there is a line on it, and the source.
 What a well-met passage is said to leave comes last in each section, under its own label. "How to read this" stands before the lists and cannot be folded.
@@ -451,7 +453,7 @@ lines from note 49 stand among the patterns in their sections (The womb 7, Arriv
   (whitespace normalised) and that every `note48` entry exists (note 48), and the same for every `note49` line or need against note 49 and every `note50` line or need against note 50 (quotation and gloss, every joined entry id), and every `note51` line or need against note 51 (the German quotation only; its gloss is ours), and every `note52` line or need against note 52; a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
   words around the quotations.
 - *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): also the general needs (20, after the contents), the stage needs under their label after the
-  patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (144 lines, 62 needs) and the three-paragraph opening; the walk ends with a visit.
+  patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (146 lines, 62 needs) and the three-paragraph opening; the walk ends with a visit.
 
 **The centring meditation** (`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`)
 

@@ -146,7 +146,6 @@ const bodyFrame = (B, port) => {
   const m = (port ? 0.2 : 0.22) * B.glMm, bw = B.box[2] - B.box[0], bh = B.box[3] - B.box[1];
   return { cx: (B.box[0] + B.box[2]) / 2, cy: (B.box[1] + B.box[3]) / 2, w: bw + 2 * m, h: bh + 2 * m };
 };
-const SHIFT_L = 0.11, SHIFT_D = 0.10; // shares of the free width / height the body rung's picture stands left of and below the middle on a wide screen (clear of the words of the stage at the top right)
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---------------------------------------------------------------- first movements (living women, ultrasound)
@@ -185,14 +184,51 @@ function layoutOf(e) {
 
 // where the close views sit, in millimetres from the body's centre: the face from the front to the left of the head, the hand plate and foot
 // plate to the left of the body, one above the other. They are drawn only at the closer rungs.
+const plateMm = (B) => Math.max(1.3, 0.34 * B.glMm); // an enlarged view: the real plate is smaller than the picture
+// the side view of the head as a box, in units of the head's radius (B.headR) from the head's point (B.head): the box round the places the head's words and drawing
+// stand at (the eye, the nose, the mouth, the ear, the brain's parts, the arches), taken at the stages' keyframes with a margin of 0.4, in between linear in the stage (ours)
+const HEAD_BOX = [[11, -0.94, -1.41, 2.12, 1.26], [13, -0.48, -1.33, 1.99, 1.53], [14, -0.16, -1.29, 2.03, 1.48], [16, -0.47, -1.31, 2.22, 1.68], [18, -0.81, -0.84, 1.19, 1.39], [20, -0.56, -0.78, 1.44, 1.5], [22, -0.56, -0.56, 1.48, 1.6], [24, -0.44, -0.57, 1.58, 1.57]];
+function headBox(B) { // [x0, y0, x1, y1] in millimetres in the body's frame
+  let i = 0;
+  while (i < HEAD_BOX.length - 2 && B.S >= HEAD_BOX[i + 1][0]) i++;
+  const a = HEAD_BOX[i], b = HEAD_BOX[i + 1], t = clamp((B.S - a[0]) / (b[0] - a[0]), 0, 1), k = B.headR;
+  return [B.head[0] + lerp(a[1], b[1], t) * k, B.head[1] + lerp(a[2], b[2], t) * k, B.head[0] + lerp(a[3], b[3], t) * k, B.head[1] + lerp(a[4], b[4], t) * k];
+}
+// a plate of the hand or foot as a box, in units of its radius, from its middle: the digits spread to the sides and up, the wrist runs down
+const PLATE_BOX = { x: 0.85, up: 1.5, down: 1.2 };
 function insets(B, port) {
   const hd = B.head, Rh = B.headR;
   const faceR = Rh * 1.25;
   const faceC = [hd[0] - (Rh * 1.05 + faceR * 1.1), hd[1] + 0.05 * Rh];
-  const plateR = Math.max(1.3, 0.34 * B.glMm); // an enlarged view: the real plate is smaller than the picture
+  const plateR = plateMm(B);
   const x = B.box[0] - 0.12 * B.glMm - (port ? 1.2 : 2.6) * plateR;
   const y0 = B.box[1] + plateR * 1.3;
-  return { headW: hd, faceC, faceR, handC: [x, y0], footC: port ? [x, y0 + plateR * 3.2] : [x - plateR * 3.0, y0], plateR, port };
+  // hand and foot side by side on every screen (a phone is wide enough for the pair, and tall for nothing else)
+  return { headW: hd, faceC, faceR, handC: [x, y0], footC: [x - plateR * 3.0, y0], plateR, port };
+}
+
+// ---------------------------------------------------------------- the frames of the two close rungs (screen pixels, from the free area the shell passes)
+// Rectangles A of the free area are taken by the words of the stage (desktop: the heading line and, under it, the narrower block of rows at the top right; phone: the band along the top). A close rung's picture is sized to the free
+// area and placed clear of A, within tx / ty (shares of the free size) of the free area's middle; the camera (span and centre) is then derived from where the
+// subject has to stand on the screen, so the frame is right for any free area: with the Voices column on or off, the age block open or closed, at any size.
+function placeBox(f, As, w, h, tx, ty, m = 4) {
+  const xl = f.x0 + m + w / 2, xr = f.x1 - m - w / 2, yt = f.y0 + m + h / 2, yb = f.y1 - m - h / 2;
+  if (xl > xr || yt > yb) return null;
+  const clear = (cx, cy) => As.every((A) => cx + w / 2 <= A.x0 - 8 || cy - h / 2 >= A.y1 + 8 || cx - w / 2 >= A.x1 || cy + h / 2 <= A.y0);
+  const xs = [f.cx, ...As.map((A) => A.x0 - 12 - w / 2)], ys = [f.cy, ...As.map((A) => A.y1 + 12 + h / 2)];
+  let best = null, bd = 1e9;
+  for (const x of xs) for (const y of ys) {
+    const cx = clamp(x, xl, xr), cy = clamp(y, yt, yb);
+    if (Math.abs(cx - f.cx) > tx * f.w || Math.abs(cy - f.cy) > ty * f.h || !clear(cx, cy)) continue;
+    const d = Math.hypot((cx - f.cx) / f.w, (cy - f.cy) / f.h);
+    if (d < bd) { bd = d; best = { cx, cy }; }
+  }
+  return best;
+}
+// the largest size s (down from sMax) for which a w(s) by h(s) box can be placed; null if none
+function fitBox(f, As, sMax, size, tx, ty) {
+  for (let s = sMax, i = 0; i < 90 && s > sMax * 0.05; i++, s *= 0.97) { const { w, h } = size(s); const p = placeBox(f, As, w, h, tx, ty); if (p) return { s, ...p, w, h }; }
+  return null;
 }
 
 const SCENE = {
@@ -289,38 +325,117 @@ const SCENE = {
         for (let i = 0; i < 4; i++) this.la[i] += ((e.view.rungIndex === i ? 1 : 0) - this.la[i]) * (snap ? 1 : Math.min(1, dt * 4));
       },
 
+      // the body of the day without the movement of the moment: the camera and the plates keep to it (kept for the day it was made for)
+      b0(D) {
+        const c = this._b0;
+        if (c && c.D === D) return c.B;
+        const B = bodyAt(Sof(D), null, glOf(D));
+        this._b0 = { D, B };
+        return B;
+      },
+
       // the camera follows the child's growth: how much world each rung shows. Fitted to the free area (width and height), so that it is right on the first
       // frame, after a permalink and on a phone: updateRungs is called by the shell before every frame and after every seek.
       setSpans(e) {
-        const D = this.D, gl = glOf(D);
+        const D = this.D;
         const sac = livingAt(D, 'sac');
         const R = SCENE.rungs;
         const L = layoutOf(e ?? this.e);
         const f = (e ?? this.e).free;
-        const fit = (units) => (units * L.base) / (0.9 * Math.max(60, L.h)); // the span that makes `units` fill the picture's place (height)
         // the span that makes a box of wU by hU world units fit into the free area, whichever side is the narrower
         const fit2 = (wU, hU) => L.base / Math.min((0.94 * f.w) / Math.max(1, wU), (0.92 * Math.max(60, L.h)) / Math.max(1, hU));
         // widest rung: the whole child, sac with its villi (the thickest fringe, on the placenta side, reaches about 1.19 of the radius), amnion, yolk sac, cord, body
-        R[0].span = Math.max(60, fit2(1.2 * sac * U * 1.0, 1.2 * sac * U * 1.0));
+        R[0].span = Math.max(60, fit2(1.12 * sac * U, 1.12 * sac * U)); // (the villi's thickest fringe lies on the left, where there is room across; above and below the wall is the sac's own radius)
         R[0].spanUm = (R[0].span / U) * 1000;
-        const B = bodyAt(Sof(D), null, gl);
+        const B = this.b0(D);
         // body rung: the EMBRYO, centred, whole (crown to rump, limbs included) with a margin that keeps the root of the cord at the belly, the ring and the gut loop in view;
         // the yolk sac and the far cord run off (the whole-child rung shows them). The frame follows the traced outline's box by stage (bodyFrame).
-        const fr1 = bodyFrame(B, L.port);
-        R[1].span = Math.max(20, fit2(fr1.w * U, fr1.h * U));
+        R[1].span = Math.max(20, L.base / this.bodyPlan(e ?? this.e, B).sc);
         R[1].spanUm = (R[1].span / U) * 1000;
-        const lay = insets(B, L.port);
-        const sh = Math.min(f.w, f.h);
-        const need = (wMm, hMm) => Math.max((wMm * sh) / f.w, (hMm * sh) / f.h) * U; // world units across the shorter side
-        R[2].span = Math.max(30, fit((L.port ? 5.6 : 3.5) * B.headR * U));
-        if (!L.port) { // desktop: the head (down to the heart) sits in the space under the words of the stage
-          const WR = this.wordRows(e ?? this.e, { D, wk: gaWeek(D) });
-          let yt = 1e9;
-          for (const p of B.outline) if (p[1] < B.heart[1]) yt = Math.min(yt, p[1]);
-          const hh = Math.max(0.5, B.heart[1] - yt) * U, avail = Math.max(120, f.y1 - 14 - (WR.y0 + WR.h + 26));
-          R[2].span = Math.max(30, Math.min(R[2].span, (L.base * hh) / avail * 1.0));
+        // the close rungs: the scale at which their picture (facePlan, handPlan) fills its place on the screen
+        R[2].span = Math.max(3, L.base / this.facePlan(e ?? this.e, B).sc);
+        R[3].span = Math.max(3, L.base / this.handPlan(e ?? this.e, B).sc);
+      },
+
+      // The body rung: the embryo's outline (as the figures give its box by stage) with a margin on every side that keeps the root of the cord at the belly, the ring and the gut
+      // loop in view (bodyFrame), at the largest scale that fits the free area; placed in the middle of it, or, where the words of the stage would lie over its outline, as little
+      // to the left or down as clears them. Returns the scale, the box's middle on the screen and its middle in the body's frame (millimetres).
+      bodyPlan(e, B) {
+        const f = e.free, L = layoutOf(e), A = this.wordsA(e), fr = bodyFrame(B, L.port);
+        const sMax = Math.min((0.94 * f.w) / Math.max(1, fr.w * U), (0.92 * Math.max(60, L.h)) / Math.max(1, fr.h * U));
+        const bw = B.box[2] - B.box[0] + 0.24 * B.glMm, bh = B.box[3] - B.box[1] + 0.24 * B.glMm; // the outline's box with a margin of 0.12 of the greatest length: what the words keep off
+        const p = fitBox(f, A, sMax, (s) => ({ w: bw * U * s, h: bh * U * s }), 0.11, 0.11) ?? { s: sMax, cx: f.cx, cy: f.cy };
+        return { sc: Math.max(p.s, 1e-3), px: p.cx, py: p.cy, cm: [fr.cx, fr.cy] };
+      },
+
+      // the rectangles of the free area the words of the stage take (screen pixels): on a wide screen the heading line, and under it the block of rows, which is narrower,
+      // at the top right; as wide and as tall as the largest of the stages' (so that it does not jump from stage to stage), grown by the rows that come and go (the note
+      // on the return to day 28, the touch); on a phone the band along the top
+      wordsA(e) {
+        const f = e.free, L = layoutOf(e);
+        if (L.port) return [{ x0: -1e9, x1: 1e9, y0: -1e9, y1: L.top }];
+        const key = Math.round(f.x1) + ',' + Math.round(f.y0);
+        let c = this._wa;
+        if (!c || c.key !== key) {
+          c = this._wa = { key, w0: 0, wb: 0, h0: 0, h: 0 };
+          for (const s of STAGES) { const R = this.wordRows(e, { D: s.d0, wk: gaWeek(s.d0), noTemp: true }); c.w0 = Math.max(c.w0, R.w0); c.wb = Math.max(c.wb, R.wb); c.h0 = Math.max(c.h0, R.h0); c.h = Math.max(c.h, R.h); }
         }
-        R[3].span = Math.max(24, fit(need(Math.abs(lay.footC[0] - lay.handC[0]) + 2.6 * lay.plateR, Math.abs(lay.footC[1] - lay.handC[1]) + 2.6 * lay.plateR)));
+        const D = this.D, ta = clamp(1 - (this.life - this.touchedAt - 2) / 6, 0, 1), ba = D < 33 ? clamp((16 - this.life) / 3, 0, 1) : 0, k = Math.max(ta, ba);
+        let ex = 0;
+        if (k > 0.02) { const G = { D, wk: gaWeek(D) }; ex = Math.max(0, this.wordRows(e, G).h - this.wordRows(e, { ...G, noTemp: true }).h) * k; }
+        const xr = f.x1 - 16 + 6;
+        return [{ x0: xr - c.w0 - 12, x1: f.x1, y0: f.y0, y1: f.y0 + 8 + c.h0 }, { x0: xr - c.wb - 12, x1: f.x1, y0: f.y0, y1: f.y0 + 8 + c.h + ex + 4 }];
+      },
+
+      // The face rung: the side view of the head (the child's own head, at its true place) and the front view beside it, as one picture in the free area.
+      // Wide screen: the head at the left, as large as the free area allows with room for its words, the front view in the space under the words of the stage
+      // at the right; the pair stands about the middle. Phone: head above, front view below it, in the middle. Returns the head's and the face's circles on
+      // the screen and the scale (pixels per world unit) that puts the head at its size.
+      facePlan(e, B) {
+        const f = e.free, L = layoutOf(e), A = this.wordsA(e).at(-1), m = 8, topLab = 22, hb = headBox(B), cm = [(hb[0] + hb[2]) / 2, (hb[1] + hb[3]) / 2];
+        const ww = (hb[2] - hb[0]) * U, hh = (hb[3] - hb[1]) * U; // the head's box in world units
+        let sc, a, b, hx, hy, rf, fx, fy;
+        if (L.port) {
+          const ll = 80, lr = 70, H = f.y1 - 22 - L.top;
+          sc = Math.min((f.w - ll - lr - 8) / ww, ((H - topLab - 44) / 3.5) * 2 / hh);
+          a = (ww * sc) / 2; b = (hh * sc) / 2; rf = Math.min(0.75 * b, 70);
+          hx = f.cx; hy = L.top + topLab + b;
+          fx = f.cx; fy = f.y1 - 22 - rf;
+        } else {
+          const ll = 80, lr = 70, botLab = 36;
+          sc = Math.min((f.h - 2 * m - topLab - botLab) / hh, (A.x0 - 8 - lr - (f.x0 + m + ll)) / ww, (0.34 * f.h * 2) / Math.max(ww, hh));
+          a = (ww * sc) / 2; b = (hh * sc) / 2;
+          hx = f.x0 + m + ll + a; hy = f.y0 + m + topLab + b;
+          // the front view takes the larger of two places: beside the head, left of the words of the stage; or under the words
+          const x0F = hx + a + lr + 8, x1F = f.x1 - m, yTop = f.y0 + m + topLab, y1F = f.y1 - m - 22; // (the forces' legend stands along the bottom right)
+          const rfL = Math.min(b, (A.x0 - 8 - x0F) / 2, (y1F - yTop) / 2), rfU = Math.min(b, (x1F - x0F) / 2, (y1F - (A.y1 + 14 + topLab)) / 2);
+          const cL = (hx - a + x0F + 2 * clamp(rfL, 24, 400)) / 2; // the pair's middle across, beside the head: taken only where it keeps near the free area's middle
+          if (rfL > rfU && cL > f.cx - 0.09 * f.w) { rf = clamp(rfL, 24, 400); fx = x0F + rf; fy = y1F - rf; }
+          else { rf = clamp(rfU, 24, 400); fx = clamp((x0F + x1F) / 2, x0F + rf, x1F - rf); fy = y1F - rf; }
+        }
+        return { sc, a, b, hx, hy, rf, fx, fy, cm };
+      },
+
+      // The hand rung: the plate of the hand and the plate of the foot side by side, filling the free area clear of the words of the stage. Returns the middle
+      // of the pair on the screen, the plate's radius in pixels and the scale.
+      handPlan(e, B) {
+        const f = e.free, A = this.wordsA(e), pm = plateMm(B), PB = PLATE_BOX;
+        const size = (s) => ({ w: (3 + 2 * PB.x) * s + 24, h: Math.max(PB.up * s, s + 30) + PB.down * s });
+        const p = fitBox(f, A, Math.min((0.96 * f.w - 24) / (3 + 2 * PB.x), (0.94 * f.h) / (PB.up + PB.down), 0.33 * Math.min(f.w, f.h)), size, 0.1, 0.1) ?? { s: 20, cx: f.cx, cy: f.cy, h: 80 };
+        return { Rs: p.s, px: p.cx, py: p.cy - p.h / 2 + Math.max(PB.up * p.s, p.s + 30), sc: p.s / (pm * U) };
+      },
+
+      // where the subject of a rung stands on the screen now: its box {x0, y0, x1, y1} (the whole child: the sac; the body: its outline; the face: the head's
+      // circle and the front view; the hand: the two plates). Used by the checks (tools/acts/c10-zoom.mjs).
+      subjectBox(e, r) {
+        const G = this.G(e), B = G.B, sc = e.view.scale, bx = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+        const add = (x, y) => { bx.x0 = Math.min(bx.x0, x); bx.y0 = Math.min(bx.y0, y); bx.x1 = Math.max(bx.x1, x); bx.y1 = Math.max(bx.y1, y); };
+        const circ = (x, y, R) => { add(x - R, y - R); add(x + R, y + R); };
+        if (r === 0) { const q = e.toScreen(0, 0); circ(q[0], q[1], G.R * sc); }
+        else if (r === 1) for (const p of B.outline) { const q = e.toScreen(...G.W(p)); add(q[0], q[1]); }
+        else if (r === 2) { const B0 = this.b0(G.D), hb = headBox(B0); for (const [x, y] of [[hb[0], hb[1]], [hb[2], hb[3]]]) add(...e.toScreen(...G.W([x, y]))); const P = this.facePlan(e, B0); circ(P.fx, P.fy, P.rf); }
+        else for (const C of [G.handC, G.footC]) { const q = e.toScreen(C[0], C[1]), R = G.plateR * sc; add(q[0] - PLATE_BOX.x * R, q[1] - PLATE_BOX.up * R); add(q[0] + PLATE_BOX.x * R, q[1] + PLATE_BOX.down * R); }
+        return bx;
       },
       updateRungs(e) { this.setSpans(e); },
 
@@ -363,7 +478,7 @@ const SCENE = {
         // the dent of the wall under a drag
         const dent = this.dent;
         const rWall = (a) => R - dent.depth * Math.exp(-Math.pow(wrapA(a - dent.a) / 0.5, 2));
-        const lay = insets(B, layoutOf(e).port);
+        const lay = insets(this.b0(D), layoutOf(e).port);
         return { D, B, pose, sacMm, R, pa, thin, amR, ax, ay, W, rWall, S: B.S, wk: gaWeek(D), yolkMm: yolkAt(B.S), lay, faceC: W(lay.faceC), faceR: lay.faceR * U, handC: W(lay.handC), footC: W(lay.footC), plateR: lay.plateR * U };
       },
 
@@ -372,18 +487,17 @@ const SCENE = {
         const L = layoutOf(e);
         const shift = (e.free.cy - L.cy) / (L.base / SCENE.rungs[r].span); // the picture sits in its place
         let c = [0, 0];
-        if (r === 1) {
-          const B0 = bodyAt(Sof(G.D), null, glOf(G.D)), fr1 = bodyFrame(B0, L.port), sc1 = L.base / SCENE.rungs[1].span; // unposed: the camera does not twitch with the movements
-          c = [G.ax + fr1.cx * U, G.ay + fr1.cy * U];
-          if (!L.port) { c[0] += (SHIFT_L * e.free.w) / sc1; c[1] -= (SHIFT_D * e.free.h) / sc1; } // desktop: the picture stands a little left of the middle, away from the words of the stage at the right (still well inside the middle)
+        if (r === 1) { // the embryo's box stands where bodyPlan puts it (unposed: the camera does not twitch with the movements)
+          const B0 = this.b0(G.D), P = this.bodyPlan(e, B0), f = e.free;
+          return { x: G.ax + P.cm[0] * U - (P.px - f.cx) / P.sc, y: G.ay + P.cm[1] * U - (P.py - f.cy) / P.sc };
         }
-        if (r === 2) { // the head sits right of the middle (the front view stands at the left), or high on a phone
-          const hw = G.W(B.head), f = e.free, sc2 = L.base / SCENE.rungs[2].span;
-          c = L.port ? [hw[0] + (0.06 * f.w) / sc2, hw[1] + (0.14 * f.h) / sc2] : [hw[0] - (0.2 * f.w) / sc2, G.W(B.heart)[1] - (f.y1 - 14 - f.cy) / sc2];
+        if (r === 2) { // the head stands where facePlan puts it on the screen (the front view is drawn beside it at its own place there)
+          const P = this.facePlan(e, this.b0(G.D)), hw = G.W(P.cm), f = e.free;
+          return { x: hw[0] - (P.hx - f.cx) / P.sc, y: hw[1] - (P.hy - f.cy) / P.sc };
         }
-        if (r === 3) {
-          c = [(G.handC[0] + G.footC[0]) / 2, (G.handC[1] + G.footC[1]) / 2];
-          if (!L.port) c[0] += (0.15 * e.free.w) / (L.base / SCENE.rungs[3].span); // the plates slide left, clear of the words of the stage
+        if (r === 3) { // the pair of plates stands where handPlan puts it
+          const P = this.handPlan(e, this.b0(G.D)), f = e.free;
+          return { x: (G.handC[0] + G.footC[0]) / 2 - (P.px - f.cx) / P.sc, y: (G.handC[1] + G.footC[1]) / 2 - (P.py - f.cy) / P.sc };
         }
         return { x: c[0], y: c[1] + shift };
       },
@@ -493,13 +607,14 @@ const SCENE = {
         const WR = this.wordRows(e, G);
         if (wide < 0.98) {
           e.screen((sg) => {
-            const w = WR.w + 14, hgt = WR.h + 8;
-            const x0 = WR.align === 'right' ? WR.x - w + 8 : WR.x - 8, y0 = WR.y0 - 6;
+            // the plate follows the words: the heading line's width over its own line, the rows' narrower width over all of them (one path, so that the two overlap without doubling)
+            const w = WR.w + 14, hgt = WR.h + 8, y0 = WR.y0 - 6;
+            const parts = WR.align === 'right' && WR.rows.length > 1 ? [[WR.x - (WR.w0 + 14) + 8, y0, WR.w0 + 14, WR.h0 + 6], [WR.x - (WR.wb + 14) + 8, y0, WR.wb + 14, hgt]] : [[WR.align === 'right' ? WR.x - w + 8 : WR.x - 8, y0, w, hgt]];
             sg.save();
             sg.globalAlpha = 0.86 * (1 - wide);
             sg.fillStyle = PALETTE.paper;
             sg.beginPath();
-            if (sg.roundRect) sg.roundRect(x0, y0, w, hgt, 7); else sg.rect(x0, y0, w, hgt);
+            for (const [px, py, pw, ph] of parts) { if (sg.roundRect) sg.roundRect(px, py, pw, ph, 7); else sg.rect(px, py, pw, ph); }
             sg.fill();
             sg.restore();
           });
@@ -659,6 +774,7 @@ const SCENE = {
         }
         if (faceL > 0.02) {
           const m = mk, S = S0, a0 = 0.85 * faceL;
+          { const FP = this.facePlan(e, this.b0(D)); placed.push([FP.fx - FP.rf - 4, FP.fy - FP.rf - 22, FP.fx + FP.rf + 4, FP.fy + FP.rf + 4]); } // the front view (drawn below, in screen pixels) is kept clear of by the words
           put('eye', 'the eye', m.eye[0], m.eye[1], 16, -14, a0);
           put('mouth', 'the mouth', m.mouth[0], m.mouth[1], -16, 16, a0);
           if (m.nose) put('nose', S < 14.8 ? 'smell placode' : 'nostril', m.nose[0], m.nose[1], -16, -10, a0);
@@ -689,10 +805,12 @@ const SCENE = {
         this._ff = null; this._ffBox = null;
         if (faceL > 0.15) {
           e.screen(() => {
-            const f = e.free, Rpx = portL ? Math.min(f.w * 0.2, f.h * 0.22, 70) : Math.min(f.w * 0.17, f.h * 0.3, 150);
-            const c = portL ? [f.x0 + Rpx + 8, f.y1 - Rpx - 12] : [f.x0 + Rpx + 14, f.cy];
-            const hs = e.toScreen(...Wd(B.head));
-            h.stroke([[c[0] + Rpx * 0.95, c[1] - Rpx * 0.1], [hs[0] - B.headR * U * sc * 0.9, hs[1] + B.headR * U * sc * 0.2]], { key: 'ff.lead', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.5 * faceL, smooth: false });
+            const FP = this.facePlan(e, this.b0(D)), Rpx = FP.rf, c = [FP.fx, FP.fy]; // the front view's place and size come from the same plan as the camera
+            const hs = e.toScreen(...Wd(FP.cm));
+            { // the leader: from the edge of the front view to the edge of the head's box, along the line between their middles
+              const dx = hs[0] - c[0], dy = hs[1] - c[1], dl = Math.max(1, Math.hypot(dx, dy)), ux = dx / dl, uy = dy / dl, tb = 0.9 * Math.min(FP.a / Math.max(1e-6, Math.abs(ux)), FP.b / Math.max(1e-6, Math.abs(uy)));
+              h.stroke([[c[0] + ux * Rpx * 0.97, c[1] + uy * Rpx * 0.97], [hs[0] - ux * tb, hs[1] - uy * tb]], { key: 'ff.lead', standing: 'specimen', tag: false, weight: 0.7, alpha: 0.5 * faceL, smooth: false });
+            }
             const ff = drawFaceFront(e, c, Rpx, B.S, 'ff');
             h.label('from the front', c[0], c[1] - Rpx * 1.12 - 6, { key: 'l.front', size: 12, align: 'center', alpha: 0.85 * faceL });
             this._ff = ff; this._ffBox = { c, R: Rpx };
@@ -763,7 +881,7 @@ const SCENE = {
         const f = e.free, D = G.D, st = STAGES[stageIndex(D)];
         const L = layoutOf(e), port = L.port;
         const maxc = port ? 46 : 38;
-        const ta = clamp(1 - (this.life - this.touchedAt - 2) / 6, 0, 1);
+        const ta = G.noTemp ? 0 : clamp(1 - (this.life - this.touchedAt - 2) / 6, 0, 1); // (noTemp: the rows that come and go are left out, for the frames of the close rungs)
         const rows = port ? [] : [{ t: 'Stage ' + st.n + ' · ' + st.range + ' days after fertilisation (2010 table)', size: 14, gap: 4 }, { t: 'the 1987 table says day ' + st.d87, size: 12, c: '#6f675c' }];
         const backWords = 'This chapter goes back to day 28 to follow the body from its first form; the last one ended near day 35.';
         const touchWords = 'Your touch dents the sac. Nothing inside answers: no answer to a touch is measured at this age.';
@@ -773,14 +891,15 @@ const SCENE = {
         } else {
           for (const ln of wrap('New: ' + st.what, maxc)) rows.push({ t: ln, size: 12.5 });
           for (const [i, ln] of wrap(`In life, ${WEEKS[G.wk].crl} mm crown to rump (ultrasound, ${G.wk} weeks from the last period); preserved specimens of this stage: ${st.gl.toFixed(1)} mm greatest length.`, maxc).entries()) rows.push({ t: ln, size: 12, gap: i ? 0 : 6, c: '#6f675c' });
-          if (this.life < 16 && D < 33) for (const [i, ln] of wrap(backWords, maxc).entries()) rows.push({ t: ln, size: 12.5, gap: i ? 0 : 6, c: '#6f675c', a: clamp((16 - this.life) / 3, 0, 1) });
+          if (!G.noTemp && this.life < 16 && D < 33) for (const [i, ln] of wrap(backWords, maxc).entries()) rows.push({ t: ln, size: 12.5, gap: i ? 0 : 6, c: '#6f675c', a: clamp((16 - this.life) / 3, 0, 1) });
           if (D >= D_BEND) for (const [i, ln] of wrap(this.moveLine(D), maxc).entries()) rows.push({ t: ln, size: 12.5, gap: i ? 0 : 6 });
           if (ta > 0.02) for (const [i, ln] of wrap(touchWords, maxc).entries()) rows.push({ t: ln, size: 12.5, gap: i ? 0 : 6, a: ta, c: '#6f675c' });
         }
         const y0 = port ? f.y0 + 2 : f.y0 + 8, x = port ? f.x0 + 12 : f.x1 - 16;
-        let hgt = 0, wmax = 0;
-        for (const r of rows) { hgt += (r.gap ?? 0) + 16; wmax = Math.max(wmax, r.t.length * r.size * 0.43); }
-        return { rows, x, y0, align: port ? 'left' : 'right', w: wmax, h: hgt + 6 };
+        let hgt = 0, wmax = 0, wbody = 0;
+        for (const [i, r] of rows.entries()) { hgt += (r.gap ?? 0) + 16; wmax = Math.max(wmax, r.t.length * r.size * 0.43); if (i) wbody = Math.max(wbody, r.t.length * r.size * 0.43); }
+        const h0 = rows.length ? (rows[0].gap ?? 0) + 16 : 0; // the heading line is the widest; the rows under it are narrower (w0, wb: their widths, h0: the heading's height)
+        return { rows, x, y0, align: port ? 'left' : 'right', w: wmax, h: hgt + 6, w0: rows.length ? rows[0].t.length * rows[0].size * 0.43 : 0, wb: wbody, h0 };
       },
 
       moveLine(D) {

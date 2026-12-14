@@ -3,7 +3,7 @@
 // Run: node tools/shot.mjs --url "?scene=c7&rung=1&still=1&nodialog=1" --script tools/acts/c7-cards.mjs
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 export default async (page, shot) => {
-  for (const d of [7, 9, 12, 13]) {
+  for (const d of [5, 5.6, 6.3, 6.7, 6.9, 7, 9, 12, 13]) {
     await page.evaluate((d) => { const i = window.womb.S.inst; i.D = d; i.dragAt = i.life + 60; }, d);
     await page.waitForTimeout(300);
     const list = await page.evaluate(() => { const i = window.womb.S.inst; return i.elements(i.e).map((el) => ({ id: el.id, shape: el.shape, what: !!el.what, how: !!el.how, source: !!el.source, setting: !!el.setting })); });

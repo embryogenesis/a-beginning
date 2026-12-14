@@ -33,6 +33,8 @@ const args = Object.fromEntries(
 );
 const [w, h] = (args.size ?? '1280x800').split('x').map(Number);
 const out = resolve(root, args.out ?? 'shots/out.png');
+// --site <dir>: serve that directory instead of the prototype's own (e.g. the output of tools/build-static.mjs: --site dist)
+const site = args.site ? resolve(root, args.site) : root;
 const origin = 'http://womb.local';
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -51,8 +53,8 @@ await page.route('**/*', async (route) => {
   if (u.origin !== origin) { errors.push('outside request: ' + u.href); return route.abort(); }
   let p = normalize(decodeURIComponent(u.pathname));
   if (p.endsWith('/')) p += 'index.html';
-  const file = join(root, p);
-  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
+  const file = join(site, p);
+  if (!file.startsWith(site) || !existsSync(file) || statSync(file).isDirectory()) {
     errors.push('missing file: ' + p);
     return route.fulfill({ status: 404, body: 'not found' });
   }

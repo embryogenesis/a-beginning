@@ -2,7 +2,7 @@
 //
 // Builds src/data/reflection.js from tools/data/reflection.json, the compiled text of the chapter "Reflection" (title, intro,
 // how to read it, general needs, 27 sections with their items and needs, closing words, list of works). The text rests on corpus
-// note 48 (entries H01-H111; every item names its entry in `note48`), corpus note 49 (Sills, entries S01-S59; every item or
+// note 48 (entries H01-H113; every item names its entry in `note48`), corpus note 49 (Sills, entries S01-S59; every item or
 // need from it names its entry in `note49`), corpus note 50 (Harms, entries T01-T..; `note50`) and corpus note 51 (Ruppert, Frühes Trauma, entries R01-R09; `note51`) and corpus note 52 (Kafkalides, The Knowledge of the Womb, entries K01-K18; `note52`). This script copies the text as it is and checks its shape; the check
 // that every quotation stands in the note is tools/verify-reflection.mjs.
 //
