@@ -40,6 +40,30 @@
 //     embryos; her blood flows freely among the villi from about weeks 10-12 from the last period   note 18 s3 stage 8, s4.3; note 31 s3d
 //   screen time 8 min for about 21 days: about 3,800 to 1                     TIMELINE ch. 8; journey sheet ch. 8
 //
+// THE OPENING (this pass): stage 6 is split as in O'Rahilly and Mueller 1987 (note 18 s3 stage 6): 6a (about 13 days; chorion 1-3 mm, cavity 0.6-2.2, disc 0.15-0.22; "axial
+//   features are not evident ... in all embryos of stage 6a") and 6b (the primitive streak; chorion 2-4.5 mm, cavity 1.3-4.5, disc 0.15-0.5; the streak under a quarter of the
+//   disc's length in the first 6b specimens). The strip stops at 6a (s = 6) and 6b (s = 6.4). The chapter OPENS on chapter 7's last frame (day 13: specimens 8672 and 8360,
+//   the third of that day, 7801, is 6b and is drawn from 6b on), turned over: the same structures at the same sizes (the day tables of c7: figures-hatching.js childGeom, read
+//   only; the rows are in figures-first-form.js), the lining above and the womb's cavity below, then eased within about a tenth of a stage into the layout of the rest of the chapter.
+//   Row                    size / place at the opening (6a)                                                         locator
+//   outer sac (chorion)    1.25 x 1.04 mm (8672 1.14 x 1.08; 8360 1.466 x 1.0; drawn between them, as c7 KL, KH)       note 18 s2d, s3 stage 6; note 31 s2a
+//                          6b: 2.6 x 1.9 mm (7801: 1.4 x 1.9 x 2.6), stage 7: 2.5 (kept; ORM87 gives 4-9 mm as the range of stage 7)   note 18 s2d, s3 stages 6, 7
+//   chorionic cavity       0.875 x 0.75 mm (8672 0.80 x 0.79; 8360 1.0 x 0.66), middle 61 um toward the lumen; 6b: 1.3 x 1.1 (7801)   note 18 s2d, s3 stage 6; c7 childGeom
+//   wall (the mass)        thin wall 85 um at the pole toward the lumen, 188 um at the sides, 207 um deep; spaces (some with blood) mostly deep   note 18 s4.3; c7
+//   villi                  five first villi, 58 um, in the thin wall at the pole toward the lumen (8672; note 31 s3d); clumps at the sides and deep (ORM87: shell more
+//                          developed at the sides and deep: the notes' figure, 8672, is kept, as in c7); from 6.1 they come out and spread round the shell, all round by
+//                          stage 7 (7802, 16 d: "branching villi over whole surface", 0.5-1 mm); secondary from stage 7 (day 16, LAR), tertiary by day 21   note 18 s3 stages 6, 7; note 31 s3d; note 13 s6
+//   disc                   0.20 mm, two layers (upper 38 um, lower 12 um), thickness 58 um (8672 0.070, 8360 0.055); NO streak in 6a; 6b: streak 0.16 of the disc, at the
+//                          caudal end (7801: 0.04 mm in 0.25), a few mesoderm cells; node from 6.8                  note 18 s3 stage 6
+//   amnion                 cleft 190 um wide, 55 um thick, above the disc (8672 0.07 x 0.23; 8360 0.072 x 0.176)       note 18 s2d; c7 childGeom
+//   secondary yolk sac     0.20 wide x 0.125 thick under the disc (8672 0.11 x 0.20; 8360 0.13 x 0.22); 7801 0.24 x 0.24, so round from 6b; the first yolk sac's three vesicles   note 18 s2d, s3 stage 6
+//   blood islands          four on the yolk sac wall at the very end of day 13 (6734, Peters: 13-14 d); the rest from 6b             note 18 s3 stage 6; note 13 s6
+//   stalk                  connecting stalk 64 um wide, 62 um high, at the tail end of the disc, acute angle, open toward the tail (first at 13 d)   note 18 s3 stage 6; c7
+//   clot / scab            92 um half width, 30 um high over the entry at the pole toward the lumen; 7801 a large tab (drawn 1.4 times as large at 6b); gone by stage 8   note 18 s2d, s3 stage 8
+//   lining                 its surface crosses the sac 140 um from the pole toward the lumen (a dome: 8330, 8360; 7802 at 16 d); widened glands, one full of blood at the
+//                          base (8360); the surface healed over by stage 8 (Hertig 1968)                       note 18 s2d, s3 stages 6-8
+//   ages shown             1987: day 13 (6b: 7801 13 to 13 1/2); 2010: day 16 to 18? (both halves of stage 6)                              note 18 s3k
+//
 // ADDED from Grossinger 2000 via corpus note 41 (drawing A, self-contained: heartSwing(), germPlaces(), drawHeartField(),
 //   drawGermCells()): the heart field in front of the head end, then carried under it (note 36 s3b: Moore, Sadler, Carlson;
 //   Grossinger pp. 189, 535); germ cells in the yolk-sac wall near the stalk's root, then crawling into the body
@@ -68,7 +92,8 @@
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
-import { drawDorsalDetail, drawSection, sectionGeom, sectionPlaces, drawSide, sideLayout, sideBase, sideBackAt, drawInnerA, drawVillus } from './figures-form.js';
+import { drawDorsalDetail, drawSection, sectionGeom, sectionPlaces, drawSide, sideLayout, sideBase, sideBackAt, drawInnerA, drawVillusAt } from './figures-form.js';
+import { D13, drawRingSpaces, drawClotA, drawGlandsA, drawCavityBits, drawDiscLayers } from './figures-first-form.js';
 import { CREDIT as NIH_CREDIT, bodyAt } from './figures-body.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
@@ -89,13 +114,14 @@ const LEN10 = [0.3, 0.6, 1.1, 1.4, 2.1, 3.2, 3.9, 4.9];
 const SOMITES = [0, 0, 0, 2, 8, 16, 25, 32];
 const SOMITE_RANGE = ['none', 'none', 'none', '1 to 3 pairs', '4 to 12 pairs', '13 to 20 pairs', '21 to 29 pairs', '30 or more pairs'];
 // the whole child's outer shell and the yolk sac, mm; null = no measured value (drawn by us in between)
-const SAC = [1.5, 2.5, 10, null, null, null, null, 25];
+// stage 6 is split (6a at s = 6, 6b at s = 6.4); SAC[0] is the 6a value, the 6b value is in sacAt()
+const SAC = [1.25, 2.5, 10, null, null, null, null, 25];
 const YOLK = [0.2, 0.2, null, null, null, null, null, 3.7];
 // the drawing's parameters per stage (our outlines, from the textbook words)
 const ASPECT = [0.8, 0.76, 0.52, 0.4, 0.28, 0.28, 0.27, 0.26]; // stages 7-10 checked on 3D reconstructions (note in figures-form.js)
 const HEADB = [0.0, 0.1, 0.3, 0.25, 0.2, 0.2, 0.18, 0.18];
 const WAIST = [0, 0, 0.1, 0.2, 0.12, 0.06, 0, 0];
-const STREAK = [0.16, 0.45, 0.5, 0.3, 0.15, 0.05, 0, 0];
+const STREAK = [0.16, 0.45, 0.5, 0.3, 0.15, 0.05, 0, 0]; // the value of stage 6 is that of 6b (7801: 0.04 mm in a disc of 0.25); 6a has none (streakAt)
 const ROD = [0, 0.1, 0.3, 0.4, 0.45, 0.5, 0.5, 0.5];
 const FOLDW = [0, 0, 0.34, 0.44, 0.4, 0.34, 0.3, 0.28];
 const GROOVE_TOP = [0.12, 0.12, 0.12, 0.1, 0.08, 0.06, 0.05, 0.05];
@@ -103,7 +129,7 @@ const GROOVE_END = [0.6, 0.6, 0.6, 0.68, 0.78, 0.84, 0.88, 0.9];
 const CLOSE0 = [0.5, 0.5, 0.5, 0.5, 0.47, 0.12, 0.05, 0.03];
 const CLOSE1 = [0.5, 0.5, 0.5, 0.5, 0.56, 0.86, 0.98, 1.05];
 const STAGE_WORDS = [
-  'a flat oval disc with a short streak at one end',
+  'a flat oval disc of two layers; as at the end of the last chapter',
   'the streak has lengthened and a rod begins to grow forward',
   'pear-shaped; the first groove of the nervous system',
   'shaped like the sole of a shoe; the first somites',
@@ -112,6 +138,10 @@ const STAGE_WORDS = [
   'the tail end closes; the arm buds appear',
   'a tight curve with four limb buds, 4 to 6 mm long',
 ];
+
+// the second half of stage 6 (6b): the first streak
+const WORDS_6B = 'a short streak at the tail end of the disc';
+const wordsOf = (s, i) => (i === 0 && subOf(s) === 'b' ? WORDS_6B : STAGE_WORDS[i]);
 
 const idxOf = (s) => Math.max(0, Math.min(7, s - S_MIN));
 function V(arr, s) {
@@ -137,7 +167,35 @@ function LV(arr, s) {
 }
 /** 1 when the mark rests on one of `stages`, falling to 0 between them: pencil where a specimen stands, dotted between. */
 const prox = (s, stages) => Math.max(...stages.map((k) => 1 - ss(0.1, 0.32, Math.abs(s - k))));
-const ALL = [6, 7, 8, 9, 10, 11, 12, 13];
+// Stage 6 is drawn in two halves (O'Rahilly and Mueller 1987: 6a, no axial feature described; 6b, the primitive streak): the marks of the strip stand at
+// s = 6 (6a) and s = 6.4 (6b); the pencil rests on both. Chapter 7's last frame (day 13) is 6a.
+const S6B = 6.4;
+const ALL = [6, S6B, 7, 8, 9, 10, 11, 12, 13];
+/** 'a' for the first half of stage 6, 'b' for the second (s about 6.2 is the middle between the two marks). */
+const subOf = (s) => (s < 6.2 ? 'a' : 'b');
+/** The stage a mark at s counts as, and whether it rests on a specimen mark (6a, 6b and the whole stages). */
+const STOPS = [6, S6B, 7, 8, 9, 10, 11, 12, 13];
+const STOP_NAME = ['6a', '6b', '7', '8', '9', '10', '11', '12', '13'];
+const stopNear = (s) => STOPS.some((q) => Math.abs(s - q) < (q === 6 || q === S6B ? 0.15 : 0.2));
+/** What the mark at s says in words: the stage name ('6a', '6b', '7'...), whether it rests on a specimen mark, and the two names it lies between. */
+function whereIs(s) {
+  let j = 0; for (let q = 0; q < STOPS.length - 1; q++) if (s >= STOPS[q + 1] - 1e-9) j = q + 1;
+  const near = stopNear(s), nj = Math.abs(s - STOPS[j]) <= Math.abs(s - STOPS[Math.min(STOPS.length - 1, j + 1)]) ? j : Math.min(STOPS.length - 1, j + 1);
+  return { near, name: STOP_NAME[nj], lo: STOP_NAME[j], hi: STOP_NAME[Math.min(STOPS.length - 1, j + 1)] };
+}
+/** The primitive streak, as a share of the disc's length: none in 6a, a short one at the caudal end from 6b (7801: 0.04 mm of 0.25 = 0.16; the first 6b specimens under a
+ *  quarter), then the table of the stages (stage 7: about half). */
+const streakAt = (s) => (s < S6B ? STREAK[0] * ss(6.12, S6B, s) : s < 7 ? lerp(STREAK[0], STREAK[1], (s - S6B) / (7 - S6B)) : V(STREAK, s));
+/** The outer sac's long side in mm: 6a the two specimens chapter 7 ends on (8672, 8360: drawn at 1.25), 6b the first 6b specimen (7801: 2.6), then stage 7's 2.5 (7802, 8602), then the table. */
+const sacAt = (s) => (s < S6B ? Math.exp(lerp(Math.log(SAC[0]), Math.log(2.6), ss(6, S6B, s))) : s < 7 ? lerp(2.6, SAC[1], ss(S6B, 7, s)) : LV(SAC_F, s));
+/** Short side over long side of the sac: 6a 1.04 / 1.25 (8672, 8360), 6b 1.9 / 2.6 (7801), round from stage 7 (as the rest of the chapter draws it). */
+const sacRatio = (s) => (s < S6B ? lerp(1.04 / 1.25, 1.9 / 2.6, ss(6, S6B, s)) : lerp(1.9 / 2.6, 1, ss(S6B, 7, s)));
+/** Weight of chapter 7's last picture, turned over (1 at the first frame), easing into the layout of the rest of the chapter. */
+const openW = (s) => 1 - ss(6.02, 6.2, s);
+/** The disc's thickness over its length: 6a 58/200 (8672, 8360: 0.055-0.07 mm), 6b 0.04/0.22 (7801), stage 7 on as before. */
+const thickAt = (s) => (s < S6B ? lerp(D13.plateTh / D13.dw, 0.04 / 0.22, ss(6, S6B, s)) : lerp(0.04 / 0.22, 0.15, ss(S6B, 7, s)));
+/** How far the surface of the lining has closed over the child's dome: open until stage 7 (7802, 16 d: a dome with a clot), closed by stage 8 (Hertig 1968). */
+const coverAt = (s) => ss(7.2, 8, s);
 
 const penAll = (s) => prox(s, ALL);
 
@@ -201,7 +259,7 @@ function heartSwing(cl, nrm, th, Lw, chest, s) {
 /** Where the first germ cells sit on the yolk sac's wall: five places on the arc towards the stalk's root (textbook place; the count is ours). */
 const GERM_ANGLES = [-72, -58, -44, -30, -16];
 function germPlaces(G) {
-  const rx = G.yr * 1.2, ry = G.yr;
+  const rx = G.yx, ry = G.yr;
   return GERM_ANGLES.map((a) => { const t = (a * Math.PI) / 180; return [G.yc[0] + Math.cos(t) * rx, G.yc[1] + Math.sin(t) * ry]; });
 }
 
@@ -225,7 +283,7 @@ const LABEL_FONT = 'italic {S}px Georgia, "Iowan Old Style", "Palatino Linotype"
 // short forms for the phone (the long form stays in the cards)
 const SHORT = {
   eye: 'eye', ear: 'ear', brain: 'brain', heart: 'heart', arch: 'arches', som: 'somites', tube: 'neural tube', arm: 'arm bud', leg: 'leg bud', gut: 'gut',
-  yolk: 'yolk sac', cord: 'cord', rnp: 'head opening', cnp: 'tail opening', liver: 'liver', tail: 'tail bud', epi: 'upper layer', mid: 'middle layer', hyp: 'lower layer',
+  yolk: 'yolk sac', cord: 'cord', lin: 'lining', wcav: 'womb cavity', rnp: 'head opening', cnp: 'tail opening', liver: 'liver', tail: 'tail bud', epi: 'upper layer', mid: 'middle layer', hyp: 'lower layer',
   streak: 'streak groove', int: 'middle strip', coel: 'body cavity', ao: 'aortae', amn: 'amnion', skin: 'skin', rod: 'rod', crest: 'neural crest',
 };
 const SPANS = {
@@ -284,6 +342,8 @@ const scene = {
   hard: [],
 
   invented: [
+    'the opening, chapter 7\'s last picture turned over: how far the little dome stands out of the lining (140 micrometres, chapter 7\'s figure), the surface line of the lining, the number and place of the widened glands, the number and shape of the spaces in the shell\'s wall and which hold blood, the number of the clumps and first villi and their form, the vesicles and strands in the cavity, the size of the clot at the second half of stage 6, and the ease from that picture into the layout of the rest of the chapter',
+    'the spread of the villi from the end toward the cavity round the whole shell between stage 6 and stage 7, the growth of the shell from 1.25 to 2.6 mm between the two halves of stage 6, the closing of the lining\'s surface over the dome between stages 7 and 8, and where the mark of 6b stands on the strip',
     'the movement between one specimen stage and the next (growth of the streak, the groove closing, the folding): drawn by us, dotted; nobody has filmed it',
     'the outline at each stage: redrawn by us from the textbook words ("the sole of a shoe", "a tight C"), not traced from any one specimen',
     'the size of the outer shell at stages 9 to 12, of the yolk sac between the measured sizes, of the amnion after the first two stages, and the thickness of the shell',
@@ -352,13 +412,18 @@ const scene = {
         const ext = G.f * 0.7 * Math.PI;
         for (let i = 0; i <= 16; i++) { const t = lerp(Math.PI - ext, TAU + ext, i / 16); pts.push([A.x + G.cen[0] + Math.cos(t) * G.arx, A.y + G.acy + Math.sin(t) * G.ary]); }
         G.outline.forEach((q) => pts.push([A.x + q[0], A.y + q[1]]));
-        if (G.yr > 0.8) pts.push([A.x + G.yc[0] - G.yr * 1.2, A.y + G.yc[1] - G.yr], [A.x + G.yc[0] + G.yr * 1.2, A.y + G.yc[1] + G.yr]);
+        if (G.yr > 0.8) pts.push([A.x + G.yc[0] - G.yx, A.y + G.yc[1] - G.yr], [A.x + G.yc[0] + G.yx, A.y + G.yc[1] + G.yr]);
         const bx = boxOf(pts), size = Math.max(bx[2] - bx[0], bx[3] - bx[1]);
         const reach = (q) => Math.max(bx[0] - q[0], q[0] - bx[2], bx[1] - q[1], q[1] - bx[3], 0);
         const st = G.stalk.map((q) => [A.x + q[0], A.y + q[1]]);
         for (const q of st) if (reach(q) <= 0.2 * size) pts.push(q);
         const b2 = boxOf(pts), pad = 0.03 * Math.max(b2[2] - b2[0], b2[3] - b2[1]);
-        return [b2[0] - pad, b2[1] - pad, b2[2] + pad, b2[3] + pad];
+        const bb = [b2[0] - pad, b2[1] - pad, b2[2] + pad, b2[3] + pad];
+        // at the opening the whole sac is in the picture, as in chapter 7's last frame; the camera comes in to the disc as the disc is told apart (6a to 6b)
+        const w = 1 - ss(6.15, 6.7, this.s);
+        if (w < 0.001) return bb;
+        const eb = [A.x - G.rx * 1.08, A.y - G.ry * 1.08, A.x + G.rx * 1.08, A.y + G.ry * 1.08 + D13.clotPh * G.kk * 1.5];
+        return [lerp(bb[0], eb[0], w), lerp(bb[1], eb[1], w), lerp(bb[2], eb[2], w), lerp(bb[3], eb[3], w)];
       },
       boxPlan(e) {
         const Ly = layout(e), B = Ly.B, L = B.L, k = L / 270, s = this.s, halfW = this.outlineB(L, s);
@@ -367,7 +432,7 @@ const scene = {
         let y1 = B.y + L / 2 + 10 * k, y0 = B.y - L / 2 - 10 * k, x1 = xr;
         const stalkA = 1 - ss(11.2, 12.6, s); if (stalkA > 0.02) y1 = Math.max(y1, B.y + L / 2 + 36 * k * stalkA);
         const yk = 1 - ss(10.0, 11.4, s);
-        if (yk > 0.03) { y1 = Math.max(y1, B.y + L * 0.12 + L * 0.5 * yk); x1 = Math.max(x1, (halfW(0.5) * 1.55 + 22 * k) * 0.88 * yk); }
+        if (yk > 0.03) { y1 = Math.max(y1, B.y + L * 0.12 + L * 0.5 * yk); x1 = Math.max(x1, lerp(L * 0.5, (halfW(0.5) * 1.55 + 22 * k) * 0.88, ss(6.15, 6.6, s)) * yk); }
         return [B.x - x1, y0, B.x + x1, y1];
       },
       boxSection(e) {
@@ -389,9 +454,18 @@ const scene = {
       },
       geomA0(e, s) {
         const L0 = layout(e).A;
-        const sacMm = LV(SAC_F, s);
+        const sacMm = sacAt(s);
         const R = L0.R * Math.pow(sacMm / 25, 0.16);
-        const u = R / (sacMm / 2); // world units per mm in this drawing
+        const u = R / (sacMm / 2); // world units per mm in this drawing (along the sac's long side)
+        const kk = u / 1000; // world units per micrometre
+        const m = openW(s); // 1: chapter 7's last picture, turned over; 0: the layout of the rest of the chapter
+        const ry = R * sacRatio(s); // the sac is an oval at stage 6 (1.25 x 1.04 mm; 6b 2.6 x 1.9), round from stage 7
+        const twReg = Math.max(2.5, Math.min(0.2 * R, V([0.28, 0.4, 0.38, 0.34, 0.3, 0.25, 0.2, 0.15], s) * u)); // the shell's thickness as before
+        // the cavity inside the shell: 6a 0.875 x 0.75 mm (c7 childGeom), 6b 1.3 x 1.1 (7801), then the shell's thickness as before; its middle lies a little toward the pole at
+        // the lumen (here: down) at 6a, as in chapter 7
+        const inx = s < S6B ? R * lerp(D13.ac / D13.a, 0.5, ss(6, S6B, s)) : lerp(R * 0.5, R - twReg, ss(S6B, 7, s));
+        const iny = s < S6B ? ry * lerp(D13.bc / D13.b, 1.1 / 1.9, ss(6, S6B, s)) : lerp(ry * 1.1 / 1.9, R - twReg, ss(S6B, 7, s));
+        const icy = D13.cy * kk * (1 - ss(6.1, 6.6, s));
         const Lw = LV(LEN10, s) * u;
         const f = ss(8.5, 13, s);
         const kap = (f * 1.15 * Math.PI) / Lw;
@@ -399,19 +473,21 @@ const scene = {
         const N = 28, raw = [];
         for (let i = 0; i <= N; i++) raw.push(arc(-Lw / 2 + (i / N) * Lw));
         const xs = raw.map((p) => p[0]), ys = raw.map((p) => p[1]);
-        const ox = -0.12 * R - (Math.min(...xs) + Math.max(...xs)) / 2;
-        const oy = -0.1 * R - (Math.min(...ys) + Math.max(...ys)) / 2 - f * 0.0;
+        const tx = lerp(-0.12 * R, 0, m), ty = lerp(-0.1 * R, D13.plateY * kk, m); // where the disc's middle lies
+        const ox = tx - (Math.min(...xs) + Math.max(...xs)) / 2;
+        const oy = ty - (Math.min(...ys) + Math.max(...ys)) / 2 - f * 0.0;
         const cl = raw.map((p) => [p[0] + ox, p[1] + oy]);
         // thickness: a thin plate, then a body
+        const tk = lerp(thickAt(s), 0.32, f);
         const th = (t) => { // t in 0..1 from tail to head
           const prof = Math.pow(Math.max(0.0001, 1 - Math.pow(2 * t - 1, 2)), 0.4);
           const head = 1 + 0.45 * f * ss(0.45, 1, t);
-          return Math.max(Lw * lerp(0.15, 0.32, f) * prof * head, 3 * prof);
+          return Math.max(Lw * tk * prof * head, 3 * prof);
         };
         const nrm = (i) => {
           const a = cl[Math.max(0, i - 1)], b = cl[Math.min(N, i + 1)];
-          const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-          return [-ty / l, tx / l];
+          const tx2 = b[0] - a[0], ty2 = b[1] - a[1], l = Math.hypot(tx2, ty2) || 1;
+          return [-ty2 / l, tx2 / l];
         };
         const dors = [], vent = [];
         for (let i = 0; i <= N; i++) {
@@ -423,18 +499,28 @@ const scene = {
         const mid = Math.round(N * 0.5);
         const nm = nrm(mid);
         const belly = [cl[mid][0] - nm[0] * th(0.5) * 0.45, cl[mid][1] - nm[1] * th(0.5) * 0.45];
-        // yolk sac, below the belly, on a stalk that narrows as the body folds
-        const yr = (LV(YOLK_F, s) * u) / 2;
-        const gap = f * (0.1 * Lw + yr * 0.5);
-        const yc = [belly[0], belly[1] + yr * 0.85 + gap];
-        // the stalk to the shell wall: from the tail's belly side to the wall, up and to the right
+        // yolk sac, below the belly, on a stalk that narrows as the body folds: 6a the second yolk sac of chapter 7 (0.20 wide x 0.125 thick), then round
+        const yrR = (LV(YOLK_F, s) * u) / 2;
+        const gap = f * (0.1 * Lw + yrR * 0.5);
+        const ycR = [belly[0], belly[1] + yrR * 0.85 + gap];
+        const yr = lerp(yrR, (D13.yh / 2) * kk, m), yx = lerp(yrR * 1.2, (D13.yw / 2) * kk, m);
+        const yc = [lerp(ycR[0], belly[0], m), lerp(ycR[1], D13.yc * kk, m)];
+        // the stalk to the shell wall: 6a a short column at the tail end of the disc, from the cavity's wall to the disc's end (c7: 64 um wide, 62 um high); later from the
+        // tail's belly side to the wall, up and to the right
         const ia = Math.round(N * lerp(0.1, 0.34, f));
         const nt = nrm(ia);
-        const p0 = [cl[ia][0] - nt[0] * th(ia / N) * 0.4, cl[ia][1] - nt[1] * th(ia / N) * 0.4];
+        const p0R = [cl[ia][0] - nt[0] * th(ia / N) * 0.4, cl[ia][1] - nt[1] * th(ia / N) * 0.4];
         const pa = -0.55;
-        const wall = [Math.cos(pa) * (R - 1), Math.sin(pa) * (R - 1)];
-        const ctrl = [lerp(p0[0], wall[0], 0.5) - 0.05 * R, lerp(p0[1], wall[1], 0.5) + 0.12 * R];
-        const sw = Math.max(3, R * lerp(0.05, 0.034, f));
+        const wallR = [Math.cos(pa) * (R - 1), Math.sin(pa) * (ry - 1)];
+        const ctrlR = [lerp(p0R[0], wallR[0], 0.5) - 0.05 * R, lerp(p0R[1], wallR[1], 0.5) + 0.12 * R];
+        const sx0 = (D13.u1 + D13.ws / 2) * kk;
+        const wallO = [sx0, icy - iny * Math.sqrt(Math.max(0, 1 - (sx0 / inx) * (sx0 / inx)))];
+        const p0O = [sx0, wallO[1] + D13.hgt * kk];
+        const ctrlO = [(p0O[0] + wallO[0]) / 2, (p0O[1] + wallO[1]) / 2];
+        const p0 = [lerp(p0R[0], p0O[0], m), lerp(p0R[1], p0O[1], m)];
+        const wall = [lerp(wallR[0], wallO[0], m), lerp(wallR[1], wallO[1], m)];
+        const ctrl = [lerp(ctrlR[0], ctrlO[0], m), lerp(ctrlR[1], ctrlO[1], m)];
+        const sw = lerp(Math.max(3, R * lerp(0.05, 0.034, f)), D13.ws * kk, m);
         const stalk = [];
         for (let i = 0; i <= 12; i++) {
           const t = i / 12, x = (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * ctrl[0] + t * t * wall[0], y = (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * ctrl[1] + t * t * wall[1];
@@ -445,11 +531,11 @@ const scene = {
         const chest = [cl[heartI][0] - nh[0] * th(heartI / N) * 0.28, cl[heartI][1] - nh[1] * th(heartI / N) * 0.28];
         const hs = heartSwing(cl, nrm, th, Lw, chest, s);
         const heart = hs.pos;
-        // the amnion: a cleft over the disc, then a bag round the curved body
+        // the amnion: a cleft over the disc (6a: 190 um wide, 55 um thick, c7), then a bag round the curved body
         const cen = [(Math.min(...cl.map((p) => p[0])) + Math.max(...cl.map((p) => p[0]))) / 2, (Math.min(...cl.map((p) => p[1])) + Math.max(...cl.map((p) => p[1]))) / 2];
-        const arx = Lw * lerp(0.62, 0.72, f), ary = Lw * lerp(0.17, 0.62, f);
+        const arx = lerp(Lw * lerp(0.62, 0.72, f), (D13.aw / 2) * kk, m), ary = lerp(Lw * lerp(0.17, 0.62, f), D13.am * kk + 0.55 * Lw * tk, m);
         const acy = cen[1] - Lw * lerp(0.0, 0.02, f);
-        return { L0, R, u, Lw, f, cl, outline, dors, vent, belly, yr, yc, stalk, sw, p0, wall, heart, heartFront: hs.front, heartU: hs.u, heartR: Lw * 0.045, cen, arx, ary, acy, mmPer: 1 / u };
+        return { L0, R, rx: R, ry, inx, iny, icy, kk, m, u, Lw, f, cl, outline, dors, vent, belly, yr, yx, yc, stalk, sw, p0, wall, heart, heartFront: hs.front, heartU: hs.u, heartR: Lw * 0.045, cen, arx, ary, acy, mmPer: 1 / u };
       },
 
       // ---------------------------------------------------------------- draw
@@ -553,10 +639,11 @@ const scene = {
         const sc = e.view.scale, Ly = layout(e);
         let title, wu, mmL = LV(LEN10, s);
         if (id === 'plan') { title = s > 10.2 ? 'The disc, from the back, drawn unrolled' : 'The disc, seen from the back'; wu = Ly.B.L / mmL; }
-        else if (id === 'section') { title = s < 7.8 ? 'Cut across the disc, through the streak (a sketch)' : s < 9 ? 'Cut across the middle of the disc (a sketch)' : 'Cut across the middle of the body (a sketch)'; wu = null; }
+        else if (id === 'section') { title = s < 6.2 ? 'Cut across the disc: two layers (a sketch)' : s < 7.8 ? 'Cut across the disc, through the streak (a sketch)' : s < 9 ? 'Cut across the middle of the disc (a sketch)' : 'Cut across the middle of the body (a sketch)'; wu = null; }
         else if (id === 'side') { title = s < 8.5 ? 'The disc, from the side (still flat)' : 'The body, from the side (head up, the cord to the left)'; wu = Ly.D.L / mmL; }
         else { title = 'The body inside its sac, cut lengthways'; wu = this.geomA(e, s).u; }
         if (id === 'whole') title = 'The whole child, cut lengthways';
+        if ((id === 'body' || id === 'whole') && s < 6.7) title = 'The child of the last chapter, turned over';
         let bar = null;
         if (wu) {
           const mm = niceMm(80 / (wu * sc), 50 / (wu * sc));
@@ -567,39 +654,79 @@ const scene = {
 
       // ---- A: the whole child, cut lengthways
       drawA(g, e, h, s, Ly, pw, va, labels) {
-        const G = this.geomA(e, s), { R, u } = G, A = Ly.A;
+        const G = this.geomA(e, s), { R, u, rx, ry, inx, iny, icy, kk } = G, A = Ly.A;
         const P = ([x, y]) => [A.x + x, A.y + y];
         const PS = (pts) => pts.map(P);
-        const sacPen = prox(s, [6, 7, 8, 13]);
-        const yolkPen = prox(s, [6, 7, 13]);
-        const amnPen = prox(s, [6, 7]);
+        const sacPen = prox(s, [6, S6B, 7, 8, 13]);
+        const yolkPen = prox(s, [6, S6B, 7, 13]);
+        const amnPen = prox(s, [6, S6B, 7]);
+        const cover = coverAt(s);
+        // the lining of the womb: at the opening (13 days) the surface of it crosses the sac 140 um from its pole toward the lumen: the child stands out as a little dome
+        // under a clot (chapter 7's last picture, turned over: the lining is above, the womb's cavity below); by stage 8 the surface has closed over it
+        const surfY = A.y + ry - D13.topDome * kk, clipY = lerp(surfY, A.y + 4 * R, cover);
+        const lined = cover < 0.995;
+        if (lined) { g.save(); g.beginPath(); g.rect(A.x - 4 * R, A.y - 4 * R, 8 * R, clipY - (A.y - 4 * R)); g.clip(); }
         // the lining: a pale wash, ours
-        h.blob(A.x + 0.02 * R, A.y + 0.1 * R, R * 1.24, R * 1.22, { key: 'A.lin', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.17, irregular: 0.05, n: 16, tag: false, alpha: 0.6, weight: 0.8 });
+        h.blob(A.x + 0.02 * R, A.y + 0.1 * R, R * 1.24, Math.max(ry, R * 0.9) * 1.22, { key: 'A.lin', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.17, irregular: 0.05, n: 16, tag: false, alpha: 0.6, weight: 0.8 });
         // the lining of the womb round the shell: spaces filled with the mother's blood (lacunae) between the villi, one path (ours in number)
         g.save(); g.beginPath();
+        const ryR = ry / R;
         for (let i = 0; i < 70; i++) {
           const an = (i / 70) * TAU + 0.07 * Math.sin(i), rr = R * (1.12 + 0.16 * (((i * 0.618) % 1))), lr = R * (0.018 + 0.02 * (((i * 0.37) % 1)));
-          g.moveTo(A.x + Math.cos(an) * rr + lr, A.y + Math.sin(an) * rr); g.ellipse(A.x + Math.cos(an) * rr, A.y + Math.sin(an) * rr, lr * 1.4, lr, an, 0, TAU);
+          g.moveTo(A.x + Math.cos(an) * rr + lr, A.y + Math.sin(an) * rr * ryR); g.ellipse(A.x + Math.cos(an) * rr, A.y + Math.sin(an) * rr * ryR, lr * 1.4, lr, an, 0, TAU);
         }
         g.globalAlpha = 0.3; g.fillStyle = PALETTE.brick; g.fill(); g.globalAlpha = 0.35; g.strokeStyle = PALETTE.graphite; g.lineWidth = 0.5; g.stroke(); g.restore();
-        // the shell: a ring of tissue, the outer wall
-        const tw = Math.max(2.5, Math.min(0.2 * R, V([0.28, 0.4, 0.38, 0.34, 0.3, 0.25, 0.2, 0.15], s) * u));
-        const outer = ellipsePts(A.x, A.y, R, R, 28), inner = ellipsePts(A.x, A.y, R - tw, R - tw, 28);
+        // the glands of the lining, widened (13 days; one full of blood at the base of the child, 8360): ours in number and place
+        drawGlandsA(h, { A, R, rx, ry, alpha: 1 - ss(7.2, 8.2, s) });
+        if (lined) g.restore();
+        if (cover < 0.995) {
+          // the surface of the lining, a thin line across, broken where the dome stands out
+          const sy = clipY, dy = (sy - A.y) / ry, hx = Math.abs(dy) < 1 ? rx * Math.sqrt(1 - dy * dy) : 0, ex = 2.2 * R;
+          const al = 0.8 * (1 - cover);
+          if (al > 0.03) {
+            h.stroke([[A.x - ex, sy], [A.x - (ex + hx) / 2, sy], [A.x - hx, sy]], { key: 'A.surfL', standing: 'invented', alpha: al, weight: 1, tag: false, smooth: false });
+            h.stroke([[A.x + hx, sy], [A.x + (ex + hx) / 2, sy], [A.x + ex, sy]], { key: 'A.surfR', standing: 'invented', alpha: al, weight: 1, tag: false, smooth: false });
+          }
+        }
+        // the clot over the entry, at the pole toward the lumen (13 days: 7801 a large tab; 7802 at 16 days still a dome with a clot)
+        drawClotA(h, g, { x: A.x, y: A.y + ry, k: kk, alpha: 1 - ss(7.3, 8.1, s), scale: lerp(1, 1.4, ss(6, S6B, s)) });
+        // the shell: a ring of tissue, the outer wall; an oval at stage 6, with the cavity inside it a little toward the pole at the lumen (c7)
+        const outer = ellipsePts(A.x, A.y, rx, ry, 28), inner = ellipsePts(A.x, A.y + icy, inx, iny, 28);
         dyed(h, 'A.shell', outer.concat([outer[0]]).concat(inner.slice().reverse()).concat([inner[0]]), PALETTE.clay, 0.2, 1);
         ink(h, 'c', 'A.sac', outer, sacPen, { weight: 1.2 });
         ink(h, 'c', 'A.sacin', inner, sacPen, { weight: 0.8, alpha: 0.7 });
         dyed(h, 'A.fluid', inner, PALETTE.blush, 0.1, 1);
-        // villi all round: primary (columns of cells with a cover), secondary (a core of mesoderm), tertiary (with small vessels); number and length ours
+        // the spaces in the borderless mass (13 days on; more on the deep side), some with blood: they run out by stage 7
+        const spA = 1 - ss(6.8, 7.4, s);
+        if (spA > 0.02) {
+          const areaMm = (rx * ry - inx * iny) / (u * u), ratio = areaMm / (D13.a * D13.b / 1e6 - D13.ac * D13.bc / 1e6);
+          drawRingSpaces(g, { A, rxo: rx, ryo: ry, inx, iny, icy, k: kk, n: Math.min(100, Math.round(44 * Math.sqrt(Math.max(0.3, ratio)))), alpha: spA * 0.9 });
+        }
+        // villi: primary (columns of cells with a cover), secondary (a core of mesoderm), tertiary (with small vessels); number and length ours.
+        // At 13 days (6a) the first five stand in the thin wall at the pole toward the lumen (here: below) and clumps of the cell layer push into the mass at the sides and
+        // deep (8672; chapter 7's last picture); from there they come out and spread round the shell, all round by stage 7 (7802, 16 days: villi over the whole surface)
         const nV = Math.round(lerp(22, 44, ss(6, 13, s)));
         const vl = R * lerp(0.07, 0.13, ss(6.5, 13, s));
         const fr = (i) => (i * 0.6180339) % 1;
+        const POLE = Math.PI / 2, normOf = (t) => { const nx = Math.cos(t) / rx, ny = Math.sin(t) / ry, l = Math.hypot(nx, ny) || 1; return [nx / l, ny / l]; };
         for (let i = 0; i < nV; i++) {
           const a = (i / nV) * TAU + 0.11;
-          const kind = s < 6.5 + 0.5 * fr(i) ? 1 : s < 8.6 + 0.8 * fr(i + 3) ? 2 : 3;
-          drawVillus(h, 'A.v' + i, A.x, A.y, R, a, vl * (0.75 + 0.25 * Math.sin(i * 2.3)), kind, 1, 0.3);
+          let d = Math.abs(((a - POLE) % TAU + TAU) % TAU); if (d > Math.PI) d = TAU - d;
+          const pole = d <= 0.78, clump = !pole && i % 3 === 0;
+          const arr = pole ? 6.1 : 6.15 + 0.7 * (d / Math.PI), q = ss(arr, arr + 0.25, s);
+          const vis = pole || clump ? 1 : ss(0, 0.3, q);
+          if (vis < 0.02) continue;
+          const kind = s < 7 + 0.25 * fr(i) ? 1 : s < 8.6 + 0.8 * fr(i + 3) ? 2 : 3;
+          const ia = [A.x + inx * Math.cos(a), A.y + icy + iny * Math.sin(a)], oa = [A.x + rx * Math.cos(a), A.y + ry * Math.sin(a)];
+          const thick = Math.hypot(oa[0] - ia[0], oa[1] - ia[1]);
+          const young = pole ? Math.min(D13.villiLen * kk, 0.9 * thick) : Math.min(thick * (0.55 + 0.4 * fr(i + 7)), 200 * kk * (0.6 + 0.4 * fr(i + 7))); // a clump: up to about 0.2 mm (c7)
+          const len = lerp(young, vl * (0.75 + 0.25 * Math.sin(i * 2.3)), q), base = [lerp(ia[0], oa[0], q), lerp(ia[1], oa[1], q)], nr = normOf(a);
+          drawVillusAt(h, 'A.v' + i, base[0], base[1], nr[0], nr[1], len, kind, vis, (pole || clump) && q < 0.5 ? 0.9 : 0.3, q < 0.35 ? PALETTE.cream : undefined);
         }
         // the extraembryonic mesoderm lines the shell's inside (a pale wash) and a few strands cross the chorionic cavity to the stalk
-        h.wash(outer.map((q, i) => [A.x + (q[0] - A.x) * (1 - tw * 1.2 / R), A.y + (q[1] - A.y) * (1 - tw * 1.2 / R)]), { key: 'A.exm', color: PALETTE.cream, washAlpha: 0.18, layers: 1, edge: false });
+        h.wash(inner.map((q) => [A.x + (q[0] - A.x) * 0.97, A.y + icy + (q[1] - A.y - icy) * 0.97]), { key: 'A.exm', color: PALETTE.cream, washAlpha: 0.18, layers: 1, edge: false });
+        // the vesicles the first yolk sac left in the cavity and a few filmy strands (13 days)
+        drawCavityBits(h, g, { A, inx, iny, icy, k: kk, alpha: 1 - ss(6.5, 7.1, s) });
         // the stalk, becoming the cord
         const sw = G.sw;
         const left = [], right = [];
@@ -611,24 +738,30 @@ const scene = {
         });
         const stalkPts = PS(left.concat(right.slice().reverse()));
         dyed(h, 'A.stalk', stalkPts, PALETTE.clay, 0.3);
-        ink(h, 'c', 'A.stalk', stalkPts, 0, { weight: 0.9 }); // dotted: its width and path are ours
+        ink(h, 'c', 'A.stalk', stalkPts, G.m > 0.5 ? sacPen : 0, { weight: 0.9 }); // pencil at 13 days (first seen then); later dotted: its width and path are ours
         // the yolk sac and its stalk
         if (G.yr > 0.8) {
           const yc = P(G.yc);
-          const ypts = ellipsePts(yc[0], yc[1], G.yr * 1.2, G.yr, 20);
+          const ypts = ellipsePts(yc[0], yc[1], G.yx, G.yr, 20);
           dyed(h, 'A.yolk', ypts, PALETTE.ochre, 0.4);
           ink(h, 'c', 'A.yolk', ypts, yolkPen, { weight: 1 });
           if (G.f > 0.1) {
-            const b = P(G.belly), wdt = lerp(G.yr * 1.2, Math.max(2, G.yr * 0.25), G.f);
+            const b = P(G.belly), wdt = lerp(G.yx, Math.max(2, G.yr * 0.25), G.f);
             const ys = [[b[0] - wdt * 0.5, b[1]], [yc[0] - wdt * 0.5, yc[1] - G.yr * 0.9], [yc[0] + wdt * 0.5, yc[1] - G.yr * 0.9], [b[0] + wdt * 0.5, b[1]]];
             h.stroke(ys.slice(0, 2), { key: 'A.ysl', standing: 'invented', alpha: 0.8, tag: false, smooth: false, weight: 0.9 });
             h.stroke(ys.slice(2).reverse(), { key: 'A.ysr', standing: 'invented', alpha: 0.8, tag: false, smooth: false, weight: 0.9 });
           }
         }
-        // blood islands on the yolk sac's wall (specimens: day 13 England, 17 Larsen, 'three weeks' Sadler; the count is ours)
-        if (G.yr > 0.8) for (let i = 0; i < 8; i++) {
-          const t = Math.PI * 0.15 + i * 0.36, yc2 = P(G.yc);
-          h.blob(yc2[0] + Math.cos(t) * G.yr * 1.2, yc2[1] + Math.sin(t) * G.yr, Math.max(0.9, G.yr * 0.06), Math.max(0.9, G.yr * 0.06), { key: 'A.bi' + i, standing: 'invented', wash: PALETTE.brick, washAlpha: 0.6, alpha: 0.9, tag: false, n: 6 });
+        // blood islands on the yolk sac's wall (specimens: day 13 England, 17 Larsen, 'three weeks' Sadler; the count is ours). At the opening four, at the very end of the
+        // day, where chapter 7 has them (turned over); the rest come with 6b
+        if (G.yr > 0.8) {
+          const yc2 = P(G.yc), reg = [0.47, 0.83, 1.19, 1.55, 1.91, 2.27, 2.63, 2.99, 3.83], opn = [0.47, 0.83, 1.19, 1.55, 1.91, 2.2, 2.76, 3.2, 3.83];
+          for (let i = 0; i < 9; i++) {
+            const al = i < 5 ? ss(6.2, 6.6, s) : i < 8 ? 1 : G.m;
+            if (al < 0.02) continue;
+            const t = lerp(reg[i], opn[i], G.m);
+            h.blob(yc2[0] + Math.cos(t) * G.yx, yc2[1] + Math.sin(t) * G.yr, Math.max(0.9, G.yr * 0.06), Math.max(0.9, G.yr * 0.06), { key: 'A.bi' + i, standing: G.m > 0.5 ? 'specimen' : 'invented', wash: PALETTE.brick, washAlpha: 0.6 * al, alpha: 0.9 * al, tag: false, n: 6 });
+          }
         }
         // the amnion
         const ext = G.f * 0.7 * Math.PI;
@@ -643,6 +776,8 @@ const scene = {
         const op = PS(G.outline);
         dyed(h, 'A.emb', op, PALETTE.apricot, 0.42);
         ink(h, 'c', 'A.emb', op, pw, { weight: 1.6 });
+        // the disc's two layers (stage 6: the upper toward the amnion, the lower toward the yolk sac), until the middle layer comes through the streak
+        drawDiscLayers(h, { A, G, alpha: 1 - ss(6.45, 6.95, s), standing: pw > 0.5 ? 'specimen' : 'invented' });
         // the heart, when it shows
         const hv = ss(9.4, 9.9, s);
         if (hv > 0.02) {
@@ -662,27 +797,35 @@ const scene = {
           sit('amn', 'amnion', [A.x + G.cen[0] + G.arx * 0.92, A.y + G.acy - G.ary * 0.35], 0.9, 'r');
           sit('cc', 'chorionic cavity', [amTop[0] - G.arx * 0.3, amTop[1] - G.ary * 0.25], 0.9, 'l');
           sit('emb', s < 8.5 ? 'the disc' : 'the body', P(G.cl[Math.round(G.cl.length * 0.5)]), 0.9, 'l');
-          if (G.yr > 0.8) sit('yolk', 'yolk sac', [yc[0] + G.yr * 1.2, yc[1]], 0.9, 'r');
+          if (G.yr > 0.8) sit('yolk', 'yolk sac', [yc[0] + G.yx, yc[1]], 0.9, 'r');
           sit('cord', s > 11.6 ? 'the cord' : 'the stalk, then the cord', sm, 0.9, 'r');
+          // the opening: the lining above, the womb's cavity below the little dome (the picture of the last chapter, turned over)
+          const lA = 0.85 * (1 - cover);
+          if (lA > 0.05) {
+            sit('lin', 'the lining of the womb', [A.x - rx * 0.55, A.y - ry * 1.08], lA, 'l');
+            sit('wcav', 'the womb\'s cavity', [A.x - rx * 0.12, A.y + ry + D13.clotPh * kk * 1.6], lA, 'l');
+          }
           if (s > 9.9 && G.yr > 0.8) sit('germ', 'future egg or sperm cells', germPlaces(G).map(P)[2], ss(9.9, 10.6, s) * 0.85, 'r');
         } else {
           const lb = (txt, x, y, k, al = 0.9, al2 = 'left') => h.label(txt, x, y, { key: 'A.l.' + k, size: Ly.portrait ? 11 : 12, align: al2, alpha: al * va });
           const lead = (k, from, to) => h.stroke([from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], to], { key: 'A.ld.' + k, standing: 'invented', alpha: 0.5 * va, weight: 0.7, tag: false, smooth: false });
           const YY = (t) => A.y + t * R;
           const lx = A.x + R * (Ly.portrait ? 1.2 : 1.3);
-          if (!Ly.portrait) lb('the lining of the womb', A.x + R * 0.1, A.y + R * 1.24, 'lin', 0.75, 'right');
-          if (!Ly.portrait) lb('the child\'s shell and villi', A.x + R * 0.2, A.y + R * 1.24, 'sac', 0.9, 'left');
+          // the lining lies above and the womb's cavity below while the dome stands out (stage 6, 7); all round it from stage 8
+          if (cover < 0.5) {
+            if (!Ly.portrait) { lb('the lining of the womb', A.x - R * 0.05, A.y - R * 1.14, 'lin', 0.75, 'right'); lb('the child\'s shell and villi', A.x - R * 1.32, A.y + ry * 0.74, 'sac', 0.9, 'right'); lb('the womb\'s cavity', A.x, A.y + ry + D13.clotPh * kk * 2.6 + 12, 'wcav', 0.75, 'center'); }
+          } else if (!Ly.portrait) { lb('the lining of the womb', A.x + R * 0.1, A.y + R * 1.24, 'lin', 0.75, 'right'); lb('the child\'s shell and villi', A.x + R * 0.2, A.y + R * 1.24, 'sac', 0.9, 'left'); }
           lb('amnion', lx, YY(-0.34), 'amn', 0.85, 'left');
           lb(Ly.portrait ? 'cavity' : 'chorionic cavity', lx, YY(-0.72), 'cc', 0.85, 'left');
-          lead('cc', [lx - 4, YY(-0.72) - 4], [A.x + R * 0.62, A.y - R * 0.58]);
+          lead('cc', [lx - 4, YY(-0.72) - 4], [A.x + inx * 0.55, A.y + icy - iny * 0.55]);
           lead('amn', [lx - 4, YY(-0.34) - 4], [emb[0] + G.arx, emb[1] - G.ary * 0.15]);
           lb(s < 8.5 ? 'the disc' : 'the body', lx, YY(0.02), 'emb', 0.85, 'left');
           lead('emb', [lx - 4, YY(0.02) - 4], [A.x + G.cl[0][0] + 2, A.y + G.cl[0][1]]);
-          if (G.yr > 0.8) { lb('yolk sac', lx, YY(0.38), 'yolk', 0.85, 'left'); lead('yolk', [lx - 4, YY(0.38) - 4], [yc[0] + G.yr * 1.2, yc[1]]); }
+          if (G.yr > 0.8) { lb('yolk sac', lx, YY(0.38), 'yolk', 0.85, 'left'); lead('yolk', [lx - 4, YY(0.38) - 4], [yc[0] + G.yx, yc[1]]); }
           const slx = A.x + R * 0.5, sly = A.y - R * 1.2;
           lb(s > 11.6 ? 'the cord' : 'the stalk, then the cord', slx, sly, 'stalk', 0.85, 'left');
           lead('stalk', [slx + 4, sly + 6], sm);
-          if (!Ly.portrait) h.label('The whole child, cut lengthways', A.x, A.y + Ly.A.R + 84, { key: 'A.title', size: 14, align: 'center', alpha: 0.95 * va });
+          if (!Ly.portrait) h.label(s < 6.7 ? 'The child of the last chapter, turned over' : 'The whole child, cut lengthways', A.x, A.y + Ly.A.R + 84, { key: 'A.title', size: 14, align: 'center', alpha: 0.95 * va });
           // the bar: a true measure on the preserved specimens
           const maxMm = 70 / u, mm = niceMm(maxMm, 40 / u);
           const bx = A.x + G.cen[0] - R * 0.3, by = A.y + Math.max(G.yc[1] + G.yr * 1.4, G.cen[1] + G.Lw * 0.5) + 22;
@@ -756,7 +899,7 @@ const scene = {
         // the yolk sac beneath the disc (seen past its edge) and the cut edge of the amnion round it, as the textbook dorsal views show
         const yk = 1 - ss(10.0, 11.4, s);
         if (yk > 0.03) {
-          const yp = ellipsePts(B.x, B.y + L * 0.12, (halfW(0.5) * 1.55 + 22 * k) * 0.88, L * 0.5 * yk, 30);
+          const yp = ellipsePts(B.x, B.y + L * 0.12, lerp(L * 0.5, (halfW(0.5) * 1.55 + 22 * k) * 0.88, ss(6.15, 6.6, s)), L * 0.5 * yk, 30); // 6a: the second yolk sac, 0.2 mm across (8672, 8360)
           dyed(h, 'B.yolk', yp, PALETTE.ochre, 0.3 * yk * vb, 1);
           ink(h, 'c', 'B.yolk', yp, prox(s, [6, 7]), { weight: 0.9, alpha: 0.8 * yk * vb });
         }
@@ -800,7 +943,7 @@ const scene = {
           ink(h, 's', 'B.fr', fr, pw, { alpha: gA, weight: 1 });
         }
         // the streak, the node and the rod
-        const sf = V(STREAK, s);
+        const sf = streakAt(s);
         const vS0 = 0.9, vS1 = 0.9 - sf;
         if (sf > 0.01) {
           const ptsS = [[B.x, Y(vS0)], [B.x, Y((vS0 + vS1) / 2)], [B.x, Y(vS1)]];
@@ -890,7 +1033,7 @@ const scene = {
       drawStripBlock(g, e, h, s, Ly) {
         const SG = this.stripGeom(e);
         const T = [];
-        for (let i = 6; i <= 13; i++) T.push({ at: i, label: i === 6 ? 'stage 6' : String(i), up: false });
+        for (let i = 6; i <= 13; i++) { T.push({ at: i, label: i === 6 ? '6a' : String(i), up: false }); if (i === 6) T.push({ at: S6B, label: '6b', up: false }); }
         const hold = (v, ph) => {
           this.s = Math.max(S_MIN, Math.min(S_MAX, v));
           this.dragAt = ph === 'end' ? this.life - 0.5 : ph === 'key' ? this.life + 1.5 : this.life;
@@ -916,11 +1059,12 @@ const scene = {
           hh.label(SG.wide ? 'bars: first heartbeat seen on ultrasound, somewhere between day 20 and day 35' : 'bars: first heartbeat on ultrasound, day 20 to 35', SG.x0, SG.y - 46, { key: 'wintxt', size: 11, align: 'left', alpha: 0.85 });
           // the ages in words
           const k = Math.round(s);
-          const near = Math.abs(s - k) < 0.2;
+          const wh = whereIs(s), near = wh.near;
           const i = k - S_MIN;
-          const a87 = `day ${D87[i]}${D87_PM[i] ? ', give or take one' : ''}`;
+          const b6 = i === 0 && subOf(s) === 'b';
+          const a87 = `day ${D87[i]}${D87_PM[i] ? ', give or take one' : ''}${b6 ? ' (7801: 13 to 13\u00bd)' : ''}`;
           const a10 = `day ${D10[i][0]} to ${D10[i][1]}${D10_Q[i] ? '?' : ''}`;
-          const l1 = near ? `Stage ${k}: ${STAGE_WORDS[i]}` : `Between stage ${Math.floor(s)} and ${Math.floor(s) + 1}: the shape in between is drawn by us`;
+          const l1 = near ? `Stage ${wh.name}: ${wordsOf(s, i)}` : `Between stage ${wh.lo} and ${wh.hi}: the shape in between is drawn by us`;
           const l2 = near ? `1987 ages: ${a87}` : `1987 ages: day ${dayOn(D87, s).toFixed(0)}, about`;
           const l3 = near ? `2010 ages: ${a10}` : `2010 ages: day ${dayOn(D10MID, s).toFixed(0)}, about`;
           const l4 = 'days from fertilisation, on preserved specimens';
@@ -934,8 +1078,8 @@ const scene = {
 
           } else {
             const ty = SG.y - 80;
-            hh.label(near ? `Stage ${k}: ${STAGE_WORDS[i].split(';')[0]}` : `Between stage ${Math.floor(s)} and ${Math.floor(s) + 1}`, SG.x0, ty, { key: 'age1', size: 12.5, align: 'left', alpha: 0.95 });
-            hh.label(near ? `1987: ${a87.replace(', give or take one', ' ±1')}  ·  2010: ${a10}` : `1987: day ${dayOn(D87, s).toFixed(0)}  ·  2010: day ${dayOn(D10MID, s).toFixed(0)}, about`, SG.x0, ty + 17, { key: 'age2', size: 12, align: 'left', alpha: 0.95 });
+            hh.label(near ? `Stage ${wh.name}: ${wordsOf(s, i).split(';')[0]}` : `Between stage ${wh.lo} and ${wh.hi}`, SG.x0, ty, { key: 'age1', size: 12.5, align: 'left', alpha: 0.95 });
+            hh.label(near ? `1987: ${a87.replace(', give or take one', ' ±1').replace(' (7801: 13 to 13\u00bd)', '')}  ·  2010: ${a10}` : `1987: day ${dayOn(D87, s).toFixed(0)}  ·  2010: day ${dayOn(D10MID, s).toFixed(0)}, about`, SG.x0, ty + 17, { key: 'age2', size: 12, align: 'left', alpha: 0.95 });
           }
         });
       },
@@ -947,25 +1091,29 @@ const scene = {
         const Ly = layout(e), s = this.s, A = Ly.A, B = Ly.B, C = Ly.C;
         const GA = this.geomA(e, s);
         const k = Math.round(s), i = k - S_MIN;
+        const b6 = i === 0 && subOf(s) === 'b', a6 = i === 0 && !b6;
+        const cover = coverAt(s);
         const out = [];
         const SPEC = 'preserved specimens, stage by stage';
-        const AGES = `Ages from fertilisation: 1987 table day ${D87[i]}, 2010 table day ${D10[i][0]} to ${D10[i][1]}${D10_Q[i] ? ' (question mark in the source)' : ''}.`;
+        const AGES = `Ages from fertilisation: 1987 table day ${D87[i]}${b6 ? ' (the first 6b specimen, 7801: 13 to 13 and a half)' : ''}, 2010 table day ${D10[i][0]} to ${D10[i][1]}${D10_Q[i] ? ' (question mark in the source)' : ''}.`;
         out.push({
           id: 'lining', label: 'The lining of the womb', standing: 'invented',
           shape: { type: 'circle', x: A.x, y: A.y + 0.12 * GA.R, r: GA.R * 1.32 },
-          what: 'The mother\'s own tissue round the sac. At the start of this chapter the whole child lies buried in it. It is not part of the child.',
+          what: cover < 0.5 ? 'The mother\'s own tissue round the sac. At the start of this chapter its surface runs across the sac and the child stands out of it as a little dome, with a clot over the place where it went in; by stage 8 the surface has closed over it. It is not part of the child.' : 'The mother\'s own tissue round the sac. By now the whole child lies buried in it. It is not part of the child.',
           standingWords: 'Measured on preserved specimens, which shrink in fixing; the outline is redrawn by us',
           setting: 'its look here is drawn by us',
-          how: 'Specimens show the child buried in the lining by about day 12. How the lining looks round the sac in the weeks after, nobody has drawn from a measurement, so the wash and its edge are ours.',
+          how: 'Specimens show the child buried in the lining by about day 12. At 13 days the three specimens (8672, 8360, 7801) stand as a dome above the lining round them, with a clot or scab over the place of entry; the glands of the lining are widened, one at the base of 8360 full of blood; at 16 days one specimen (7802) is still a dome with a clot, and by stage 8 the surface has healed over it (Hertig 1968). The lining is 3 to 12 mm thick at the site. The picture opens on chapter 7\'s last frame turned over, the lining above and the womb\'s cavity below; how far the dome stands out (140 micrometres), the number and place of the glands, the wash and its edge are ours.',
           source: 'corpus note 31 §2, §11',
         });
+        const sacO = ellipsePts(A.x, A.y, GA.rx * 1.15, GA.ry * 1.15, 28), sacI = ellipsePts(A.x, A.y, GA.rx - 6, GA.ry - 6, 28).reverse();
+        const sacRing = sacO.concat([sacO[0]], sacI, [sacI[sacI.length - 1], sacO[0]]);
         out.push({
           id: 'sac', label: 'The outer shell and its villi', standing: 'specimen',
-          shape: { type: 'ring', x: A.x, y: A.y, r0: GA.R - 6, r1: GA.R * 1.16 },
-          what: 'The child\'s outer shell, the chorion, with small fingers, the villi, all round it. It grew from the fertilised egg: it is part of the child, as are the sac, the amnion, the yolk sac and the cord.',
+          shape: { type: 'poly', pts: sacRing },
+          what: s < 7 ? 'The child\'s outer shell, the chorion, an oval at this age, a thick spongy wall round a wide cavity. Its first small fingers, the villi, stand at the end toward the womb\'s cavity; over the next days they come out round the whole shell. It grew from the fertilised egg: it is part of the child, as are the sac, the amnion, the yolk sac and the cord.' : 'The child\'s outer shell, the chorion, with small fingers, the villi, all round it. It grew from the fertilised egg: it is part of the child, as are the sac, the amnion, the yolk sac and the cord.',
           standingWords: 'Measured on preserved specimens, which shrink in fixing; the outline is redrawn by us',
           setting: 'preserved specimens; at six weeks from the last period also living women',
-          how: 'In living women, scanned after IVF, the sac measured a median 19 mm at the sixth week from the last period (20,272 pregnancies; the inner edge of the shell). On preserved specimens the whole child measured 1.0 to 2.7 mm across at 13 to 17 days after ovulation (five specimens), the shell about 10 mm at stage 8 (86 specimens) and about 25 mm at four weeks, on the 1987 ages. Preserved specimens shrink in fixing (Hertig: as much as 50 percent in some; about 25 percent for reconstructions); no source gives the amount for these sizes, so the living sizes before week 6 are not measured and probably larger. The sizes at stages 9 to 12 and between the stages are drawn by us, dotted; so are the number and the form of the villi. The picture draws back only part of the way as the child grows: the bar tells the real size.',
+          how: (s < 7 ? 'At 13 days the shell measured 1.14 by 1.08 mm in one specimen (8672) and 1.47 by 1.0 mm in another (8360, stage 6a); the picture opens at about 1.25 by 1.04 mm, between the two, as chapter 7 ends. The third specimen of 13 days (7801, the second half of stage 6) measured 1.4 by 1.9 by 2.6 mm; O\'Rahilly and Müller give 1 to 3 mm for 6a and 2 to 4.5 mm for 6b. The shell is drawn at 2.6 mm at 6b and at 2.5 mm at stage 7 (7802, 8602; the same book gives 4 to 9 mm as the range of stage 7: the picture keeps the specimens\' figure). ' : '') + 'In living women, scanned after IVF, the sac measured a median 19 mm at the sixth week from the last period (20,272 pregnancies; the inner edge of the shell). On preserved specimens the whole child measured 1.0 to 2.7 mm across at 13 to 17 days after ovulation (five specimens), the shell about 10 mm at stage 8 (86 specimens) and about 25 mm at four weeks, on the 1987 ages. Preserved specimens shrink in fixing (Hertig: as much as 50 percent in some; about 25 percent for reconstructions); no source gives the amount for these sizes, so the living sizes before week 6 are not measured and probably larger. The sizes at stages 9 to 12 and between the stages are drawn by us, dotted; so are the number and the form of the villi. The picture draws back only part of the way as the child grows: the bar tells the real size.',
           source: 'corpus note 31 §2a, §3a, §3d; corpus note 18 §3',
         });
         out.push({
@@ -973,7 +1121,7 @@ const scene = {
           shape: { type: 'circle', x: A.x + GA.cen[0], y: A.y + GA.acy, r: Math.max(GA.arx, GA.ary) },
           what: 'The thin bag that holds the body in fluid. First a flat cleft above the disc; as the body folds it is drawn round it.',
           setting: 'measured only at the first two stages; after that drawn by us',
-          how: 'At 13 days the cavity of the amnion measured 0.05 to 0.23 mm across in the specimens. No later size is held in the sources read, so its size here is ours, and dotted.',
+          how: 'At 13 days the cavity of the amnion measured 0.05 to 0.23 mm across in the specimens (a flat cleft 0.048 to 0.072 mm thick); at the opening it is 0.19 wide and 0.055 thick, as chapter 7 draws it. No later size is held in the sources read, so its size here is ours, and dotted.',
           source: 'corpus note 31 §2a',
         });
         out.push({
@@ -982,24 +1130,24 @@ const scene = {
           what: 'A small sac under the disc. It lies in the space of the shell on a thin stalk and never touches the shell wall. Blood first forms on it and in the stalk, outside the body itself.',
           standingWords: 'Measured on preserved specimens, which shrink in fixing; the outline is redrawn by us',
           setting: 'preserved specimens; living women by scan from the fifth week from the last period',
-          how: 'In living women the yolk sac measured about 3 mm at the fifth week from the last period and a median 3.7 mm at the sixth (scans of 20,272 women, IVF-dated). On preserved specimens the small second yolk sac measured 0.1 to 0.3 mm at 13 days (fixed, so smaller than in life by an amount no source gives). The books date the first blood to day 13, day 17 or "three weeks". Sizes between these are drawn by us, as a full, round sac.',
+          how: 'In living women the yolk sac measured about 3 mm at the fifth week from the last period and a median 3.7 mm at the sixth (scans of 20,272 women, IVF-dated). On preserved specimens the small second yolk sac measured 0.1 to 0.3 mm at 13 days (fixed, so smaller than in life by an amount no source gives). The books date the first blood to day 13, day 17 or "three weeks". At the opening it is chapter 7\'s: 0.20 wide and 0.125 thick (8672: 0.11 by 0.20, double-walled; 8360: 0.13 by 0.22); 7801, the second half of stage 6, had 0.24 by 0.24, so it is drawn round from there on. Three small vesicles that the first yolk sac left lie in the cavity. Sizes between these are drawn by us, as a full, round sac.',
           source: 'corpus note 31 §2a, §3a, §3b; corpus note 13 §6',
         });
         out.push({
           id: 'stalk', label: s > 11.6 ? 'The cord' : 'The stalk that becomes the cord', standing: 'invented',
           shape: { type: 'poly', pts: GA.stalk.map(([x, y]) => [A.x + x + 3, A.y + y + 3]).concat(GA.stalk.slice().reverse().map(([x, y]) => [A.x + x - 3, A.y + y - 3])) },
-          what: 'The band of tissue that ties the disc to the outer shell. As the body folds, it becomes the cord. Its first blood vessels are in it.',
+          what: s < 7 ? 'The band of tissue that ties the disc to the outer shell, first seen at 13 days. As the body folds, it becomes the cord. At first it is a short column at the tail end of the disc; its first blood vessels come by the end of stage 6.' : 'The band of tissue that ties the disc to the outer shell. As the body folds, it becomes the cord. Its first blood vessels are in it.',
           setting: 'its width and path are drawn by us',
-          how: 'That the stalk becomes the cord is textbook. How wide it is and how it runs at each stage was not measured in the sources read.',
+          how: 'That the stalk becomes the cord is textbook. At 13 days it makes an acute angle with the disc, open toward the tail; chapter 7 draws it 64 micrometres wide and 62 high, and the picture opens on that. How wide it is and how it runs at the later stages was not measured in the sources read.',
           source: 'corpus note 31 §6b; corpus note 36 §2',
         });
         out.push({
           id: 'embryo', label: s < 8.5 ? 'The disc' : 'The body', standing: 'specimen',
           shape: { type: 'poly', pts: GA.outline.map(([x, y]) => [A.x + x, A.y + y]) },
-          what: s < 8.5 ? 'The flat disc: the part that becomes the body. It is a fraction of a millimetre long.' : 'The body, now folding. Its ends bend toward the belly side and the sides roll under, until it is a curve a few millimetres long.',
+          what: s < 6.2 ? 'The flat disc: the part that becomes the body, two layers thick, the upper layer (toward the amnion) thicker than the lower (toward the yolk sac). It is a fifth of a millimetre long. It has no streak yet.' : s < 8.5 ? 'The flat disc: the part that becomes the body. It is a fraction of a millimetre long.' : 'The body, now folding. Its ends bend toward the belly side and the sides roll under, until it is a curve a few millimetres long.',
           standingWords: 'Measured on preserved specimens, which shrink in fixing; the outline is redrawn by us',
           setting: SPEC,
-          how: `Greatest length, ${LEN87[i][0] === LEN87[i][1] ? LEN87[i][0] : LEN87[i][0] + ' to ' + LEN87[i][1]} mm on the 1987 table and ${LEN10[i]} mm on the 2010 table (407 embryos). ${AGES} The outline is redrawn by us from the textbook words. Between two stages it is dotted: the folding as a movement has never been seen. Preserved embryos shrink (by how much at these stages no source gives; Hertig: as much as 50 percent in some specimens) and bend: the curve of stages 12 and 13 is partly an effect of preserving, and nobody has seen it in a living embryo. The lengths are specimen lengths; the living length is not measured before the scans of about the sixth week (crown-rump length, median 3.5 mm).`,
+          how: (a6 ? 'At 13 days two specimens measured 0.203 by 0.070 mm and 0.188 by 0.055 (8672, 8360); in no embryo of the first half of stage 6 has an axial feature been described (O\'Rahilly and Müller 1987). ' : b6 ? 'The streak shows first in the second half of stage 6: under a quarter of the disc\'s length in the first specimens, 0.04 mm in a disc of 0.25 mm in one (7801, 13 to 13 and a half days). ' : '') + `Greatest length, ${LEN87[i][0] === LEN87[i][1] ? LEN87[i][0] : LEN87[i][0] + ' to ' + LEN87[i][1]} mm on the 1987 table and ${LEN10[i]} mm on the 2010 table (407 embryos). ${AGES} The outline is redrawn by us from the textbook words. Between two stages it is dotted: the folding as a movement has never been seen. Preserved embryos shrink (by how much at these stages no source gives; Hertig: as much as 50 percent in some specimens) and bend: the curve of stages 12 and 13 is partly an effect of preserving, and nobody has seen it in a living embryo. The lengths are specimen lengths; the living length is not measured before the scans of about the sixth week (crown-rump length, median 3.5 mm).`,
           source: 'corpus note 18 §3, §3k; corpus note 36 §2',
         });
         if (s > 9.5) {
@@ -1042,9 +1190,9 @@ const scene = {
         out.push({
           id: 'plan', label: 'The disc, seen from the back', standing: 'specimen',
           shape: { type: 'rect', x0: B.x - B.L * 0.45, y0: B.y - B.L * 0.5, x1: B.x + B.L * 0.45, y1: B.y + B.L * 0.5 },
-          what: 'The disc seen from the back: first a flat oval with a short line at one end, then a pear, a shoe sole, and a body with beads along its back.',
+          what: 'The disc seen from the back: first a flat oval of two layers, then with a short line at one end, then a pear, a shoe sole, and a body with beads along its back.',
           setting: SPEC,
-          how: `${STAGE_WORDS[i][0].toUpperCase() + STAGE_WORDS[i].slice(1)}. ${AGES} Somites at this stage: ${SOMITE_RANGE[i]}; the picture draws the middle of the range. The streak is at most about half the disc's length (14 specimens); in one specimen it was 0.04 mm long in a disc of 0.25 mm. Cells slip through the streak and spread between the two first layers, making three. A rod grows forward from its end. The neural groove was first seen at stage 8. The head end of the tube closes at stage 11 and the tail end at stage 12 (1987 ages, days 24 and 26). The width to length of the disc (about 1 to 0.5 at stage 8, 1 to 0.4 at stage 9) and where the somites, heart tubes and the closed stretch of the tube lie along it were checked against 3D reconstructions of preserved specimens (de Bakker and colleagues, Amsterdam UMC). Discs of preserved specimens are often curved or flattened by fixing (the hollow along the back at stages 9 and 10 is partly an effect of the yolk sac collapsing as the specimen dried); the picture draws them flat and full, which is our own doing.`,
+          how: `${wordsOf(s, i)[0].toUpperCase() + wordsOf(s, i).slice(1)}. ${AGES} Somites at this stage: ${SOMITE_RANGE[i]}; the picture draws the middle of the range. There is no streak in the first half of stage 6. The streak is at most about half the disc's length (14 specimens); in one specimen of the second half of stage 6 it was 0.04 mm long in a disc of 0.25 mm. Cells slip through the streak and spread between the two first layers, making three. A rod grows forward from its end. The neural groove was first seen at stage 8. The head end of the tube closes at stage 11 and the tail end at stage 12 (1987 ages, days 24 and 26). The width to length of the disc (about 1 to 0.5 at stage 8, 1 to 0.4 at stage 9) and where the somites, heart tubes and the closed stretch of the tube lie along it were checked against 3D reconstructions of preserved specimens (de Bakker and colleagues, Amsterdam UMC). Discs of preserved specimens are often curved or flattened by fixing (the hollow along the back at stages 9 and 10 is partly an effect of the yolk sac collapsing as the specimen dried); the picture draws them flat and full, which is our own doing.`,
           source: 'corpus note 18 §3, §3k, §4.8; corpus note 36 §2; 3D Atlas of Human Embryology (de Bakker et al. 2016, Science 354:aag0053; CC BY-NC-ND 4.0)',
         });
         // section
@@ -1053,7 +1201,7 @@ const scene = {
           shape: { type: 'rect', x0: C.x + sectionGeom(s, Ly.portrait).box[0] * C.W / 2, y0: C.y + sectionGeom(s, Ly.portrait).box[1] * C.W / 2, x1: C.x + sectionGeom(s, Ly.portrait).box[2] * C.W / 2, y1: C.y + sectionGeom(s, Ly.portrait).box[3] * C.W / 2 },
           what: 'The disc as if sliced across the middle. Three layers; the groove along the back deepens and closes into a tube; the sides roll under and the belly closes, leaving a narrow stalk to the yolk sac.',
           setting: 'a sketch of what textbooks describe',
-          how: 'The textbooks describe these changes from preserved specimens, from about day 22 or 23 on the 1987 ages. Early on the cut is through the streak (three layers, the middle one spreading out from the streak); later it is through the middle of the body: the neural plate, the groove and the tube, the rod under it, the somites, the small block of kidney tissue, the body cavity between the sheets of the side plate, the two aortae and the gut, open below and then closed except for a narrow neck to the yolk sac. The widths and thicknesses here are only a sketch of ours and are not measured (the disc is drawn thicker than it is, so that the layers can be seen). The cells\' path through the streak is a dotted guess; the cell outlines are drawn by us.',
+          how: 'The textbooks describe these changes from preserved specimens, from about day 22 or 23 on the 1987 ages. In the first half of stage 6 the cut is through the two layers; then through the streak (a few cells of the middle layer, later three layers, the middle one spreading out from the streak); later it is through the middle of the body: the neural plate, the groove and the tube, the rod under it, the somites, the small block of kidney tissue, the body cavity between the sheets of the side plate, the two aortae and the gut, open below and then closed except for a narrow neck to the yolk sac. The widths and thicknesses here are only a sketch of ours and are not measured (the disc is drawn thicker than it is, so that the layers can be seen). The cells\' path through the streak is a dotted guess; the cell outlines are drawn by us.',
           source: 'corpus note 36 §2, §3; corpus note 13 §5',
         });
         // the side view
@@ -1117,11 +1265,17 @@ const scene = {
         // the whole-child drawing: periphery
         {
           const R = GA.R;
-          add('villi', 'The villi', 'specimen', [A.x + R * 0.74, A.y - R * 0.72], Math.max(14, R * 0.2), s < 6.9 ? 'Small fingers all round the outer shell: cores of cells with a thin cover. The first stage of the villi.' : s < 8.9 ? 'The fingers have grown cores of loose tissue from the middle layer, and branch.' : 'The fingers now have small blood vessels in their cores; they give the shell a furry look. Her blood has not yet reached them.', 'Villi in three kinds: the first (columns of cells with a cover) from day 11 to 14; the second (a core of the middle layer) from day 16; the third (with small vessels) by day 21, at the end of week 3. Their number and form are drawn by us. At day 16 one specimen had 942 villi of 0.3 to 1 mm.', 'corpus note 13 §6; corpus note 18 §3 stage 7; corpus note 31 §2a');
-          add('chorioncavity', 'The cavity inside the shell (chorionic cavity)', 'specimen', [A.x - R * 0.3, A.y - R * 0.5], Math.max(14, R * 0.25), 'The wide space between the shell and the sac that holds the child. It is filled with fluid and crossed only by the stalk. In the beginning it grows very fast; the amnion and the yolk sac hang in it.', 'The cavity measured 0.6 to 4.5 mm at stage 6, 1.5 to 8 mm at stage 7, 3 to 10 mm at stage 8 (28 specimens); an enormous expansion starts at the end of the stage before. The disc hangs in it by the stalk alone. The extraembryonic middle layer lines its wall (a pale wash here).', 'corpus note 18 §3 stages 6 to 8; corpus note 13 §6');
+          const early = s < 7;
+          const vAt = early ? [A.x, A.y + GA.ry * 0.9] : [A.x + R * 0.74, A.y - R * 0.72], vR = early ? Math.max(14, GA.rx * 0.45) : Math.max(14, R * 0.2);
+          add('villi', early ? (s < 6.2 ? 'The first villi' : 'The villi, spreading') : 'The villi', 'specimen', vAt, vR, s < 6.2 ? 'The first villi: short columns of the child\'s cell layer with a core of loose cells, five of them in the thin wall at the end toward the womb\'s cavity, and a few clumps in the thick wall at the sides and above, not yet through it. They begin to branch almost at once.' : s < 6.9 ? 'The villi come out of the wall and spread from the end toward the womb\'s cavity round the shell. They are small fingers, not yet branched much.' : s < 7.4 ? 'Small fingers all round the outer shell: cores of cells with a thin cover, now with the first branches.' : s < 8.9 ? 'The fingers have grown cores of loose tissue from the middle layer, and branch.' : 'The fingers now have small blood vessels in their cores; they give the shell a furry look. Her blood has not yet reached them.', 'Villi are a finding of 13 days: in one specimen (8672) they stand at the end of the shell away from the lining, and one with 85 villi of 0.1 to 0.2 millimetre is of about 13 days; in 7801 (second half of stage 6) they are up to about 0.25 millimetre. O\'Rahilly and Müller, though, write that the shell is more developed at the sides and deep, and the two accounts differ; the picture follows 8672, as chapter 7 does, and so keeps the first villi at the end toward the womb\'s cavity. By 16 days (7802) the villi cover the whole surface, 0.5 to 1 mm long (one specimen: 942 villi of 0.3 to 1 mm); the picture has them all round by stage 7. Villi in three kinds: the first (columns of cells with a cover) from day 11 to 14; the second (a core of the middle layer) from day 16 (Larsen; O\'Rahilly and Müller already speak of mesoblastic cores at stage 6); the third (with small vessels) by day 21, at the end of week 3. Their number and form are drawn by us.', 'corpus note 13 §6; corpus note 18 §3 stages 6, 7; corpus note 31 §2a, §3d');
+          add('chorioncavity', 'The cavity inside the shell (chorionic cavity)', 'specimen', early ? [A.x - GA.inx * 0.45, A.y + GA.icy - GA.iny * 0.55] : [A.x - R * 0.3, A.y - R * 0.5], Math.max(14, R * 0.25), 'The wide space between the shell and the sac that holds the child. It is filled with fluid and crossed only by the stalk. In the beginning it grows very fast; the amnion and the yolk sac hang in it.', 'The cavity measured 0.6 to 4.5 mm at stage 6 (0.6 to 2.2 in the first half, 1.3 to 4.5 in the second: 8672 0.8 by 0.79, 8360 1.0 by 0.66, 7801 1.3 by 1.1), 1.5 to 8 mm at stage 7, 3 to 10 mm at stage 8 (28 specimens); an enormous expansion starts at the end of the stage before. The disc hangs in it by the stalk alone. The extraembryonic middle layer lines its wall (a pale wash here), and a few strands and three small vesicles of the first yolk sac lie in it at 13 days.', 'corpus note 18 §3 stages 6 to 8; corpus note 13 §6');
           if (s > 9.6) add('guttube', 'The gut tube', 'specimen', [A.x + GA.cl[Math.round(GA.cl.length * 0.5)][0], A.y + GA.cl[Math.round(GA.cl.length * 0.5)][1]], 12, 'The lower layer rolls up into a tube along the inside of the body: a blind pouch toward the head (foregut), a blind pouch toward the tail (hindgut) and a middle part still open to the yolk sac, which narrows to a stalk as the belly closes.', `Foregut a recess of the yolk sac at stage 9; one specimen had it lying between 0.67 and 0.94 of the length at stage 10. ${NOTE}${POS}`, 'corpus note 18 §3 stage 9; corpus note 36 §3a; 3D Atlas of Human Embryology (de Bakker et al. 2016; CC BY-NC-ND 4.0)');
           if (s > 9.8) add('neuraltube', 'The neural tube', 'specimen', [A.x + GA.cl[Math.round(GA.cl.length * 0.5)][0], A.y + GA.cl[Math.round(GA.cl.length * 0.5)][1] - GA.Lw * 0.1], 12, 'The groove along the back has closed into a tube, first in the middle. It will become the brain and the spinal cord. Its two ends stay open for two or three more stages.', `See the openings at stages 10 to 12. ${NOTE}${POS}`, 'corpus note 36 §3a; corpus note 18 §3 stage 10; 3D Atlas of Human Embryology (de Bakker et al. 2016; CC BY-NC-ND 4.0)');
-          add('bloodislands', 'Blood islands on the yolk sac', 'invented', [A.x + GA.yc[0] - GA.yr * 0.8, A.y + GA.yc[1] + GA.yr * 0.6], Math.max(10, GA.yr * 0.4), 'Small clusters of cells in the wall of the yolk sac. The cells in the middle become blood cells; the cells round them become the walls of the first vessels. The same clusters appear in the stalk and the shell.', 'The books date the first blood islands differently: day 13 (England), day 17 (Larsen), "three weeks" (Sadler), 18 days (Carlson). How many are drawn, and where, is ours.', 'corpus note 36 §3c; corpus note 13 §6; corpus note 18 §3 stages 6, 9');
+          if (cover < 0.9) {
+            add('clot', 'The clot over the entry', 'specimen', [A.x, A.y + GA.ry + D13.clotPh * GA.kk * 0.6], Math.max(10, D13.clotHw * GA.kk * 1.2), 'A small clot of the mother\'s blood over the place where the child went in, at the end toward the womb\'s cavity. The surface of the lining has not yet healed over it.', 'At 13 days one specimen (7801) carried a large tab of clotted maternal blood on its surface, a scab or "Schlusscoagulum" at the pole away from the lining; 8360 was a smooth dome. From 11 days specimens show a clot over a defect not yet healed. At 16 days one specimen (7802) was still a dome with a blood clot; by stage 8 the opening has healed over. Chapter 7 draws it 0.18 mm wide and 0.03 high; the picture opens on that and draws it a little larger at 6b.', 'corpus note 18 §2d, §3 stages 5c, 6, 7, 8');
+            add('glands', 'The widened glands of the lining', 'invented', [A.x + R * 0.42, A.y - GA.ry - R * 0.2], Math.max(10, R * 0.15), 'Some of the glands of the lining round the child are widened and full of secretion, and one of them, below the child, is full of blood. They feed the child before her blood reaches it.', 'The specimens of 13 days show distended glands (7801); at the base of 8360 there was a gland filled with blood that had leaked from the spaces of the shell; in the lining at stage 6 the glands are actively secreting. How many are drawn, and where, is ours.', 'corpus note 18 §2d, §3 stage 6', 'preserved specimens (the glands are described; the number and place drawn are ours)');
+          }
+          add('bloodislands', 'Blood islands on the yolk sac', 'invented', [A.x + GA.yc[0] - GA.yr * 0.8, A.y + GA.yc[1] + GA.yr * 0.6], Math.max(10, GA.yr * 0.4), 'Small clusters of cells in the wall of the yolk sac. The cells in the middle become blood cells; the cells round them become the walls of the first vessels. The same clusters appear in the stalk and the shell.', 'The books date the first blood islands differently: day 13 (England), day 17 (Larsen), "three weeks" (Sadler), 18 days (Carlson). Chapter 7 ends with four of them, at the very end of day 13, and the picture opens with those four; the rest come in the second half of stage 6. How many are drawn, and where, is ours.', 'corpus note 36 §3c; corpus note 13 §6; corpus note 18 §3 stages 6, 9');
         }
         // the strip
         const SG = this.stripGeom(e), v = e.view;
@@ -1129,7 +1283,7 @@ const scene = {
         out.push({
           id: 'strip', label: 'The stages and the two ways of counting the days', standing: 'specimen',
           shape: { type: 'rect', x0: tl[0][0], y0: tl[0][1], x1: tl[1][0], y1: tl[1][1] },
-          what: 'Eight stages of preserved embryos, 6 to 13, and under them the heartbeat window. The same stage is a few days older on the 2010 ages than on the 1987 ones.',
+          what: 'Eight stages of preserved embryos, 6 to 13 (stage 6 in two halves, 6a and 6b), and under them the heartbeat window. The same stage is a few days older on the 2010 ages than on the 1987 ones.',
           standingWords: 'Measured on preserved specimens, which shrink in fixing; the outline is redrawn by us',
           setting: SPEC,
           how: 'In 2010 the ages of stages 6 to 10 were raised by 3 to 8 days, using the lengths of scanned embryos; the authors themselves write that where stages 5 to 7 fit into weeks 2 and 3 "is unclear at the present time". Both counts are shown. The window for the first heartbeat is in days from fertilisation (day 20 to 35); where it lies on the stage line depends on which table is used, so it is drawn twice, and it runs on past stage 13.',
@@ -1210,7 +1364,7 @@ const scene = {
           // A13 (stages 6 to 8): matter through the yolk sac's wall, a short arrow across it from outside to in, on the sac's lower right
           P['force.A13'] = () => {
             const G = this.geomA(e, s), c = [A.x + G.yc[0], A.y + G.yc[1]], a = 0.55, d = [Math.cos(a), Math.sin(a)];
-            return [{ kind: 'FLOW', from: [c[0] + d[0] * G.yr * 1.5, c[1] + d[1] * G.yr * 1.5], to: [c[0] + d[0] * G.yr * 0.78, c[1] + d[1] * G.yr * 0.78] }];
+            return [{ kind: 'FLOW', from: [c[0] + d[0] * G.yx * 1.25, c[1] + d[1] * G.yr * 1.5], to: [c[0] + d[0] * G.yx * 0.65, c[1] + d[1] * G.yr * 0.78] }];
           };
         } else if (id === 'side') {
           F = this.alpha(e, 'D');
@@ -1221,13 +1375,16 @@ const scene = {
           P['force.A25.c8'] = bp.A25; P['force.A39.c8'] = bp.A39; P['force.H08'] = bp.H08;
         }
         if (F < 0.05) return [];
-        return placeForces('c8', id, s, P).map((it) => ({ ...it, alpha: it.alpha * F }));
+        // A15 and A18 (stage 6) speak of the place of the streak and its node: they come with the streak, not before it
+        const withStreak = ss(6.15, 6.4, s);
+        return placeForces('c8', id, s, P).map((it) => ({ ...it, alpha: it.alpha * F * (it.id === 'force.A15' || it.id === 'force.A18' ? withStreak : 1) })).filter((it) => it.alpha > 0.02);
       },
 
       describe(e) {
         const s = this.s, k = Math.round(s);
         let t;
-        if (s < 7.5) t = 'Drawings of the same child, in pencil, because they come from preserved specimens. The whole child lies buried in the mother\'s lining, a ball of about a millimetre or two with small fingers all round. Inside it a flat disc a fraction of a millimetre long, with a short line, the streak, at one end. Cells slip through the streak and spread between the two layers, making three.';
+        if (s < 6.2) t = 'The same child as at the end of the last chapter, turned over: the lining of the womb is above, its cavity below. The whole child is an oval a little over a millimetre long, in the lining, standing out of it as a small dome under a clot, with its first villi at the end toward the cavity. Inside it a flat disc of two layers a fifth of a millimetre long, with a cleft of the amnion above it and a small yolk sac below. There is no streak yet.';
+        else if (s < 7.5) t = 'Drawings of the same child, in pencil, because they come from preserved specimens. The whole child lies in the mother\'s lining, a dome with a clot, an oval of a millimetre or two, and the villi spread from the end toward the cavity round the shell. Inside it a flat disc a fraction of a millimetre long, with a short line, the streak, at its tail end. Cells slip through the streak and spread between the two layers, making three.';
         else if (s < 9) t = 'The streak has lengthened and now shortens. A rod grows forward from its end, and a groove, the first sign of the nervous system, forms along the back. The disc is pear-shaped. In the section the three layers lie flat.';
         else if (s < 10.9) t = 'The disc has the first somites, beads along its back. The groove closes into a tube, from the middle outward, and the heart, a small tube, begins to show. The body starts to bend; the amnion is drawn round it and the yolk sac hangs below.';
         else t = 'The body is a curve a few millimetres long. The sides have rolled under, so that the belly is closed and the yolk sac hangs on a thin stalk. The stalk to the shell wall is the cord. Arm buds, then leg buds, show at the sides.';
@@ -1248,8 +1405,11 @@ const scene = {
       size() {
         const s = this.s, k = Math.round(s), i = k - S_MIN;
         const n = (m) => (m === m ? m : null);
-        let whole = null, label = null, how = null, living = false;
-        if (k <= 7) { whole = [1.0, 2.7]; label = '1.0 to 2.7 mm'; how = 'whole child 13 to 17 days after ovulation'; }
+        let whole = null, label = null, how = null, living = false, spec6 = null;
+        const a6 = k === 6 && subOf(s) === 'a', b6 = k === 6 && !a6;
+        if (a6) { whole = [1.0, 1.47]; label = '1.0 to 1.5 mm'; spec6 = 'two of the three specimens of 13 days (8672, 8360; the third, 7801, is larger: 1.4 by 1.9 by 2.6 mm), counted in days after ovulation (longest side)'; }
+        else if (b6) { whole = 2.6; label = '2.6 mm (1.4 by 1.9 by 2.6)'; spec6 = 'the first specimen of the second half of stage 6 (7801, 13 to 13 and a half days after ovulation; the others of this half measured 2.3 and 3.6 mm)'; }
+        else if (k <= 7) { whole = [1.0, 2.7]; label = '1.0 to 2.7 mm'; how = 'whole child 13 to 17 days after ovulation'; }
         else if (k === 8) { whole = 10; label = 'about 10 mm'; how = 'the outer shell at stage 8'; }
         else if (k === 13) { whole = 19; label = 'about 19 mm in living women (median, sixth week from the last period); about 25 mm on preserved specimens'; how = 'the sac measured by ultrasound in living women, the 25 mm on fixed specimens at four weeks (1987 ages)'; living = true; }
         if (whole == null) return null;
@@ -1257,9 +1417,9 @@ const scene = {
         const word = lo === hi ? `${lo} mm` : `${lo} to ${hi} mm`;
         return {
           wholeMm: whole, wholeLabel: label,
-          innerMm: lo === hi ? lo : [lo, hi], innerLabel: `${word} (mean ${LEN10[i]} mm on the 2010 table)`,
+          innerMm: a6 ? [0.188, 0.203] : lo === hi ? lo : [lo, hi], innerLabel: a6 ? '0.19 to 0.20 mm (8672, 8360)' : b6 ? `${word} (7801: 0.25 mm; the second half of stage 6 ranges 0.15 to 0.5 mm)` : `${word} (mean ${LEN10[i]} mm on the 2010 table)`,
           innerName: k < 8 ? 'the disc inside' : 'the embryo',
-          setting: living ? `${how}; the embryo's length below is from preserved specimens (living women: crown-rump length median 3.5 mm at the sixth week)` : `preserved specimens, stage ${k}; ${how}; fixed specimens shrink, by how much at this age no source gives, so the living size is not measured here`,
+          setting: spec6 ? `preserved specimens (fixed, so smaller than in life), ${spec6}` : living ? `${how}; the embryo's length below is from preserved specimens (living women: crown-rump length median 3.5 mm at the sixth week)` : `preserved specimens, stage ${k}; ${how}; fixed specimens shrink, by how much at this age no source gives, so the living size is not measured here`,
           source: 'corpus note 31 §2a, §3a, §3b; corpus note 18 §3, §3k',
           standing: living ? 'woman' : 'specimen', standingWords: living ? 'Whole child: measured in living women by ultrasound. Embryo: measured on preserved specimens, which shrink in fixing' : 'Measured on preserved specimens, which shrink in fixing',
         };
@@ -1279,7 +1439,9 @@ const scene = {
       },
       onAction(id) {
         const s = this.s;
-        this.s = id === 'later' ? Math.min(S_MAX, Math.floor(s + 0.05) + 1) : Math.max(S_MIN, Math.ceil(s - 0.05) - 1);
+        // the marks of the strip: 6a, 6b, 7 ... 13
+        const nextUp = STOPS.find((q) => q > s + 0.05) ?? S_MAX, nextDown = [...STOPS].reverse().find((q) => q < s - 0.05) ?? S_MIN;
+        this.s = id === 'later' ? Math.min(S_MAX, nextUp) : Math.max(S_MIN, nextDown);
         this.dragAt = this.life + 1.5;
         if (this.s >= S_MAX - 0.005) this.reached = true;
       },

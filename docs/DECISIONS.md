@@ -460,4 +460,5 @@ Said by the owner:
 - Chapter 10's closer views (body, face, hand and foot) are each fitted to the free area and checked by stepping through them.
 - Chapter 12, step 1, says that the back of the head may lie toward her left or her right, with how often each was found by ultrasound in labour (two studies; corpus note 59) beside the MRI finding and the school's names. The later-life patterns Sills ties to the side stand on the Reflection page (corpus note 48, H112 and H113), not in the chapter.
 - A deployable copy is written by `tools/build-static.mjs`: plain files, the scripts and stylesheet in one folder named after a hash of their contents. Hashing each file's name was not done: it would mean rewriting every import on each export. A favicon (the egg in its shell) was added.
+- Chapter 8 ("First form") opens on the child as chapter 7 ends, turned over: no streak (stage 6a, the day-13 specimens), the first villi at one pole, the outer sac at 1.25 x 1.04 mm. The streak appears at a stop of its own (stage 6b). On the owner's word.
 

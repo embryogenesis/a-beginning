@@ -15,8 +15,10 @@
 // "note" = womb-surround-corpus/notes/N; LAR = Larsen 6e, SAD = Sadler/Langman, MOO = Moore (German), CAR = Carlson, ENG = England)
 // Ages: days from fertilisation; the scene shows both the 1987 and the 2010 table (note 18 s3k), this module only needs the stage.
 //
-// CS6 (13 d 1987; 16-18? 2010; 0.2 mm): flat oval disc, primitive streak a short line at the caudal end with a shallow groove
-//   (SAD p.96 table 6.4; note 36 s2 row 6; note 18 stage 6b: disc 0.15-0.5 mm). Amnion cavity above, secondary yolk sac below,
+// CS6 (13 d 1987; 16-18? 2010; 0.2 mm): ORM87 splits it. 6a: a flat oval disc of two layers, no axial feature described (8672, 8360: disc 0.2 x 0.06 mm;
+//   chorion 1-3 mm). 6b: the primitive streak a short line at the caudal end, under a quarter of the disc's length in the first 6b specimens (7801: 0.04 mm in a
+//   disc of 0.25; Liverpool I 0.021), with a shallow groove (SAD p.96 table 6.4; note 36 s2 row 6; note 18 stage 6b: disc 0.15-0.5 mm, chorion 2-4.5 mm).
+//   The scene draws no streak, no groove and no middle layer before 6b (s about 6.2). Amnion cavity above, secondary yolk sac below,
 //   connecting stalk at the caudal edge, blood islands on yolk sac (disputed: day 13 ENG / 17 LAR; note 36 s3c). Chorion 1-4.5 mm
 //   (note 18 stage 6), primary villi: cytotrophoblast columns with syncytial cover (note 13 s6 row 13; LAR fig 2.6).
 // CS7 (16 d; 18-21?; 0.4 mm): disc oval, pyriform or round (note 18 stage 7); streak at most about half the disc (14 specimens),
@@ -135,7 +137,7 @@ export function drawDorsalDetail(h, g) {
   // -- the connecting stalk and allantois at the tail end (all stages until the fold has pulled it under)
   const stA = 1 - ss(11.2, 12.6, s);
   // -- cells of the upper layer streaming toward the streak and slipping through it (stages 6 to 8): dotted paths, ours
-  const stream = ss(5.95, 6.4, s) * (1 - ss(7.6, 8.4, s));
+  const stream = ss(6.2, 6.5, s) * (1 - ss(7.6, 8.4, s)); // (no streak in 6a, so no stream toward it)
   if (stream > 0.03) [-1, 1].forEach((sg) => [0.62, 0.74, 0.86].forEach((v, j) => {
     const w = halfW(v) * 0.92, vS = 0.9 - lerp(0.0, 0.5, ss(6, 7, s)) * 0.5;
     p.line(`D.str${sg}${j}`, [[X(sg * w), Y(v - 0.08)], [X(sg * w * 0.5), Y(v - 0.03)], [X(sg * 2 * k), Y(Math.min(0.9, v + 0.02))]], { alpha: 0.7 * stream, weight: 0.9, inv: true });
@@ -296,13 +298,14 @@ export function drawSection(h, o) {
   // ---- early (stages 6 and 7): the two layers, the streak groove, cells slipping through and spreading as the middle layer
   if (early > 0.03) {
     const e = early, top = -G.Tb, bot = G.Tb;
-    const gdep = G.Tb * 1.0 * ss(5.9, 6.4, s) * (1 - ss(7.5, 8.2, s));
+    const strk = ss(6.2, 6.5, s); // the first half of stage 6 (6a) has no streak: two layers; the streak groove and the middle layer come with 6b
+    const gdep = G.Tb * 1.0 * strk * (1 - ss(7.5, 8.2, s));
     const spread = lerp(0.14, 0.9, ss(5.9, 7.8, s));
     const ep = [], hy = [], md = [];
     const NE = thumb ? 24 : 54;
     for (let i = 0; i < NE; i++) { const x = lerp(-Hw * 0.98, Hw * 0.98, i / (NE - 1)), g0 = Math.exp(-Math.pow(x / (Hw * 0.06), 2)) * gdep; ep.push([X(x), Y(top + g0 + G.Tb * 0.55 + (i % 2) * 0.012), cs * 0.62, G.Tb * U * 0.5, 0]); }
     for (let i = 0; i < NE * 0.8; i++) { const x = lerp(-Hw * 0.98, Hw * 0.98, i / (NE * 0.8 - 1)); hy.push([X(x), Y(bot - G.Tb * 0.1), cs * 1.0, G.Tb * U * 0.14, 0]); }
-    const nm = Math.round((thumb ? 8 : 14) + (thumb ? 10 : 40) * spread);
+    const nm = Math.round(((thumb ? 8 : 14) + (thumb ? 10 : 40) * spread) * ss(6.15, 6.5, s));
     for (let i = 0; i < nm; i++) { const sg = i % 2 ? 1 : -1, u = (Math.floor(i / 2) + 0.5) / (nm / 2); md.push([X(sg * u * spread * Hw * 0.92 + (jit(i, 1) - 0.5) * 0.05), Y((jit(i, 2) - 0.5) * G.Tb * 0.5), cs * 0.62, cs * 0.4, jit(i, 3) * 3]); }
     // the layers as washes and pencil lines first, then the cells over them
     const upper = [], lower = [];
@@ -315,12 +318,12 @@ export function drawSection(h, o) {
     if (!thumb) { cellsC(ctx, ep, PALETTE.apricot, 0.9 * e, o.px); cellsC(ctx, hy, PALETTE.ochre, 0.9 * e, o.px); cellsC(ctx, md, PALETTE.rose, 0.95 * e, o.px); }
     const nodeA = ss(6.7, 7.3, s);
     if (nodeA > 0.03) p.blob('C.node', X(0), Y(top + gdep * 0.3 + G.Tb * 0.2), 0.06 * U + 1, 0.04 * U + 0.8, '#fffaf0', 0.8, { alpha: nodeA * e, n: 8 });
-    const cA = e * (1 - ss(7.3, 8.1, s));
+    const cA = e * strk * (1 - ss(7.3, 8.1, s));
     if (cA > 0.03) [-1, 1].forEach((sg) => p.line('C.cell' + sg, [[sg * Hw * 0.62, top - G.Tb * 0.1], [sg * Hw * 0.3, top + G.Tb * 0.45], [sg * Hw * 0.06, top + G.Tb * 1.0], [sg * Hw * 0.2, 0.0], [sg * Hw * 0.5, 0.0]].map(P2), { alpha: cA, weight: 1.1, inv: true }));
     lab('epi', 'upper layer: tall cells', Hw * 0.96, top + G.Tb * 0.5, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
-    lab('mid', 'middle layer: loose cells', Hw * spread * 0.9, 0, 0.9 * e * ss(6.2, 6.8, s) * (1 - ss(8.0, 8.5, s)), 'r');
+    lab('mid', 'middle layer: loose cells', Hw * spread * 0.9, 0, 0.9 * e * ss(6.35, 6.9, s) * (1 - ss(8.0, 8.5, s)), 'r');
     lab('hyp', 'lower layer: flat cells', Hw * 0.96, bot, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
-    if (s < 6.9) lab('streak', 'the streak groove', 0, top + gdep * 0.5, 0.9 * e * (1 - ss(6.7, 7.1, s)), 'l');
+    if (s < 6.9) lab('streak', 'the streak groove', 0, top + gdep * 0.5, 0.9 * e * strk * (1 - ss(6.7, 7.1, s)), 'l');
     // the amnion: a dome over the upper layer, its floor; the cleft is only a cavity of a fraction of a millimetre (corpus note 31 s2a)
     const amE = []; for (let i = 0; i <= 26; i++) { const t = lerp(Math.PI, TAU, i / 26); amE.push([Math.cos(t) * Hw * 1.1, top + Math.sin(t) * G.amH]); }
     p.wash('C.amnE', amE.map(P2).concat([P2([Hw * 1.1, top]), P2([-Hw * 1.1, top])]), PALETTE.mist, 0.2 * e, 1);
@@ -887,16 +890,23 @@ export function drawInnerA(h, g) {
 /** Villi of three kinds at angle a on a shell of radius R: primary (cytotrophoblast column with syncytial cover), secondary (core of mesoderm),
  *  tertiary (with small vessels). `kind` 1..3 and `u` (length) given by the scene; the stage thresholds are the scene's. */
 export function drawVillus(h, key, cx, cy, R, a, len, kind, alpha, w) {
-  const ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  drawVillusAt(h, key, cx + ca * R, cy + sa * R, ca, sa, len, kind, alpha, w);
+}
+/** The same villus from any base point (bx, by) in the direction (ca, sa) (a unit vector): a shell that is not a circle, or a base inside the wall.
+ *  `tint` is an optional wash colour (the young, unbranched villi are paler). */
+export function drawVillusAt(h, key, bx, by, ca, sa, len, kind, alpha, w, tint) {
+  const nx = -sa, ny = ca;
   const wd = len * (kind === 1 ? 0.14 : 0.2);
-  const base = [cx + ca * R, cy + sa * R], tip = [cx + ca * (R + len), cy + sa * (R + len)];
-  const mid = [cx + ca * (R + len * 0.55), cy + sa * (R + len * 0.55)];
+  const cx = bx, cy = by, R = 0;
+  const base = [bx, by], tip = [bx + ca * len, by + sa * len];
+  const mid = [bx + ca * len * 0.55, by + sa * len * 0.55];
   const l1 = [[base[0] + nx * wd, base[1] + ny * wd], [mid[0] + nx * wd * 0.9, mid[1] + ny * wd * 0.9], [tip[0] + nx * wd * 0.3, tip[1] + ny * wd * 0.3]];
   const l2 = [[base[0] - nx * wd, base[1] - ny * wd], [mid[0] - nx * wd * 0.9, mid[1] - ny * wd * 0.9], [tip[0] - nx * wd * 0.3, tip[1] - ny * wd * 0.3]];
   const poly = [l1[0], l1[1], l1[2], tip, l2[2], l2[1], l2[0]];
   const st = w > 0.5 ? 'specimen' : 'invented';
   // one closed outline and one wash per villus (the drawing is redone every frame: few calls)
-  h.contour(poly, { key: key + 'a', standing: st, alpha: 0.8 * alpha, weight: 0.85, tag: false, smooth: false, wash: kind === 1 ? PALETTE.clay : PALETTE.ochre, washAlpha: 0.2 * alpha });
+  h.contour(poly, { key: key + 'a', standing: st, alpha: 0.8 * alpha, weight: 0.85, tag: false, smooth: false, wash: tint ?? (kind === 1 ? PALETTE.clay : PALETTE.ochre), washAlpha: (tint ? 0.3 : 0.2) * alpha });
   // branches: a tree by kind (one pair of side branches for the second kind; two pairs and twigs for the third): one raw path
   if (kind >= 2 && len > 5 && h.ctx) {
     const c = h.ctx; c.save(); c.beginPath();
