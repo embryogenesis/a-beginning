@@ -10,7 +10,7 @@ export default async (page, shot) => {
   const set = (Y) => page.evaluate((Y) => { const i = window.womb.S.inst; i.Y = Y; i.dragAt = i.life + 5; }, Y);
   const rung = (r) => page.evaluate((r) => window.womb.view.set(window.womb.S.scene, r, window.womb.S.inst, true), r);
   await page.waitForTimeout(600);
-  for (const [n, Y] of [['0-start', 0], ['1-birth', 0.35], ['2-age13', 13], ['3-age20', 20], ['4-age25', 25], ['5-age35', 35], ['6-age40', 40], ['7-menopause', 51]]) {
+  for (const [n, Y] of [['0-start', -0.65], ['1-birth', 0.02], ['2-age13', 13], ['3-age20', 20], ['4-age25', 25], ['5-age35', 35], ['6-age40', 40], ['7-menopause', 51]]) {
     await set(Y); await page.waitForTimeout(500); await shot(nm(n));
   }
   // the words for the count at an age, and nothing between two figures
@@ -19,7 +19,7 @@ export default async (page, shot) => {
   assert(/about 360,000 egg cells left/.test(await words(13)), '13 words');
   assert(/between about 360,000 and 130,000/.test(await words(20)), 'between 13 and 25');
   assert(/fewer than 2,000 egg cells left/.test(await words(51)), 'menopause words');
-  assert(!/egg cells left/.test((await words(0.1)).split('The egg stays at the centre')[1] ?? ''), 'no count before birth');
+  assert(!/egg cells left/.test(await words(-0.1)), 'no count before birth');
   // the end of the chapter: "Go on"
   await set(51); await page.waitForTimeout(900); await shot(nm('8-end'));
   // the table

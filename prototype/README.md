@@ -484,7 +484,7 @@ scene, the shell also writes `state()` into the anchor, and after the replay cal
 - Both are plain data in and out: no DOM, no clock, no `Math.random`. A scene without them is restored by the replay alone.
 
 Restored exactly (the picture is the same to the pixel, checked by `tools/acts/permalink.mjs`): the world time and manual position of every scene
-(c0 Y, D, F; s1 bodyT, T; s2 wt, tw, waitWall; s3, s4 wt; s5 crossing, fold, run; s6 T; s7 T; c6 T; c7 D; c8 stage; c9 day and "Let the
+(c0 U, D; s1 bodyT, T; s2 wt, tw, waitWall; s3, s4 wt; s5 crossing, fold, run; s6 T; s7 T; c6 T; c7 D; c8 stage; c9 day and "Let the
 days pass"; c10 D; c11 weeks, the movement phases, the stroke; c12 stage, T, q, wave; c13 T), the clock, the zoom, the layer, the age
 count. Restored only nearly: the sperm of S2 pulled by a drag (they are let go), the stirs of S3 and S4 (let go), the tail phases of s2's crowd and
 the rungs' label fades when the clock was changed late (they come from the replay at the last clock), a drag in c10 and a voice in c11 (only while
@@ -550,8 +550,10 @@ One link, "About", small type in `--soft`, stands at the bottom of every view an
 
 Sixteen scenes, walked from the arrival to the end of chapter 13. What each shows, in one line, and what the play is:
 
-- **c0 Before.** Three bodies (the mother's mother, the mother, the father) and the years of the egg, the ovary of a
-  fetus and the ten weeks of a sperm. Play: drag or "Earlier/Later" along the years, the weeks or the sperm's days.
+- **c0 Before.** The egg fixed at the centre, at every zoom. The line runs from week 4 after the daughter's own fertilisation, in her
+  mother's womb, through her birth (her mother moves aside and leaves the picture) to her age of 51: she lies, sits, stands, grows and
+  ages round the egg; the father comes in once she is grown. Closer: the womb or pelvis, the ovary as a night sky of egg cells, the one
+  egg; and the ten weeks of a sperm. Figures in `figures-before.js`; checks `tools/acts/c0-walk.mjs`, `c0-live.mjs`.
 - **S1 The parents' meeting.** Two bodies in section; the uterus rises, the gel sets and loosens. Play: drag, clocks.
 - **S2 Carried, then waiting.** A crowd of sperm carried up in waves; a few wait in the tube. Play: drag touches sperm.
 - **S3 The egg's own way.** The egg in its cloud on a loop seen in mice. Play: drag stirs the water.

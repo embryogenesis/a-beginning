@@ -5,19 +5,21 @@
 // Fact sheet "Chapter 0" (journey-fact-sheet-chapters-0-and-6-13.md l.126-229);
 // TIMELINE.md "Three generations in one body"; facts fact.0.* in src/data.
 //
-// Four rungs, one montage (no one scale holds it; each rung sits in its own
-// part of the world):
-//   0 the three bodies   the mother's mother (pregnant), in her womb the
-//                        daughter as a fetus, with a ring where her ovary is;
-//                        beside them the mother, and the father. The egg is
-//                        drawn as a dot sliding along a dotted arc of years.
-//   1 the fetus          the same, close.
-//   2 the ovary          cell scale: germ cells arrive, multiply, stop in the
-//                        first division, are wrapped in one layer of cells.
-//   3 the ten weeks      a sperm in the making, as a row of stages.
-// Two clocks (a clock's rate is applied to whatever the rung counts): decades
-// for the egg, weeks for the sperm. At the egg's pace the sperm's ten weeks
-// are over in a blink; at the sperm's pace the egg's strip hardly moves.
+// The drawing: ONE picture, nested, around a point that never moves. The egg stands at the centre of the picture for the whole chapter
+// (the world's origin, at every rung); time changes what surrounds it. The line starts when the egg cells are formed: the mother's mother,
+// in her womb the daughter from week 4 on, in the daughter the egg. The daughter is held there until her birth; then her mother moves aside
+// and leaves the picture, and the daughter, out of her, is the new centre: she lies, sits, stands, grows and ages round the same unmoving
+// point. The father comes in beside her once she is grown. Drawing sheet of the figures: figures-before.js.
+// Five rungs, each the same drawing seen from nearer (the egg stays at the centre of every one):
+//   0 the bodies         the whole body that holds the egg: the mother's mother with her womb, later the daughter growing; the father once she is grown.
+//   1 the womb, the pelvis  the daughter in the womb; later the pelvis with womb, tubes and the ovary where the egg lies.
+//   2 the ovary          the ovary as a night sky: each egg cell a point of light, very many before birth, fewer over the years as the
+//                        counts fall, ONE staying lit at the centre (this egg); a small moon passes in each cycle after the first period.
+//                        In the weeks before her birth the fetal ovary's own story plays here (germ cells arrive, multiply, stop, are wrapped).
+//   3 the one egg        the egg itself, stopped in its first division and wrapped in one layer of cells.
+//   4 the ten weeks      a sperm in the making, as a row of stages (a place of its own, as before).
+// Two clocks (a clock's rate is applied to whatever the rung counts): decades for the egg, weeks for the sperm. At the egg's pace the
+// sperm's ten weeks are over in a blink and the moon only pulses; at the weeks pace the moon passes once in about nineteen seconds.
 //
 // Figures and where they come from (setting: embryology textbooks; no
 // measurement of a woman and no image of a fetal ovary is held):
@@ -67,8 +69,9 @@
 //   table, second column: Norway 2009-2013, 421,201 pregnancies, ending in miscarriage 11.3 / 9.8 / 10.8 / 16.7 / 32.2 / 53.6 % at 20-24 ... 45 and over  MAG = Magnus 2019, BMJ 364 l869; note 53 s6c
 //   (rows as note 53 s8 proposes them, bins as the studies print them: 35-40 for ROT, 35-39 for MAG)
 //   NOT given by any source read: the number of eggs at any age by a count of one woman (the model is a curve through different women), a count for ages 20, or a per-cycle chance from the early 20s to the 40s.
-//   The strip counts the egg's wait from about month 5 before birth (Carlson: 50 years elapsed), so a woman's age is a few months less; birth is
-//   drawn at 0.35 years on the strip (ours), and the numbers stand at their ages as if the strip's years were ages.
+//   The line (position U, 0..1) has three stretches: the weeks before the daughter's birth, from week 4 after her own fertilisation
+//   (the germ cells settle, weeks 4 to 6) to birth, drawn at week 38; the birth, a stretch in which no time passes and she comes out
+//   of her mother; her years, 0 to 51. The weeks are drawn far wider than the years (ours). The ages on the line are her ages.
 // Counting: the fetal weeks and months are counted from the fertilisation of the
 // woman who was then a fetus (PF); chapter 0 gives no age to the child.
 // Not shown as fact: that the egg carries its grandmother's experience, any
@@ -81,19 +84,28 @@
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
-import { drawFetusSide } from './figures2.js';
 import { drawSperm } from './figures.js';
+import { tab, H0, W_START, W_BIRTH, WEEKS_YEAR, ASIDE, weekOf, growth, eggRadius, drawGrowing, drawChildSide, drawPregnant, pregnantReach, drawFather, drawPelvis, makeSky, skyCount, drawSky, drawEgg } from './figures-before.js';
 import { hardIdsForChapter } from '../data/hard.js';
 
 const YR = 3.156e7, DAY = 86400;
-const Y_MAX = 51; // years on the strip: the end stands at the median age of menopause used for the mark (SWAN 51.4; note 53 s5)
+const Y_MAX = 51; // years on the line: the end stands at the median age of menopause used for the mark (SWAN 51.4; note 53 s5)
 const Y_FIRST = 12.5; // the first-period mark: the medians run from 11.9 to 12.8 (note 53 s4); the place is ours
 const D_MAX = 74; // days, the longer textbook figure
 const D_SHORT = 64;
-const Y_BIRTH = 0.35; // where birth stands on the strip: a few months after its start (invented position)
+// the line: position U <-> the daughter's age Y in years (negative before birth) and B, how far her birth has gone
+const U_PRE = 0.23, U_BORN = 0.275; // the shares of the line: the weeks before birth end at U_PRE, her years begin at U_BORN (ours)
+const PRE_YEARS = (W_BIRTH - W_START) / WEEKS_YEAR;
+const ageOf = (U) => (U < U_PRE ? (U / U_PRE - 1) * PRE_YEARS : U <= U_BORN ? 0 : ((U - U_BORN) / (1 - U_BORN)) * Y_MAX);
+const bornOf = (U) => Math.max(0, Math.min(1, (U - U_PRE) / (U_BORN - U_PRE)));
+const uOfAge = (Y) => (Y < 0 ? U_PRE * (1 + Y / PRE_YEARS) : U_BORN + (Y / Y_MAX) * (1 - U_BORN));
+const uOfWeek = (W) => uOfAge((W - W_BIRTH) / WEEKS_YEAR);
+const PRE_SECONDS = 26; // wall seconds the weeks before birth take on the decades clock (ours)
+const BIRTH_SECONDS = 6; // wall seconds of the birth stretch, on both clocks (ours)
+const Y_FATHER = [20, 24]; // her age while the father comes into the picture (ours)
 // egg cells in both ovaries at an age: the model of Wallace & Kelsey 2010 as note 53 s7 gives it (2 x per ovary, rounded); `n` is the short form
 const SERIES = [
-  { t: Y_BIRTH, age: 'birth', n: '600,000' },
+  { t: 0, age: 'birth', n: '600,000' },
   { t: 13, age: '13', n: '360,000' },
   { t: 25, age: '25', n: '130,000' },
   { t: 30, age: '30', n: '70,000' },
@@ -101,9 +113,11 @@ const SERIES = [
   { t: 40, age: '40', n: '20,000' },
   { t: Y_MAX, age: 'menopause', n: 'under 2,000', few: true },
 ];
+// the sky follows the same counts (one point ~ PER_POINT egg cells); 'under 2,000' stands as 1,500 here (ours)
+const SKY_SERIES = [[0, 600000], [13, 360000], [25, 130000], [30, 70000], [35, 30000], [40, 20000], [Y_MAX, 1500]];
 // the words for the count at the age shown (rounded to whole years, as the readout is); nothing is interpolated
 function countWords(Y) {
-  if (Y < Y_BIRTH) return '';
+  if (Y < 0) return '';
   const yr = Math.round(Y);
   const say = (s) => (s.few ? 'fewer than 2,000' : 'about ' + s.n);
   const bit = (s) => (s.few ? 'fewer than 2,000' : s.n);
@@ -124,14 +138,12 @@ const TABLE = {
 };
 const SPERM_DAYS = 0.2; // 74 days in years, for the stretch on the strip
 
-// layout of the three bodies (world units; invented drawing)
-const H = 520, TOP = -290;
-const GX = -320, MX = 0, FX = 320;
-const UT_Y = TOP + 0.48 * H; // the womb of the mother's mother
-const OV_F = [GX + 10, UT_Y + 16]; // ring where the fetal ovary lies
-const OV_M = [MX, TOP + 0.54 * H]; // her ovary, years later
-const OVARY_WORLD = [0, 2600];
+// layout (world units; invented drawing). The egg is the origin of the world at every rung and at every age.
+const GROUND = 0.565 * H0; // the line the woman's feet and the father's stand on
+const FX = 0.5 * H0; // the father's place, to the right
+const CYCLES_PER_YEAR = 365.25 / 28; // one cycle drawn as 28 days (ours)
 const SPERM_WORLD = [0, 5200];
+const DWELL = 2; // seconds at the start before the weeks begin to pass
 
 const wrap = (t, n) => {
   const L = [];
@@ -153,41 +165,6 @@ function words(e, text, x, y, o) {
 }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-// a flat standing figure: [fraction of height from the crown, half width / height]
-const PROFILE = {
-  preg: [[0.15, 0.03], [0.175, 0.04], [0.2, 0.095], [0.225, 0.115], [0.3, 0.11], [0.38, 0.15], [0.48, 0.17], [0.58, 0.15], [0.66, 0.1], [0.78, 0.07], [0.92, 0.05], [0.995, 0.05]],
-  woman: [[0.15, 0.03], [0.175, 0.04], [0.2, 0.095], [0.225, 0.115], [0.3, 0.095], [0.4, 0.078], [0.5, 0.1], [0.6, 0.095], [0.75, 0.065], [0.92, 0.05], [0.995, 0.05]],
-  man: [[0.15, 0.035], [0.175, 0.045], [0.2, 0.11], [0.225, 0.14], [0.32, 0.115], [0.45, 0.1], [0.55, 0.105], [0.75, 0.075], [0.92, 0.06], [0.995, 0.06]],
-};
-function bodyPts(cx, kind) {
-  const pr = PROFILE[kind];
-  const right = pr.map(([s, w]) => [cx + w * H, TOP + s * H]);
-  const left = pr.map(([s, w]) => [cx - w * H, TOP + s * H]).reverse();
-  return right.concat(left);
-}
-const rectOf = (cx, hw) => ({ type: 'rect', x0: cx - hw, y0: TOP, x1: cx + hw, y1: TOP + H });
-
-// the dotted arc of the years, from the fetal ovary to her own, years later
-const ARC = [OV_F, [GX + 20, TOP - 110], [MX - 60, TOP - 130], [OV_M[0], OV_M[1] - 24]];
-function arcAt(u) {
-  const t = clamp(u, 0, 1), m = 1 - t;
-  const [p0, p1, p2, p3] = ARC;
-  return [0, 1].map((k) => m * m * m * p0[k] + 3 * m * m * t * p1[k] + 3 * m * t * t * p2[k] + t * t * t * p3[k]);
-}
-const arcPts = (n = 28) => Array.from({ length: n + 1 }, (_, i) => arcAt(i / n));
-
-// the ovary at cell scale (invented look): where the cells sit
-function makeOvaryCells(rng) {
-  const cells = [];
-  let guard = 0;
-  while (cells.length < 40 && guard++ < 4000) {
-    const a = rng() * 6.2832, r = Math.sqrt(rng());
-    const x = Math.cos(a) * r * 215, y = Math.sin(a) * r * 138;
-    if (cells.every((c) => Math.hypot(c.x - x, c.y - y) > 56)) cells.push({ x, y, r: 17 + rng() * 5, ph: rng() * 6.28, ang: rng() * 3.14, rank: cells.length });
-  }
-  return cells;
-}
-
 const STAGES = 6; // the sperm in the making, invented steps
 function stageDraw(env, i, x, y, alpha, key) {
   const h = env.hand;
@@ -201,34 +178,36 @@ function stageDraw(env, i, x, y, alpha, key) {
   else if (i === 4) { h.blob(x, y, 5.5 * K, 9 * K, { ...o, key, wash: PALETTE.apricot }); tail(88); }
 }
 
-const CAP = [
-  [0.0, 'Weeks 4 to 6 after her own fertilisation: the first germ cells settle in the back wall of the body.'],
-  [0.2, 'Months 2 to 5: they multiply, to millions.'],
-  [0.5, 'From week 12: each begins its first division and stops in the middle.'],
-  [0.7, 'By month 5: each is wrapped in one layer of cells.'],
+const CAP = [ // [from week, the words], weeks since the daughter's own fertilisation
+  [0, 'Weeks 4 to 6 after her own fertilisation: the first germ cells settle in the back wall of the body.'],
+  [6.5, 'Months 2 to 5: they multiply, to millions.'],
+  [12, 'From week 12: each begins its first division and stops in the middle.'],
+  [20, 'By month 5: each is wrapped in one layer of cells.'],
 ];
-const capAt = (F) => [...CAP].reverse().find(([f]) => F >= f)[1];
+const capAt = (W) => [...CAP].reverse().find(([w]) => W >= w)[1];
 
-export default {
+const SCENE = {
   id: 'c0',
   chapter: 0,
   title: 'Before',
-  blurb: 'The egg formed in the mother when she was in her own mother; the sperm ripening over about ten weeks; the parents.',
+  blurb: 'The egg, formed in the mother when she was in her own mother, and the life that grows around it; the sperm ripening over about ten weeks; the parents.',
   built: true,
-  stripRows: (w, h) => (compactAt(w, h) ? 2.75 : 2.05), // rows the shell keeps under the picture for the strip, its numbers and the sperm note (README, "The regions")
-  hint: 'Years pass for the egg. Drag sideways, or use the line below. Go closer for the ovary and the ten weeks.',
+  stripRows: (w, h) => (compactAt(w, h) ? 2.95 : 2.05), // rows the shell keeps under the picture for the strip, its numbers and the sperm note (README, "The regions")
+  hint: 'The egg stays where it is; a life grows around it. Drag sideways, or use the line below.',
   thresholdText: 'The parents meet in the next scene.',
 
   clocks: [
-    { id: 'decades', label: 'The decades', rate: 0.5 * YR, sentence: 'One second here is about half a year there. About fifty years pass in under two minutes, and the sperm\'s ten weeks in a blink.' },
-    { id: 'weeks', label: 'The weeks', rate: 1.5 * DAY, sentence: 'One second here is a day and a half there. The ten weeks of a sperm pass in under a minute; the egg\'s line hardly moves.' },
+    { id: 'decades', label: 'The decades', rate: 0.5 * YR, sentence: 'One second here is about half a year there; before her birth, a little over a week. The sperm\'s ten weeks pass in a blink.' },
+    { id: 'weeks', label: 'The weeks', rate: 1.5 * DAY, sentence: 'One second here is a day and a half there. The ten weeks of a sperm pass in under a minute; her years hardly move.' },
   ],
   defaultClock: 'decades',
 
+  // the egg is at the centre of every rung except the last; the spans of the ovary and the egg follow the size of the ovary (updateRungs)
   rungs: [
-    { id: 'bodies', label: 'Three bodies', x: 0, y: -55, span: 830, spanUm: null },
-    { id: 'fetus', label: 'The fetus in her mother', x: GX, y: UT_Y + 50, span: 360, spanUm: null },
-    { id: 'ovary', label: 'Inside the fetal ovary', x: OVARY_WORLD[0], y: OVARY_WORLD[1] + 80, span: 520, spanUm: null },
+    { id: 'bodies', label: 'The bodies around the egg', x: 0, y: 0, span: 1.28 * H0, spanUm: null },
+    { id: 'fetus', label: 'The womb, then the pelvis', x: 0, y: 0, span: 0.62 * H0, spanUm: null },
+    { id: 'ovary', label: 'Inside the ovary', x: 0, y: 0, span: 50, spanUm: null },
+    { id: 'egg', label: 'The one egg', x: 0, y: 0, span: 10, spanUm: null },
     { id: 'sperm', label: 'The ten weeks of a sperm', x: SPERM_WORLD[0], y: SPERM_WORLD[1], span: 700, spanUm: null },
   ],
   defaultRung: 0,
@@ -245,36 +224,48 @@ export default {
   hard: hardIdsForChapter(0),
 
   invented: [
-    'the three bodies, the father, the shapes and sizes of every body and of the fetus; who the parents are and how they look',
-    'the ring where the fetal ovary lies, and the ring at the mother\'s ovary',
-    'the egg as a dot sliding along a dotted arc: the egg stays in the ovary, the arc is only our way of letting the years pass',
-    'the pace of the clocks: half a year a second for the egg, a day and a half a second for the sperm',
-    'the fetal ovary at cell scale: how many cells are drawn (a few dozen for millions), their size, look and places, the thread of the stopped division and the layer around each cell',
+    'every body: the outlines of the mother\'s mother, of the daughter at each age and of the father, their proportions (the share of the head in the height, the height at each age), their hair and its greying, the changes of the outline toward 51, who the parents are and how they look; common anatomy, not from our notes',
+    'the daughter in the womb: curled, head down the whole time, her size from week to week (in the first weeks drawn far larger than true, so that she can be seen), how her limbs lengthen; how the belly and the womb of the mother\'s mother grow',
+    'her first two years: the turn round the egg from head down to lying, then sitting, then standing, and the ages at which one gives way to the next; from the side at first, then from the front',
+    'the pelvis, womb, tubes and the other ovary of the growing daughter: their shapes, sizes and places',
+    'the way the first rung is fitted: the mother\'s mother stands whole in the picture at first, and it draws closer to her womb as the weeks pass; the newborn is seen from nearer, and the picture steps back as she grows, more slowly than she grows; the egg stays at the centre; the ground line under each figure; the sky at the closest rungs, whose points keep the density of the ovary rung on the screen (the window stays the size of the picture while the egg grows)',
+    'the egg at the centre of the picture at every age and every zoom: the picture is drawn around it, so the bodies, not the egg, change; it is drawn larger than its place in a body, and never smaller than a dot of a few pixels',
+    'how her birth is shown: no birth is drawn; the mother\'s mother moves aside and pales, so that the daughter is outside her and at the centre, while the egg stays where it is; no time passes on the line during it; the mother\'s mother is gone from the picture when the years begin, which says nothing about her life; the picture then comes closer to the newborn',
+    'the father\'s place beside the picture and that he comes into it while the daughter is 20 to 24: his age and the age at which the two meet are not given; the ring where sperm are made',
+    'the pace of the clocks: half a year a second for her years, 26 seconds for the weeks before her birth, 6 seconds for the birth; a day and a half a second on the other clock; and a pause of two seconds at the start',
+    'the ovary as a night sky: its size against the body, its deep tone, the points of light, their places and their look; one point stands for about a thousand egg cells, so a few hundred points stand for hundreds of thousands and the densest sky before birth for "millions"; the number of points follows the counts on the line of years and between two figures it is interpolated by us; the points are never each a counted cell',
+    'the egg cells before birth: how many points are lit while the germ cells arrive (a few), multiply (a great many) and are wrapped (a faint halo round each point), that the sky is densest at week 20 and thins from there to the count at birth',
+    'the moon: one passage for each cycle from the first period to the end of the line, a cycle drawn as 28 days, its path across the sky, its look; at the decades pace it only pulses softly; the one light that rises out of the sky with each passage stands for the one egg released in the cycle, and it is not one of the points that thin',
+    'the one egg: its size and look (the cell, the nucleus with the thread of the stopped division, the ring of cells round it)',
     'the sperm in the making: the six steps, their shapes and sizes, and which day each is reached (the books give only the total time)',
     'the finished sperm drawn about 3 times its size so that it can be read',
-    'the egg cell numbers on the line of years: each stands at its age on the strip as if the strip\'s years were ages (the strip starts about five months before birth), birth is drawn at 0.35 years, and the number for menopause stands at the strip\'s end, 51, the median used for the mark, not at the model\'s own 49.6',
+    'the line: its start at week 4 after the daughter\'s own fertilisation, her birth at week 38, the weeks before birth drawn far wider than the years, and the stretch for the birth itself; month 5 placed at week 20; the number for menopause stands at the line\'s end, 51, the median used for the mark, not at the model\'s own 49.6',
     'the short forms: the model\'s averages per ovary, doubled for both ovaries and rounded by us (30 and 40 years: 12 and 3 percent of the peak turned into numbers by us); the words for the count at the age shown, which never fall between two figures',
     'which numbers stand on the upper and which on the lower row on a narrow screen, and the lighter figures for the ages the mark has not yet reached',
     'the heavier stretch of the line from the first period to menopause, the two marks at 12 to 13 and 51 (the place 12.5 is ours, the medians are measured), and the length of the strip, to 51',
-    'the table: its layout and ruling, the choice of rows (the studies\' own age groups side by side, 35 to 40 and 35 to 39 on one row), the order of the columns, the words \'no data\' for a missing cell; it opens in place of the picture of the three people and the egg stops moving while it shows',
-    'all colour, and the words "mother\'s mother", "mother" and "father" as names for the three bodies',
+    'the table: its layout and ruling, the choice of rows (the studies\' own age groups side by side, 35 to 40 and 35 to 39 on one row), the order of the columns, the words \'no data\' for a missing cell; it opens in place of the picture of the bodies and the years stand still while it shows',
+    'all colour, and the words "mother\'s mother", "daughter", "mother" and "father" as names for the bodies',
   ],
 
   create(env) {
     const rng = makeRng((env.seed >>> 0) * 31 + 5);
-    const cells = makeOvaryCells(rng);
+    const sky = makeSky(rng);
     return {
       e: env,
-      Y: 0, // years of waiting
+      U: 0, // the position on the line, 0..1; Y (her age, negative before birth) and B (her birth, 0..1) follow from it
+      get Y() { return ageOf(this.U); },
+      set Y(v) { this.U = uOfAge(clamp(v, -PRE_YEARS, Y_MAX)); },
+      get B() { return bornOf(this.U); },
       D: 0, // days of a sperm in the making
-      F: 0, // the fetal ovary, 0..1 (weeks 4 to 6, months 2 to 5, week 12, month 5)
       life: 0,
       dragAt: -99,
-      cells,
+      sky,
       reachedY: false,
-      tb: 0, // 1 = the table of the chance of pregnancy is shown in place of the three people
+      tb: 0, // 1 = the table of the chance of pregnancy is shown in place of the picture of the bodies
       reachedD: false,
-      reachedF: false,
+      eggW: [0, 0], // where the egg was drawn last (world): always the origin
+      boxes: {},
+      moonAt: null,
 
       update(dt, e) {
         this.life += dt;
@@ -283,130 +274,155 @@ export default {
         if (held) return;
         if (this.tb && r === 0) return; // the table is on show: the years stand still
         const world = dt * e.clock.rate; // seconds of the world
-        if (r === 0 || r === 1) this.Y = Math.min(Y_MAX, this.Y + world / YR);
-        else if (r === 3) this.D = Math.min(D_MAX, this.D + world / DAY);
-        if (this.Y >= 12) this.reachedY = true;
+        if (r <= 3) { if (this.life > DWELL) this.pass(dt, world, e); } else this.D = Math.min(D_MAX, this.D + world / DAY);
+        if (this.Y >= Y_FATHER[1]) this.reachedY = true;
         if (this.D >= D_MAX - 0.01) this.reachedD = true;
-        if (this.F >= 0.99) this.reachedF = true;
       },
+
+      // time passes along the line: the weeks before birth, the birth (the clocks do not count there), the years
+      pass(dt, world, e) {
+        let left = dt;
+        const go = (end, perSecond) => { // move toward `end`, use up the seconds it takes
+          if (this.U >= end || left <= 0) return;
+          const t = Math.min(left, (end - this.U) / perSecond);
+          this.U = t < left ? end : Math.min(end, this.U + t * perSecond); left -= t;
+        };
+        const yearsPerSecond = world / YR / Math.max(dt, 1e-9);
+        if (dt <= 0) return;
+        go(U_PRE, e.clock.id === 'decades' ? U_PRE / PRE_SECONDS : (yearsPerSecond / PRE_YEARS) * U_PRE);
+        if (this.U >= U_PRE) go(U_BORN, (U_BORN - U_PRE) / BIRTH_SECONDS);
+        if (this.U >= U_BORN) go(1, (yearsPerSecond / Y_MAX) * (1 - U_BORN));
+      },
+
+      // the camera at the ovary and the egg follows the size of the ovary, so that the sky fills the picture at every age (the egg stays at the centre)
+      updateRungs(e) {
+        const G = growth(this.Y), Y = this.Y, f = e.free;
+        // the first rung fits the figure that is there to the picture's height (the egg stays at the centre, so the figure reaches higher than lower or the other way);
+        // a newborn fills less of it than a woman, so that growth shows; the father, when he stands there, is fitted by width
+        // her birth: once she is out of her mother the picture comes closer to her; as she grows it steps back, more slowly than she grows
+        const b = smoothstep(0.45, 1, this.B), [up, down] = pregnantReach(weekOf(Y));
+        const whole = Math.max(-up, down) + 10, halfG = whole + (235 - whole) * smoothstep(5, 36, weekOf(Y)), halfD = tab([0, 1, 2, 4, 6, 10, 13, 18], [170, 220, 245, 275, 300, 330, 345, 352], Y);
+        const half = halfG + (halfD - halfG) * b;
+        let s = Math.max(40, f.h / 2 - (compactAt(e.width, e.height) ? 56 : 30)) / half;
+        const fitW = (w, reach) => { s += (Math.min(s, (f.w / 2 - 6) / reach) - s) * w; }; // whoever stands beside the centre is fitted by width
+        fitW(smoothstep(0, 0.4, this.B) * (1 - smoothstep(0.5, 1, this.B)), ASIDE + 0.24 * H0);
+        fitW(smoothstep(Y_FATHER[0] - 2, Y_FATHER[1], Y), FX + 0.22 * H0);
+        this.s0 = s;
+        const span0 = Math.min(f.w, f.h) / s;
+        SCENE.rungs[0].span = span0;
+        SCENE.rungs[1].span = span0 / 2.2;
+        SCENE.rungs[2].span = 2.5 * G.ov;
+        SCENE.rungs[3].span = 5 * G.E;
+      },
+      eggScreen(e) { return e.toScreen(this.eggW[0], this.eggW[1]); },
+      stages() { const W = weekOf(this.Y); return { stopA: smoothstep(11, 15, W), wrapA: smoothstep(16, 21, W) }; }, // the stopped division, the layer of cells
 
       // ------------------------------------------------------------- draw
       draw(g, e) {
-        const h = e.hand, sc = e.view.scale;
-        const inv = (n) => n / Math.max(sc, 1e-3);
-        // behind the title of the front page: the three figures and the egg on its arc of years, without words, line or numbers
-        if (e.frontPage) { this.drawBodies(g, e, inv, true); return; }
-        if (this.showTable(e)) this.drawTable(e); else this.drawBodies(g, e, inv);
-        this.drawOvary(g, e, inv);
+        const inv = (n) => n / Math.max(e.view.scale, 1e-3);
+        // behind the title of the front page: the picture of the bodies and the egg at its centre, without words, line or numbers
+        // the picture keeps to its own area: near, a body runs on past the edge and is cut there, never over the line of years
+        const clipped = (quiet) => {
+          const f = e.free, [ax, ay] = e.toWorld(f.x0, f.y0), [bx, by] = e.toWorld(f.x1, f.y1);
+          g.save(); g.beginPath(); g.rect(ax, ay, bx - ax, by - ay); g.clip();
+          this.drawBodies(g, e, inv, quiet);
+          g.restore();
+        };
+        if (e.frontPage) { clipped(true); return; }
+        if (this.showTable(e)) this.drawTable(e); else clipped(false);
         this.drawSperm(g, e, inv);
         this.drawStrip(g, e);
       },
 
+      // the one picture: the bodies, the pelvis, the ovary as a sky, the egg. Everything is drawn around the origin, where the egg is.
       drawBodies(g, e, inv, quiet = false) {
-        const sc = e.view.scale;
+        if (Math.abs(e.view.y) > 2500) return; // the sperm's place
+        const sc = Math.max(e.view.scale, 1e-3), Y = this.Y, G = growth(Y), B = this.B, W = weekOf(Y);
+        const zr = sc / (this.s0 || 0.6); // how near we are, against the first rung
         const h = quiet ? Object.create(e.hand, { label: { value: () => {} } }) : e.hand; // quiet: no written words
-        const ground = TOP + H + 6;
-        // the three
-        h.contour(bodyPts(GX, 'preg'), { key: 'b.g', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.18, tag: false });
-        h.blob(GX + 0.012 * H, TOP + 0.075 * H, 0.075 * H, 0.08 * H, { key: 'h.g', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.18, tag: false });
-        h.contour(bodyPts(MX, 'woman'), { key: 'b.m', standing: 'invented', wash: PALETTE.blush, washAlpha: 0.2, tag: false });
-        h.blob(MX, TOP + 0.075 * H, 0.075 * H, 0.08 * H, { key: 'h.m', standing: 'invented', wash: PALETTE.blush, washAlpha: 0.2, tag: false });
-        h.contour(bodyPts(FX, 'man'), { key: 'b.f', standing: 'invented', wash: PALETTE.mist, washAlpha: 0.24, tag: false });
-        h.blob(FX - 0.012 * H, TOP + 0.075 * H, 0.078 * H, 0.082 * H, { key: 'h.f', standing: 'invented', wash: PALETTE.mist, washAlpha: 0.24, tag: false });
+        // who is there: before birth the mother's mother round the daughter; at birth she moves aside; from then on the daughter is the centre
+        const gA = 1 - smoothstep(0.5, 0.92, B);
+        const frontA = smoothstep(2, 2.8, Y); // the child seen from the side gives way to the same child seen from the front
+        const lab0v = 1 - smoothstep(1.15, 1.5, zr); // the father stands beside the first picture only
+        const faA = smoothstep(Y_FATHER[0], Y_FATHER[1], Y) * lab0v;
+        const lab0 = 1 - smoothstep(1.15, 1.6, zr); // the words of the first rung
+        const lod = 1 - smoothstep(3, 7, zr); // the bodies pale and leave as the ovary comes near
+        let gBox = null, dBox = null, fBox = null;
+        let pg = null;
+        if (gA > 0.01 && lod > 0.02) {
+          pg = drawPregnant(e, Y, B, { alpha: gA * lod });
+          gBox = pg.box;
+          h.label('the mother\'s mother', pg.name[0] + inv(14), pg.name[1], { key: 'n.g', size: 13, align: 'left', alpha: 0.9 * gA * lab0 * smoothstep(100, 124, e.free.x1 - e.toScreen(pg.name[0], 0)[0]) }); // only where there is room for it
+        }
+        const dA = lod;
+        if (dA > 0.02) {
+          const bx = [];
+          if (frontA < 0.99) bx.push(drawChildSide(e, Y, B, { alpha: dA * (1 - frontA), deep: 1 - smoothstep(0.2, 1, B) }).box);
+          if (frontA > 0.01) bx.push(drawGrowing(e, Y, { alpha: dA * frontA }).box);
+          dBox = { x0: Math.min(...bx.map((b) => b.x0)), x1: Math.max(...bx.map((b) => b.x1)), y0: Math.min(...bx.map((b) => b.y0)), y1: Math.max(...bx.map((b) => b.y1)) };
+          drawPelvis(e, Y, smoothstep(25, 70, 0.2 * G.hgt * sc) * dA * frontA);
+          const lx = (dBox.x0 + dBox.x1) / 2, ly = dBox.y1 + inv(24), mA = smoothstep(Y_FIRST - 0.3, Y_FIRST + 0.3, Y), bornA = smoothstep(0.75, 1, B);
+          h.label('the daughter', lx, ly, { key: 'n.d', size: 13, align: 'center', alpha: 0.9 * bornA * lab0 * (1 - mA) });
+          h.label('the mother', lx, ly, { key: 'n.m', size: 13, align: 'center', alpha: 0.9 * lab0 * mA });
+        }
+        if (faA > 0.01 && lod > 0.02) {
+          const f = drawFather(e, { x: FX, groundY: GROUND, alpha: faA * lod, Y });
+          fBox = f.box;
+          h.label('the father', FX, GROUND + inv(26), { key: 'n.f', size: 13, align: 'center', alpha: 0.9 * faA * lab0 });
+          if (!quiet) words(e, 'sperm are made new', FX + inv(6), f.testis[1] + inv(34), { key: 'l.sp', size: 11, alpha: 0.85 * faA * lab0, n: 10 });
+          this.testisAt = f.testis;
+        } else this.testisAt = null;
+        this.boxes = { g: gBox, d: dBox, f: fBox, gA, dA, faA, zr, womb: pg && B < 0.3 ? pg.womb : null };
 
-        // a little posture, no detail: arms hanging or resting, the heads turned a little toward one another
-        const arm = (cx, sg, shw, out, bend, k) => {
-          const sx = cx + sg * shw * H, sy = TOP + 0.235 * H;
-          h.stroke([[sx, sy], [sx + sg * out * 0.5 * H + bend[0] * H * 0.5, sy + 0.1 * H], [sx + sg * out * H + bend[0] * H, sy + 0.21 * H + bend[1] * H]], { key: 'arm.' + k, standing: 'invented', alpha: 0.75, tag: false, weight: 1.2 });
+        // the ovary as a night sky (a small clean window when far, the whole picture when near), and the egg in it
+        // far away the egg is a lit point in the daughter; the dark window of her ovary shows round it once it is large enough not to hide her
+        const grown = smoothstep(5, 13, Y), big = smoothstep(9, 16, G.ov * sc);
+        const rx = Math.max(G.ov, (6 + 9 * grown) / sc), ry = 0.72 * rx;
+        const { stopA, wrapA } = this.stages();
+        const fast = e.clock.rate * CYCLES_PER_YEAR / YR > 0.3;
+        const Rf = Math.max(0, (Y - Y_FIRST) * CYCLES_PER_YEAR);
+        const S = {
+          rx, ry, capPx: 0.45 * Math.min(e.free.w, e.free.h), N: skyCount(Y, SKY_SERIES), wrapA, alpha: Math.max(grown, big),
+          moon: { mode: fast ? 'pulse' : 'pass', p: Rf - Math.floor(Rf), a: smoothstep(Y_FIRST - 0.4, Y_FIRST + 0.2, Y) * (1 - smoothstep(Y_MAX - 1.2, Y_MAX - 0.05, Y)), breath: e.breath ?? 0.5 },
         };
-        arm(GX, -1, 0.11, 0.02, [0, 0], 'g1'); arm(GX, 1, 0.11, 0.0, [-0.07, -0.03], 'g2'); // her hand rests toward her belly
-        arm(MX, -1, 0.1, 0.025, [0, 0], 'm1'); arm(MX, 1, 0.1, 0.045, [0, 0], 'm2');
-        arm(FX, -1, 0.14, 0.03, [0, 0], 'f1'); arm(FX, 1, 0.14, 0.03, [0, 0], 'f2');
-        // the womb of the mother's mother, and the daughter in it
-        h.blob(GX, UT_Y, 58, 72, { key: 'ut', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.2, irregular: 0.03, n: 14, tag: false });
-        drawFetusSide(e, { x: GX, y: UT_Y + 4, length: 82, headFrac: 0.4, curl: 0.72, standing: 'invented', key: 'fet', angle: -0.5, wash: PALETTE.blush });
-        // the ring where her ovary lies, then the mother's own
-        const dots = (x, y, r, k) => {
-          h.blob(x, y, r, r, { key: k, standing: 'invented', tag: false, n: 9, weight: 1 });
-        };
-        dots(OV_F[0], OV_F[1], 9, 'ovf');
-        const lateA = smoothstep(10.5, 12, this.Y);
-        dots(OV_M[0], OV_M[1], 12, 'ovm');
-        if (lateA > 0.01) h.blob(OV_M[0], OV_M[1], 12, 12, { key: 'ovm2', standing: 'invented', wash: PALETTE.ochre, washAlpha: 0.45 * lateA, tag: false, n: 9 });
+        drawSky(g, e, this.sky, S);
+        this.moonAt = S.moonAt && S.moon.a > 0.05 ? S.moonAt : null;
+        this.win = { rx: S.rxD, ry: S.ryD };
+        if (S.rimHand > 0.02) h.blob(0, 0, S.rxD, S.ryD, { key: 'ov.win', standing: 'invented', tag: false, n: 20, weight: 1.1, irregular: 0.03, alpha: 0.95 * S.rimHand });
+        const rE = eggRadius(G.E, sc, 4.5 + 3.5 * Math.max(grown, big));
+        drawEgg(g, e, rE, stopA, wrapA);
+        this.eggW = [0, 0];
+        this.eggR = rE;
 
-        // the arc of the years and the egg on it
-        h.stroke(arcPts(), { key: 'arc', standing: 'invented', alpha: 1, tag: false, weight: 1.7 });
-        const [ex, ey] = arcAt(this.Y / Y_MAX);
-        h.blob(ex, ey, 15, 15, { key: 'egg', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.85, tag: false, n: 10, weight: 1.8 });
-        h.blob(ex, ey, 25, 25, { key: 'egg.o', standing: 'invented', tag: false, n: 12, weight: 0.8, alpha: 0.5 });
-        const ap = arcAt(0.5);
-        h.label('the years', ap[0], ap[1] - inv(18), { key: 'l.years', size: 13, align: 'center', alpha: 0.85 });
-        h.label('the egg, waiting', ex + inv(16), ey + inv(4), { key: 'l.egg', size: 12, align: 'left', alpha: 0.9 });
-
-        // the father: the place where sperm are made, a ring; nothing nested
-        h.blob(FX, TOP + 0.6 * H, 14, 14, { key: 'ovp', standing: 'invented', tag: false, n: 9, weight: 1 });
-        // names
-        // the names never touch: when the figures stand close (small picture), "the mother's mother" breaks over two lines
-        // (close up, the feet lie below the picture's area: the names stay out of the strip then)
-        const nm = (t, x, k, dy = 0) => h.label(t, x, ground + inv(24 + dy), { key: 'n.' + k, size: 13, align: 'center', alpha: e.toScreen(x, ground)[1] + 34 < e.free.y1 ? 0.9 : 0 });
-        const gap = (FX - MX) * Math.max(sc, 1e-3); // px between two figures
-        if (gap < 150) { nm('the mother\'s', GX, 'g', -6); nm('mother', GX, 'g2', 8); } else nm('the mother\'s mother', GX, 'g');
-        nm('the mother', MX, 'm');
-        nm('the father', FX, 'f');
-        h.label('in her womb, the daughter', GX, UT_Y + 92, { key: 'l.dau', size: 12, align: 'center', alpha: this.view1(e) ? 0.9 : 0 });
-        h.label('her ovary', OV_F[0] + 52, OV_F[1] + 28, { key: 'l.ovf', size: 11, align: 'left', alpha: this.view1(e) ? 0.9 : 0 });
-        h.label('with the egg cells that will wait', GX, UT_Y + 108, { key: 'l.dau2', size: 11, align: 'center', alpha: this.view1(e) ? 0.9 : 0 });
-        // between the two: the meeting, as a wish or none
-        if (!quiet && lateA > 0.01) words(e, 'from here on, an egg may be released', OV_M[0], OV_M[1] + inv(34), { key: 'l.rel', size: 11, alpha: 0.9 * lateA, n: clamp(Math.floor((2 * (gap - 34)) / 5.3), 9, 18) });
-        if (!quiet) words(e, 'sperm are made new', FX + inv(6), TOP + 0.6 * H + inv(34), { key: 'l.sp', size: 11, alpha: 0.85, n: 10 });
+        // words (not on the front page): the egg and, while the picture is far, the figures
+        const near = 1 - smoothstep(3.2, 5, zr);
+        // its name stands left of whoever is there, on a thin line to it
+        const left = pg ? gBox.x0 + (dBox.x0 - gBox.x0) * smoothstep(0.1, 0.5, B) : dBox ? dBox.x0 : 0;
+        const ex = Math.max(Math.min(left, -rx) - inv(12), e.toWorld(e.free.x0 + 92, 0)[0]);
+        if (!quiet && near > 0.02) h.stroke([[ex + inv(4), 0], [(ex - rx) / 2, 0], [-rx - inv(3), 0]], { key: 'l.eggl', standing: 'invented', tag: false, weight: 0.7, alpha: 0.5 * near, smooth: false });
+        h.label('the egg, waiting', ex, inv(4), { key: 'l.egg', size: 12, align: 'right', alpha: 0.9 * near });
+        const v1 = smoothstep(1.4, 1.9, zr) * (1 - smoothstep(4, 6, zr));
+        const preA = 1 - smoothstep(0, 0.2, B);
+        const wb = pg ? pg.womb : { x: 0, y: 0, ry: 0 };
+        h.label('in her womb, the daughter', wb.x, wb.y + wb.ry + inv(18), { key: 'l.dau', size: 12, align: 'center', alpha: 0.9 * v1 * preA });
+        h.label('with the egg cells that will wait', wb.x, wb.y + wb.ry + inv(34), { key: 'l.dau2', size: 11, align: 'center', alpha: 0.9 * v1 * preA });
+        h.label('her ovary', -rx * 0.9 - inv(10), ry + inv(14), { key: 'l.ovf', size: 11, align: 'right', alpha: 0.9 * v1 * frontA });
+        const lateA = smoothstep(10.5, 12, Y);
+        if (!quiet && lateA > 0.01) words(e, 'from here on, an egg may be released', ex - inv(44), inv(24), { key: 'l.rel', size: 11, alpha: 0.9 * lateA * lab0, n: 16 });
+        // under the ovary rungs: what the points are, before and after her birth
+        const op = G.ov * sc, sk = smoothstep(60, 110, op), skf = sk * (1 - smoothstep(350, 650, op));
+        if (!quiet && sk > 0.02) {
+          const y0 = S.ryD + inv(26);
+          words(e, Y < 0 ? 'drawn from imagination: the densest sky stands for the millions the books name' : 'drawn from imagination: each point stands for about a thousand egg cells, so a few hundred points stand for hundreds of thousands', 0, y0 + inv(4), { key: 'ov.cap2', size: 11, alpha: 0.75 * skf });
+        }
       },
       view1(e) { return e.view.rungIndex === 1; },
       showTable(e) { return this.tb === 1 && e.view.rungIndex === 0; },
 
-      drawOvary(g, e, inv) {
-        const h = e.hand;
-        const [ox, oy] = OVARY_WORLD;
-        const F = this.F;
-        if (e.view.rungIndex !== 2 && Math.abs(e.view.y - oy) > 900) return;
-        // the ovary: a soft outline, invented
-        h.blob(ox, oy, 262, 180, { key: 'ov.out', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.14, irregular: 0.03, n: 20, tag: false });
-        const count = Math.floor(6 + (this.cells.length - 6) * smoothstep(0.0, 0.5, F));
-        const stopA = smoothstep(0.45, 0.68, F);
-        const wrapA = smoothstep(0.7, 0.95, F);
-        this.cells.forEach((c, i) => {
-          if (i >= count) return;
-          const born = clamp((count - i) / 2, 0, 1);
-          const x = ox + c.x + 2 * Math.sin(this.life * 0.3 + c.ph), y = oy + c.y + 2 * Math.cos(this.life * 0.27 + c.ph);
-          h.blob(x, y, c.r, c.r * 0.95, { key: 'gc' + i, standing: 'invented', wash: PALETTE.cream, washAlpha: 0.5, alpha: born, irregular: 0.05, n: 10, tag: false, weight: 1 });
-          if (stopA > 0.02) {
-            // the nucleus, with the thread of a division that has stopped in the middle
-            g.save();
-            g.strokeStyle = PALETTE.graphite;
-            g.globalAlpha = 0.7 * stopA * born;
-            g.lineWidth = 1.3 / Math.max(e.view.scale, 1e-3);
-            g.lineCap = 'round';
-            const a = c.ang, r = c.r * 0.42;
-            for (let k = -1; k <= 1; k++) {
-              g.beginPath();
-              g.moveTo(x - Math.cos(a) * r + Math.sin(a) * k * 4, y - Math.sin(a) * r - Math.cos(a) * k * 4);
-              g.lineTo(x + Math.cos(a) * r + Math.sin(a) * k * 4, y + Math.sin(a) * r - Math.cos(a) * k * 4);
-              g.stroke();
-            }
-            g.restore();
-          }
-          if (wrapA > 0.02) {
-            const R = c.r + 9;
-            h.blob(x, y, R, R * 0.95, { key: 'wr' + i, standing: 'invented', wash: PALETTE.blush, washAlpha: 0.3, alpha: wrapA * born, irregular: 0.06, n: 14, tag: false, weight: 0.9 });
-          }
-        });
-        const used = words(e, capAt(F), ox, oy + 215, { key: 'ov.cap', size: 14, alpha: 0.95 });
-        words(e, 'drawn from imagination; a few dozen cells stand for millions', ox, oy + 215 + used + inv(4), { key: 'ov.cap2', size: 11, alpha: 0.7 });
-          },
-
       drawSperm(g, e, inv) {
         const h = e.hand;
         const [sx, sy] = SPERM_WORLD;
-        if (e.view.rungIndex !== 3 && Math.abs(e.view.y - sy) > 900) return;
+        if (e.view.rungIndex !== 4 && Math.abs(e.view.y - sy) > 900) return;
         const D = this.D;
         const prog = clamp(D / D_SHORT, 0, 1) * (STAGES - 1); // steps 0..4 reached at day 64
         const idx = Math.min(STAGES - 1, Math.floor(prog + 1e-6));
@@ -444,9 +460,8 @@ export default {
         const f = e.free;
         const compact = compactAt(e.width, e.height);
         const x0 = f.x0 + (compact ? 44 : 70), x1 = f.x1 - (compact ? 58 : 70);
-        const y = e.regions.strip.y0 + 62;
-        if (r === 2) return;
-        if (r === 3) {
+        const y = e.regions.strip.y0 + (compact ? 76 : 62);
+        if (r === 4) {
           e.strip({
             key: 'days', from: 0, to: D_MAX, value: this.D, step: 1, x0, x1, y, standing: 'animal',
             ticks: [
@@ -459,20 +474,21 @@ export default {
           });
           return;
         }
-        const yrs = `years the egg has waited: ${Math.round(this.Y)}`;
+        const Y = this.Y, B = this.B;
+        const yrs = B <= 0 ? `before her birth: week ${Math.floor(weekOf(Y) + 1e-6)} since her own fertilisation` : B < 1 ? 'her birth' : `her age in years: ${Math.round(Y)}`;
         const st = e.strip({
-          key: 'years', from: 0, to: Y_MAX, value: this.Y, step: 1, x0, x1, y, standing: 'animal',
-          ticks: SERIES.map((s) => ({ at: s.t })),
-          unitLabel: 'years the egg has waited',
-          readout: compact ? yrs : `${yrs}   (first period to menopause: medians about 12 to 13 and 51)`,
-          onChange: (v, phase) => this.scrub(v, phase, 'Y'),
+          key: 'years', from: 0, to: 1, value: this.U, step: (1 - U_BORN) / Y_MAX, x0, x1, y, standing: 'animal',
+          ticks: [0, uOfWeek(12), uOfWeek(20), ...SERIES.slice(1).map((s) => uOfAge(s.t))].map((at) => ({ at })),
+          unitLabel: 'the daughter\'s life, from week 4 before her birth to 51 years',
+          readout: compact || B < 1 ? yrs : `${yrs}   (first period to menopause: medians about 12 to 13 and 51)`,
+          onChange: (v, phase) => this.scrub(v, phase, 'U'),
         });
         this.drawNumbers(e, st, y, f, compact);
       },
 
       // the marks, the egg cell numbers at their ages, the count in words, the sperm note and the caption
       drawNumbers(e, st, y, f, compact) {
-        const { xOf } = st;
+        const xU = st.xOf, xOf = (Y) => (Y === 0 ? xU((U_PRE + U_BORN) / 2) : xU(uOfAge(Y))); // birth's number stands in the middle of its stretch
         const xa = xOf(Y_FIRST), xe = xOf(Y_MAX);
         const row2 = 27; // distance between the two rows of numbers on a narrow screen
         e.screen(() => {
@@ -481,8 +497,19 @@ export default {
           h.stroke([[xa, y], [(xa + xe) / 2, y], [xe, y]], { key: 'fert', standing: 'animal', weight: 3, alpha: 0.55, tag: false, smooth: false });
           h.stroke([[xa, y - 8], [xa, y + 8]], { key: 'mk1', standing: 'animal', weight: 1.3, alpha: 0.8, tag: false, smooth: false });
           h.stroke([[xe, y - 8], [xe, y + 8]], { key: 'mk2', standing: 'animal', weight: 1.3, alpha: 0.8, tag: false, smooth: false });
-          h.label(compact ? 'first period, median 12 to 13' : 'first period, median about 12 to 13', xa, y - 14, { key: 'mk1t', size: 11, align: 'center', alpha: 0.85 });
-          h.label(compact ? 'menopause, median about 51' : 'menopause, median about 51', xe + 6, y - 14, { key: 'mk2t', size: 11, align: 'right', alpha: 0.85 });
+          h.label(compact ? 'first period: 12 to 13' : 'first period, median about 12 to 13', xa, y - 14, { key: 'mk1t', size: 11, align: 'center', alpha: 0.85 });
+          h.label(compact ? 'menopause: about 51' : 'menopause, median about 51', xe + 6, y - 14, { key: 'mk2t', size: 11, align: 'right', alpha: 0.85 });
+          // before birth: where her birth lies on the line, and what the marks before it are
+          const b0 = xU(U_PRE), b1 = xU(U_BORN);
+          for (const [k, x] of [['a', b0], ['b', b1]]) h.stroke([[x, y - 8], [x, y + 8]], { key: 'bm' + k, standing: 'animal', weight: 1.1, alpha: 0.7, tag: false, smooth: false });
+          const pw = b0 - st.x0, pa = this.B <= 0 ? 0.9 : 0.6;
+          if (compact) h.label('in the womb', st.x0 + pw / 2, y + 48, { key: 'pre', size: 10, align: 'center', alpha: pa });
+          else {
+            h.label('in her mother\'s womb (drawn wider)', st.x0 + pw / 2, y - 14, { key: 'pre', size: 11, align: 'center', alpha: pa });
+            h.label('week 4', st.x0, y + 21, { key: 'pw4', size: 10, align: 'center', alpha: pa });
+            if (pw > 170) h.label('week 12', xU(uOfWeek(12)), y + 21, { key: 'pw12', size: 10, align: 'center', alpha: pa });
+            h.label('month 5', xU(uOfWeek(20)), y + 21, { key: 'pw20', size: 10, align: 'center', alpha: pa });
+          }
           if (!compact) {
             // between the two end marks' words; where the gap is too narrow for one line (a window about 1000 px wide) it stands on two
             const gl = xa + 98, gr = xe - 134;
@@ -493,19 +520,21 @@ export default {
             }
           }
           // the count for the age shown, in words, above the readout
-          const cw = countWords(this.Y);
-          if (cw) h.label(cw, st.x0, y - 57, { key: 'cw', size: 12, alpha: 0.9 }); // a clear row above the readout: the two lines must never touch
+          const cw = this.B <= 0 ? capAt(weekOf(this.Y)) : countWords(this.Y);
+          const cl = wrap(cw, compact ? 54 : 200);
+          cl.forEach((l, i) => h.label(l, st.x0, y - 57 - (cl.length - 1 - i) * 15, { key: 'cw' + i, size: 12, alpha: 0.9 })); // clear rows above the readout: they never touch
           // the numbers, each under its own age; on a narrow screen every second one stands on a lower row
           SERIES.forEach((s, i) => {
             const x = xOf(s.t), low = compact && i % 2 === 1 ? row2 : 0;
-            const a = this.Y >= s.t - 0.01 ? 0.95 : 0.6;
+            const a = this.U >= uOfAge(s.t) - 0.002 ? 0.95 : 0.6;
             if (low) h.stroke([[x, y + 6], [x, y + 11 + low]], { key: 'nl' + i, standing: 'animal', weight: 0.7, alpha: 0.4, tag: false, smooth: false });
             h.label(s.age, x, y + 21 + low, { key: 'na' + i, size: 10, align: 'center', alpha: 0.8 * a });
-            h.label(s.n, x, y + (compact ? 32 : 34) + low, { key: 'nn' + i, size: 11, align: 'center', alpha: a });
+            h.label(s.n, x, y + (compact ? 32 : 34) + low, { key: 'nn' + i, size: compact ? 10 : 11, align: 'center', alpha: a });
           });
-          // the sperm that meets this egg began this far back: about 64 to 74 days, drawn to the strip's own scale
-          const xb = xOf(this.Y), xs = xOf(Math.max(0, this.Y - SPERM_DAYS));
-          h.stroke([[xs, y + 9], [(xs + xb) / 2, y + 9], [xb, y + 9]], { key: 'spb', standing: 'animal', weight: 3.2, tag: false, smooth: false });
+          // the sperm that meets this egg began this far back: about 64 to 74 days, drawn to the scale of the years; shown from the first period on
+          const spA = smoothstep(Y_FIRST - 0.5, Y_FIRST, this.Y);
+          const xb = xU(this.U), xs = xU(uOfAge(Math.max(0, this.Y - SPERM_DAYS)));
+          h.stroke([[xs, y + 9], [(xs + xb) / 2, y + 9], [xb, y + 9]], { key: 'spb', standing: 'animal', weight: 3.2, alpha: spA, tag: false, smooth: false });
           const spY = y + (compact ? 87 : 56);
           const hw = compact ? 170 : 200;
           const lx = clamp(xb, f.x0 + hw + 6, f.x1 - hw - 6);
@@ -516,13 +545,13 @@ export default {
           }).filter(Boolean).sort((p, q) => p[0] - q[0]);
           let from = y + 11;
           [...gaps, [spY - 12, spY - 12]].forEach(([g0, g1], k) => {
-            if (g0 > from) h.stroke([[xb, from], [xb, g0]], { key: 'spl' + k, standing: 'animal', weight: 0.8, alpha: 0.45, tag: false, smooth: false });
+            if (g0 > from) h.stroke([[xb, from], [xb, g0]], { key: 'spl' + k, standing: 'animal', weight: 0.8, alpha: 0.45 * spA, tag: false, smooth: false });
             from = Math.max(from, g1);
           });
-          h.stroke([[xb, spY - 12], [lx, spY - 7]], { key: 'spl9', standing: 'animal', weight: 0.8, alpha: 0.45, tag: false, smooth: false });
-          wrap('the sperm for this egg began here: about 64 to 74 days before', compact ? 64 : 70).forEach((l, i) => h.label(l, lx, spY + i * 14, { key: 'spt' + i, size: 11, align: 'center', alpha: 0.85 }));
+          h.stroke([[xb, spY - 12], [lx, spY - 7]], { key: 'spl9', standing: 'animal', weight: 0.8, alpha: 0.45 * spA, tag: false, smooth: false });
+          wrap('the sperm for this egg began here: about 64 to 74 days before', compact ? 64 : 70).forEach((l, i) => h.label(l, lx, spY + i * 14, { key: 'spt' + i, size: 11, align: 'center', alpha: 0.85 * spA }));
           // what the numbers are
-          const cap = wrap('egg cells in both ovaries at that age: averages from a model fitted to counts in 325 ovaries; women differ widely', compact ? 62 : 130);
+          const cap = wrap('egg cells in both ovaries at that age: averages from a model fitted to counts in 325 ovaries; women differ widely' + (compact ? '. First period and menopause: medians' : ''), compact ? 66 : 130);
           const cx = (st.x0 + st.x1) / 2, cy = spY + (compact ? 27 : 24);
           cap.forEach((l, i) => h.label(l, cx, cy + i * 13, { key: 'cap' + i, size: 11, align: 'center', alpha: 0.9 }));
           this.sg = { x0: st.x0, x1: st.x1, y, top: y + 14, bottom: cy + cap.length * 13 + 2, marksTop: y - 30, xa };
@@ -573,55 +602,76 @@ export default {
       },
 
       scrub(v, phase, which) {
-        if (which === 'Y') this.Y = clamp(v, 0, Y_MAX); else this.D = clamp(v, 0, D_MAX);
+        if (which === 'U') this.U = clamp(v, 0, 1); else this.D = clamp(v, 0, D_MAX);
         this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
-        if (this.Y >= 12) this.reachedY = true;
+        this.mark();
+      },
+      mark() {
+        if (this.Y >= Y_FATHER[1]) this.reachedY = true;
         if (this.D >= D_MAX - 0.01) this.reachedD = true;
       },
 
       // ------------------------------------------------------------ cards
       elements(e) {
         const out = [];
-        const body = (id, label, cx, hw, what, how) => out.push({
-          id, label, standing: 'invented', shape: rectOf(cx, hw), what, setting: 'drawn from imagination; nobody in particular',
+        const B = this.boxes ?? {};
+        const rect = (b, pad = 6) => ({ type: 'rect', x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
+        const far = (this.boxes?.zr ?? 1) < 3.5; // the bodies and the womb are cards of the first two rungs
+        const tbl = this.showTable(e);
+        const body = (id, label, box, what, how) => out.push({
+          id, label, standing: 'invented', shape: rect(box), what, setting: 'drawn from imagination; nobody in particular',
           how, source: 'our own drawing; chapter 0 of the journey',
         });
-        const tbl = this.showTable(e);
-        if (!tbl) body('grandmother', 'The mother\'s mother', GX, 100,
+        if (!tbl && far && B.g && B.gA > 0.15) body('grandmother', 'The mother\'s mother', B.g,
           'The woman who carried the mother, drawn as an outline. She is pregnant with a daughter, and in that daughter lie the cells that will one day be eggs.',
-          'This is a drawing, not anyone. For a donated egg the woman here is the donor\'s mother; the sequence is the same. The wish of the parents, or its absence, is part of the story a family tells; it has no biology of its own.');
-        if (!tbl) body('mother', 'The mother', MX, 62,
-          'The woman the egg is released from, years later, drawn as an outline. The egg she releases was formed while she herself was a fetus.',
-          'This is a drawing, not anyone. How she looks, how old she is and whether the parents wish for a child are not drawn from any measurement.');
-        if (!tbl) body('father', 'The father', FX, 70,
+          'This is a drawing, not anyone. For a donated egg the woman here is the donor\'s mother; the sequence is the same. The wish of the parents, or its absence, is part of the story a family tells; it has no biology of its own. When the daughter is born she moves aside and pales: the egg stays where it is, and the daughter, now outside her, is the centre of the picture. Birth itself is not drawn.');
+        if (!tbl && far && B.d && B.dA > 0.15 && !B.womb) body('mother', this.Y < Y_FIRST ? 'The daughter' : 'The mother', B.d,
+          'The daughter, growing, and later the mother the egg is released from, drawn as an outline around the egg, which does not move. The egg she releases was formed while she herself was a fetus.',
+          'This is a drawing, not anyone. How she looks, how old she is at each point and whether the parents wish for a child are not drawn from any measurement; her proportions at each age are ours.');
+        if (!tbl && far && B.f && B.faA > 0.15) body('father', 'The father', B.f,
           'The man whose sperm will be used, drawn as an outline. Nothing of his sperm is nested in an earlier generation: they are made new, from puberty on.',
-          'This is a drawing, not anyone. The sperm side is the same for sperm from a donor.');
+          'This is a drawing, not anyone. He comes into the picture once she is grown; at what age the two meet is not given, the place on the line is ours. The sperm for this egg began only about ten weeks before it is released. The sperm side is the same for sperm from a donor.');
         // the womb and the fetus
-        if (!tbl) out.push({
+        if (!tbl && far && B.womb) out.push({
           id: 'womb', label: 'The daughter, a fetus', standing: 'invented',
-          shape: { type: 'circle', x: GX, y: UT_Y, r: 66 },
+          shape: { type: 'circle', x: B.womb.x, y: B.womb.y, r: B.womb.ry },
           what: 'The daughter in her mother\'s womb. In her ovary the cells that will be eggs are being made: they first appear outside the embryo, in the wall of the yolk sac near where the cord will grow, and arrive in the body in weeks 4 to 6 after her own fertilisation (chapter 8 marks where); they multiply from the second to the fifth month, begin the first division from week 12 and stop in it. By the fifth month each is wrapped in a layer of cells.',
           setting: 'embryology textbooks (fixed specimens); no image of a fetal ovary at cell scale is held; shape of the fetus drawn from imagination',
           how: 'The sequence is the same in the textbooks read (Larsen, Carlson, Sadler, Moore); Larsen puts the cells in the yolk-sac wall before week 4. A son\'s germ cells settle in the same weeks, but his sperm are made new from puberty, so there is no third body to nest. This picture shows a daughter and says so.',
           source: 'corpus note 12 §2.7; retold in Grossinger 2000, pp. 118, 504–505; corpus note 41',
         });
-        if (!tbl) out.push({
-          id: 'egg', label: 'The egg, waiting', standing: 'invented',
-          shape: { type: 'circle', x: arcAt(this.Y / Y_MAX)[0], y: arcAt(this.Y / Y_MAX)[1], r: 22 },
-          what: 'The egg, stopped in the middle of its first division and waiting in the ovary. In the books a woman\'s egg waits about twelve to fifty years before it is released; over a whole life a few hundred are released, one in each cycle.',
-          setting: 'embryology textbooks; the wait is not measured here, it is the books\' range',
-          how: 'About twelve to fifty years of waiting (Carlson): the textbook\'s round figures; the medians measured in surveys are on the line of years. Counts disagree: at birth between 200,000 per ovary and about 2 million (Larsen, Sadler, Carlson, Moore, Singh; the one stated basis is Baker 1970); at puberty between about 40,000 and about 400,000; about 400 released over a life (Carlson, Moore, Singh) or fewer than 500 (Sadler). The dot sliding along the arc is ours: the egg stays in the ovary. No study shows that an egg carries any experience of the woman it came through.',
-          source: 'corpus note 12 §2.7',
-        });
+        // the pelvis of the growing daughter
+        if (!tbl && (this.boxes?.zr ?? 1) > 1.4 && (this.boxes?.zr ?? 1) < 7 && this.Y > 2.4) {
+          const G = growth(this.Y);
+          out.push({
+            id: 'ovary-mother', label: 'Her ovary, where the egg waits', standing: 'invented',
+            shape: { type: 'circle', x: 0, y: 0, r: Math.max(G.ov, 14 / e.view.scale) },
+            what: 'The ovary where the egg waits, drawn in the pelvis of the daughter as she grows, with her womb and tubes beside it. From the earliest release, after twelve years of waiting, an egg may leave; each cycle one does.',
+            setting: 'embryology textbooks; position and size drawn from imagination',
+            how: 'The follicle that holds the egg just before release measures about 2 cm (Carlson), 25 mm or more (Sadler), up to 2.5 cm (Moore). The egg is released about 36 to 38 hours after the surge of a hormone, and it is not an explosion: the egg in its cloud of cells is slowly pushed out. That belongs to the next chapters.',
+            source: 'corpus note 12 §2.7',
+          });
+        }
+        if (!tbl) {
+          const rE = this.eggR ?? 8;
+          out.push({
+            id: 'egg', label: 'The egg, waiting', standing: 'invented',
+            shape: { type: 'circle', x: 0, y: 0, r: Math.max(rE * 1.3, 8 / e.view.scale) },
+            what: 'The egg, stopped in the middle of its first division and waiting in the ovary. In the books a woman\'s egg waits about twelve to fifty years before it is released; over a whole life a few hundred are released, one in each cycle.',
+            setting: 'embryology textbooks; the wait is not measured here, it is the books\' range',
+            how: 'About twelve to fifty years of waiting (Carlson): the textbook\'s round figures; the medians measured in surveys are on the line of years. Counts disagree: at birth between 200,000 per ovary and about 2 million (Larsen, Sadler, Carlson, Moore, Singh; the one stated basis is Baker 1970); at puberty between about 40,000 and about 400,000; about 400 released over a life (Carlson, Moore, Singh) or fewer than 500 (Sadler). The egg does not move in this picture: it stays at the centre, and the body around it changes with the years, which is our way of showing that it waits. No study shows that an egg carries any experience of the woman it came through.',
+            source: 'corpus note 12 §2.7',
+          });
+        }
         const G = this.sg;
-        if (G && e.view.rungIndex < 2) {
+        if (G && e.view.rungIndex < 4) {
           const [ax, ay] = e.toWorld(G.x0 - 30, G.top), [bx, by] = e.toWorld(G.x1 + 30, G.bottom);
           out.push({
             id: 'egg-count', label: 'How many egg cells, at each age', standing: 'animal', standingWords: 'a fitted curve through counts in different women; not the count in any one woman',
             shape: { type: 'rect', x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) },
             what: 'The number of egg cells in both of a woman\'s ovaries at the ages on the line: about 600,000 at birth, 360,000 at 13, 130,000 at 25, 70,000 at 30, 30,000 at 35, 20,000 at 40, and fewer than 2,000 at menopause. They are averages from a model, not the count in any one woman, and women differ widely.',
             setting: 'a model fitted to counts of resting egg cells in 325 ovaries, taken from different women at different ages, mostly after death at young ages and in surgery at older ages; nobody was followed through life',
-            how: 'Where the numbers come from. Wallace and Kelsey (2010) pooled the counts of eight earlier studies (ages from 7 weeks after conception to 51 years, one ovary per count) and fitted one curve through them. Their averages are for one ovary: 295,000 at birth, 180,000 at 13, 65,000 at 25 and 16,000 at 35. For 30 and 40 they give only the share left of the highest number, 12 percent and 3 percent of 300,000, which is about 36,000 and 9,000. We doubled each for both ovaries and rounded, so the figures say "about". The paper does not give the count for both ovaries and does not give one for age 20. Menopause is defined in the model as fewer than 1,000 in one ovary, reached on average at 49.6 years. How far women differ: the model expects 95 percent of women to lie between 34,800 and 2,508,000 in one ovary at birth, between 21,300 and 1,512,000 at 13, 7,700 and 546,000 at 25, 1,900 and 135,000 at 35: about a factor of a hundred. Before birth: this line shows no number. The picture of the fetal ovary says "millions", which is the textbooks\' figure (nearly 7 million germ cells at the peak, Carlson; Larsen; Baker\'s count behind it was not read here). The model counts something narrower, resting egg cells, and puts its peak near 300,000 in one ovary (about 20 weeks after conception; women between 35,000 and 2,534,000), so about 600,000 in both. The two are counts of different things and are not set against each other here; that the difference lies in what is counted is a reading, which neither source states. At birth the textbooks give 600,000 to 2 million (Sadler 600,000 to 800,000, Larsen 700,000 to 2 million, Carlson and Moore about 2 million), the model about 600,000 and, for women, a range from about 70,000 to 5 million in both ovaries. At the first period the textbooks give 40,000 to 400,000; the model\'s 360,000 at 13 lies inside that. Released over a whole life: textbooks say about 400 (Carlson, Moore, Singh) or fewer than 500 (Sadler); there is no count, only arithmetic: about 450 in the United States with the assumptions of the early 1990s (first period 12.5, menopause 50.5, 13 cycles a year, less the cycles of pregnancy and nursing and about 20 without a release) and perhaps 160 for forager women (first period 16, menopause 47, six children, long nursing), both rough (Eaton and others 1994). The figures on the line sit at their ages as if the strip\'s years were ages; the strip starts about five months before birth.',
+            how: 'Where the numbers come from. Wallace and Kelsey (2010) pooled the counts of eight earlier studies (ages from 7 weeks after conception to 51 years, one ovary per count) and fitted one curve through them. Their averages are for one ovary: 295,000 at birth, 180,000 at 13, 65,000 at 25 and 16,000 at 35. For 30 and 40 they give only the share left of the highest number, 12 percent and 3 percent of 300,000, which is about 36,000 and 9,000. We doubled each for both ovaries and rounded, so the figures say "about". The paper does not give the count for both ovaries and does not give one for age 20. Menopause is defined in the model as fewer than 1,000 in one ovary, reached on average at 49.6 years. How far women differ: the model expects 95 percent of women to lie between 34,800 and 2,508,000 in one ovary at birth, between 21,300 and 1,512,000 at 13, 7,700 and 546,000 at 25, 1,900 and 135,000 at 35: about a factor of a hundred. Before birth: this line shows no number. The picture of the fetal ovary says "millions", which is the textbooks\' figure (nearly 7 million germ cells at the peak, Carlson; Larsen; Baker\'s count behind it was not read here). The model counts something narrower, resting egg cells, and puts its peak near 300,000 in one ovary (about 20 weeks after conception; women between 35,000 and 2,534,000), so about 600,000 in both. The two are counts of different things and are not set against each other here; that the difference lies in what is counted is a reading, which neither source states. At birth the textbooks give 600,000 to 2 million (Sadler 600,000 to 800,000, Larsen 700,000 to 2 million, Carlson and Moore about 2 million), the model about 600,000 and, for women, a range from about 70,000 to 5 million in both ovaries. At the first period the textbooks give 40,000 to 400,000; the model\'s 360,000 at 13 lies inside that. Released over a whole life: textbooks say about 400 (Carlson, Moore, Singh) or fewer than 500 (Sadler); there is no count, only arithmetic: about 450 in the United States with the assumptions of the early 1990s (first period 12.5, menopause 50.5, 13 cycles a year, less the cycles of pregnancy and nursing and about 20 without a release) and perhaps 160 for forager women (first period 16, menopause 47, six children, long nursing), both rough (Eaton and others 1994). The weeks before her birth are drawn wider than the years.',
             source: 'corpus note 53, sections 2, 3, 7 and 11 (Wallace and Kelsey 2010; Eaton and others 1994); textbooks: Carlson, Larsen, Sadler, Moore, Singh',
           });
           const [fa, fb] = [e.toWorld(G.xa - 6, G.marksTop), e.toWorld(G.x1 + 6, G.y + 10)];
@@ -630,7 +680,7 @@ export default {
             shape: { type: 'rect', x0: Math.min(fa[0], fb[0]), y0: Math.min(fa[1], fb[1]), x1: Math.max(fa[0], fb[0]), y1: Math.max(fa[1], fb[1]) },
             what: 'The years in which an egg may be released, one in each cycle: from the first period to menopause. The line is heavier between the two marks, at the medians used here: a first period at about 12 to 13 and menopause at about 51. Menopause is the end of the periods.',
             setting: 'surveys of girls and women in Germany, the United States and many countries, and one model; the medians are for groups, not for any woman, and women vary by years either way',
-            how: 'First period, the age at which half have had it (median). Germany: 12.8 years (KiGGS, a national health survey of children and young people; read from the summary only); it is 12.7, 12.9 and 13.0 for low, middle and high social status. United States: 12.43 years (NHANES III, 2,510 girls aged 8 to 20, read from the summary only; fewer than 1 in 10 before 11 and 9 in 10 by 13.75) and 11.9 years (NSFG 2013 to 2017, 10,590 women aged 15 to 44 who recalled their age; the mean is 12.5; about 1 in 10 had had it by 10 and 9 in 10 by 14). Three surveys, three methods and times: they show no trend between each other. In the first years the cycles often pass without an egg being released: in 622 New Zealand women, 48 percent of cycles in girls aged 10 to 14 were ones with a release, 72 percent at 20 to 24, 98 percent at 30 to 39 and 66 percent over 50 (Metcalf 1983, read from the summary only). Menopause, here 12 months without a period. United States: median 51.4 (SWAN, 14,620 women aged 40 to 55 of five ethnic groups; ages told by the women; read from the summary only). In a review of 46 studies from 24 countries, the mean over 36 of them is 48.8 (48.3 to 49.2), the studies\' own means running from 46 to 52 (Schoenaker 2014). The model of the egg counts reaches fewer than 1,000 in one ovary at 49.6 on average (women: 38.7 to 60.0); that is not an age anyone was seen at. The age at last birth, in six historical populations that did not limit births (58,051 women): median about 40 to 41 (Eijkemans 2014, read from the summary only). That is the last birth, not the last period; the two medians come from different populations and times, so the gap between them is not a measurement. The strip counts the egg\'s wait, which began a few months before birth, so a woman\'s age is a few months less. The heavier stretch of the line and the place of the marks are ours.',
+            how: 'First period, the age at which half have had it (median). Germany: 12.8 years (KiGGS, a national health survey of children and young people; read from the summary only); it is 12.7, 12.9 and 13.0 for low, middle and high social status. United States: 12.43 years (NHANES III, 2,510 girls aged 8 to 20, read from the summary only; fewer than 1 in 10 before 11 and 9 in 10 by 13.75) and 11.9 years (NSFG 2013 to 2017, 10,590 women aged 15 to 44 who recalled their age; the mean is 12.5; about 1 in 10 had had it by 10 and 9 in 10 by 14). Three surveys, three methods and times: they show no trend between each other. In the first years the cycles often pass without an egg being released: in 622 New Zealand women, 48 percent of cycles in girls aged 10 to 14 were ones with a release, 72 percent at 20 to 24, 98 percent at 30 to 39 and 66 percent over 50 (Metcalf 1983, read from the summary only). Menopause, here 12 months without a period. United States: median 51.4 (SWAN, 14,620 women aged 40 to 55 of five ethnic groups; ages told by the women; read from the summary only). In a review of 46 studies from 24 countries, the mean over 36 of them is 48.8 (48.3 to 49.2), the studies\' own means running from 46 to 52 (Schoenaker 2014). The model of the egg counts reaches fewer than 1,000 in one ovary at 49.6 on average (women: 38.7 to 60.0); that is not an age anyone was seen at. The age at last birth, in six historical populations that did not limit births (58,051 women): median about 40 to 41 (Eijkemans 2014, read from the summary only). That is the last birth, not the last period; the two medians come from different populations and times, so the gap between them is not a measurement. The ages on the line are the woman\'s; the egg has waited a few months longer, since it formed before her birth. The heavier stretch of the line and the place of the marks are ours.',
             source: 'corpus note 53, sections 4, 5 and 7 (KiGGS: Kahl 2007; NHANES III: Chumlea 2003; NSFG: Martinez 2020; Metcalf 1983; SWAN: Gold 2001; Schoenaker 2014; Wallace and Kelsey 2010; Eijkemans 2014)',
           });
         }
@@ -645,38 +695,48 @@ export default {
             source: 'corpus note 53, sections 6 and 8 (Rothman and others 2013, Fertility and Sterility 99; Magnus and others 2019, BMJ 364; Wesselink and others 2017)',
           });
         }
-        if (!tbl) out.push({
-          id: 'ovary-mother', label: 'Her ovary, years later', standing: 'invented',
-          shape: { type: 'circle', x: OV_M[0], y: OV_M[1], r: 24 },
-          what: 'The ovary of the mother, where the egg has waited. From the earliest release, after twelve years of waiting, an egg may leave; each cycle one does.',
-          setting: 'embryology textbooks; position drawn from imagination',
-          how: 'The follicle that holds the egg just before release measures about 2 cm (Carlson), 25 mm or more (Sadler), up to 2.5 cm (Moore). The egg is released about 36 to 38 hours after the surge of a hormone, and it is not an explosion: the egg in its cloud of cells is slowly pushed out. That belongs to the next chapters.',
-          source: 'corpus note 12 §2.7',
-        });
-        if (!tbl) out.push({
+        if (!tbl && far && this.testisAt && B.faA > 0.15) out.push({
           id: 'testis', label: 'Where sperm are made', standing: 'invented',
-          shape: { type: 'circle', x: FX, y: TOP + 0.6 * H, r: 26 },
+          shape: { type: 'circle', x: this.testisAt[0], y: this.testisAt[1], r: 26 },
           what: 'Sperm are made new, all the time, from puberty on: about 300 million a day, each over roughly two months before it is used. None of them was formed a generation earlier.',
           setting: 'embryology textbooks; position drawn from imagination',
           how: 'The time is given as 74 days (Larsen, Sadler), 64 days (Carlson, after Clermont 1963), 64 to 74 (Singh), around 64 (Webster) and about two months (Moore). Sadler gives about 300 million a day. No primary measurement was read.',
           source: 'corpus note 12 §2',
         });
-        // the ovary at cell scale
-        const [ox, oy] = OVARY_WORLD;
-        const stopped = this.F >= 0.45, wrapped = this.F >= 0.7;
-        out.push({
-          id: 'ovary-cells', label: wrapped ? 'Egg cells, each wrapped' : stopped ? 'Egg cells, stopped mid-division' : 'Germ cells, multiplying',
-          standing: 'invented',
-          shape: { type: 'circle', x: ox, y: oy, r: 190 },
-          what: wrapped
-            ? 'By the fifth month each egg cell lies stopped in its first division and is wrapped in a single layer of cells.'
-            : stopped
-              ? 'From week 12 each cell begins its first division and stops in the middle. It stays stopped for years.'
-              : 'The germ cells arrive between weeks 4 and 6 and multiply from the second to the fifth month, from a few thousand to millions.',
-          setting: 'embryology textbooks, counted from the fertilisation of the woman who was then a fetus; no image of a fetal ovary at cell scale is held; every shape here is drawn from imagination',
-          how: 'The books agree on the sequence and not on the numbers: the peak, nearly 7 million, is placed at the fifth month (Larsen, Sadler, Carlson) or the sixth (Moore); the stop is "almost immediately" (Larsen) or "in the early months after birth" (Carlson). Most cells are lost again before birth, and only a few hundred are ever released. Here a few dozen stand for millions.',
-          source: 'corpus note 12 §2.7',
-        });
+        // the ovary at cell scale: the sky of egg cells
+        const W = this.win ?? { rx: 20, ry: 14 };
+        const stopped = weekOf(this.Y) >= 12, wrapped = weekOf(this.Y) >= 20;
+        if (e.view.rungIndex >= 2 && e.view.rungIndex <= 3) {
+          out.push({
+            id: 'ovary-cells', label: wrapped ? 'Egg cells, each wrapped' : stopped ? 'Egg cells, stopped mid-division' : 'Germ cells, multiplying',
+            standing: 'invented',
+            shape: { type: 'circle', x: 0, y: 0, r: W.rx * 1.05 },
+            what: wrapped
+              ? 'By the fifth month each egg cell lies stopped in its first division and is wrapped in a single layer of cells.'
+              : stopped
+                ? 'From week 12 each cell begins its first division and stops in the middle. It stays stopped for years.'
+                : 'The germ cells arrive between weeks 4 and 6 and multiply from the second to the fifth month, from a few thousand to millions.',
+            setting: 'embryology textbooks, counted from the fertilisation of the woman who was then a fetus; no image of a fetal ovary at cell scale is held; every shape here is drawn from imagination',
+            how: 'The books agree on the sequence and not on the numbers: the peak, nearly 7 million, is placed at the fifth month (Larsen, Sadler, Carlson) or the sixth (Moore); the stop is "almost immediately" (Larsen) or "in the early months after birth" (Carlson). Most cells are lost again before birth, and only a few hundred are ever released. Here each point of light stands for about a thousand egg cells.',
+            source: 'corpus note 12 §2.7',
+          });
+          out.push({
+            id: 'ovary-sky', label: 'The points of light', standing: 'invented',
+            shape: { type: 'circle', x: 0, y: 0, r: W.rx * 0.78 },
+            what: 'Each point of light stands for about a thousand egg cells. Before birth the sky is at its densest, for the millions the books name; then it thins as the years pass, following the counts on the line below: about 600,000 egg cells at birth, 360,000 at 13, 130,000 at 25, fewer than 2,000 at menopause. The one lit light at the centre is the egg this chapter follows.',
+            setting: 'the counts are averages from a model fitted to counts in 325 ovaries (not the count in any one woman); the sky is our way of showing a number',
+            how: 'A few hundred points stand for hundreds of thousands of cells, so no point is a counted cell and their places are ours. Between two ages on the line the number of points is a smooth fall between the two figures, drawn by us. Before birth, nothing here is a count: it is the textbooks\' "millions" shown as the densest sky. Most egg cells are lost without being released; that loss is what thins the sky.',
+            source: 'corpus note 53, sections 2 and 7 (Wallace and Kelsey 2010); corpus note 12 §2.7',
+          });
+          if (this.moonAt) out.push({
+            id: 'moon', label: 'The moon: one cycle', standing: 'invented',
+            shape: { type: 'circle', x: this.moonAt[0], y: this.moonAt[1], r: this.moonAt[2] * 2.6 },
+            what: 'The small moon stands for one cycle. From the first period to menopause it passes once in each cycle, and with each passage one light rises out of the sky: the one egg released in that cycle. In a whole life a few hundred are released.',
+            setting: 'the cycle drawn as 28 days is ours; the textbooks give about 400 eggs released over a life (Carlson, Moore, Singh) or fewer than 500 (Sadler); the count is arithmetic, not a measured number',
+            how: 'On the decades clock a cycle lasts a fraction of a second, so the moon only pulses softly; on the weeks clock it crosses the sky once in about nineteen seconds. The light that rises is not one of the points that thin out: most egg cells are lost without ever being released.',
+            source: 'corpus note 12 §2.7; corpus note 53, section 3 (Eaton and others 1994)',
+          });
+        }
         // the sperm in the making
         const [sx, sy] = SPERM_WORLD;
         out.push({
@@ -687,58 +747,70 @@ export default {
           how: 'The books give only the whole time, 64 to 74 days, and they disagree on the figure: 74 (Larsen, Sadler), 64 (Carlson, after Clermont 1963), 64 to 74 (Singh), around 64 (Webster), about two months (Moore). The finished sperm is drawn in pencil at about 3 times its size; the real one is about 55 micrometres long.',
           source: 'corpus note 12 §2',
         });
+        for (const id of ['egg', 'moon']) { const i = out.findIndex((o) => o.id === id); if (i >= 0) out.push(out.splice(i, 1)[0]); } // the egg and the moon lie on top
         return out;
       },
 
-      state() { return { ...grab(this, ['Y', 'D', 'F']), tb: this.tb ? 1 : 0, r: (this.reachedY ? 1 : 0) | (this.reachedD ? 2 : 0) | (this.reachedF ? 4 : 0) }; },
+      // U is the position on the line; an older address gives her years as Y instead
+      state() { return { ...grab(this, ['U', 'D']), tb: this.tb ? 1 : 0, r: (this.reachedY ? 1 : 0) | (this.reachedD ? 2 : 0) }; },
       restore(s) {
-        put(this, s, { Y: [0, Y_MAX], D: [0, D_MAX], F: [0, 1] });
+        if (s.U === undefined && Number.isFinite(s.Y)) this.Y = Math.max(0, s.Y);
+        put(this, s, { U: [0, 1], D: [0, D_MAX] });
         const r = s.r | 0;
-        this.reachedY = !!(r & 1) || this.Y >= 12;
-        this.reachedD = !!(r & 2) || this.D >= D_MAX - 0.01;
-        this.reachedF = !!(r & 4) || this.F >= 0.99;
+        this.reachedY = s.U !== undefined && !!(r & 1);
+        this.reachedD = !!(r & 2);
+        this.mark();
         this.tb = Number(s.tb) >= 0.5 ? 1 : 0;
         this.dragAt = -99;
       },
 
       describe(e) {
         const r = e.view.rungIndex;
-        if (r === 1) return `A daughter, a fetus, in her mother\'s womb; in her ovary lie the cells that will be eggs. Years of waiting so far: ${Math.round(this.Y)}.`;
-        if (r === 2) return `A drawing of the fetal ovary at cell scale. ${capAt(this.F)}`;
-        if (r === 3) {
+        const y = Math.round(this.Y), W = Math.floor(weekOf(this.Y) + 1e-6), unborn = this.B <= 0;
+        const when = unborn ? `Week ${W} after the daughter's own fertilisation. ` : this.B < 1 ? 'Her birth. ' : `Her age: ${y === 1 ? '1 year' : y + ' years'}. `;
+        if (r === 1) {
+          if (this.B < 1) return `${when}The womb of the mother's mother, and in it the daughter, unborn, curled up. In the daughter's ovary, at the centre of the picture, lie the cells that will be eggs; the egg this chapter follows is there. ${unborn ? capAt(W) : 'The mother\'s mother moves aside; the egg stays where it is.'}`;
+          return `${when}The daughter, close${this.Y > 2.4 ? ', with her womb, her tubes and the ovary at the centre of the picture, where the egg waits' : '; the egg waits in her ovary, at the centre of the picture'}. The egg has not moved; the body round it has grown.`;
+        }
+        if (r === 2 || r === 3) {
+          const intro = r === 3 ? 'The one egg at the centre of the ovary, drawn large: ' + (W >= 12 ? 'a cell stopped in the middle of its first division, ' : 'a germ cell, ') + (W >= 20 ? 'wrapped in one layer of cells. ' : 'not yet wrapped. ') : 'The ovary as a night sky: each egg cell a point of light on a deep dusk-coloured ground, one lit light at the centre, this egg. ';
+          if (unborn) return intro + when + capAt(W) + ' Drawn from imagination; each point stands for about a thousand egg cells, so a few hundred points stand for millions.';
+          const now = countWords(this.Y);
+          const moon = this.Y >= Y_FIRST && this.Y < Y_MAX ? ' A small moon passes in each cycle, and one light rises out of the sky with each passage.' : '';
+          return `${intro}${now ? 'At this age: ' + now + '. ' : ''}The sky thins as the counts fall, from the densest before birth to a few points at menopause; each point stands for about a thousand egg cells.${moon}`;
+        }
+        if (r === 4) {
           const d = Math.round(this.D);
           return `One sperm in the making, in six steps of our own, ${d} days in. The books give 64 or 74 days in all, and about 300 million begin each day.`;
         }
         if (this.showTable(e)) return 'A table, Chance of pregnancy by the woman\'s age, from two studies. Danish women planning a pregnancy, 2,820 of them: pregnant within twelve cycles of trying 78% at 20 to 24, 83% at 25 to 29, 87% at 30 to 34, 72% at 35 to 40, no data from 40. Norway, 421,201 registered pregnancies, 2009 to 2013: ended in miscarriage 11.3% at 20 to 24, 9.8% at 25 to 29, 10.8% at 30 to 34, 16.7% at 35 to 39, 32.2% at 40 to 44, 53.6% at 45 and over. Different studies, different groups, different things counted. The years stand still while the table shows.';
-        const y = Math.round(this.Y);
         const cnt = 'Along the line of years, with the first period at a median of about 12 to 13 and menopause at about 51, stand the egg cells in both ovaries at each age, averages from a model fitted to counts in 325 ovaries: about 600,000 at birth, 360,000 at 13, 130,000 at 25, 70,000 at 30, 30,000 at 35, 20,000 at 40, fewer than 2,000 at menopause; women differ widely. A few hundred eggs are released in all. ';
         const now = countWords(this.Y);
         const at = now ? `At this age: ${now}. ` : '';
-        if (y < 1) return cnt + 'Three bodies in outline: the mother\'s mother, pregnant, with her daughter in her womb; the mother, years later; and the father. The egg a person comes from is formed in the daughter, while she is a fetus. ' + at;
-        if (y < 12) return `The egg has waited ${y} years in mid-division. Nothing moves in it; the dot on the arc is only the years. The sperm that will meet it has not been made yet. ${at}${cnt}`;
-        if (y >= Y_MAX) return `The egg has waited ${y} years, to about the age of menopause, when the periods end. ${at}${cnt}`;
-        return `${at}${cnt}The egg has waited ${y} years. From the first period an egg may be released, one in each cycle. The sperm for it began about 64 to 74 days before, a stretch too short to see on this line.`;
+        const father = this.Y >= Y_FATHER[1] ? ' The father stands beside her; the sperm for this egg began about 64 to 74 days before it is released.' : '';
+        if (unborn) return `${when}The egg is at the centre of the picture and stays there. Around it the daughter, unborn, curled in the womb of her mother, the mother's mother, whose belly grows with the weeks. ${capAt(W)} ${cnt}`;
+        if (this.B < 1) return `${when}The egg stays where it is. The mother's mother moves aside, and the daughter, out of her, becomes the centre of the picture. ${at}${cnt}`;
+        if (y < 12) return `${when}The egg waits in mid-division at the centre of the picture; it does not move. The daughter has come out of her mother and grows round it. ${at}${cnt}`;
+        if (y >= Y_MAX) return `${when}The egg has waited her whole life, to about the age of menopause, when the periods end. It is still at the centre of the picture, in the body of the woman it formed in, who has grown older.${father} ${at}${cnt}`;
+        return `${when}The egg waits at the centre of the picture, in the body of the woman, grown. From the first period an egg may be released, one in each cycle.${father} ${at}${cnt}`;
       },
 
-      done() { return this.reachedY || this.reachedD || this.reachedF; },
+      done() { return this.reachedY || this.reachedD; },
 
       // ------------------------------------------------------------- play
       actions(e) {
         const r = e.view.rungIndex;
-        if (r === 2) return [{ id: 'earlier', label: 'Earlier', disabled: this.F <= 0.01 }, { id: 'later', label: 'Later', disabled: this.F >= 0.99 }];
-        if (r === 3) return [{ id: 'earlier', label: 'Earlier', disabled: this.D <= 0.01 }, { id: 'later', label: 'Later', disabled: this.D >= D_MAX - 0.01 }];
-        const yrs = [{ id: 'earlier', label: 'Earlier', disabled: this.Y <= 0.01 }, { id: 'later', label: 'Later', disabled: this.Y >= Y_MAX - 0.01 }];
+        if (r === 4) return [{ id: 'earlier', label: 'Earlier', disabled: this.D <= 0.01 }, { id: 'later', label: 'Later', disabled: this.D >= D_MAX - 0.01 }];
+        const yrs = [{ id: 'earlier', label: 'Earlier', disabled: this.U <= 0.001 }, { id: 'later', label: 'Later', disabled: this.U >= 0.999 }];
         return r === 0 ? [...yrs, { id: 'numbers', label: 'The numbers', pressed: this.tb === 1 }] : yrs;
       },
       onAction(id, e) {
         const r = e.view.rungIndex;
         if (id === 'numbers') { this.tb = this.tb ? 0 : 1; return; }
-        const stops = r === 2 ? [0, 0.2, 0.5, 0.7, 1] : r === 3 ? [0, D_SHORT, D_MAX] : [0, 13, 25, 30, 35, 40, Y_MAX];
-        const cur = r === 2 ? this.F : r === 3 ? this.D : this.Y;
-        const to = id === 'later' ? (stops.find((x) => x > cur + 0.05) ?? stops[stops.length - 1]) : ([...stops].reverse().find((x) => x < cur - 0.05) ?? 0);
-        if (r === 2) { this.F = to; if (to >= 0.99) this.reachedF = true; }
-        else if (r === 3) { this.D = to; if (to >= D_MAX - 0.01) this.reachedD = true; }
-        else { this.Y = to; if (to >= 12) this.reachedY = true; }
+        const step = (stops, cur, eps) => (id === 'later' ? (stops.find((x) => x > cur + eps) ?? stops[stops.length - 1]) : ([...stops].reverse().find((x) => x < cur - eps) ?? 0));
+        if (r === 4) this.D = step([0, D_SHORT, D_MAX], this.D, 0.05);
+        else this.U = step([0, uOfWeek(12), uOfWeek(20), uOfWeek(37.5), U_BORN, ...[6, 13, 25, 30, 35, 40].map(uOfAge), 1], this.U, 0.002);
+        this.mark();
         this.dragAt = this.life + 1.5;
       },
       onDrag(p, e) {
@@ -746,12 +818,11 @@ export default {
         this.dragAt = this.life;
         if (p.phase === 'start') return;
         const r = e.view.rungIndex;
-        const dpx = p.dx * p.scale;
-        const per = 1 / (0.8 * e.width);
-        if (r === 2) { this.F = clamp(this.F + dpx * per, 0, 1); if (this.F >= 0.99) this.reachedF = true; }
-        else if (r === 3) { this.D = clamp(this.D + dpx * per * D_MAX, 0, D_MAX); if (this.D >= D_MAX - 0.01) this.reachedD = true; }
-        else { this.Y = clamp(this.Y + dpx * per * Y_MAX, 0, Y_MAX); if (this.Y >= 12) this.reachedY = true; }
+        const d = (p.dx * p.scale) / (0.8 * e.width);
+        if (r === 4) this.D = clamp(this.D + d * D_MAX, 0, D_MAX); else this.U = clamp(this.U + d, 0, 1);
+        this.mark();
       },
     };
   },
 };
+export default SCENE;
