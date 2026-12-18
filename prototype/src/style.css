@@ -21,6 +21,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   min-height: 46px; min-width: 46px; padding: 0 16px;
   background: var(--paper-hi); border: 1.5px solid var(--ink);
   border-radius: 9px 12px 10px 13px / 12px 9px 13px 10px;
+  hyphens: auto; overflow-wrap: break-word; /* a long word in a narrow button (German, Russian) breaks, hyphenated in <html lang> */
 }
 .btn:hover { background: #fff7e4; }
 .btn:active { background: #eadcb9; }
@@ -67,7 +68,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #frame { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 #frame > * { pointer-events: auto; }
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 12px; background: linear-gradient(to bottom, rgba(241, 232, 215, 0.94) 70%, rgba(241, 232, 215, 0)); }
-#scene-title { font-style: italic; font-size: 16px; flex: 1 1 200px; min-width: 0; }
+#scene-title { font-style: italic; font-size: 16px; flex: 0 1 auto; min-width: 0; }
+/* the title takes what its words need and the tools the rest: a growing title used to take half the spare room and push the tools onto a second line */
 #home-link { font-style: normal; color: var(--soft); text-decoration: none; border-bottom: 1px dotted var(--soft); }
 #home-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
 #home-link:focus-visible { outline: 2px solid var(--brick); outline-offset: 2px; }
@@ -233,9 +235,25 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 
 @media (max-width: 1180px) {
   .chip.chap .nm { display: none; }
-  .chip.chap[aria-current] .nm { display: inline; }
+  .chip.chap[aria-current] .nm, .chip.chap.near .nm { display: inline; }
   .chip.chap { padding: 0 8px; }
 }
+/* the same steps when the words of a language do not fit where English does (fitTop in app.js) */
+#frame.fit-chips .chip.chap .nm { display: none; }
+#frame.fit-chips .chip.chap[aria-current] .nm, #frame.fit-chips .chip.chap.refl .nm, #frame.fit-chips .chip.chap.near .nm { display: inline; }
+#frame.fit-chips .chip.chap { padding: 0 8px; }
+#frame.fit-compact #ribbon .chips { display: none; }
+#frame.fit-compact #ribbon .compact { display: flex; flex: 1 1 100%; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
+#frame.fit-compact #ribbon .chip.arrow { flex: none; min-width: 44px; min-height: 38px; font-size: 20px; padding: 0; }
+#frame.fit-compact #ribbon .chip.cur { flex: 0 1 auto; min-width: 0; min-height: 38px; padding: 0 12px; font-size: 15px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#frame.fit-compact #ribbon .chip.cur::after { content: ' ▾'; color: var(--soft); }
+/* the picker's short form: glyph and code, the select invisible over them (still the phone's own list when tapped) */
+.lang-picker .lang-code { display: none; font-size: 12.5px; letter-spacing: 0.04em; }
+#frame.fit-tools .lang-picker { position: relative; min-height: 34px; padding: 0 3px; }
+#frame.fit-tools .lang-picker .lang-code { display: inline; }
+#frame.fit-tools .lang-picker select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
+#frame.fit-wrap #tools { flex-wrap: wrap; row-gap: 0; }
+#frame.fit-wrap #tools .link { white-space: nowrap; min-height: 30px; }
 @media (max-width: 1100px) {
   #rung-name { display: none; }
   #controls .zoom .btn { min-width: 100px; }
@@ -419,3 +437,20 @@ body.reflecting :is(#t-words, #t-legend, #t-stories, #t-hard, #t-voices, #t-forc
   body.reflecting #frame { position: static; }
   body.reflecting #reflection { position: static; overflow: visible; }
 }
+
+/* languages (src/i18n): Japanese and Chinese have no italic and their own book faces; the picker on every screen */
+:root:lang(ja) { --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", Georgia, serif; }
+:root:lang(zh-Hans) { --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif; }
+:root:lang(ja) *, :root:lang(zh-Hans) * { font-style: normal !important; }
+.lang-picker { display: inline-flex; align-items: center; gap: 4px; color: var(--soft); font-size: 13px; }
+.lang-picker .lang-glyph { font-size: 12px; letter-spacing: -0.04em; cursor: pointer; font-style: normal; }
+.lang-picker select {
+  font: inherit; font-size: 13.5px; color: #4a4239; background: transparent; cursor: pointer;
+  border: 0; border-bottom: 1px dotted #4a4239; border-radius: 0; padding: 4px 2px; min-height: 36px; max-width: 9em;
+}
+.lang-picker select:hover { color: var(--ink); }
+.lang-corner { position: absolute; top: max(1vh, 6px); right: max(1.4vw, 10px); z-index: 2; }
+#arrival .lang-corner { pointer-events: auto; }
+.sheet, .centre-page { position: relative; }
+.sheet > .lang-corner, .centre-page > .lang-corner { top: 10px; right: 14px; }
+.sheet > .lang-corner + h2 { padding-right: 7.5em; }

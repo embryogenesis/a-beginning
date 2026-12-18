@@ -9,6 +9,9 @@ import { makeRng } from '../draw/rng.js';
 import { HARD_BY_ID } from '../data/hard.js';
 import { FACTOIDS } from '../data/factoids.js';
 import { VOICES_UI, FORCES_UI } from './text.js';
+import { tr, trn, trx, langName } from '../i18n/i18n.js';
+import { quoteView } from '../i18n/data.js';
+import { voiceQuote } from './voices.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -104,7 +107,7 @@ export function makePanel() {
       root.innerHTML = '';
       const close = el('button', 'close', '×');
       close.type = 'button';
-      close.setAttribute('aria-label', 'Close');
+      close.setAttribute('aria-label', tr('Close'));
       close.addEventListener('click', () => api.hide());
       const h = el('h2', null, title);
       h.id = 'panel-title';
@@ -151,13 +154,13 @@ export function cardBody(body, e) {
   st.appendChild(el('span', null, e.standingWords ?? info.name));
   body.appendChild(st);
   if (e.setting) {
-    body.appendChild(el('h3', null, 'Setting'));
+    body.appendChild(el('h3', null, tr('Setting')));
     body.appendChild(rich(el('p'), e.setting));
   }
-  body.appendChild(el('h3', null, 'How we know'));
+  body.appendChild(el('h3', null, tr('How we know')));
   body.appendChild(rich(el('p'), e.how));
   if (e.source) {
-    body.appendChild(el('h3', null, 'Source'));
+    body.appendChild(el('h3', null, tr('Source')));
     body.appendChild(rich(el('p', 'src'), e.source));
   }
 }
@@ -165,15 +168,15 @@ export function cardBody(body, e) {
 export function factoidBody(body, f) {
   if (f.lineage) body.appendChild(schoolTag());
   if (f.corrects && f.story) {
-    body.appendChild(el('h3', null, 'A story you may have arrived with'));
+    body.appendChild(el('h3', null, tr('A story you may have arrived with')));
     body.appendChild(rich(el('p'), f.story));
   }
-  body.appendChild(el('h3', null, f.corrects ? 'What was found' : f.lineage ? 'What is said' : 'A finding'));
+  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));
   body.appendChild(rich(el('p'), f.display));
-  body.appendChild(el('h3', null, 'How we know'));
+  body.appendChild(el('h3', null, tr('How we know')));
   body.appendChild(rich(el('p'), f.how));
   if (f.notKnown) {
-    body.appendChild(el('h3', null, 'Not known'));
+    body.appendChild(el('h3', null, tr('Not known')));
     body.appendChild(rich(el('p'), f.notKnown));
   }
   if (f.source) body.appendChild(rich(el('p', 'src'), f.source));
@@ -189,7 +192,7 @@ function readingHead(text) {
 export function hardBody(body, scene) {
   const ids = scene.hard ?? [];
   const list = ids.map((id) => HARD_BY_ID[id]).filter(Boolean);
-  if (!list.length) body.appendChild(el('p', null, 'Nothing is listed for this scene yet.'));
+  if (!list.length) body.appendChild(el('p', null, tr('Nothing is listed for this scene yet.')));
   // a long list is grouped under the stage it belongs to; a short one stays flat
   const stages = [...new Set(list.map((h) => h.stage).filter(Boolean))];
   const grouped = list.length > 4 && stages.length > 1;
@@ -201,22 +204,21 @@ export function hardBody(body, scene) {
     d.appendChild(el('b', null, cap(h.name)));
     d.appendChild(rich(el('p'), h.what));
     if (h.reading) {
-      d.appendChild(readingHead(h.lineage ? 'A school’s reading, not a finding about the child' : 'What some writers of prenatal psychology say; their reading, not a finding about the child'));
+      d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));
       d.appendChild(rich(el('p', 'reading'), h.reading));
     } else if (h.lineage) {
-      d.appendChild(readingHead('This is a school’s reading, not a finding about the child'));
+      d.appendChild(readingHead(tr('This is a school’s reading, not a finding about the child')));
     }
     if (h.source) d.appendChild(rich(el('p', 'src'), h.source));
     body.appendChild(d);
   }
 }
 
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** The title of the legend panel: counts the hands. */
-export const legendTitle = () => `The ${WORDS[STANDINGS.length] ?? STANDINGS.length} hands`;
+export const legendTitle = () => (STANDINGS.length === 7 ? tr('The seven hands') : trn(STANDINGS.length, 'The {n} hand', 'The {n} hands'));
 
 export function legendBody(body, onOpening) {
-  body.appendChild(el('p', null, 'The line says how well a thing is known. Colour belongs to the picture and says nothing about it. Nothing is drawn as if it were better known than the weakest thing it shows.'));
+  body.appendChild(el('p', null, tr('The line says how well a thing is known. Color belongs to the picture and says nothing about it. Nothing is drawn as if it were better known than the weakest thing it shows.')));
   const ul = el('ul');
   for (const st of STANDINGS) {
     const li = el('li', 'row');
@@ -229,7 +231,7 @@ export function legendBody(body, onOpening) {
     ul.appendChild(li);
   }
   body.appendChild(ul);
-  const b = el('button', 'btn', 'Read the opening note again');
+  const b = el('button', 'btn', tr('Read the opening note again'));
   b.type = 'button';
   b.style.marginTop = '8px';
   b.addEventListener('click', onOpening);
@@ -237,9 +239,9 @@ export function legendBody(body, onOpening) {
 }
 
 export function storiesBody(body, shownIds, onOpen, here = false) {
-  body.appendChild(el('p', 'note', here ? 'What this scene has to say, in the order it came up.' : 'Everything that has come up so far, in the order of the journey.'));
+  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));
   const ids = FACTOIDS.filter((f) => shownIds.has(f.id));
-  if (!ids.length) body.appendChild(el('p', null, 'Nothing yet. A small mark appears at the edge when the scene has something to say.'));
+  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small mark appears at the edge when the scene has something to say.')));
   const list = el('div', 'elist');
   for (const f of ids) {
     const b = el('button', 'btn');
@@ -260,7 +262,7 @@ export function wordsBody(body, text, elements, onCard, voiceText = '') {
   if (voiceText) { vp.appendChild(crayonMark(20, 11)); vp.appendChild(document.createTextNode(voiceText)); }
   body.appendChild(vp);
   if (elements.length) {
-    body.appendChild(el('h3', null, 'Things here you can ask about'));
+    body.appendChild(el('h3', null, tr('Things here you can ask about')));
     const list = el('div', 'elist');
     for (const e of elements) {
       const b = el('button', 'btn', e.label);
@@ -276,14 +278,16 @@ export function wordsBody(body, text, elements, onCard, voiceText = '') {
 /** The words that stand for the voice on show, marked as a voice (for "In words"); an invented one says so first. */
 export function voiceWords(v) {
   if (!v) return '';
-  const shown = v.lang === 'de' ? v.gloss : v.text;
-  if (v.invented) return `A voice, shown beside the picture, invented by us, not a quotation. ${shown} ${cap(v.speakerWords)}. Not a finding about the child.`;
-  return `A voice, shown beside the picture, said by ${v.speakerWords} (words as the source gives them, not a finding about the child): ${shown}${v.lang === 'de' ? ' (translated from German)' : ''}`;
+  const q = voiceQuote(v);
+  if (v.invented) return tr('A voice, shown beside the picture, invented by us, not a quotation. {text} {who}. Not a finding about the child.', { text: q.text, who: cap(v.speakerWords) });
+  return q.note
+    ? tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text} ({note})', { who: v.speakerWords, text: q.text, note: q.note })
+    : tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text}', { who: v.speakerWords, text: q.text });
 }
 
 // ------------------------------------------------------------ the voices
 
-const shownText = (v) => (v.lang === 'de' ? v.gloss : v.text);
+const shownText = (v) => voiceQuote(v).text;
 
 /** What these voices are (the note that opens only from "About these" or the layer's panel; never by itself). */
 export function layerNoteBody(body, { onAll, onOff }) {
@@ -307,43 +311,52 @@ export function voiceCardBody(body, v) {
   if (v.invented) tag.appendChild(inventedBadge()); else tag.appendChild(crayonMark(26, 14));
   tag.appendChild(document.createTextNode(v.invented ? VOICES_UI.cardStandingInvented : VOICES_UI.cardStanding));
   body.appendChild(tag);
-  const q = el('blockquote', v.invented ? 'vquote invented' : 'vquote', shownText(v));
+  const vq = voiceQuote(v);
+  const q = el('blockquote', v.invented ? 'vquote invented' : 'vquote', vq.text);
   body.appendChild(q);
-  if (v.lang === 'de') {
-    body.appendChild(el('p', 'note', `Translated from German: the English is the gloss given with the quotation.`));
-    body.appendChild(el('h3', null, 'Original, in German'));
-    const o = el('p', 'vorig', v.text);
-    o.lang = 'de';
-    body.appendChild(o);
-  }
+  originalAfter(body, vq);
   if (v.invented) {
     body.appendChild(el('h3', null, VOICES_UI.whatSourceTells));
-    if (v.basisLang === 'de') body.appendChild(el('p', 'note', VOICES_UI.basisGerman));
-    const bq = el('blockquote', 'vbasis', v.basis);
-    if (v.basisLang === 'de') bq.lang = 'de';
+    const bv = quoteView(v.basis, v.basisLang ?? 'en', v.basisTr ?? null, null);
+    const bq = el('blockquote', 'vbasis', bv.text);
+    bq.lang = bv.note ? document.documentElement.lang : bv.lang;
     body.appendChild(bq);
+    originalAfter(body, bv);
   }
-  body.appendChild(el('h3', null, 'Who speaks'));
+  body.appendChild(el('h3', null, tr('Who speaks')));
   body.appendChild(el('p', null, cap(v.speakerWords)));
-  body.appendChild(el('h3', null, 'About'));
+  body.appendChild(el('h3', null, trx('voice', 'About'))); // what the voice speaks of, not the About box
   body.appendChild(el('p', null, cap(v.moment)));
   if (v.setting) {
-    body.appendChild(el('h3', null, 'Setting'));
+    body.appendChild(el('h3', null, tr('Setting')));
     body.appendChild(rich(el('p'), v.setting));
   }
   if (v.assignedBy) {
-    body.appendChild(el('h3', null, 'Who placed it at this stage'));
+    body.appendChild(el('h3', null, tr('Who placed it at this stage')));
     body.appendChild(rich(el('p'), v.assignedBy));
   }
-  body.appendChild(el('h3', null, v.invented ? 'Where the passage is from' : 'Where it is from'));
+  body.appendChild(el('h3', null, v.invented ? tr('Where the passage is from') : tr('Where it is from')));
   body.appendChild(el('p', null, v.who));
   body.appendChild(rich(el('p', 'src'), v.source));
+}
+
+/**
+ * Under a quotation shown in translation: the note that says so and the original, in its own language (decision 11: the
+ * original one step away). Nothing when the quotation is shown as the source has it.
+ */
+export function originalAfter(body, qv) {
+  if (!qv.note) return;
+  body.appendChild(el('p', 'note', qv.note));
+  body.appendChild(el('h3', null, tr('Original, in {language}', { language: langName(qv.lang) })));
+  const o = el('p', 'vorig', qv.original);
+  o.lang = qv.lang;
+  body.appendChild(o);
 }
 
 /** "All voices here": the scene's statements grouped by moment, each openable. */
 export function voicesBody(body, { list, thin, currentId, onOpen, onNote, onOff }) {
   if (!list.length) body.appendChild(el('p', null, VOICES_UI.noneHere));
-  else body.appendChild(el('p', 'note', `${list.length === 1 ? 'One statement is' : list.length + ' statements are'} held for this scene, grouped by what they speak of.`));
+  else body.appendChild(el('p', 'note', trn(list.length, 'One statement is held for this scene, grouped by what they speak of.', '{n} statements are held for this scene, grouped by what they speak of.')));
   if (thin) body.appendChild(el('p', 'vthin', thin));
   let last = null;
   let box = null;
@@ -397,8 +410,8 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
     b.dataset.chapter = String(c.n);
     b.appendChild(el('span', 'n', String(c.n)));
     b.appendChild(el('span', 'nm', c.short));
-    b.setAttribute('aria-label', `Chapter ${c.n}, ${c.title}${built(c) ? '' : ' (not built yet)'}`);
-    b.title = `${c.title}${built(c) ? '' : ' — not built yet'}`;
+    b.setAttribute('aria-label', built(c) ? tr('Chapter {n}, {title}', { n: c.n, title: c.title }) : tr('Chapter {n}, {title} (not built yet)', { n: c.n, title: c.title }));
+    b.title = built(c) ? c.title : tr('{title} — not built yet', { title: c.title });
     b.addEventListener('click', () => onJump(first(c)));
     chips.appendChild(b);
     chipOf.set(c.n, b);
@@ -422,8 +435,8 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
   const next = el('button', 'chip arrow', '›');
   const cur = el('button', 'chip cur');
   for (const b of [prev, next, cur]) b.type = 'button';
-  prev.setAttribute('aria-label', 'Previous chapter');
-  next.setAttribute('aria-label', 'Next chapter');
+  prev.setAttribute('aria-label', tr('Previous chapter'));
+  next.setAttribute('aria-label', tr('Next chapter'));
   cur.setAttribute('aria-expanded', 'false');
   cur.setAttribute('aria-haspopup', 'true');
   compact.append(prev, cur, next);
@@ -457,13 +470,13 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
     inner.innerHTML = '';
     inner.hidden = !c || c.scenes.length < 2;
     if (c && c.scenes.length > 1) {
-      inner.appendChild(el('span', 'lab', 'In this chapter'));
+      inner.appendChild(el('span', 'lab', tr('In this chapter')));
       c.scenes.forEach((id, k) => {
         const s = scenes(id);
         const b = el('button', 'chip scene' + (s.built ? '' : ' unbuilt'), s.short ?? s.title);
         b.type = 'button';
         b.dataset.scene = id;
-        b.setAttribute('aria-label', `Scene ${k + 1} of ${c.scenes.length}: ${s.title}${s.built ? '' : ' (not built yet)'}`);
+        b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.length, title: s.title }));
         b.title = s.title;
         if (id === sceneId) b.setAttribute('aria-current', 'step');
         b.addEventListener('click', () => go(id));
@@ -485,7 +498,7 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
       row.type = 'button';
       row.dataset.chapter = String(ch.n);
       row.appendChild(el('span', 'n', String(ch.n)));
-      row.appendChild(el('span', 'nm', ch.title + (built(ch) ? '' : ' (not built yet)')));
+      row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));
       if (c && ch.n === c.n) row.setAttribute('aria-current', 'step');
       row.addEventListener('click', () => go(first(ch)));
       list.appendChild(row);
@@ -536,7 +549,7 @@ export function makeMarker(container, onOpen) {
   const b = el('button', 'marker');
   b.type = 'button';
   b.hidden = true;
-  b.setAttribute('aria-label', 'Something worth knowing here. Open the list.');
+  b.setAttribute('aria-label', tr('Something worth knowing here. Open the list.'));
   b.appendChild(el('i', null, '·'));
   b.addEventListener('click', onOpen);
   container.appendChild(b);
@@ -573,16 +586,21 @@ export function forceCardBody(body, f) {
   tag.appendChild(crayonMark(26, 14));
   tag.appendChild(document.createTextNode(FORCES_UI.cardStanding));
   body.appendChild(tag);
-  body.appendChild(el('h3', null, 'Setting'));
+  body.appendChild(el('h3', null, tr('Setting')));
   body.appendChild(el('p', null, A ? A.setting : FORCES_UI.setting));
-  body.appendChild(el('h3', null, 'How we know'));
+  body.appendChild(el('h3', null, tr('How we know')));
   body.appendChild(el('p', null, f.directed === false && f.attested === 'figure' ? FORCES_UI.attestedLineFigure : (A ? A.attested : FORCES_UI.attested)[f.attested]));
   body.appendChild(el('h3', null, FORCES_UI.hisWords));
-  for (const w of f.words) body.appendChild(el('blockquote', 'vquote', w));
+  f.words.forEach((w, i) => {
+    const qv = quoteView(w, f.lang ?? 'en', f.wordsTr?.[i] ?? null, null);
+    const bq = el('blockquote', 'vquote', qv.text);
+    body.appendChild(bq);
+    originalAfter(body, qv);
+  });
   if (f.today) {
     body.appendChild(el('h3', null, FORCES_UI.today));
     body.appendChild(el('p', null, f.today));
   }
-  body.appendChild(el('h3', null, 'Source'));
+  body.appendChild(el('h3', null, tr('Source')));
   body.appendChild(el('p', 'src', f.source));
 }

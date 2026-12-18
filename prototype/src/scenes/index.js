@@ -23,6 +23,7 @@ import c12 from './c12.js';
 import c13 from './c13.js';
 import hands from './hands.js';
 import figuresheet from './figuresheet.js';
+import { tr, trx } from '../i18n/i18n.js';
 
 export const ORDER = [c0, s1, s2, s3, s4, s5, s6, s7, c6, c7, c8, c9, c10, c11, c12, c13];
 export const SCENES = Object.fromEntries([...ORDER, hands, figuresheet].map((s) => [s.id, s]));
@@ -36,20 +37,20 @@ export const prevScene = (id) => ORDER[ORDER.findIndex((s) => s.id === id) - 1] 
  * Chapters 1-5 are the first chapter's scenes s1-s7: ch.1 = s1, ch.2 = s2, ch.3 = s3, ch.4 = s4 and s5, ch.5 = s6 and s7.
  */
 export const CHAPTERS = [
-  { n: 0, short: 'Before', slug: 'before', title: 'Before', scenes: ['c0'] },
-  { n: 1, short: 'Parents', slug: 'parents', title: 'The meeting of the parents', scenes: ['s1'] },
-  { n: 2, short: 'Carried', slug: 'carried', title: 'Being carried', scenes: ['s2'] },
-  { n: 3, short: 'The egg', slug: 'the-egg', title: 'The egg’s own way', scenes: ['s3'] },
-  { n: 4, short: 'Meeting', slug: 'meeting', title: 'Meeting', scenes: ['s4', 's5'] },
-  { n: 5, short: 'First day', slug: 'first-day', title: 'Fusion and the first day', scenes: ['s6', 's7'] },
-  { n: 6, short: 'The tube', slug: 'the-tube', title: 'Down the tube', scenes: ['c6'] },
-  { n: 7, short: 'Hatching', slug: 'hatching', title: 'Hatching and implantation', scenes: ['c7'] },
-  { n: 8, short: 'First form', slug: 'first-form', title: 'The first form', scenes: ['c8'] },
-  { n: 9, short: 'Found', slug: 'found', title: 'Being found', scenes: ['c9'] },
-  { n: 10, short: 'A body', slug: 'a-body', title: 'Becoming a body', scenes: ['c10'] },
-  { n: 11, short: 'Womb', slug: 'womb', title: 'In the womb', scenes: ['c11'] },
-  { n: 12, short: 'Birth', slug: 'birth', title: 'Birth', scenes: ['c12'] },
-  { n: 13, short: 'Arrival', slug: 'arrival', title: 'Arrival', scenes: ['c13'] },
+  { n: 0, short: trx('chapter', 'Before'), slug: 'before', title: trx('chapter', 'Before'), scenes: ['c0'] },
+  { n: 1, short: trx('chapter', 'Parents'), slug: 'parents', title: trx('chapter', 'The meeting of the parents'), scenes: ['s1'] },
+  { n: 2, short: trx('chapter', 'Carried'), slug: 'carried', title: trx('chapter', 'Being carried'), scenes: ['s2'] },
+  { n: 3, short: trx('chapter', 'The egg'), slug: 'the-egg', title: trx('chapter', 'The egg’s own way'), scenes: ['s3'] },
+  { n: 4, short: trx('chapter', 'Meeting'), slug: 'meeting', title: trx('chapter', 'Meeting'), scenes: ['s4', 's5'] },
+  { n: 5, short: trx('chapter', 'First day'), slug: 'first-day', title: trx('chapter', 'Fusion and the first day'), scenes: ['s6', 's7'] },
+  { n: 6, short: trx('chapter', 'The tube'), slug: 'the-tube', title: trx('chapter', 'Down the tube'), scenes: ['c6'] },
+  { n: 7, short: trx('chapter', 'Hatching'), slug: 'hatching', title: trx('chapter', 'Hatching and implantation'), scenes: ['c7'] },
+  { n: 8, short: trx('chapter', 'First form'), slug: 'first-form', title: trx('chapter', 'The first form'), scenes: ['c8'] },
+  { n: 9, short: trx('chapter', 'Found'), slug: 'found', title: trx('chapter', 'Being found'), scenes: ['c9'] },
+  { n: 10, short: trx('chapter', 'A body'), slug: 'a-body', title: trx('chapter', 'Becoming a body'), scenes: ['c10'] },
+  { n: 11, short: trx('chapter', 'Womb'), slug: 'womb', title: trx('chapter', 'In the womb'), scenes: ['c11'] },
+  { n: 12, short: trx('chapter', 'Birth'), slug: 'birth', title: trx('chapter', 'Birth'), scenes: ['c12'] },
+  { n: 13, short: trx('chapter', 'Arrival'), slug: 'arrival', title: trx('chapter', 'Arrival'), scenes: ['c13'] },
 ];
 for (const c of CHAPTERS) for (const id of c.scenes) { const s = SCENES[id]; if (s && s.chapter == null) s.chapter = c.n; }
 export const chapterOf = (id) => CHAPTERS.find((c) => c.scenes.includes(id)) ?? null;

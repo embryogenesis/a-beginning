@@ -39,6 +39,7 @@
 // Locators: CAR, LAR, SAD, MOO, SIN, WIL = the textbooks of corpus note 12 (§2.6, §2.7); GOR98 = corpus note 39 §0 item 5;
 // HIN25, WL21 = corpus note 22; CRO78 = corpus note 29; TAL99, TAL05 = corpus note 56.
 
+import { tr, trn } from '../i18n/i18n.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
 import { PALETTE } from '../draw/paper.js';
 
@@ -56,7 +57,7 @@ export const T_STRIP_MAX = 72 * H; // the strip's end: CRO78's about 72 h in the
 
 export const STAGES = ['release', 'pickup', 'funnel', 'held'];
 export const stageOf = (T) => (T < T_OUT ? 0 : T < T_IN ? 1 : T < T_HELD ? 2 : 3);
-export const STAGE_WORDS = ['Leaving the follicle', 'Taken up by the fringes', 'Through the funnel, into the wide part', 'Held in the wide part'];
+export const STAGE_WORDS = [tr('Leaving the follicle'), tr('Taken up by the fringes'), tr('Through the funnel, into the wide part'), tr('Held in the wide part')];
 
 // ---- the tube's middle line (shared with s3) ----
 export const cl = (x) => [x, 650 * Math.sin(x / 4000) + 220 * Math.sin(x / 1500)];
@@ -183,10 +184,11 @@ export function tOfU(u) {
 }
 /** "40 seconds", "6 minutes", "about 5 hours" */
 export function words(T) {
-  if (T < 90) return `${Math.max(0, Math.round(T / 5) * 5)} seconds`;
-  if (T < 5400) return `${Math.round(T / 60)} minutes`;
+  if (T < 90) { const n = Math.max(0, Math.round(T / 5) * 5); return trn(n, '{n} second', '{n} seconds'); }
+  if (T < 5400) return trn(Math.round(T / 60), '{n} minute', '{n} minutes');
   const h = T / H;
-  return h < 10 ? `about ${Math.round(h * 2) / 2} hours` : `about ${Math.round(h)} hours`;
+  const hh = h < 10 ? Math.round(h * 2) / 2 : Math.round(h);
+  return trn(hh, 'about {n} hour', 'about {n} hours');
 }
 
 // ---- drawing: what leaves with the cloud --------------------------------------------------------------------

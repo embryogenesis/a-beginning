@@ -124,10 +124,12 @@
 
 // Added from Grossinger 2000 via corpus note 41: one lineage story, fact.12.upledger-first-treatment (Upledger quoted; craniosacral reading).
 
+import { tr, trn, fmtNum } from '../i18n/i18n.js';
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, rngFor } from '../draw/rng.js';
 import { crayonTextCanvas, CRAYON_FONT, createHand, drawLabel } from '../draw/hand.js';
+import { textWidth, wrapText, joinLines, thinLabels } from '../draw/measure.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { drawPelvisSide, drawChild, childGeom, drawCanal, ringRel, pelvisGeom, giveShift, COCCYX_GIVE, BONE_K } from './figures-birth.js';
 import { drawCord, drawPlacentaSection, placentaSectionGeom, drawMembranes } from './body.js';
@@ -331,8 +333,8 @@ const PL_Y0 = -340, PL_Y1 = -125; // where it lies along the back wall (ours)
 // ---------------------------------------------------------------- the labour as a state
 const stageTexts = [
   null,
-  'First stage: the womb tightens in waves and the cervix opens.',
-  'Second stage: the head goes down, turns and is born, then the body.',
+  tr('First stage: the womb tightens in waves and the cervix opens.'),
+  tr('Second stage: the head goes down, turns and is born, then the body.'),
 ];
 
 // ---------------------------------------------------------------- the school's four steps (corpus note 44)
@@ -356,11 +358,11 @@ function qOf(u) { // the inverse: a station of the drawing -> the viewer's line
 // other, the body) and the one midwives and doctors teach (restitution, outward turn); how legs and feet come out is ours. The last
 // moment lands at the end of the line: the child born.
 const SUB = [
-  { id: 'head', name: 'Head out', tick: 'head out', u0: 0.76, at: 0.78 },
-  { id: 'turn', name: 'Turning back', tick: 'turning', u0: 0.79, at: 0.85 },
-  { id: 'shoulders', name: 'The shoulders', tick: 'shoulders', u0: 0.855, at: 0.89 },
-  { id: 'body', name: 'The body', tick: 'body', u0: 0.905, at: 0.925 },
-  { id: 'feet', name: 'Legs and feet', tick: 'feet', u0: 0.935, at: U_END },
+  { id: 'head', name: tr('Head out'), low: tr('head out'), tick: tr('head out'), u0: 0.76, at: 0.78 },
+  { id: 'turn', name: tr('Turning back'), low: tr('turning back'), tick: tr('turning'), u0: 0.79, at: 0.85 },
+  { id: 'shoulders', name: tr('The shoulders'), low: tr('the shoulders'), tick: tr('shoulders'), u0: 0.855, at: 0.89 },
+  { id: 'body', name: tr('The body'), low: tr('the body'), tick: tr('body'), u0: 0.905, at: 0.925 },
+  { id: 'feet', name: tr('Legs and feet'), low: tr('legs and feet'), tick: tr('feet'), u0: 0.935, at: U_END },
 ];
 const subOf = (u) => { let k = -1; for (let i = 0; i < SUB.length; i++) if (u >= SUB[i].u0 - 1e-9) k = i; return k; };
 const xOfU = (u) => xOfQs(qOf(u)); // a station of the drawing -> the one line
@@ -368,15 +370,15 @@ const xOfU = (u) => xOfQs(qOf(u)); // a station of the drawing -> the one line
 // Table 3), the waters breaking (ours), full opening = the beginning of the school's first step, the beginnings of steps 2 and 3, the
 // moments of step 4 (the last: the child born, the end of the line)
 const STOP_LIST = [
-  { x: 0, id: 'first', name: 'the first wave' },
-  { x: X_ADM, id: 'adm', name: 'admission, 2 to 2.5 cm' },
-  { x: xOfT(3.2), id: 'cm4', name: '4 cm' },
-  { x: xOfT(6.0), id: 'cm6', name: '6 cm' },
-  { x: xOfT(8.2), id: 'waters', name: 'the waters breaking' },
-  { x: X_FULL, id: 'full', name: 'full opening; step 1' },
-  { x: xOfQs(PH_Q[1]), id: 'step2', name: 'step 2' },
-  { x: xOfQs(PH_Q[2]), id: 'step3', name: 'step 3' },
-  ...SUB.map((s) => ({ x: s.at >= U_END ? 1 : xOfU(s.at), id: s.id, name: s.name.toLowerCase() })),
+  { x: 0, id: 'first', name: tr('the first wave') },
+  { x: X_ADM, id: 'adm', name: tr('admission, 2 to 2.5 cm') },
+  { x: xOfT(3.2), id: 'cm4', name: tr('4 cm') },
+  { x: xOfT(6.0), id: 'cm6', name: tr('6 cm') },
+  { x: xOfT(8.2), id: 'waters', name: tr('the waters breaking') },
+  { x: X_FULL, id: 'full', name: tr('full opening; step 1') },
+  { x: xOfQs(PH_Q[1]), id: 'step2', name: tr('step 2') },
+  { x: xOfQs(PH_Q[2]), id: 'step3', name: tr('step 3') },
+  ...SUB.map((s) => ({ x: s.at >= U_END ? 1 : xOfU(s.at), id: s.id, name: s.low })),
 ];
 const STOPS = STOP_LIST.map((s) => s.x);
 // The key poses of the child on the head's way (q: a station of the drawing, 0..U_END). Columns: q; the middle of the head along the
@@ -547,65 +549,65 @@ function sOfPoint(p, s0) {
 const phaseOf = (q) => (q < PH_Q[1] ? 0 : q < PH_Q[2] ? 1 : q < PH_Q[3] ? 2 : 3);
 const PHASES = [
   {
-    n: 1, name: 'Entering the pelvis', own: 'Sills: Pelvic Inlet Dynamics',
-    ownLong: 'Sills names it “Stage One: Pelvic Inlet Dynamics”; Castellino writes of “pelvic inlet dynamics”.',
-    mid: 'engagement, descent and flexion of the head',
-    mech: 'The head comes down into the top of the bony pelvis, a little slanted. In six of seven women scanned at full opening, the back of the head lay toward her front and her left at this level.',
-    child: 'Head down and curled, the chin on the chest, the child’s head comes down into the top of the pelvis and past the promontory, the back of the head toward her left front; by the end, Sills writes, it is “fully engaged in the birth canal”. In a wave it is pressed a little lower, then eases back; that small movement is drawn by us.',
-    her: 'The waves come every two to four minutes and last 60 to 90 seconds; the cervix is fully open, 10 cm; the waters have broken, in this picture near full opening, in others earlier or not at all.',
-    reading: 'Some teachers of birth work, after Emerson and Sills, call this inlet dynamics and read it as a time of pressure with no way out yet (Menzam-Sills, after Grof).',
-    readingLong: 'Menzam-Sills, retelling the four stages of Emerson, Sills and Castellino, calls this one inlet dynamics. She writes that babies “exert effort, pushing with their little feet, with no sense of progress or relief”, a “no exit” stage named by Grof, and that a baby may instead feel “building excitement and a sense of something starting to happen”.',
+    n: 1, name: tr('Entering the pelvis'), own: tr('Sills: Pelvic Inlet Dynamics'),
+    ownLong: tr('Sills names it “Stage One: Pelvic Inlet Dynamics”; Castellino writes of “pelvic inlet dynamics.”'),
+    mid: tr('engagement, descent and flexion of the head'),
+    mech: tr('The head comes down into the top of the bony pelvis, a little slanted. In six of seven women scanned at full opening, the back of the head lay toward her front and her left at this level.'),
+    child: tr('Head down and curled, the chin on the chest, the child’s head comes down into the top of the pelvis and past the promontory, the back of the head toward her left front; by the end, Sills writes, it is “fully engaged in the birth canal.” In a wave it is pressed a little lower, then eases back; that small movement is drawn by us.'),
+    her: tr('The waves come every two to four minutes and last 60 to 90 seconds; the cervix is fully open, 10 cm; the waters have broken, in this picture near full opening, in others earlier or not at all.'),
+    reading: tr('Some teachers of birth work, after Emerson and Sills, call this inlet dynamics and read it as a time of pressure with no way out yet (Menzam-Sills, after Grof).'),
+    readingLong: tr('Menzam-Sills, retelling the four stages of Emerson, Sills and Castellino, calls this one inlet dynamics. She writes that babies “exert effort, pushing with their little feet, with no sense of progress or relief,” a “no exit” stage named by Grof, and that a baby may instead feel “building excitement and a sense of something starting to happen.”'),
   },
   {
-    n: 2, name: 'Down and turning', own: 'Sills: Mid-Pelvis Dynamics',
-    ownLong: 'Sills names it “Stage Two: Mid-Pelvis Dynamics”, also “rotational descent”.',
-    mid: 'descent and internal rotation',
-    mech: 'The head goes lower, through the middle of the pelvis, and turns until the back of it is toward her front. Of the six heads recorded at the lowest level, all had turned that way; nobody has timed the turn.',
-    child: 'The head goes lower and turns until the back of it is toward her front, the face toward her sacrum; the shoulders stay slanted behind it (Sills: the rotation is “mainly of the head, not the body”). The skull bones slide over each other at their seams and the head shortens from front to back.',
-    her: 'The cervix is fully open and she pushes with the waves. The bony pelvis did not widen sideways in the women scanned: it stayed a rigid ring.',
-    reading: 'The same school calls this rotational descent and reads it as a time of finding a direction (Menzam-Sills; Terry).',
-    readingLong: 'The same school calls this mid-pelvis dynamics, or rotational descent. Menzam-Sills writes that it may leave “feeling stuck, ambivalence”, trouble in choosing or committing, and “directional confusion”; Terry reads it as a time of choosing; Appleton, after Emerson, names trust and orientation.',
+    n: 2, name: tr('Down and turning'), own: tr('Sills: Mid-Pelvis Dynamics'),
+    ownLong: tr('Sills names it “Stage Two: Mid-Pelvis Dynamics,” also “rotational descent.”'),
+    mid: tr('descent and internal rotation'),
+    mech: tr('The head goes lower, through the middle of the pelvis, and turns until the back of it is toward her front. Of the six heads recorded at the lowest level, all had turned that way; nobody has timed the turn.'),
+    child: tr('The head goes lower and turns until the back of it is toward her front, the face toward her sacrum; the shoulders stay slanted behind it (Sills: the rotation is “mainly of the head, not the body”). The skull bones slide over each other at their seams and the head shortens from front to back.'),
+    her: tr('The cervix is fully open and she pushes with the waves. The bony pelvis did not widen sideways in the women scanned: it stayed a rigid ring.'),
+    reading: tr('The same school calls this rotational descent and reads it as a time of finding a direction (Menzam-Sills; Terry).'),
+    readingLong: tr('The same school calls this mid-pelvis dynamics, or rotational descent. Menzam-Sills writes that it may leave “feeling stuck, ambivalence,” trouble in choosing or committing, and “directional confusion”; Terry reads it as a time of choosing; Appleton, after Emerson, names trust and orientation.'),
   },
   {
-    n: 3, name: 'Under the pubic bone', own: 'Sills: Pelvic Outlet Dynamics',
-    ownLong: 'Sills names it “Stage Three: Pelvic Outlet Dynamics”; Castellino writes of “pelvic outlet dynamics”.',
-    mid: 'extension of the head; crowning',
-    mech: 'The floor of the pelvis stretches into a funnel. In the textbook order the head bends forward, then tips back as it passes under the pubic arch and is born; in the one birth filmed in an MRI, tipping back began when the back of the head touched the lower edge of the pubic bone.',
-    child: 'With the chin still on the chest the back of the head comes under the pubic arch; then the head tips back, and crown, forehead, face and chin come out over the perineum. In the one birth filmed by MRI the tipping back began when the back of the head touched the lower edge of the pubic joint.',
-    her: 'The floor of the pelvis is pressed into a funnel; the tailbone moves back (by 0.78 cm on average in seven women scanned); the opening stretches round the head.',
-    reading: 'The school calls this outlet dynamics and reads it as effort toward finishing and of coming into view (Menzam-Sills; Appleton, after Emerson).',
-    readingLong: 'The school calls this outlet dynamics. Menzam-Sills writes that a pattern from here may be “feeling stuck or having difficulty progressing when approaching goals or completing projects”; Appleton, after Emerson, names exhaustion and being seen.',
+    n: 3, name: tr('Under the pubic bone'), own: tr('Sills: Pelvic Outlet Dynamics'),
+    ownLong: tr('Sills names it “Stage Three: Pelvic Outlet Dynamics”; Castellino writes of “pelvic outlet dynamics.”'),
+    mid: tr('extension of the head; crowning'),
+    mech: tr('The floor of the pelvis stretches into a funnel. In the textbook order the head bends forward, then tips back as it passes under the pubic arch and is born; in the one birth filmed in an MRI, tipping back began when the back of the head touched the lower edge of the pubic bone.'),
+    child: tr('With the chin still on the chest the back of the head comes under the pubic arch; then the head tips back, and crown, forehead, face and chin come out over the perineum. In the one birth filmed by MRI the tipping back began when the back of the head touched the lower edge of the pubic joint.'),
+    her: tr('The floor of the pelvis is pressed into a funnel; the tailbone moves back (by 0.78 cm on average in seven women scanned); the opening stretches round the head.'),
+    reading: tr('The school calls this outlet dynamics and reads it as effort toward finishing and of coming into view (Menzam-Sills; Appleton, after Emerson).'),
+    readingLong: tr('The school calls this outlet dynamics. Menzam-Sills writes that a pattern from here may be “feeling stuck or having difficulty progressing when approaching goals or completing projects”; Appleton, after Emerson, names exhaustion and being seen.'),
   },
   {
-    n: 4, name: 'Head out, then body', own: 'Sills: Head Birth, Restitution, Body Birth',
-    ownLong: 'Sills names it “Stage Four: Head Birth, Restitution, Body Birth, and Bonding”.',
-    mid: 'restitution, external rotation and expulsion',
-    mech: 'The head turns back toward the side it first lay, the shoulders turn to fit and are born one after the other, and the body follows. The cord and the placenta come next, in the following chapter.',
-    child: 'The head is born and hangs; it turns back to the side it first lay, in line with the shoulders (restitution), then on as they turn front to back inside her; the front shoulder comes under the pubic arch, then the back one over the perineum; the body, the legs and the feet follow, and the child lies born, out of her, the cord still joined.',
-    her: 'The womb draws in as the child leaves; the rest of the waters come with the body; the placenta and the sac stay inside for now.',
-    reading: 'The school counts the head’s birth as the start of its fourth stage and reads it as the first meeting with the world, welcome or not (Menzam-Sills).',
-    readingLong: 'The school counts the head’s birth as the start of its fourth stage, called restitution, head and body birth. Menzam-Sills writes that at its end the baby is “caught” and hopefully welcomed, which begins bonding; that is a school’s picture of a first meeting, not a finding.',
+    n: 4, name: tr('Head out, then body'), own: tr('Sills: Head Birth, Restitution, Body Birth'),
+    ownLong: tr('Sills names it “Stage Four: Head Birth, Restitution, Body Birth, and Bonding.”'),
+    mid: tr('restitution, external rotation and expulsion'),
+    mech: tr('The head turns back toward the side it first lay, the shoulders turn to fit and are born one after the other, and the body follows. The cord and the placenta come next, in the following chapter.'),
+    child: tr('The head is born and hangs; it turns back to the side it first lay, in line with the shoulders (restitution), then on as they turn front to back inside her; the front shoulder comes under the pubic arch, then the back one over the perineum; the body, the legs and the feet follow, and the child lies born, out of her, the cord still joined.'),
+    her: tr('The womb draws in as the child leaves; the rest of the waters come with the body; the placenta and the sac stay inside for now.'),
+    reading: tr('The school counts the head’s birth as the start of its fourth stage and reads it as the first meeting with the world, welcome or not (Menzam-Sills).'),
+    readingLong: tr('The school counts the head’s birth as the start of its fourth stage, called restitution, head and body birth. Menzam-Sills writes that at its end the baby is “caught” and hopefully welcomed, which begins bonding; that is a school’s picture of a first meeting, not a finding.'),
   },
 ];
 // the moments of the fourth step, in words (what the child does; the order Sills's and the one taught; places and angles ours)
 const SUB_WORDS = {
-  head: 'The head is born, the face toward her back, and hangs from the neck; the shoulders are still inside her, slanted.',
-  turn: 'The head turns back to the side it first lay, in line with the shoulders (restitution), then on with them as they turn front to back inside her (the outward turn).',
-  shoulders: 'The front shoulder comes under the pubic arch, then the back shoulder over the perineum, the body bending up round the pubic joint.',
-  body: 'The chest, the belly with the cord and the hips follow; the rest of the waters come with them.',
-  feet: 'The legs come out folded and stretch, the feet last: the child is born, wholly out of her, lying clear of her between her thighs, the cord running back into her to the placenta.',
+  head: tr('The head is born, the face toward her back, and hangs from the neck; the shoulders are still inside her, slanted.'),
+  turn: tr('The head turns back to the side it first lay, in line with the shoulders (restitution), then on with them as they turn front to back inside her (the outward turn).'),
+  shoulders: tr('The front shoulder comes under the pubic arch, then the back shoulder over the perineum, the body bending up round the pubic joint.'),
+  body: tr('The chest, the belly with the cord and the hips follow; the rest of the waters come with them.'),
+  feet: tr('The legs come out folded and stretch, the feet last: the child is born, wholly out of her, lying clear of her between her thighs, the cord running back into her to the placenta.'),
 };
 // THE TWO SIDES AT THE START (step 1; corpus note 59): the back of the head toward her left (drawn) or toward her right (a faint outline
 // in the small plan). The shares are of women in the first stage, by ultrasound across the belly, two studies: SHE14 (India) 98 left,
 // 66 right, 1 on the midline of 165; WIA19 (Ghana) 116 left, 75 right, 5 on the midline of 196 (the sums by side are ours). The bars
 // beside the plan are drawn to the two taken together, 214 and 141 of 361 (ours: the pooling; the bars' look).
 const SIDE_N = 361, SIDE_L = 214 / SIDE_N, SIDE_R = 141 / SIDE_N;
-const SIDE_ROWS = [['left', SIDE_L, 'about 6 in 10'], ['right', SIDE_R, 'about 4 in 10']];
+const SIDE_ROWS = [[tr('left'), SIDE_L, tr('about 6 in 10'), tr('6 in 10')], [tr('right'), SIDE_R, tr('about 4 in 10'), tr('4 in 10')]];
 const SIDE_WORDS = { // for describe(): step 1 and step 2
-  0: ' The head can come in two ways: with the back of it toward her left, as drawn, or toward her right, shown faint in the small plan from below. In two studies by ultrasound in the first stage of labour, 165 and 196 women, about 6 in 10 had it toward her left and about 4 in 10 toward her right; the seven women scanned by MRI at full opening are a different kind of evidence. The school calls the two a left and a right birth lie.',
-  1: ' From her left the back of the head turns forward to her front; from her right it would turn the mirror way. How far it turns depends on where it starts, toward her front, side or back, not on the side.',
+  0: tr(' The head can come in two ways: with the back of it toward her left, as drawn, or toward her right, shown faint in the small plan from below. In two studies by ultrasound in the first stage of labor, 165 and 196 women, about 6 in 10 had it toward her left and about 4 in 10 toward her right; the seven women scanned by MRI at full opening are a different kind of evidence. The school calls the two a left and a right birth lie.'),
+  1: tr(' From her left the back of the head turns forward to her front; from her right it would turn the mirror way. How far it turns depends on where it starts, toward her front, side or back, not on the side.'),
 };
-const DIVISION = 'A division of birth into four stages by William Emerson and Franklyn Sills, further worked out by Ray Castellino; obstetrics divides by the opening of the cervix and names the head’s movements.';
+const DIVISION = tr('A division of birth into four stages by William Emerson and Franklyn Sills, further worked out by Ray Castellino; obstetrics divides by the opening of the cervix and names the head’s movements.');
 
 const openingCm = (T) => interp(CM_H, T); // the medians of Table 3, joined by straight lines (between them: ours)
 // a wave of length len (s) at tau seconds into it
@@ -619,29 +621,55 @@ function waveAt(x) {
 }
 const bump = (tau) => (tau <= 0 || tau >= WAVE_LEN ? 0 : Math.pow(Math.sin((Math.PI * tau) / WAVE_LEN), 2));
 
+// the words over the line (the strip's readout): where one is, in plain words; the hours only where they are measured, never on the
+// first stretch
+function readoutOf(G, nr) {
+  if (G.pre) return nr ? tr('Before admission: the first waves; how long, not measured.') : tr('Before admission: the first waves. How long this stretch lasts is not measured; the hours are counted from admission, at about 2 cm.');
+  const hrs1 = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  if (!G.full) { const hrs = fmtNum(G.T, hrs1), cm = Math.floor(G.cm + 1e-6); return nr ? tr('The opening: {hrs} h from admission, about {cm} cm', { hrs, cm }) : tr('First stage, the opening: {hrs} hours from admission, about {cm} cm  ·  half of first labors were fully open by 8.4 hours (US records)', { hrs, cm }); }
+  const ph = PHASES[G.ph], m = G.ph === 3 && G.sub >= 0 ? SUB[G.sub].low : '';
+  if (G.end) return nr ? tr('Born. The second stage: 1.1 h (median).') : tr('Born. The second stage took a median of 1.1 hours with an epidural, 0.6 without (US records); its steps are not timed.');
+  if (G.qs < 0.03) return nr ? tr('Fully open, 10 cm. Second stage, 1 {name}. Not timed.', { name: ph.name }) : tr('Fully open, 10 cm: the second stage begins, step 1 of the school’s four, {name}  ·  {own}  ·  nobody has timed these steps', { name: ph.name, own: ph.own });
+  if (nr) return m ? tr('Second stage, {n} {name}: {m}. Not timed.', { n: ph.n, name: ph.name, m }) : tr('Second stage, {n} {name}. Not timed.', { n: ph.n, name: ph.name });
+  return m ? tr('Second stage, step {n} of the school’s four, {name}: {m}  ·  {own}  ·  nobody has timed these steps', { n: ph.n, name: ph.name, m, own: ph.own }) : tr('Second stage, step {n} of the school’s four, {name}  ·  {own}  ·  nobody has timed these steps', { n: ph.n, name: ph.name, own: ph.own });
+}
+// every readout the line can show at this width (the hours and centimetres at their widest), for the room they need
+function readoutsAll(nr) {
+  const G0 = { pre: false, full: true, end: false, qs: 0.5, sub: -1 };
+  return [readoutOf({ pre: true }, nr), readoutOf({ full: false, T: 8.4, cm: 10 }, nr), readoutOf({ ...G0, end: true }, nr),
+    readoutOf({ ...G0, qs: 0, ph: 0 }, nr), ...PHASES.map((p, ph) => readoutOf({ ...G0, ph }, nr)),
+    ...SUB.map((m, sub) => readoutOf({ ...G0, ph: 3, sub }, nr))];
+}
+// the readout broken to the room from the line's left end to the screen's edge
+const READ_ROOM = (W, nr) => W - (nr ? 40 : 60);
+const readLines = (text, W, nr) => wrapText(text, READ_ROOM(W, nr), 12);
+// does any readout at this screen width need a second line? (then the strip's row is 16 px taller and the line 16 px lower)
+const readTwo = (() => { const m = new Map(); return (W) => { const nr = W < 600; if (!m.has(W)) m.set(W, readoutsAll(nr).some((t) => readLines(t, W, nr).length > 1)); return m.get(W); }; })();
+
 const SCENE = {
-  _dbg: { KEYS, uOf, qOf, SUB, STOPS, STOP_LIST, X_ADM, X_FULL, U_END, xOfT, xOfQs, xOfU, tOfX, pathAt, offs, toW, toM, lean, wombOpen: (sq, inset) => wombOpen(sq, inset), WALL_T },
+  _dbg: { KEYS, uOf, qOf, SUB, STOPS, STOP_LIST, X_ADM, X_FULL, U_END, xOfT, xOfQs, xOfU, tOfX, pathAt, offs, toW, toM, lean, wombOpen: (sq, inset) => wombOpen(sq, inset), WALL_T, readoutsAll },
   id: 'c12',
   chapter: 12,
-  title: 'Birth',
-  blurb: 'onset, opening, descent and turning, emergence',
+  title: tr('Birth'),
+  blurb: tr('onset, opening, descent and turning, emergence'),
   built: true,
-  stripRows: 1, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'One birth, from the first wave to the child born. Move along the line, or hold anything to see how it is known.',
-  thresholdText: 'The child is born. The cord still joins it to the placenta inside her. Go on, to the first hour.',
+  stripRows: (W) => (readTwo(W) ? 90 / 74 : 1), // rows the shell keeps under the picture for this scene's time strip (README, "The regions"); a
+  // little more where a readout takes two lines
+  hint: tr('One birth, from the first wave to the child born. Move along the line, or hold anything to see how it is known.'),
+  thresholdText: tr('The child is born. The cord still joins it to the placenta inside her. Go on, to the first hour.'),
 
   clocks: [
-    { id: 'wave', label: 'One wave', rate: 8, sentence: 'One second here is eight seconds there: a wave of about 70 seconds takes about nine. Before admission the pace is ours.' },
-    { id: 'hours', label: 'The hours', rate: HOURS_RATE, sentence: 'One second here is about a minute there: the opening (8.4 hours) takes about seven minutes, the second stage (1.1 hours) one. Before admission the pace is ours.' },
-    { id: 'quick', label: 'Quickly', rate: 300, sentence: 'One second here is five minutes there: the opening takes under two minutes, the second stage thirteen seconds. Before admission the pace is ours.' },
+    { id: 'wave', label: tr('One wave'), rate: 8, sentence: tr('One second here is eight seconds there: a wave of about 70 seconds takes about nine. Before admission the pace is ours.') },
+    { id: 'hours', label: tr('The hours'), rate: HOURS_RATE, sentence: tr('One second here is about a minute there: the opening (8.4 hours) takes about seven minutes, the second stage (1.1 hours) one. Before admission the pace is ours.') },
+    { id: 'quick', label: tr('Quickly'), rate: 300, sentence: tr('One second here is five minutes there: the opening takes under two minutes, the second stage thirteen seconds. Before admission the pace is ours.') },
   ],
   defaultClock: 'hours',
 
   rungs: [
-    { id: 'body', label: 'Her body', x: -110, y: -18, span: 1155, spanUm: null },
-    { id: 'pelvis', label: 'The pelvis, the spine and the head', x: 60, y: -35, span: 420, spanUm: null },
-    { id: 'cord', label: 'The cord and the placenta', x: 20, y: -205, span: 560, spanUm: null },
-    { id: 'canal', label: 'Along the canal', x: 60, y: -35, span: 420, spanUm: null },
+    { id: 'body', label: tr('Her body'), x: -110, y: -18, span: 1155, spanUm: null },
+    { id: 'pelvis', label: tr('The pelvis, the spine and the head'), x: 60, y: -35, span: 420, spanUm: null },
+    { id: 'cord', label: tr('The cord and the placenta'), x: 20, y: -205, span: 560, spanUm: null },
+    { id: 'canal', label: tr('Along the canal'), x: 60, y: -35, span: 420, spanUm: null },
   ],
   defaultRung: 0,
 
@@ -661,30 +689,30 @@ const SCENE = {
   hard: hardIdsForChapter(12),
 
   invented: [
-    'every outline of her soft body: the belly wall, the womb and its wall, the cervix, the vagina, the floor of the pelvis, the perineum, the buttock, the thigh with the knee up, her head and neck (no shape of a labouring body exists as data); higher up her outline is the one chapter 13 draws, copied so that she is the same woman',
-    'the bones: traced from the CT of one adult woman, bone only, then enlarged by about an eighth (120/107) so that the front-to-back width at the top is the mean of 401 women scanned late in pregnancy (12 cm) instead of her own 10.7 cm, at which the measured term head would not pass in the drawing; her side-to-side widths become larger than the mean; how the bones stand against the womb is ours',
-    'the mother’s position: half sitting up, her trunk 22 degrees off the level and her knees up, as chapter 13 draws her; the picture is seen from her right side, as there; the MRI women lay on their backs; the line through the canal, its bend and the opening about 4 cm past the bony outlet are ours, set through the middle of the traced canal at each level',
-    'the tail bone giving way: drawn moved back by up to about 1 cm while the head passes the outlet (inside the measured gain of the distance from the lower pubic joint to the tail bone, 0.78 cm on average, 0.48 to 1.35; the same paper’s second figure, 0.80 cm to the promontory, cannot be right as printed), with a dotted line where it rests; its direction and cause are unsettled in the paper itself, and when it moves is ours',
-    'the whole child, side view: one jointed figure drawn in pencil by us (nothing traced), folded as a term child is taught to lie, its head turned and bent at every moment; where the head lies in the canal at each moment, and how it turns about the pubic arch as it tips back, is fitted by us so that it keeps clear of the bone, with the tailbone moved back; where the trunk, the shoulders or a limb would cross the drawn bone they are drawn pressed in toward the body (soft parts give, bone does not)',
-    'the fourth step after the head: where the head hangs once born, the angles of its turning back and of the outward turn, how far the body bends up round the pubic joint as the back shoulder comes (this bend is in none of the texts held), how the hips, legs and feet come out, and how the child lies once out of her, between her thighs; only the order of head, turning back, front shoulder, back shoulder and body is from the texts (Sills; the order taught to midwives and doctors)',
-    'the child’s answer to a wave: the head pressed about 3 mm lower and the chin a few degrees further to the chest, easing back after it; no source held says what the child’s body does in a wave',
-    'the seams and soft spots of the skull (their places, the doubled line for overlap) and the view from below: the bone at three levels is traced, the planes of the three levels and the opening drawn at the lower two are ours; the head’s oval and its angles',
-    'the womb’s size and shape: the height is the median symphysis-to-fundus 38 cm measured over the belly (the span is 34 to 42), the width and the lean forward above the brim are ours; no source says how far the fundus drops as the child descends, so it does not',
-    'the cervix drawn as a shape, how it thins, and how open it is at the first wave (drawn about 1 cm, a little narrower than on admission: not measured); from admission the opening follows the times by which half of first labours had reached each centimetre, joined by straight lines; one woman’s opening is not that smooth',
-    'the line from the first wave to the child born: how much of it each stretch gets is ours (before admission about a twentieth, the opening a third, the second stage the rest, far wider than its time so that its steps can be seen); the stretch before admission has no measured length and passes at a pace of ours',
-    'the pace of the head’s way and of every one of its moments (no study has timed them): the whole second stage is drawn in the median time of first labours with an epidural, 1.1 hours (about a minute at “The hours”), and how it divides among the steps and moments is ours',
-    'the head: the sizes are measured (342 mm round, 96 mm across, 116 mm front to back at 40 weeks, ultrasound); its face, ear, seams and soft spots are drawn from textbook anatomy; the turned and bent views of it are ours',
-    'the other side in step 1: the faint outline of a head with the back of it toward her right, its angle (the mirror of the one drawn) and its place; the small bars of the two shares, drawn to two studies taken together (the figures are measured, the pooling and the bars’ look are ours)',
-    'the small plan from below: the angles of the head (only the labels, the left occiput front at the upper level and the occiput straight to the front at the lower, are measured); after the head’s birth, its turning back, the bar of the shoulders turning and passing the outlet front shoulder first, and the oval of the trunk (nobody has scanned that part)',
-    'the four steps of the head’s way: where each begins on the line, how long each takes on the screen (the fourth has the most room, for the body’s birth), the five moments marked in the fourth, the stops of “Earlier step” and “Later step”, and the dotted lines across the canal at the top, middle and bottom of the pelvis (the division and its names are a school’s; the way it is drawn here is ours)',
-    'the cord’s course and slack, its length as drawn, the coils; where the placenta sits',
-    'the sac: its double line drawn many times thicker than the membranes are (about a fifth of a millimetre), its course along the wall and over the placenta, the bulge of the forewaters and its size as the cervix opens, the pale wash of the waters',
-    'the moment the waters break, drawn near full opening (in the sources it varies widely, and some children are born in the unbroken sac), how the sac tears, how the waters drain and how the torn rim lies on the child and is left behind as it passes',
-    'the legs: the angles of hip, knee and ankle in every pose (folded in the womb, stretched as they come out of her), how far they turn out, and when they stretch; the shank, the foot (about a seventh of the body length, 72 mm) and the foot’s shape; no source held gives a newborn’s foot length',
-    'the waves: before admission a few, far apart, short and weaker, then one every three minutes from admission on (inside the two to four the sources give for the active phase, shown through the whole first stage and the second), and how far the womb tightens in each',
-    'the lumbar bones above the fourth: copies of her traced fourth lumbar bone stepped up a curve of our making, and the discs between all of them drawn as the space between the bones (the scan shows no discs)',
-    'the womb after the birth: it is drawn smaller as the child leaves; how far and how fast are ours',
-    'the speeds of the three clocks; the moulding drawn as a smooth change reaching its median at the end of the descent',
+    tr('every outline of her soft body: the belly wall, the womb and its wall, the cervix, the vagina, the floor of the pelvis, the perineum, the buttock, the thigh with the knee up, her head and neck (no shape of a laboring body exists as data); higher up her outline is the one chapter 13 draws, copied so that she is the same woman'),
+    tr('the bones: traced from the CT of one adult woman, bone only, then enlarged by about an eighth (120/107) so that the front-to-back width at the top is the mean of 401 women scanned late in pregnancy (12 cm) instead of her own 10.7 cm, at which the measured term head would not pass in the drawing; her side-to-side widths become larger than the mean; how the bones stand against the womb is ours'),
+    tr('the mother’s position: half sitting up, her trunk 22 degrees off the level and her knees up, as chapter 13 draws her; the picture is seen from her right side, as there; the MRI women lay on their backs; the line through the canal, its bend and the opening about 4 cm past the bony outlet are ours, set through the middle of the traced canal at each level'),
+    tr('the tail bone giving way: drawn moved back by up to about 1 cm while the head passes the outlet (inside the measured gain of the distance from the lower pubic joint to the tail bone, 0.78 cm on average, 0.48 to 1.35; the same paper’s second figure, 0.80 cm to the promontory, cannot be right as printed), with a dotted line where it rests; its direction and cause are unsettled in the paper itself, and when it moves is ours'),
+    tr('the whole child, side view: one jointed figure drawn in pencil by us (nothing traced), folded as a term child is taught to lie, its head turned and bent at every moment; where the head lies in the canal at each moment, and how it turns about the pubic arch as it tips back, is fitted by us so that it keeps clear of the bone, with the tailbone moved back; where the trunk, the shoulders or a limb would cross the drawn bone they are drawn pressed in toward the body (soft parts give, bone does not)'),
+    tr('the fourth step after the head: where the head hangs once born, the angles of its turning back and of the outward turn, how far the body bends up round the pubic joint as the back shoulder comes (this bend is in none of the texts held), how the hips, legs and feet come out, and how the child lies once out of her, between her thighs; only the order of head, turning back, front shoulder, back shoulder and body is from the texts (Sills; the order taught to midwives and doctors)'),
+    tr('the child’s answer to a wave: the head pressed about 3 mm lower and the chin a few degrees further to the chest, easing back after it; no source held says what the child’s body does in a wave'),
+    tr('the seams and soft spots of the skull (their places, the doubled line for overlap) and the view from below: the bone at three levels is traced, the planes of the three levels and the opening drawn at the lower two are ours; the head’s oval and its angles'),
+    tr('the womb’s size and shape: the height is the median symphysis-to-fundus 38 cm measured over the belly (the span is 34 to 42), the width and the lean forward above the brim are ours; no source says how far the fundus drops as the child descends, so it does not'),
+    tr('the cervix drawn as a shape, how it thins, and how open it is at the first wave (drawn about 1 cm, a little narrower than on admission: not measured); from admission the opening follows the times by which half of first labors had reached each centimeter, joined by straight lines; one woman’s opening is not that smooth'),
+    tr('the line from the first wave to the child born: how much of it each stretch gets is ours (before admission about a twentieth, the opening a third, the second stage the rest, far wider than its time so that its steps can be seen); the stretch before admission has no measured length and passes at a pace of ours'),
+    tr('the pace of the head’s way and of every one of its moments (no study has timed them): the whole second stage is drawn in the median time of first labors with an epidural, 1.1 hours (about a minute at “The hours”), and how it divides among the steps and moments is ours'),
+    tr('the head: the sizes are measured (342 mm round, 96 mm across, 116 mm front to back at 40 weeks, ultrasound); its face, ear, seams and soft spots are drawn from textbook anatomy; the turned and bent views of it are ours'),
+    tr('the other side in step 1: the faint outline of a head with the back of it toward her right, its angle (the mirror of the one drawn) and its place; the small bars of the two shares, drawn to two studies taken together (the figures are measured, the pooling and the bars’ look are ours)'),
+    tr('the small plan from below: the angles of the head (only the labels, the left occiput front at the upper level and the occiput straight to the front at the lower, are measured); after the head’s birth, its turning back, the bar of the shoulders turning and passing the outlet front shoulder first, and the oval of the trunk (nobody has scanned that part)'),
+    tr('the four steps of the head’s way: where each begins on the line, how long each takes on the screen (the fourth has the most room, for the body’s birth), the five moments marked in the fourth, the stops of “Earlier step” and “Later step,” and the dotted lines across the canal at the top, middle and bottom of the pelvis (the division and its names are a school’s; the way it is drawn here is ours)'),
+    tr('the cord’s course and slack, its length as drawn, the coils; where the placenta sits'),
+    tr('the sac: its double line drawn many times thicker than the membranes are (about a fifth of a millimeter), its course along the wall and over the placenta, the bulge of the forewaters and its size as the cervix opens, the pale wash of the waters'),
+    tr('the moment the waters break, drawn near full opening (in the sources it varies widely, and some children are born in the unbroken sac), how the sac tears, how the waters drain and how the torn rim lies on the child and is left behind as it passes'),
+    tr('the legs: the angles of hip, knee and ankle in every pose (folded in the womb, stretched as they come out of her), how far they turn out, and when they stretch; the shank, the foot (about a seventh of the body length, 72 mm) and the foot’s shape; no source held gives a newborn’s foot length'),
+    tr('the waves: before admission a few, far apart, short and weaker, then one every three minutes from admission on (inside the two to four the sources give for the active phase, shown through the whole first stage and the second), and how far the womb tightens in each'),
+    tr('the lumbar bones above the fourth: copies of her traced fourth lumbar bone stepped up a curve of our making, and the discs between all of them drawn as the space between the bones (the scan shows no discs)'),
+    tr('the womb after the birth: it is drawn smaller as the child leaves; how far and how fast are ours'),
+    tr('the speeds of the three clocks; the molding drawn as a smooth change reaching its median at the end of the descent'),
   ],
 
   create(env) {
@@ -1039,7 +1067,7 @@ const SCENE = {
       },
       llabel(e, s, boil, key) {
         const { text, o, X, Y, D } = s, size = o.size ?? 14, al = o.align ?? 'left';
-        const tw = Math.ceil(text.length * size * 0.8 + 30), th = Math.ceil(size * 2.4 + 12);
+        const tw = Math.ceil(Math.max(text.length * size * 0.8, textWidth(text, size) * 1.1) + 30), th = Math.ceil(size * 2.4 + 12);
         const ax = al === 'center' ? Math.floor(tw / 2) : al === 'right' ? tw - 15 : 15, ay = Math.ceil(size * 1.5) + 4;
         const ox = Math.floor(X) - Math.ceil(ax * D), oy = Math.floor(Y) - Math.ceil(ay * D);
         const cv = document.createElement('canvas');
@@ -1174,8 +1202,8 @@ const SCENE = {
           const sp = eM.toScreen(onP[0], onP[1]);
           e.screen(() => {
             const hs = this.chand(e, 'screen');
-            hs.label('what starts it,', sp[0], sp[1] - 3, { key: 'on1', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
-            hs.label('in women: not known', sp[0], sp[1] + 12, { key: 'on2', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
+            hs.label(tr('what starts it,'), sp[0], sp[1] - 3, { key: 'on1', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
+            hs.label(tr('in women: not known'), sp[0], sp[1] + 12, { key: 'on2', size: 12, align: 'center', alpha: onset * 0.85, color: '#6c645a' });
           });
         }
         g.restore();
@@ -1193,8 +1221,9 @@ const SCENE = {
         const call = (text, dx0, dy, px, py, align0, key) => {
           const dx = -dx0, align = align0 === 'left' ? 'right' : 'left';
           const s0 = eM.toScreen(px, py);
+          if (!Number.isFinite(s0[0]) || !Number.isFinite(s0[1])) return; // a point of the body not defined at this moment: no word
           if (s0[0] < A0.x0 + 6 || s0[0] > A0.x1 - 6 || s0[1] < A0.y0 + 40 || s0[1] > A0.y1 - 6) return;
-          const wd = text.length * 6.4 + 10, sx = align === 'left' ? 1 : -1;
+          const wd = Math.max(text.length * 6.4, textWidth(text, 13)) + 10, sx = align === 'left' ? 1 : -1;
           for (const [ex, nud] of [[0, 0], [0, 18], [0, -18], [0, 36], [0, -36], [50, 0], [50, 24], [50, -24], [100, 0], [-40, 30], [-40, -30]]) {
             let lx = s0[0] + dx + sx * ex, ly = s0[1] + dy + nud;
             lx = align === 'left' ? clamp(lx, A0.x0 + 4, A0.x1 - 4 - wd) : clamp(lx, A0.x0 + 4 + wd, A0.x1 - 4);
@@ -1214,24 +1243,24 @@ const SCENE = {
         const wallF = wombWalls(G.sq, 0).front.map(shr)[6];
         const out = G.born > 0.5; // the child born: the words say what is out and what is still inside
         {
-          call(out ? 'the child, born' : 'the child', -70, -50, C.B.shoulder[0], C.B.shoulder[1], 'right', 'kid');
-          call('pubic bone', -80, 36, symC[0] - 4, symC[1], 'right', 'pub');
-          call('sacrum', 70, -26, PGm.sacPost[0] + 2, PGm.sacPost[1], 'left', 'sac');
-          call('tailbone (coccyx)', 56, 40, PGm.tip[0] + 5, PGm.tip[1] + 3, 'left', 'cocc');
-          call('lumbar spine', 90, -50, PGm.l4c[0] + 10, PGm.l4c[1] - 30, 'left', 'lum');
-          if (wide) call('the womb', -90, -30, wallF[0], wallF[1], 'right', 'womb');
-          call(out ? 'the placenta, still inside' : 'the placenta', 60, 0, PLm[0] + 6, PLm[1], 'left', 'pla');
-          call('the cord', -80, 20, ci[0], ci[1], 'right', 'cord');
-          if (wide && !far) call('hip bone (ilium)', -80, -34, PGm.hip.out[0][0] + 6, PGm.hip.out[0][1] + 2, 'right', 'hip');
-          if (wide && !far) call('floor of the pelvis', 60, 50, C.inner[iF].r[0] + 8, C.inner[iF].r[1] + 10, 'left', 'floor');
-          if (wide && (G.q < 0.8 || !G.full)) call('the birth canal', -90, 50, offs(S_OUT - 30, 6)[0], offs(S_OUT - 30, 6)[1], 'right', 'canal');
-          if (!G.full && lipA > 0.3) call('the cervix', -90, -36, pathAt(392).x - 30, pathAt(392).y, 'right', 'cerv');
+          call(out ? tr('the child, born') : tr('the child'), -70, -50, C.B.shoulder[0], C.B.shoulder[1], 'right', 'kid');
+          call(tr('pubic bone'), -80, 36, symC[0] - 4, symC[1], 'right', 'pub');
+          call(tr('sacrum'), 70, -26, PGm.sacPost[0] + 2, PGm.sacPost[1], 'left', 'sac');
+          call(tr('tailbone (coccyx)'), 56, 40, PGm.tip[0] + 5, PGm.tip[1] + 3, 'left', 'cocc');
+          call(tr('lumbar spine'), 90, -50, PGm.l4c[0] + 10, PGm.l4c[1] - 30, 'left', 'lum');
+          if (wide) call(tr('the womb'), -90, -30, wallF[0], wallF[1], 'right', 'womb');
+          call(out ? tr('the placenta, still inside') : tr('the placenta'), 60, 0, PLm[0] + 6, PLm[1], 'left', 'pla');
+          call(tr('the cord'), -80, 20, ci[0], ci[1], 'right', 'cord');
+          if (wide && !far) call(tr('hip bone (ilium)'), -80, -34, PGm.hip.out[0][0] + 6, PGm.hip.out[0][1] + 2, 'right', 'hip');
+          if (wide && !far) call(tr('floor of the pelvis'), 60, 50, C.inner[iF].r[0] + 8, C.inner[iF].r[1] + 10, 'left', 'floor');
+          if (wide && (G.q < 0.8 || !G.full)) call(tr('the birth canal'), -90, 50, offs(S_OUT - 30, 6)[0], offs(S_OUT - 30, 6)[1], 'right', 'canal');
+          if (!G.full && lipA > 0.3) call(tr('the cervix'), -90, -36, pathAt(392).x - 30, pathAt(392).y, 'right', 'cerv');
           const SGl = C.sac;
-          call(out ? 'the sac, still inside' : SGl.tear > 0.02 ? 'the sac (membranes), opened' : 'the sac (membranes)', -80, -40, SGl.frontPt[0], SGl.frontPt[1], 'right', 'sacm');
-          if (SGl.fluidA > 0.5) call('the waters', 70, -40, SGl.fluidPt[0], SGl.fluidPt[1], 'left', 'aq');
-          if (!G.full && SGl.fore && G.cm > 4.5 && !far) call('the forewaters', 70, 46, SGl.foreMid[0], SGl.foreMid[1], 'left', 'fore');
-          if (!G.full && SGl.tear > 0.02 && SGl.drain < 1 && !far) call('the waters breaking', 70, 46, SGl.rim[1][4][0], SGl.rim[1][4][1], 'left', 'brk');
-          if (wide && !far) call('perineum', -60, 50, SEAT[2][0], SEAT[2][1], 'right', 'per');
+          call(out ? tr('the sac, still inside') : SGl.tear > 0.02 ? tr('the sac (membranes), opened') : tr('the sac (membranes)'), -80, -40, SGl.frontPt[0], SGl.frontPt[1], 'right', 'sacm');
+          if (SGl.fluidA > 0.5) call(tr('the waters'), 70, -40, SGl.fluidPt[0], SGl.fluidPt[1], 'left', 'aq');
+          if (!G.full && SGl.fore && G.cm > 4.5 && !far) call(tr('the forewaters'), 70, 46, SGl.foreMid[0], SGl.foreMid[1], 'left', 'fore');
+          if (!G.full && SGl.tear > 0.02 && SGl.drain < 1 && !far) call(tr('the waters breaking'), 70, 46, SGl.rim[1][4][0], SGl.rim[1][4][1], 'left', 'brk');
+          if (wide && !far) call(tr('perineum'), -60, 50, SEAT[2][0], SEAT[2][1], 'right', 'per');
         }
         // the plane of the step the head is in: the top, the middle, the bottom of the pelvis (one thin dotted line)
         let plane = null;
@@ -1240,15 +1269,15 @@ const SCENE = {
           if (G.ph < 3) plane = planes[G.ph];
           if (wide) {
             const m0 = mid(...planes[G.ph < 3 ? G.ph : 2]);
-            if (G.ph === 0) call('the top of the pelvis', -90, -60, m0[0], m0[1], 'right', 'p1');
-            else if (G.ph === 1) call('mid-pelvis', 90, 60, m0[0], m0[1], 'left', 'p2');
-            else if (G.ph === 2) call('the pubic arch', -90, -36, PGm.arch[0], PGm.arch[1], 'right', 'p3');
-            else if (G.sub === 1) call('the shoulders, turning inside', -80, -40, C.B.shoulder[0], C.B.shoulder[1], 'right', 'p4');
+            if (G.ph === 0) call(tr('the top of the pelvis'), -90, -60, m0[0], m0[1], 'right', 'p1');
+            else if (G.ph === 1) call(tr('mid-pelvis'), 90, 60, m0[0], m0[1], 'left', 'p2');
+            else if (G.ph === 2) call(tr('the pubic arch'), -90, -36, PGm.arch[0], PGm.arch[1], 'right', 'p3');
+            else if (G.sub === 1) call(tr('the shoulders, turning inside'), -80, -40, C.B.shoulder[0], C.B.shoulder[1], 'right', 'p4');
             else if (G.sub === 2) { // the two shoulders, the one nearer the pubic joint is the front one
               const sA = C.B.at(150, 46), sB = C.B.at(150, -46), dA = Math.hypot(sA[0] - PGm.arch[0], sA[1] - PGm.arch[1]), dB = Math.hypot(sB[0] - PGm.arch[0], sB[1] - PGm.arch[1]);
               const [fS, bS] = dA < dB ? [sA, sB] : [sB, sA];
-              call('front shoulder', -80, -40, fS[0], fS[1], 'right', 'p4');
-              call('back shoulder', 70, 40, bS[0], bS[1], 'left', 'p5');
+              call(tr('front shoulder'), -80, -40, fS[0], fS[1], 'right', 'p4');
+              call(tr('back shoulder'), 70, 40, bS[0], bS[1], 'left', 'p5');
             }
           }
         }
@@ -1290,7 +1319,7 @@ const SCENE = {
           const R = box(p.x - 24, p.y - 24, p.x + p.w + 24, p.y + p.h + 24), pk = [p.id, p.x, p.y, p.w, p.h, p.kind, N].join('|');
           if (p.id === 'chart') { const A = 1 - smoothstep(2.2, 4.2, G.T); this.layer(e, gg, 'chart', pk + '|' + A, R, (eX) => this.drawChart(eX.hand, p.x, p.y, A, N), 1); }
           else if (p.id === 'plan') { const PS = this.planState(G); this.layer(e, gg, 'plan', pk + '|' + G.full + '|' + G.ph + '|' + JSON.stringify(PS), R, (eX) => this.drawPlan(eX.hand, p, G, N, eX), 1); }
-          else if (p.id === 'ruler') this.layer(e, gg, 'ruler', pk, R, (eX) => this.drawRuler(eX.hand, p.x, p.y, N), 1);
+          else if (p.id === 'ruler') this.layer(e, gg, 'ruler', pk, R, (eX) => this.drawRuler(eX.hand, p.x, p.y, N, p.w), 1);
           else if (p.id === 'gauge') this.layer(e, gg, 'gauge', pk + '|' + G.W, R, (eX) => this.drawGauge(eX.hand, p.x, p.y, G, N), 1);
         }
         if (e.view.rungIndex === 3) {
@@ -1301,13 +1330,9 @@ const SCENE = {
         this.layer(e, gg, 'texts', [Lo.id, G.full, G.ph].join('|'), box(...tx), (eX, g2) => this.drawTexts(g2, eX, Lo, G), 1);
       },
 
-      wrapWords(text, wrap) {
-        const lines = [];
-        let cur = '';
-        for (const w of text.split(' ')) { if ((cur + ' ' + w).trim().length > wrap) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
-        if (cur) lines.push(cur);
-        return lines;
-      },
+      // lines of a text no wider than w px at this size, in the plain hand or the crayon; English keeps its old measure of `chars`
+      // characters a line (src/draw/measure.js)
+      wrapWords(text, w, size, chars, hand) { return wrapText(text, w, size, { chars, hand }); },
 
       // ------------------------------------------------------------ the school's four steps: marks, words, places
       // where the block with the name of the step stands, and (layer of voices on) where its reading stands; in screen px
@@ -1315,7 +1340,7 @@ const SCENE = {
 
       measure(text, size) {
         if (!this.mctx) this.mctx = document.createElement('canvas').getContext('2d');
-        this.mctx.font = `${size}px ${CRAYON_FONT}`;
+        this.mctx.font = `${size}px ${CRAYON_FONT}`; // i18n-skip
         return this.mctx.measureText(text).width;
       },
       // handwriting in crayon, written once per (text, size) and kept: draw stays a function of the state
@@ -1345,7 +1370,7 @@ const SCENE = {
         const h = e.hand, T = Lo.text;
         if (T.title && T.title.plain) { // the first stage: its own title, in the plain hand
           const t = T.title;
-          h.label(t.name, t.x, t.y + t.size - 1, { key: 'b0', size: t.size, alpha: 0.95 });
+          (t.lines || [t.name]).forEach((ln, i) => h.label(ln, t.x, t.y + t.size - 1 + i * t.lh, { key: i ? 'b0.' + i : 'b0', size: t.size, alpha: 0.95 }));
         } else if (T.title) {
           const t = T.title;
           if (t.small0) this.crayonAt(g, e, 'b1', t.small0.text, t.small0.x, t.small0.y, t.small0.size, 0.9, 'left');
@@ -1410,25 +1435,34 @@ const SCENE = {
           const y0 = free.y0 + 8, avail = free.y1 - 4 - y0;
           let title = null, blk = null, y = y0;
           if (G.full) {
-            title = { n: ph.n, name: ph.name, x: cx, y: y0 + 17, size: 21, small0: { text: 'step ' + ph.n + ' of the school’s four', x: cx, y: y0, size: 12 }, own: { text: ph.own, x: cx, y: y0 + 21 + ch(21), size: 12.5 }, now: sub ? { text: 'now: ' + sub.name.toLowerCase(), x: cx + 2, y: y0 + 21 + ch(21) + ch(12.5) + 10, size: 12.5 } : null };
+            title = { n: ph.n, name: ph.name, x: cx, y: y0 + 17, size: 21, small0: { text: tr('step {n} of the school’s four', { n: ph.n }), x: cx, y: y0, size: 12 }, own: { text: ph.own, x: cx, y: y0 + 21 + ch(21), size: 12.5 }, now: sub ? { text: tr('now: {name}', { name: sub.low }), x: cx + 2, y: y0 + 21 + ch(21) + ch(12.5) + 10, size: 12.5 } : null };
             blk = { x: cx, y: y0, w: cw, h: 80 };
             y = y0 + 92;
           } else { // the first stage: its own title, in the plain hand
-            title = { plain: true, name: this.openTitle(G), x: cx, y: y0, size: 19 };
-            blk = { x: cx, y: y0, w: cw, h: 28 };
-            y = y0 + 38;
+            const name = this.openTitle(G), tl = this.wrapWords(name, cw, 19), more = (tl.length - 1) * 23; // (a long title takes a second line)
+            title = { plain: true, name, lines: tl, lh: 23, x: cx, y: y0, size: 19 };
+            blk = { x: cx, y: y0, w: cw, h: 28 + more };
+            y = y0 + 38 + more;
           }
           const compact = avail - (y - y0) < 395;
-          const H = compact ? { chart: 112, plan: 176, ruler: 62, gauge: 50 } : { chart: 132, plan: 190, ruler: 72, gauge: 58 };
+          const H = compact ? { chart: 128, plan: 176, ruler: 62, gauge: 50 } : { chart: 132, plan: 190, ruler: 72, gauge: 58 };
           if (cw < 300) H.plan = 170; // a narrower column: the plan drawn smaller (kind 'side')
+          H.ruler += this.rulerLines(cw).extra; // (a heading that takes two lines)
           const room = avail - (y - y0) - (G.full ? 72 + (voices ? 72 : 0) : 60);
           const w2 = want.slice(), sum = () => w2.reduce((a, id) => a + H[id] + (compact ? 6 : 16), 0);
           for (const id of ['gauge', 'ruler']) if (sum() > room && w2.length > 1 && w2.includes(id)) w2.splice(w2.indexOf(id), 1);
+          let lines = this.wrapWords(cap, cw, 14, Math.floor(cw / 7.9)), csz = 14, clh = 17;
+          const rLines = voices && G.full ? this.wrapWords(ph.reading, cw, 12.5, Math.floor(cw / 6), 'crayon') : null;
+          // (words longer than the room kept for them, as in a longer language: the gauge, then the ruler give way)
+          // (and if they still do not fit, what happens now is written a size smaller, 13 px)
+          const words = () => 16 + (lines.length - 1) * clh + (rLines ? 4 + rLines.length * 17 : 0);
+          for (const id of ['gauge', 'ruler']) if (sum() + words() > avail - (y - y0) && w2.length > 1 && w2.includes(id)) w2.splice(w2.indexOf(id), 1);
+          if (sum() + words() > avail - (y - y0)) { csz = 13; clh = 16; lines = this.wrapWords(cap, cw, csz, Math.floor(cw / 7.3)); }
           const panels = [];
           for (const id of w2) { panels.push({ id, x: cx, y, w: cw, h: H[id], kind: cw < 300 ? 'side' : compact ? 'compact' : 'full' }); y += H[id] + (compact ? 6 : 16); }
-          const lines = this.wrapWords(cap, Math.floor(cw / 7.9)), cy = y + (panels.length ? 4 : 10);
-          const capT = { lines, x: cx, y: cy, size: 14, lh: 17, w: cw };
-          const read = voices && G.full ? { x: cx, y: cy + lines.length * 17 + 4, w: cw, lines: this.wrapWords(ph.reading, Math.floor(cw / 6)), size: 12.5, lh: 17 } : null;
+          const cy = y + (panels.length ? (compact ? 12 : 4) : 10); // (compact: clear of the gauge's words, which reach the foot of its box)
+          const capT = { lines, x: cx, y: cy, size: csz, lh: clh, w: cw };
+          const read = rLines ? { x: cx, y: cy + lines.length * clh + 4, w: cw, lines: rLines, size: 12.5, lh: 17 } : null;
           Lo = { area, panels, blk, read, text: { title, cap: capT }, col: { x: cx, y: y0, w: cw, avail } };
         } else {
           // the band over the plate (top) or over the picture (narrow)
@@ -1440,27 +1474,27 @@ const SCENE = {
             let y = free.y0 + (narrow ? 2 : 4), title = null, blk = null;
             if (Gx.full) {
               const size = narrow ? 17 : 19, nmW = this.measure(phx.name, size) + 6;
-              const ownT = narrow ? null : 'step ' + phx.n + ' of the school’s four  ·  ' + phx.own, ownW = ownT ? this.measure(ownT, 12) + 6 : 0;
+              const ownT = narrow ? null : tr('step {n} of the school’s four  ·  {own}', { n: phx.n, own: phx.own }), ownW = ownT ? this.measure(ownT, 12) + 6 : 0;
               const same = ownT && nmW + 16 + ownW <= hw;
               title = { n: phx.n, name: phx.name, x: hx, y, size, small0: null, own: ownT ? { text: ownT, x: same ? hx + nmW + 16 : hx, y: same ? y + 8 : y + ch(size) + 4, size: 12 } : null, now: null };
               const th = ch(size) + (ownT && !same ? ch(12) + 4 : 0) + 4;
               blk = { x: hx, y, w: same ? nmW + 16 + ownW : Math.max(nmW, ownW), h: th };
               y += th;
             } else { // the first stage: its own title, in the plain hand
-              const size = narrow ? 16 : 19, name = this.openTitle(Gx);
-              title = { plain: true, name, x: hx, y, size };
-              const th = ch(size) + 4;
-              blk = { x: hx, y, w: name.length * size * 0.5 + 8, h: th };
+              const size = narrow ? 16 : 19, name = this.openTitle(Gx), tl = this.wrapWords(name, hw, size), lh = Math.round(size * 1.2);
+              title = { plain: true, name, lines: tl, lh, x: hx, y, size };
+              const th = ch(size) + 4 + (tl.length - 1) * lh;
+              blk = { x: hx, y, w: Math.max(...tl.map((t) => Math.max(t.length * size * 0.5, textWidth(t, size)))) + 8, h: th };
               y += th;
             }
             let lines, size, lh;
-            if (narrow) { const all = this.wrapWords(subx ? 'now: ' + subx.name.toLowerCase() + '. ' + capx : capx, Math.floor(hw / 6.1)); lines = all.slice(0, 2); if (all.length > 2) lines[1] += ' …'; size = 11.5; lh = 14; } // the rest in the card
-            else { lines = this.wrapWords((subx ? subx.name + '. ' : '') + capx, Math.floor(hw / 6.9)); size = 13.5; lh = 17; }
+            if (narrow) { const txt = subx ? tr('now: {name}. {cap}', { name: subx.low, cap: capx }) : capx; let all = this.wrapWords(txt, hw, 11.5, Math.floor(hw / 6.1)); if (all.length > 2) all = this.wrapWords(txt, hw - textWidth(' …', 11.5), 11.5, Math.floor(hw / 6.1)); lines = all.slice(0, 2); if (all.length > 2) lines[1] += ' …'; size = 11.5; lh = 14; } // the rest in the card
+            else { lines = this.wrapWords(subx ? tr('{name}. {cap}', { name: subx.name, cap: capx }) : capx, hw, 13.5, Math.floor(hw / 6.9)); size = 13.5; lh = 17; }
             const capT = { lines, x: hx, y: y + size - 2, size, lh, w: hw };
             y += lines.length * lh + 2;
             let read = null;
             if (voices && Gx.full) {
-              read = narrow ? { x: hx, y: y + 1, w: hw, lines: ['a school’s reading of this step: hold the name'], size: 11, lh: 14 } : { x: hx, y: y + 2, w: hw, lines: this.wrapWords(phx.reading, Math.floor(hw / 6.1)), size: 12.5, lh: 16 };
+              read = narrow ? { x: hx, y: y + 1, w: hw, lines: this.wrapWords(tr('a school’s reading of this step: hold the name'), hw, 11, 0, 'crayon'), size: 11, lh: 14 } : { x: hx, y: y + 2, w: hw, lines: this.wrapWords(phx.reading, hw, 12.5, Math.floor(hw / 6.1), 'crayon'), size: 12.5, lh: 16 };
               y += read.lines.length * read.lh + 4;
             }
             return { title, blk, capT, read, y };
@@ -1468,13 +1502,14 @@ const SCENE = {
           const Bd = bandOf(G);
           // through the opening the band keeps the room the first step will need, so that the plate does not move where the two stages meet
           const yEnd = G.full ? Bd.y : Math.max(Bd.y, bandOf(this.G({ x: X_FULL })).y);
-          const top = Math.max(yEnd - free.y0 + 4, rulerOn || (mode === 't' && !G.full) ? 72 : 0);
+          const rx = mode === 't' ? this.rulerLines(rw).extra : 0; // (the ruler's heading in two lines)
+          const top = Math.max(yEnd - free.y0 + 4, rulerOn || (mode === 't' && !G.full) ? 72 + rx : 0);
           const area = narrow ? { x0: free.x0 + 4, x1: free.x1 - 4, y0: free.y0 + top, y1: free.y1 - 4 } : { x0: free.x0 + 8, x1: free.x1 - 8, y0: free.y0 + top, y1: free.y1 - 4 };
           const panels = [];
-          if (rulerOn) panels.push({ id: 'ruler', x: free.x1 - 8 - rw, y: free.y0 + 6, w: rw, h: 62, kind: 'full' });
+          if (rulerOn) panels.push({ id: 'ruler', x: free.x1 - 8 - rw, y: free.y0 + 6, w: rw, h: 62 + rx, kind: 'full' });
           // the insets: the plan (or the chart) and the gauge, stacked in the freest corner of the plate
           const ins = narrow ? (want.length ? [want[this.panelIx % want.length]] : []) : want.filter((id) => id !== 'ruler' && (id !== 'gauge' || want.length === 1 || !G.full));
-          const dims = narrow ? { chart: [150, 78], plan: [200, 84], ruler: [200, 74], gauge: [190, 52] } : { chart: [250, 118], plan: [262, 152], gauge: [230, 52] };
+          const dims = narrow ? { chart: [150, 78], plan: [200, 84], ruler: [200, 74], gauge: [190, 52] } : { chart: [250, 128], plan: [262, 152], gauge: [230, 52] };
           if (ins.length) {
             const wI = Math.max(...ins.map((id) => dims[id][0])), hI = ins.reduce((a, id) => a + dims[id][1] + 6, -6);
             let c = this.freeCorner(area, wI, hI, G, rung, mode);
@@ -1488,7 +1523,7 @@ const SCENE = {
         // what words and plans cover: the labels on the plate keep off it
         const T = Lo.text, R = [];
         if (Lo.blk) R.push([Lo.blk.x - 6, Lo.blk.y - 4, Lo.blk.x + Lo.blk.w + 4, Lo.blk.y + Lo.blk.h + 4]);
-        if (T.cap.lines.length) R.push([T.cap.x - 6, T.cap.y - T.cap.size - 2, T.cap.x + Math.min(T.cap.w, Math.max(...T.cap.lines.map((l) => l.length)) * T.cap.size * 0.52) + 6, T.cap.y + (T.cap.lines.length - 1) * T.cap.lh + 6]);
+        if (T.cap.lines.length) R.push([T.cap.x - 6, T.cap.y - T.cap.size - 2, T.cap.x + Math.min(T.cap.w, Math.max(...T.cap.lines.map((l) => Math.max(l.length * T.cap.size * 0.52, textWidth(l, T.cap.size))))) + 6, T.cap.y + (T.cap.lines.length - 1) * T.cap.lh + 6]);
         if (Lo.read) R.push([Lo.read.x - 6, Lo.read.y - 2, Lo.read.x + Lo.read.w, Lo.read.y + Lo.read.lines.length * Lo.read.lh + 4]);
         for (const p of Lo.panels) R.push([p.x - 6, p.y - 4, p.x + p.w + 4, p.y + p.h + 4]);
         Lo.rects = R;
@@ -1561,7 +1596,11 @@ const SCENE = {
         const r1 = mix(mix(mix(BX.pelvis, BX.head, smoothstep(0.64, 0.76, q)), BX.born, smoothstep(0.85, 0.94, q)), BX.end, smoothstep(0.945, U_END, q)); // and, as the feet come out, wide enough for her too
         const r0 = mix(mix(BX.body, [Math.min(BX.body[0], BX.born[0]), Math.max(BX.body[1], BX.born[1]), BX.body[2], Math.max(BX.body[3], BX.born[3])], kBorn), BX.end, smoothstep(0.945, U_END, q));
         const boxes = [r0, r1, BX.cord, BX.pelvis];
-        const A = this.layout(f).area, aw = A.x1 - A.x0, ah = A.y1 - A.y0;
+        let A = this.layout(f).area;
+        // a very short free area (a phone with a card open, a long title in a longer language) can leave the plate no height at
+        // all: then the plate takes the whole free area rather than a negative one (which made the view NaN)
+        if (!(A.x1 - A.x0 > 20 && A.y1 - A.y0 > 20)) A = { x0: f.x0, x1: f.x1, y0: f.y0, y1: f.y1 };
+        const aw = A.x1 - A.x0, ah = A.y1 - A.y0;
         this._areaNow = A;
         const vcx = e.view.cx ?? f.cx, vcy = e.view.cy ?? f.cy, fit = [];
         boxes.forEach(([x0, x1, y0, y1], i) => {
@@ -1577,33 +1616,37 @@ const SCENE = {
       },
 
       // the title of the first stage (plain hand; the school's steps belong to the second)
-      openTitle(G) { return G.pre ? 'Labour begins: the first waves' : 'First stage: the opening'; },
+      openTitle(G) { return G.pre ? tr('Labor begins: the first waves') : tr('First stage: the opening'); },
 
       caption(G) {
-        if (G.pre) return G.x < X_ADM * 0.5 ? 'The first waves, far apart and short at first (drawn by us). Nobody knows what starts labour in women.' : 'The waves come closer. How long this lasts before admission is not measured; the hours are counted from admission.';
+        if (G.pre) return G.x < X_ADM * 0.5 ? tr('The first waves, far apart and short at first (drawn by us). Nobody knows what starts labor in women.') : tr('The waves come closer. How long this lasts before admission is not measured; the hours are counted from admission.');
         if (!G.full) {
           const n = Math.floor(G.cm + 1e-6), at = CM_H.find((r) => r[1] === n);
-          if (G.T < 0.05) return 'On admission: the opening 2 to 2.5 cm (measured). From here the hours are counted.';
-          if (G.T >= T_FULL - 0.01) return 'Fully open, 10 cm. In the US records half of first labours had got here 8.4 hours after admission, one in twenty only after 20. The sac has opened.';
-          if (G.rup > 0) return 'The sac opens and the waters drain away. It is drawn near full opening; when it happens varies widely.';
-          if (n < 3 || !at) return 'The opening, about 2 to 3 cm. Its shape is drawn by us.';
-          return 'About ' + n + ' cm: half of first labours had reached ' + n + ' cm ' + at[0].toFixed(1) + ' hours after admission (US records). The shape is drawn by us.' + (n === 6 ? ' Active labour often began only here or later.' : '');
+          if (G.T < 0.05) return tr('On admission: the opening 2 to 2.5 cm (measured). From here the hours are counted.');
+          if (G.T >= T_FULL - 0.01) return tr('Fully open, 10 cm. In the US records half of first labors had gotten here 8.4 hours after admission, one in twenty only after 20. The sac has opened.');
+          if (G.rup > 0) return tr('The sac opens and the waters drain away. It is drawn near full opening; when it happens varies widely.');
+          if (n < 3 || !at) return tr('The opening, about 2 to 3 cm. Its shape is drawn by us.');
+          {
+            const hrs = fmtNum(at[0], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            return n === 6 ? tr('About {n} cm: half of first labors had reached {n} cm {hrs} hours after admission (US records). The shape is drawn by us. Active labor often began only here or later.', { n, hrs })
+              : tr('About {n} cm: half of first labors had reached {n} cm {hrs} hours after admission (US records). The shape is drawn by us.', { n, hrs });
+          }
         }
         const q = G.q;
-        if (q < 0.1) return 'The head at the top of the pelvis, chin on the chest, the back of it toward her left front.';
-        if (q < 0.2) return 'It comes down past the promontory, the back of the head still toward her left front.';
-        if (q < 0.4) return 'Going down, the head turns; the back of it comes round toward her front.';
-        if (q < 0.5) return 'Low in the pelvis: the back of the head to her front, the face to her sacrum; the shoulders still slanted.';
-        if (q < 0.66) return 'The floor of the pelvis stretches into a funnel; the tailbone gives way.';
-        if (q < 0.7) return 'The back of the head reaches the lower edge of the pubic joint; the head begins to tip back.';
-        if (q < 0.76) return 'Under the pubic arch the head tips back: crown, forehead, face, chin come out.';
-        if (G.end) return 'Born: the child lies out of her, whole, the cord running back into her to the placenta. The placenta and the sac are still inside.';
+        if (q < 0.1) return tr('The head at the top of the pelvis, chin on the chest, the back of it toward her left front.');
+        if (q < 0.2) return tr('It comes down past the promontory, the back of the head still toward her left front.');
+        if (q < 0.4) return tr('Going down, the head turns; the back of it comes round toward her front.');
+        if (q < 0.5) return tr('Low in the pelvis: the back of the head to her front, the face to her sacrum; the shoulders still slanted.');
+        if (q < 0.66) return tr('The floor of the pelvis stretches into a funnel; the tailbone gives way.');
+        if (q < 0.7) return tr('The back of the head reaches the lower edge of the pubic joint; the head begins to tip back.');
+        if (q < 0.76) return tr('Under the pubic arch the head tips back: crown, forehead, face, chin come out.');
+        if (G.end) return tr('Born: the child lies out of her, whole, the cord running back into her to the placenta. The placenta and the sac are still inside.');
         return ({
-          head: 'The head is born, face toward her back; the shoulders are still inside.',
-          turn: 'The head turns back to the side it first lay, then on with the shoulders as they turn inside.',
-          shoulders: 'The front shoulder comes under the pubic arch, then the back one over the perineum.',
-          body: 'The body follows, bending up round the pubic joint; the cord comes with the belly.',
-          feet: 'The hips, the legs, the feet last: the child is born, out of her, the cord running back into her.',
+          head: tr('The head is born, face toward her back; the shoulders are still inside.'),
+          turn: tr('The head turns back to the side it first lay, then on with the shoulders as they turn inside.'),
+          shoulders: tr('The front shoulder comes under the pubic arch, then the back one over the perineum.'),
+          body: tr('The body follows, bending up round the pubic joint; the cord comes with the belly.'),
+          feet: tr('The hips, the legs, the feet last: the child is born, out of her, the cord running back into her.'),
         })[SUB[Math.max(0, G.sub)].id];
       },
 
@@ -1612,11 +1655,11 @@ const SCENE = {
         const bw = narrow ? 10 : 24, H = narrow ? 40 : 52;
         const mx = 32.5;
         if (narrow) {
-          h.label('Weeks in which labour', x0, y + 9, { key: 'ch0', size: 10, alpha: 0.85 * A });
-          h.label('began by itself, England', x0, y + 20, { key: 'ch1', size: 10, alpha: 0.85 * A });
+          h.label(tr('Weeks in which labor'), x0, y + 9, { key: 'ch0', size: 10, alpha: 0.85 * A });
+          h.label(tr('began by itself, England'), x0, y + 20, { key: 'ch1', size: 10, alpha: 0.85 * A });
         } else {
-          h.label('Weeks in which labour began by itself', x0, y + 10, { key: 'ch0', size: 12, alpha: 0.85 * A });
-          h.label('England 2019–20, registry', x0, y + 23, { key: 'ch1', size: 11, alpha: 0.7 * A });
+          h.label(tr('Weeks in which labor began by itself'), x0, y + 10, { key: 'ch0', size: 12, alpha: 0.85 * A });
+          h.label(tr('England 2019–20, registry'), x0, y + 23, { key: 'ch1', size: 11, alpha: 0.7 * A });
         }
         const base = y + (narrow ? 38 : 62) + H;
         data.forEach(([lab, val], i) => {
@@ -1626,8 +1669,8 @@ const SCENE = {
         });
         const xd = x0 + 5 * (bw + (narrow ? 2 : 3));
         h.stroke([[xd, base - H - 8], [xd, base + 3]], { key: 'due', standing: 'woman', alpha: 0.8 * A, weight: 1, smooth: false });
-        h.label(narrow ? 'due date' : 'the calculated date', xd + 3, base - H - 5, { key: 'duel', size: narrow ? 9.5 : 10.5, alpha: 0.85 * A });
-        h.label('(40 weeks, 0 days)', xd + 2, base - H - 0.1, { key: 'dued', size: 9.5, alpha: 0.0 });
+        h.label(narrow ? tr('due date') : tr('the calculated date'), xd + 3, base - H - 5, { key: 'duel', size: narrow ? 9.5 : 10.5, alpha: 0.85 * A });
+        h.label(tr('(40 weeks, 0 days)'), xd + 2, base - H - 0.1, { key: 'dued', size: 9.5, alpha: 0.0 });
       },
 
       // the state of the view along the canal at this moment (all angles ours; the two measured ones are named on the card)
@@ -1645,18 +1688,18 @@ const SCENE = {
       },
       planLines(G, PS) {
         const lv = PS.lv;
-        const lvName = lv < 0.7 ? 'top of the pelvis' : lv < 1.5 ? 'mid-pelvis' : 'bottom of the pelvis';
-        const tail = ['nobody has scanned this:', 'order taught; angles ours'];
-        if (!G.full) return ['the head above the top', 'of the pelvis, the back', 'of it to her left front,', 'as in six of seven women', 'scanned at full opening;', 'angles drawn by us'];
+        const lvName = lv < 0.7 ? tr('top of the pelvis') : lv < 1.5 ? tr('mid-pelvis') : tr('bottom of the pelvis');
+        const tail = [tr('nobody has scanned this:'), tr('order taught; angles ours')];
+        if (!G.full) return [tr('the head above the top'), tr('of the pelvis, the back'), tr('of it to her left front,'), tr('as in six of seven women'), tr('scanned at full opening;'), tr('angles drawn by us')];
         if (G.ph === 0 && this.e && this.e.free && this.e.free.w < 600) return this.sideLines('phone'); // step 1 on a phone: the two sides in words
         if (PS.born) return ({
-          head: ['the head is out,', 'the face toward her back;', 'the shoulders, slanted,', 'still in the outlet', ...tail],
-          turn: ['turning back: the back', 'of the head to her left,', 'then the shoulders turn', 'front to back', ...tail],
-          shoulders: ['the front shoulder under', 'the pubic arch, then', 'the back one over', 'the perineum', ...tail],
-          body: ['the body follows', 'through the outlet,', 'the shoulders’ line', 'front to back', ...tail],
-          feet: ['the child is out;', 'the cord runs back', 'up the canal', '', ...tail],
+          head: [tr('the head is out,'), tr('the face toward her back;'), tr('the shoulders, slanted,'), tr('still in the outlet'), ...tail],
+          turn: [tr('turning back: the back'), tr('of the head to her left,'), tr('then the shoulders turn'), tr('front to back'), ...tail],
+          shoulders: [tr('the front shoulder under'), tr('the pubic arch, then'), tr('the back one over'), tr('the perineum'), ...tail],
+          body: [tr('the body follows'), tr('through the outlet,'), tr('the shoulders’ line'), tr('front to back'), ...tail],
+          feet: [tr('the child is out;'), tr('the cord runs back'), tr('up the canal'), '', ...tail],
         })[SUB[Math.max(0, PS.sub)].id];
-        return [lvName + ':', 'back of the head', lv < 1.2 ? 'to the front, her left' : 'to the front', 'seven women, seen', 'from below; angles', 'drawn by us'];
+        return [tr('{level}:', { level: lvName }), tr('back of the head'), lv < 1.2 ? tr('to the front, her left') : tr('to the front'), tr('seven women, seen'), tr('from below; angles'), tr('drawn by us')];
       },
       drawPlan(h, p, G, narrow, e) {
         // the pelvis seen from below (from her feet), front up, her left on the right: the bone at the level the head is at (traced from one CT),
@@ -1673,39 +1716,46 @@ const SCENE = {
         const tx = cx + dt, top = narrow ? y - 4 : y + 6;
         if (!narrow) {
           const fh = kind === 'inset' || kind === 'side' ? p.h - 14 : kind === 'compact' ? 176 : 190;
-          h.label('front', cx, y + 6, { key: 'pl-f', size: 9.5, align: 'center', alpha: 0.65 });
-          h.label('back (sacrum)', cx, y + fh - 2, { key: 'pl-b', size: 9.5, align: 'center', alpha: 0.65 });
-          h.label('seen from her feet; her left on the right', x0, y + fh + 10, { key: 'pl-s', size: 9, alpha: 0.6 });
+          h.label(tr('front'), cx, y + 6, { key: 'pl-f', size: 9.5, align: 'center', alpha: 0.65 });
+          h.label(tr('back (sacrum)'), cx, y + fh - 2, { key: 'pl-b', size: 9.5, align: 'center', alpha: 0.65 });
+          h.label(tr('seen from her feet; her left on the right'), x0, y + fh + 10, { key: 'pl-s', size: 9, alpha: 0.6 });
         }
         if (sides && !narrow) { // four lines, the two bars, four smaller lines
-          const L = this.sideLines('plan');
+          const L0 = this.sideLines('plan'), rw = x0 + p.w - tx, L = { a: this.fitLines(L0.a, rw, sz), b: this.fitLines(L0.b, rw, sz - 0.5) };
           let yy = top + 14;
           L.a.forEach((t, i) => { h.label(t, tx, yy, { key: 'pl-n' + i, size: sz, alpha: 0.9 }); yy += lh; });
           yy = this.sideBars(h, tx, yy, sz, x0 + p.w - tx, lh, 'pl');
           L.b.forEach((t, i) => { h.label(t, tx, yy, { key: 'pl-m' + i, size: sz - 0.5, alpha: 0.7 }); yy += lh; });
           return;
         }
-        l.forEach((t, i) => h.label(t, tx, top + 14 + i * (narrow ? 11 : lh), { key: 'pl-n' + i, size: i >= 4 ? sz - 0.5 : sz, alpha: i >= 4 ? 0.7 : 0.9 }));
+        const rw = x0 + p.w - tx + (narrow ? 20 : 10), la = this.fitLines(l.slice(0, 4), rw, sz), lb = this.fitLines(l.slice(4), rw, sz - 0.5), n4 = la.length;
+        [...la, ...lb].forEach((t, i) => h.label(t, tx, top + 14 + i * (narrow ? 11 : lh), { key: 'pl-n' + i, size: i >= n4 ? sz - 0.5 : sz, alpha: i >= n4 ? 0.7 : 0.9 }));
+      },
+      // lines written to be read one under the other: as they are where each fits in w px, else joined and broken again by width
+      fitLines(lines, w, size) {
+        if (lines.every((t) => textWidth(t, size) <= w)) return lines;
+        return this.wrapWords(joinLines(lines), w, size);
       },
       // the words of the two sides (step 1): 'plan' (the small plan: a before the bars, b after), 'phone' (the plan on a phone, no bars),
       // 'page' (the page along the canal), 'pagePhone'
       sideLines(where) {
         return ({
-          plan: { a: ['back of the head to', 'her left (drawn) or', 'to her right (faint);', 'in labour, about:'], b: ['ultrasound, 361 women', 'in two studies; by MRI', 'left in 6 of 7 women;', 'angles drawn by us'] },
-          phone: ['back of the head to her', 'left (drawn) or right', '(faint); in labour about', '6 and 4 in 10 women', '(ultrasound, 361);', 'MRI: left in 6 of 7'],
-          page: { a: ['At the top of the pelvis the back of the head lies', 'toward her left, as drawn, or toward her right,', 'drawn faint. In labour, by ultrasound:'], b: ['two studies, 165 and 196 women, first stage', 'by MRI at full opening, another kind of evidence:', 'to her left in 6 of 7 women, none to her right', 'the angles are drawn by us'] },
-          pagePhone: ['Back of the head to her left (drawn) or right (faint):', 'about 6 and 4 in 10 in labour (ultrasound, 361 women)'],
+          plan: { a: [tr('back of the head to'), tr('her left (drawn) or'), tr('to her right (faint);'), tr('in labor, about:')], b: [tr('ultrasound, 361 women'), tr('in two studies; by MRI'), tr('left in 6 of 7 women;'), tr('angles drawn by us')] },
+          phone: [tr('back of the head to her'), tr('left (drawn) or right'), tr('(faint); in labor about'), tr('6 and 4 in 10 women'), tr('(ultrasound, 361);'), tr('MRI: left in 6 of 7')],
+          page: { a: [tr('At the top of the pelvis the back of the head lies'), tr('toward her left, as drawn, or toward her right,'), tr('drawn faint. In labor, by ultrasound:')], b: [tr('two studies, 165 and 196 women, first stage'), tr('by MRI at full opening, another kind of evidence:'), tr('to her left in 6 of 7 women, none to her right'), tr('the angles are drawn by us')] },
+          pagePhone: [tr('Back of the head to her left (drawn) or right (faint):'), tr('about 6 and 4 in 10 in labor (ultrasound, 361 women)')],
         })[where];
       },
       // the two shares as small bars (sourced figures, drawn; the look is ours): a word, the bar, its words; returns the next line's y
       sideBars(h, x, y, sz, room, lh, kp) {
-        const word = Math.round(sz * 3.1), longW = room >= 150, after = longW ? sz * 6.4 : sz * 3.5;
+        const longW = room >= 150, word = Math.max(Math.round(sz * 3.1), ...SIDE_ROWS.map((r) => Math.ceil(textWidth(r[0], sz)) + 5));
+        const after = Math.max(longW ? sz * 6.4 : sz * 3.5, ...SIDE_ROWS.map((r) => textWidth(longW ? r[2] : r[3], sz) + sz * 0.45));
         const Lb = clamp(room - word - after - 10, 16, 130);
-        SIDE_ROWS.forEach(([w, f, t], i) => {
+        SIDE_ROWS.forEach(([w, f, t, ts], i) => {
           const yy = y + i * (lh + 1), bx = x + word, bh = Math.max(5, sz * 0.62);
           h.label(w, x, yy, { key: kp + '-sw' + i, size: sz, alpha: 0.85 });
           h.contour([[bx, yy - bh - 1], [bx + f * Lb, yy - bh - 1], [bx + f * Lb, yy - 1], [bx, yy - 1]], { key: kp + '-sb' + i, standing: 'woman', tag: false, wash: PALETTE.apricot, washAlpha: 0.55, alpha: 0.9, weight: 0.8 });
-          h.label(longW ? t : t.replace('about ', ''), bx + f * Lb + 3 + sz * 0.45, yy, { key: kp + '-st' + i, size: sz, alpha: 0.85 });
+          h.label(longW ? t : ts, bx + f * Lb + 3 + sz * 0.45, yy, { key: kp + '-st' + i, size: sz, alpha: 0.85 });
         });
         return y + 2 * (lh + 1) + 2;
       },
@@ -1725,13 +1775,13 @@ const SCENE = {
         const sz = narrow ? 11 : 13;
         if (sides && !narrow) { // a word at the back of each head: the one drawn, the other side
           const tagO = (p, text, key, al) => { const d = Math.hypot(p[0] - cx, p[1] - cy) || 1, ux = (p[0] - cx) / d, uy = (p[1] - cy) / d; h.label(text, p[0] + ux * 10, p[1] + uy * 10 + 4, { key, size: sz - 2, align: ux > 0 ? 'left' : 'right', alpha: al }); };
-          if (HC.occ) tagO(HC.occ, 'back of the head', 'cp-o1', 0.85);
-          if (HC.gOcc) tagO(HC.gOcc, 'or here (faint)', 'cp-o2', 0.7);
+          if (HC.occ) tagO(HC.occ, tr('back of the head'), 'cp-o1', 0.85);
+          if (HC.gOcc) tagO(HC.gOcc, tr('or here (faint)'), 'cp-o2', 0.7);
         }
-        h.label('front (pubic bone)', cx, cy - 100 * k * BONE_K - 8, { key: 'cp-f', size: sz, align: 'center', alpha: 0.8 });
-        h.label('back (sacrum, tailbone)', cx, cy + 82 * k * BONE_K + 14, { key: 'cp-b', size: sz, align: 'center', alpha: 0.8 });
-        h.label('her right', cx - 108 * k * BONE_K - 6, cy - 4, { key: 'cp-r', size: sz - 1, align: 'right', alpha: 0.7 });
-        h.label('her left', cx + 108 * k * BONE_K + 6, cy - 4, { key: 'cp-l', size: sz - 1, align: 'left', alpha: 0.7 });
+        h.label(tr('front (pubic bone)'), cx, cy - 100 * k * BONE_K - 8, { key: 'cp-f', size: sz, align: 'center', alpha: 0.8 });
+        h.label(tr('back (sacrum, tailbone)'), cx, cy + 82 * k * BONE_K + 14, { key: 'cp-b', size: sz, align: 'center', alpha: 0.8 });
+        h.label(tr('her right'), cx - 108 * k * BONE_K - 6, cy - 4, { key: 'cp-r', size: sz - 1, align: 'right', alpha: 0.7 });
+        h.label(tr('her left'), cx + 108 * k * BONE_K + 6, cy - 4, { key: 'cp-l', size: sz - 1, align: 'left', alpha: 0.7 });
         // the bony points of this level, each named where the traced bone has it (plain word first)
         const at = (lv, u, v) => { const r = ringRel(lv, u, v); return [cx + r[0] * k, cy + r[1] * k]; }; // ringRel is already enlarged
         const tagp = (text, p, dx, dy, key, align) => {
@@ -1739,13 +1789,13 @@ const SCENE = {
           h.label(text, p[0] + dx, p[1] + dy, { key: 'cp-t' + key, size: sz - 1, align, alpha: 0.85 });
         };
         if (!narrow) {
-          if (PS.lv > 0.7 && PS.lv < 1.3) { tagp('ischial spine', at(1, 58, -23), 70, -26, 'a', 'left'); tagp('ischial spine', at(1, -57, -26), -70, -26, 'b', 'right'); }
-          else if (PS.lv >= 1.7) { tagp('sitting bone', at(2, 83, -15), 8, 54, 'a', 'center'); tagp('sitting bone', at(2, -81, -18), -8, 54, 'b', 'center'); tagp('pubic arch', at(2, 0, -73), -96, -26, 'c', 'right'); }
-          else if (PS.lv < 0.3) { if (sides) tagp('promontory', at(0, 0, 28), -80, 30, 'a', 'right'); else tagp('promontory', at(0, 0, 28), 80, 24, 'a', 'left'); } // (step 1: to the other side, clear of the words of the two sides)
+          if (PS.lv > 0.7 && PS.lv < 1.3) { tagp(tr('ischial spine'), at(1, 58, -23), 70, -26, 'a', 'left'); tagp(tr('ischial spine'), at(1, -57, -26), -70, -26, 'b', 'right'); }
+          else if (PS.lv >= 1.7) { tagp(tr('sitting bone'), at(2, 83, -15), 8, 54, 'a', 'center'); tagp(tr('sitting bone'), at(2, -81, -18), -8, 54, 'b', 'center'); tagp(tr('pubic arch'), at(2, 0, -73), -96, -26, 'c', 'right'); }
+          else if (PS.lv < 0.3) { if (sides) tagp(tr('promontory'), at(0, 0, 28), -80, 30, 'a', 'right'); else tagp(tr('promontory'), at(0, 0, 28), 80, 24, 'a', 'left'); } // (step 1: to the other side, clear of the words of the two sides)
         }
         const lines = this.planLines(G, PS);
         const tx = narrow ? A.x0 + 10 : slim ? A.x0 + 12 : cx + 108 * k * BONE_K + 40, ty = narrow ? A.y0 + 30 : slim ? cy + 82 * k * BONE_K + 58 : A.y0 + ah * 0.14;
-        h.label('Looking up the canal, from her feet.', tx, narrow ? ty - 17 : ty - 22, { key: 'cp-t', size: sz, alpha: 0.85 });
+        h.label(tr('Looking up the canal, from her feet.'), tx, narrow ? ty - 17 : ty - 22, { key: 'cp-t', size: sz, alpha: 0.85 });
         if (sides) { // step 1: the two sides, the shares (bars), how each is known; the school's names in its own hand
           if (narrow) { this.sideLines('pagePhone').forEach((t, i) => h.label(t, tx, ty + i * 13, { key: 'cp-n' + i, size: 10.5, alpha: 0.85 })); return; }
           const L = this.sideLines('page'), s1 = slim ? 12.5 : 13, lh1 = slim ? 17 : 19, room = slim ? A.x1 - tx - 8 : Math.min(A.x1 - tx - 8, 360);
@@ -1753,36 +1803,43 @@ const SCENE = {
           L.a.forEach((t, i) => { h.label(t, tx, yy, { key: 'cp-n' + i, size: s1, alpha: 0.9 }); yy += lh1; });
           yy = this.sideBars(h, tx, yy + 2, s1, room, lh1, 'cp');
           L.b.forEach((t, i) => { h.label(t, tx, yy, { key: 'cp-m' + i, size: s1 - 1.5, alpha: 0.72 }); yy += lh1 - 2; });
-          this.crayonAt(g, e, 'cp-lie', 'Emerson and Sills call them a left and a right birth lie', tx, yy + 2, slim ? 12 : 13, 0.9, 'left');
+          this.crayonAt(g, e, 'cp-lie', tr('Emerson and Sills call them a left and a right birth lie'), tx, yy + 2, slim ? 12 : 13, 0.9, 'left');
           return;
         }
         if (slim) lines.forEach((t, i) => h.label(t, tx, ty + i * 17, { key: 'cp-n' + i, size: i >= 4 ? 11 : 12.5, alpha: i >= 4 ? 0.7 : 0.9 }));
         else if (!narrow) lines.forEach((t, i) => h.label(t, tx, ty + i * 19, { key: 'cp-n' + i, size: i >= 4 ? 11.5 : 13, alpha: i >= 4 ? 0.7 : 0.9 }));
-        else this.wrapWords(lines.slice(0, 4).join(' '), 54).slice(0, 2).forEach((t, i) => h.label(t, tx, ty + i * 13, { key: 'cp-n' + i, size: 10.5, alpha: 0.85 }));
+        else this.wrapWords(joinLines(lines.slice(0, 4)), A.x1 - tx - 4, 10.5, 54).slice(0, 2).forEach((t, i) => h.label(t, tx, ty + i * 13, { key: 'cp-n' + i, size: 10.5, alpha: 0.85 }));
       },
 
-      drawRuler(h, x0, y, narrow) {
+      // the ruler's heading and its sub-line, broken to the panel's width (w; they may use the 8 px of margin beyond it); extra: the height
+      // the second lines add
+      rulerLines(w) {
+        const t = this.wrapWords(tr('How long the second stage took, first babies'), w + 8, 12), s = this.wrapWords(tr('US records; a bar to the middle, a line to the 95th percentile'), w + 8, 10);
+        return { t, s, extra: (t.length - 1) * 13 + (s.length - 1) * 11 };
+      },
+      drawRuler(h, x0, y, narrow, w) {
         const sc = narrow ? 24 : 40; // px per hour
-        const rows = [['no epidural', 0.6, 2.8], ['with epidural', 1.1, 3.6]];
+        const rows = [[tr('no epidural'), 0.6, 2.8], [tr('with epidural'), 1.1, 3.6]];
         if (narrow) {
-          h.label('Second stage, first babies', x0, y + 9, { key: 'ru0', size: 10, alpha: 0.85 });
+          h.label(tr('Second stage, first babies'), x0, y + 9, { key: 'ru0', size: 10, alpha: 0.85 });
           rows.forEach(([name, med, p95], i) => {
             const yy = y + 28 + i * 26;
-            h.label(name + ' ' + med + ' h, ' + p95 + ' h', x0, yy - 3, { key: 'rn' + i, size: 9.5, alpha: 0.85 });
+            h.label(tr('{name} {med} h, {p95} h', { name, med: fmtNum(med), p95: fmtNum(p95) }), x0, yy - 3, { key: 'rn' + i, size: 9.5, alpha: 0.85 });
             h.contour([[x0, yy], [x0 + med * sc, yy], [x0 + med * sc, yy + 8], [x0, yy + 8]], { key: 'rb' + i, standing: 'woman', tag: false, wash: PALETTE.apricot, washAlpha: 0.5, weight: 0.9 });
             h.stroke([[x0 + med * sc, yy + 4], [x0 + p95 * sc, yy + 4]], { key: 'rl' + i, standing: 'woman', alpha: 0.8, weight: 1, smooth: false });
             h.stroke([[x0 + p95 * sc, yy], [x0 + p95 * sc, yy + 8]], { key: 'rt' + i, standing: 'woman', alpha: 0.8, weight: 1, smooth: false });
           });
           return;
         }
-        h.label('How long the second stage took, first babies', x0, y + 10, { key: 'ru0', size: 12, alpha: 0.85 });
-        h.label('US records; a bar to the middle, a line to the 95th percentile', x0, y + 23, { key: 'ru1', size: 10, alpha: 0.7 });
+        const RL = this.rulerLines(w), dt = (RL.t.length - 1) * 13;
+        RL.t.forEach((t, i) => h.label(t, x0, y + 10 + i * 13, { key: i ? 'ru0.' + i : 'ru0', size: 12, alpha: 0.85 }));
+        RL.s.forEach((t, i) => h.label(t, x0, y + 23 + dt + i * 11, { key: i ? 'ru1.' + i : 'ru1', size: 10, alpha: 0.7 }));
         rows.forEach(([name, med, p95], i) => {
-          const yy = y + 34 + i * 18;
+          const yy = y + 34 + RL.extra + i * 18;
           h.contour([[x0, yy], [x0 + med * sc, yy], [x0 + med * sc, yy + 9], [x0, yy + 9]], { key: 'rb' + i, standing: 'woman', tag: false, wash: PALETTE.apricot, washAlpha: 0.5, weight: 0.9 });
           h.stroke([[x0 + med * sc, yy + 4.5], [x0 + p95 * sc, yy + 4.5]], { key: 'rl' + i, standing: 'woman', alpha: 0.8, weight: 1, smooth: false });
           h.stroke([[x0 + p95 * sc, yy], [x0 + p95 * sc, yy + 9]], { key: 'rt' + i, standing: 'woman', alpha: 0.8, weight: 1, smooth: false });
-          h.label(name + ': ' + med + ' h, ' + p95 + ' h', x0 + p95 * sc + 8, yy + 9, { key: 'rn' + i, size: 10.5, alpha: 0.85 });
+          h.label(tr('{name}: {med} h, {p95} h', { name, med: fmtNum(med), p95: fmtNum(p95) }), x0 + p95 * sc + 8, yy + 9, { key: 'rn' + i, size: 10.5, alpha: 0.85 });
         });
       },
 
@@ -1791,14 +1848,14 @@ const SCENE = {
         const Wg = narrow ? 150 : 210;
         const X = (mm) => x0 + 4 + (mm / 64) * Wg;
         const yb = y + 26;
-        h.label('pressure in the womb, mmHg', x0, y + 9, { key: 'gg4', size: narrow ? 9.5 : 10.5, alpha: 0.8 });
+        h.label(tr('pressure in the womb, mmHg'), x0, y + 9, { key: 'gg4', size: narrow ? 9.5 : 10.5, alpha: 0.8 });
         h.stroke([[X(0), yb + 5], [X(64), yb + 5]], { key: 'gg0', standing: 'animal', alpha: 0.7, weight: 1, smooth: false, tag: false });
         h.contour([[X(8), yb], [X(14), yb], [X(14), yb + 10], [X(8), yb + 10]], { key: 'gg1', standing: 'animal', tag: false, wash: PALETTE.mist, washAlpha: 0.5, alpha: 0.8, weight: 0.8 });
         h.contour([[X(38), yb], [X(64), yb], [X(64), yb + 10], [X(38), yb + 10]], { key: 'gg2', standing: 'animal', tag: false, wash: PALETTE.rose, washAlpha: 0.4, alpha: 0.8, weight: 0.8 });
         const val = 11 + G.W * 40;
         h.blob(X(val), yb + 5, 4.5, 4.5, { key: 'gg3', standing: 'invented', tag: false, wash: PALETTE.apricot, washAlpha: 0.9, n: 8 });
-        h.label('resting 8–14', X(11), yb + 24, { key: 'gg5', size: narrow ? 9 : 10, align: 'center', alpha: 0.75 });
-        h.label('a wave: 30–50 more', X(51), yb + 24, { key: 'gg6', size: narrow ? 9 : 10, align: 'center', alpha: 0.75 });
+        h.label(tr('resting 8–14'), X(11), yb + 24, { key: 'gg5', size: narrow ? 9 : 10, align: 'center', alpha: 0.75 });
+        h.label(tr('a wave: 30–50 more'), X(51), yb + 24, { key: 'gg6', size: narrow ? 9 : 10, align: 'center', alpha: 0.75 });
       },
 
       // ONE LINE from the first wave to the child born: before admission dotted and broken (not measured, no hour on it), the opening by
@@ -1807,16 +1864,26 @@ const SCENE = {
       drawStrip(e, G) {
         const nr = e.free.w < 600;
         const R = e.regions.strip;
-        const common = { x0: R.x0 + (nr ? 40 : 60), x1: R.x1 - (nr ? 30 : 110), y: R.line };
+        const two = readTwo(e.width); // (the row is 16 px taller: stripRows)
+        const common = { x0: R.x0 + (nr ? 40 : 60), x1: R.x1 - (nr ? 30 : 110), y: R.line + (two ? 16 : 0) };
         const ticks = [
           { at: 0, label: '', up: true },
           { at: X_ADM, label: '', up: true },
-          { at: xOfT(3.2), label: nr ? '' : '4 cm', up: true },
-          { at: xOfT(6.0), label: nr ? '' : '6 cm', up: true },
-          { at: xOfT(8.2), label: nr ? '' : 'waters break', up: false },
-          { at: X_FULL, label: nr ? 'fully open' : 'fully open, 10 cm', up: true },
+          { at: xOfT(3.2), label: nr ? '' : tr('4 cm'), up: true },
+          { at: xOfT(6.0), label: nr ? '' : tr('6 cm'), up: true },
+          { at: xOfT(8.2), label: nr ? '' : tr('waters break'), up: false },
+          { at: X_FULL, label: nr ? tr('fully open') : tr('fully open, 10 cm'), up: true },
           ...SUB.map((m) => ({ at: m.at >= U_END ? 1 : xOfU(m.at), label: nr ? '' : m.tick, up: true })),
         ];
+        // the words over the line make room for each other (measured, at least 6 px apart): "first wave" moves left as far as the margin
+        // allows, then "admitted" right; a tick's word that still runs into the one before is dropped (never "fully open" or the last)
+        const xAt = (u) => common.x0 + (common.x1 - common.x0) * u, GAP = 6;
+        const xa = xAt(0), xb = xAt(X_ADM), w0 = textWidth(tr('first wave'), 11), w1 = nr ? 0 : textWidth(tr('admitted, 2–2.5 cm'), 11);
+        const fwX = xa - 4 + w0 + GAP <= xb + 4 || nr ? xa - 4 : Math.max(R.x0 + 4, xb + 4 - GAP - w0);
+        const admX = Math.max(xb + 4, fwX + w0 + GAP);
+        const up = ticks.filter((t) => t.up).map((t, i, A) => ({ t, x: xAt(t.at), label: t.label, keep: t.at === X_FULL || i === A.length - 1 }));
+        thinLabels(up, 11, { gap: GAP, left: nr ? fwX + w0 : admX + w1 }).forEach((u) => { u.t.label = u.label; });
+        const readL = readLines(this.readout(G, nr), e.width, nr);
         // (the shell draws the strip with env.hand, read when it draws: for this call the hand is one that keeps its words as pictures)
         const hand0 = e.hand;
         let L;
@@ -1824,8 +1891,8 @@ const SCENE = {
         try {
           L = e.strip({
             key: 'line', from: 0, to: 1, value: this.x, step: 0.01, ...common, ticks,
-            unitLabel: 'from the first wave to the child born',
-            readout: this.readout(G, nr),
+            unitLabel: tr('from the first wave to the child born'),
+            readout: this.readout(G, nr), readoutLines: readL.length > 1 ? readL : null,
             standing: 'woman',
             onChange: (x, phase) => { this.x = clamp(x, 0, 1); this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life; if (this.x >= 0.9995) { this.x = 1; this.reached = true; } },
           });
@@ -1840,28 +1907,20 @@ const SCENE = {
           for (const d of [-4, 3]) h.stroke([[xm + d - 2, y + 5], [xm + d + 2, y - 5]], { key: 'pre.br' + d, standing: 'invented', alpha: 0.8, weight: 0.8, tag: false, smooth: false });
           for (const x of [xa, xb]) h.stroke([[x, y - 5], [x, y + 5]], { key: 'pre.t' + (x === xa ? 0 : 1), standing: 'woman', alpha: 0.7, weight: 0.8, tag: false, smooth: false });
           if (this.x < X_ADM) h.blob(L.xOf(this.x), y, 5, 5, { key: 'pre.now', standing: 'woman', wash: PALETTE.apricot, washAlpha: 0.7, tag: false, n: 8 });
-          h.label('first wave', xa - 4, y - 11, { key: 'pre.l0', size: 11, align: 'left', alpha: 0.75 });
-          if (!nr) h.label('admitted, 2–2.5 cm', xb + 4, y - 11, { key: 'pre.l1', size: 11, align: 'left', alpha: 0.75 });
-          h.label('not measured', xm, y + 20, { key: 'pre.l2', size: nr ? 9.5 : 10.5, align: 'center', alpha: 0.75 });
+          h.label(tr('first wave'), fwX, y - 11, { key: 'pre.l0', size: 11, align: 'left', alpha: 0.75 });
+          if (!nr) h.label(tr('admitted, 2–2.5 cm'), admX, y - 11, { key: 'pre.l1', size: 11, align: 'left', alpha: 0.75 });
+          h.label(tr('not measured'), xm, y + 20, { key: 'pre.l2', size: nr ? 9.5 : 10.5, align: 'center', alpha: 0.75 });
         });
         this.drawPhaseStrip(e, G, L, nr);
       },
 
       // the words over the line: where one is, in plain words; the hours only where they are measured, never on the first stretch
-      readout(G, nr) {
-        if (G.pre) return nr ? 'Before admission: the first waves; how long, not measured.' : 'Before admission: the first waves. How long this stretch lasts is not measured; the hours are counted from admission, at about 2 cm.';
-        if (!G.full) return nr ? 'The opening: ' + G.T.toFixed(1) + ' h from admission, about ' + Math.floor(G.cm + 1e-6) + ' cm' : 'First stage, the opening: ' + G.T.toFixed(1) + ' hours from admission, about ' + Math.floor(G.cm + 1e-6) + ' cm  ·  half of first labours were fully open by 8.4 hours (US records)';
-        const ph = PHASES[G.ph], m = G.ph === 3 && G.sub >= 0 ? SUB[G.sub].name.toLowerCase() : '';
-        if (G.end) return nr ? 'Born. The second stage: 1.1 h (median).' : 'Born. The second stage took a median of 1.1 hours with an epidural, 0.6 without (US records); its steps are not timed.';
-        if (G.qs < 0.03) return (nr ? 'Fully open, 10 cm. Second stage, 1 ' : 'Fully open, 10 cm: the second stage begins, step 1 of the school’s four, ') + ph.name + (nr ? '. Not timed.' : '  ·  ' + ph.own + '  ·  nobody has timed these steps');
-        if (nr) return 'Second stage, ' + ph.n + ' ' + ph.name + (m ? ': ' + m : '') + '. Not timed.';
-        return 'Second stage, step ' + ph.n + ' of the school’s four, ' + ph.name + (m ? ': ' + m : '') + '  ·  ' + ph.own + '  ·  nobody has timed these steps';
-      },
+      readout(G, nr) { return readoutOf(G, nr); },
 
       // ------------------------------------------------------------ the band
       band() {
         return {
-          text: 'The cord still joins the child to the placenta. Her blood moves among its branches at millimetres a second or less, a skin about 3 micrometres thick between hers and the child’s (modelled on preserved tissue).',
+          text: tr('The cord still joins the child to the placenta. Her blood moves among its branches at millimeters a second or less, a skin about 3 micrometers thick between hers and the child’s (modeled on preserved tissue).'),
           standing: 'animal',
         };
       },
@@ -1869,10 +1928,10 @@ const SCENE = {
       // ------------------------------------------------------------ the buttons and the drag
       actions() {
         return [
-          { id: 'earlier', label: 'Earlier step', disabled: this.x <= 0.0005 },
-          { id: 'later', label: 'Later step', disabled: this.x >= 0.9995 },
-          { id: 'wave', label: 'One wave now', disabled: this.manual >= 0 || this.x >= xOfU(0.76) }, // until the head is born
-          ...(this.e.free && this.e.free.w < 600 ? [{ id: 'panel', label: 'Another note' }] : []),
+          { id: 'earlier', label: tr('Earlier step'), disabled: this.x <= 0.0005 },
+          { id: 'later', label: tr('Later step'), disabled: this.x >= 0.9995 },
+          { id: 'wave', label: tr('One wave now'), disabled: this.manual >= 0 || this.x >= xOfU(0.76) }, // until the head is born
+          ...(this.e.free && this.e.free.w < 600 ? [{ id: 'panel', label: tr('Another note') }] : []),
         ];
       },
       onAction(id) {
@@ -1908,131 +1967,131 @@ const SCENE = {
         const lipA = G.full ? 0 : 1 - smoothstep(9.2, 10, G.cm);
         if (!G.full && G.T < 3) {
           els.push({
-            id: 'onset', label: 'What starts labour', standing: 'unseen',
+            id: 'onset', label: tr('What starts labor'), standing: 'unseen',
             shape: (() => { const c = toW(lean([-232, -318])); return { type: 'circle', x: c[0], y: c[1], r: 42 }; })(),
-            what: 'Nobody knows what starts labour in women.',
-            setting: 'mice (the signal), women (only ideas)',
-            how: 'In mice a signal from the maturing lungs starts it. In women that is one idea beside others, such as the placenta or the ageing of the membranes. A woman’s pregnancies do tend to last alike, and a share of the length seems to come from the child. No source claims the trigger in women is known.',
+            what: tr('Nobody knows what starts labor in women.'),
+            setting: tr('mice (the signal), women (only ideas)'),
+            how: tr('In mice a signal from the maturing lungs starts it. In women that is one idea beside others, such as the placenta or the aging of the membranes. A woman’s pregnancies do tend to last alike, and a share of the length seems to come from the child. No source claims the trigger in women is known.'),
             source: 'corpus note 30 §3b, §3c, §7b',
           });
         }
         els.push(
           {
-            id: 'womb', label: wave ? 'The womb, in a wave' : 'The womb', standing: 'invented',
+            id: 'womb', label: wave ? tr('The womb, in a wave') : tr('The womb'), standing: 'invented',
             shape: sh(wombPoly(G.sq).map(shr)),
-            what: wave ? 'A wave is passing: the wall of the womb tightens and the pressure inside rises.' : 'The womb at term, cut down the middle, holding the child, its fluid and the placenta. In labour its wall tightens in waves. Its height is drawn at the symphysis-to-fundus height of 38 cm (the middle of women at 40 weeks), measured over the belly; it leans forward above the brim, in front of her spine. No source says how far the fundus drops as the child goes down, so it is not drawn dropping.',
-            setting: 'the outline is drawn by us; fundal height measured over the belly (4,239 women, 8 countries; the 3rd to 97th range is 34 to 42 cm); the waves are measured in women with a pressure catheter (cited, unchecked)',
-            how: 'In the active phase a wave comes every 2 to 4 minutes, lasts 60 to 90 seconds and raises the pressure by 30 to 50 mmHg above a resting level of about 8 to 14; with pushing it reaches 80 to 150. These figures reach us second-hand and are not checked. One abstract gives about 69 seconds for a wave. The height of the marker in the gauge and the spacing drawn (one every three minutes) are ours. What the child’s own body does in a wave is not drawn: no figure for it is shown here.',
+            what: wave ? tr('A wave is passing: the wall of the womb tightens and the pressure inside rises.') : tr('The womb at term, cut down the middle, holding the child, its fluid and the placenta. In labor its wall tightens in waves. Its height is drawn at the symphysis-to-fundus height of 38 cm (the middle of women at 40 weeks), measured over the belly; it leans forward above the brim, in front of her spine. No source says how far the fundus drops as the child goes down, so it is not drawn dropping.'),
+            setting: tr('the outline is drawn by us; fundal height measured over the belly (4,239 women, 8 countries; the 3rd to 97th range is 34 to 42 cm); the waves are measured in women with a pressure catheter (cited, unchecked)'),
+            how: tr('In the active phase a wave comes every 2 to 4 minutes, lasts 60 to 90 seconds and raises the pressure by 30 to 50 mmHg above a resting level of about 8 to 14; with pushing it reaches 80 to 150. These figures reach us second-hand and are not checked. One abstract gives about 69 seconds for a wave. The height of the marker in the gauge and the spacing drawn (one every three minutes) are ours. What the child’s own body does in a wave is not drawn: no figure for it is shown here.'),
             source: 'corpus note 07 §2f; corpus note 32 §7; corpus note 37 (INTERGROWTH-21st fundal height)',
           },
           {
-            id: 'sac', label: G.rup > 0.02 ? 'The sac (membranes), opened' : 'The sac (membranes)', standing: 'animal',
+            id: 'sac', label: G.rup > 0.02 ? tr('The sac (membranes), opened') : tr('The sac (membranes)'), standing: 'animal',
             shape: sh(bandW(C.sac.line, 6)),
-            what: 'The sac that holds the child and its waters: two thin layers, the amnion inside and the chorion outside, grown together into one, lining the wall of the womb and covering the face of the placenta, where the cord leaves from inside it. It grows from the fertilised egg, as the child, the cord and the placenta do: it is the child’s own tissue.' + (G.born > 0.5 ? ' After the birth it stays inside, still joined at the rim of the placenta, and is born with it in the next chapter.' : G.rup > 0.02 ? ' It has opened over the cervix; the torn rim lies against the child as it passes, and the rest stays lining the womb.' : ''),
-            setting: 'thicknesses: term membranes in mechanical studies (cited in a modelling paper); the two layers seen as one line on ultrasound in women at 37 to 42 weeks; the drawn line is ours',
-            how: 'The chorion is about 188 micrometres thick and the amnion about 44; the thin amnion is the strong one (these figures are cited second-hand). On ultrasound of 325 women the two layers had grown into a single line in every one at 37 to 42 weeks. The double line here is drawn many times thicker than the real sac, about a fifth of a millimetre, so that it can be seen; its course is ours. Its area at term has not been measured.',
+            what: tr('The sac that holds the child and its waters: two thin layers, the amnion inside and the chorion outside, grown together into one, lining the wall of the womb and covering the face of the placenta, where the cord leaves from inside it. It grows from the fertilized egg, as the child, the cord and the placenta do: it is the child’s own tissue.') + (G.born > 0.5 ? ' ' + tr('After the birth it stays inside, still joined at the rim of the placenta, and is born with it in the next chapter.') : G.rup > 0.02 ? ' ' + tr('It has opened over the cervix; the torn rim lies against the child as it passes, and the rest stays lining the womb.') : tr('')),
+            setting: tr('thicknesses: term membranes in mechanical studies (cited in a modeling paper); the two layers seen as one line on ultrasound in women at 37 to 42 weeks; the drawn line is ours'),
+            how: tr('The chorion is about 188 micrometers thick and the amnion about 44; the thin amnion is the strong one (these figures are cited second-hand). On ultrasound of 325 women the two layers had grown into a single line in every one at 37 to 42 weeks. The double line here is drawn many times thicker than the real sac, about a fifth of a millimeter, so that it can be seen; its course is ours. Its area at term has not been measured.'),
             source: 'corpus note 31 §5, §3c; corpus note 13 (amnion and chorion)',
           },
           {
-            id: 'placenta', label: 'The placenta', standing: 'invented',
+            id: 'placenta', label: tr('The placenta'), standing: 'invented',
             shape: sh(C.PG.outline),
-            what: 'The child’s organ of exchange, lying against the wall of the womb. It is still in place in this picture.',
-            setting: 'term; textbook sizes; the place is drawn by us',
-            how: 'At term it is 15 to 25 cm across, about 3 cm thick and weighs 500 to 600 g (a textbook value without a stated basis). Where it lies on the wall is not given here; the side shown is our choice. Its birth belongs to the next chapter.',
+            what: tr('The child’s organ of exchange, lying against the wall of the womb. It is still in place in this picture.'),
+            setting: tr('term; textbook sizes; the place is drawn by us'),
+            how: tr('At term it is 15 to 25 cm across, about 3 cm thick and weighs 500 to 600 g (a textbook value without a stated basis). Where it lies on the wall is not given here; the side shown is our choice. Its birth belongs to the next chapter.'),
             source: 'corpus note 07 §2f',
           },
           {
-            id: 'cord', label: 'The cord', standing: 'invented',
+            id: 'cord', label: tr('The cord'), standing: 'invented',
             shape: sh(bandW(C.cord.map(([x, y]) => [x, y]), 9)),
-            what: 'The cord joins the child’s belly to the placenta. It runs through the birth canal beside the child and stays joined until the next chapter.',
-            setting: 'lengths: 797,096 cords measured after birth (Norway); coils: delivered cords',
-            how: 'At 40 weeks the median length is 57.5 to 62 cm; the middle 90 per cent run from about 40 to 85 cm. About one coil every 5 cm, most often twisted to the left. The path and slack drawn here are ours.',
+            what: tr('The cord joins the child’s belly to the placenta. It runs through the birth canal beside the child and stays joined until the next chapter.'),
+            setting: tr('lengths: 797,096 cords measured after birth (Norway); coils: delivered cords'),
+            how: tr('At 40 weeks the median length is 57.5 to 62 cm; the middle 90 percent run from about 40 to 85 cm. About one coil every 5 cm, most often twisted to the left. The path and slack drawn here are ours.'),
             source: 'corpus note 23 §3; corpus note 31 §6c',
           },
           {
-            id: 'child', label: 'The child’s body', standing: 'animal',
+            id: 'child', label: tr('The child’s body'), standing: 'animal',
             shape: mp([C.B.trunk, C.B.polys.legN, C.B.polys.armN, C.B.polys.shankN, C.B.polys.footN]),
-            what: G.born > 0.5 ? 'The child, born: wholly out of her, lying clear of her between her thighs, the cord from its navel still running back into her to the placenta. The legs, folded inside, stretch as they come out.' : 'The child, drawn the way a term child is taught to lie: back bowed to her front, chin on the chest, a hand on the chest, thighs drawn up with the knees bent, the cord from the navel. Its head turns about the long axis as it comes down, the shoulders staying slanted behind it, so that the head is seen first from behind and the side, then in profile with the face toward her back; once born, the head turns back and on with the shoulders, and the face is seen whole.',
-            setting: 'taught from examination and models, and measured on newborns; filmed from inside only once, by MRI (37 5/7 weeks, the birth itself not imaged); this figure is drawn by us in pencil, not traced from that film',
-            how: 'Sizes: head 342 mm round, 96 mm across, 125 mm from crown to chin; thigh bone 73 mm and upper arm bone 64 mm at 40 weeks (the shafts only); belly 363 mm round; about 50 cm from head to heel. The lower leg, forearm, hand and foot take the rest of the length, and the angle of every joint is ours, as is the way the body follows the head. Only one birth has been filmed from inside, and that stopped before the head was out.',
+            what: G.born > 0.5 ? tr('The child, born: wholly out of her, lying clear of her between her thighs, the cord from its navel still running back into her to the placenta. The legs, folded inside, stretch as they come out.') : tr('The child, drawn the way a term child is taught to lie: back bowed to her front, chin on the chest, a hand on the chest, thighs drawn up with the knees bent, the cord from the navel. Its head turns about the long axis as it comes down, the shoulders staying slanted behind it, so that the head is seen first from behind and the side, then in profile with the face toward her back; once born, the head turns back and on with the shoulders, and the face is seen whole.'),
+            setting: tr('taught from examination and models, and measured on newborns; filmed from inside only once, by MRI (37 5/7 weeks, the birth itself not imaged); this figure is drawn by us in pencil, not traced from that film'),
+            how: tr('Sizes: head 342 mm round, 96 mm across, 125 mm from crown to chin; thigh bone 73 mm and upper arm bone 64 mm at 40 weeks (the shafts only); belly 363 mm round; about 50 cm from head to heel. The lower leg, forearm, hand and foot take the rest of the length, and the angle of every joint is ours, as is the way the body follows the head. Only one birth has been filmed from inside, and that stopped before the head was out.'),
             source: 'corpus note 23 §2e and tables 9-10; corpus note 37; corpus note 24 §6d; corpus note 28 §3',
           },
           {
-            id: 'head', label: 'The child’s head', standing: 'animal',
+            id: 'head', label: tr('The child’s head'), standing: 'animal',
             shape: sh(C.B.head),
-            what: G.mold > 0.2 ? 'The head, shortened a little from front to back, seen from the side, the seams between the skull bones doubled where they ride over each other.' : 'The head, seen from the side, with the seams between the skull bones and the two soft spots (fontanelles): the diamond at the front of the crown, the small triangle at the back.',
-            setting: 'MRI of the second stage in 7 women, lying down, under epidural; ultrasound sizes at 40 weeks (1,362 women)',
-            how: 'The skull bones slide over each other at their seams; the head shortened from front to back by 1.8 to 15.2 mm (median 11.6), and the brain took a loaf shape. Which bone lies over which at the front seam is not settled. At birth the moulding was still there in 2 of the 7. Circumference at 40 weeks: 342 mm; across, 96 mm (median). The drawn length front to back (about 12 cm), the face and the ear are ours. In six of the seven the child turned to face the placenta. The places of the seams and soft spots follow textbook anatomy of a newborn skull and were not measured here.',
+            what: G.mold > 0.2 ? tr('The head, shortened a little from front to back, seen from the side, the seams between the skull bones doubled where they ride over each other.') : tr('The head, seen from the side, with the seams between the skull bones and the two soft spots (fontanelles): the diamond at the front of the crown, the small triangle at the back.'),
+            setting: tr('MRI of the second stage in 7 women, lying down, under epidural; ultrasound sizes at 40 weeks (1,362 women)'),
+            how: tr('The skull bones slide over each other at their seams; the head shortened from front to back by 1.8 to 15.2 mm (median 11.6), and the brain took a loaf shape. Which bone lies over which at the front seam is not settled. At birth the molding was still there in 2 of the 7. Circumference at 40 weeks: 342 mm; across, 96 mm (median). The drawn length front to back (about 12 cm), the face and the ear are ours. In six of the seven the child turned to face the placenta. The places of the seams and soft spots follow textbook anatomy of a newborn skull and were not measured here.'),
             source: 'corpus note 21 §2a–§2e; corpus note 24 §3b; corpus note 23 §2e',
           },
           {
-            id: 'pelvis', label: 'The hip bone and the pubic joint', standing: 'specimen',
+            id: 'pelvis', label: tr('The hip bone and the pubic joint'), standing: 'specimen',
             shape: mp([PGm.hip.out, PGm.sag.sym]),
-            what: 'One hip bone seen from the middle: the wing of the ilium with its crest above, the sharp ischial spine, the sitting bone below, the hole between the pubic and sitting bones, and the pubic bone in front, where the two meet in the joint (cut here down the middle). The line along the inside is the brim.',
-            setting: 'traced from the CT of one adult woman, bone only (no cartilage, no flesh), enlarged by about an eighth; the brim line and the places of the spine and the sitting bone are read by eye from the same scan',
-            how: 'The outline is hers, drawn about an eighth larger than she is. From the promontory to the back of the top of the pubic joint she measures 10.7 cm; the mean in 401 women scanned at 36 to 38 weeks is 12 cm (plus or minus 1.1), and in 75 women in China 12.3. A term head is about 9.6 cm across and 11.6 cm front to back (ultrasound at 40 weeks); drawn in profile it would not pass her canal at her own size, so the bones are enlarged to the mean front-to-back width, and her side-to-side widths become larger than the mean. Even so the head fills the canal, with a few millimetres to spare and a touch at the tailbone. In seven women scanned in the second stage the bony pelvis did not widen sideways: it behaved as a rigid ring. Her pose here is our choice; the scanned women lay flat.',
+            what: tr('One hip bone seen from the middle: the wing of the ilium with its crest above, the sharp ischial spine, the sitting bone below, the hole between the pubic and sitting bones, and the pubic bone in front, where the two meet in the joint (cut here down the middle). The line along the inside is the brim.'),
+            setting: tr('traced from the CT of one adult woman, bone only (no cartilage, no flesh), enlarged by about an eighth; the brim line and the places of the spine and the sitting bone are read by eye from the same scan'),
+            how: tr('The outline is hers, drawn about an eighth larger than she is. From the promontory to the back of the top of the pubic joint she measures 10.7 cm; the mean in 401 women scanned at 36 to 38 weeks is 12 cm (plus or minus 1.1), and in 75 women in China 12.3. A term head is about 9.6 cm across and 11.6 cm front to back (ultrasound at 40 weeks); drawn in profile it would not pass her canal at her own size, so the bones are enlarged to the mean front-to-back width, and her side-to-side widths become larger than the mean. Even so the head fills the canal, with a few millimeters to spare and a touch at the tailbone. In seven women scanned in the second stage the bony pelvis did not widen sideways: it behaved as a rigid ring. Her pose here is our choice; the scanned women lay flat.'),
 
             source: 'NIH 3D Print Exchange 3DPX-014841, Pelvis Bone Set, Female (Mateo, Brenan, Granite; USUHS), CC BY-NC-SA 4.0, traced with tools/trace-birth-outlines.py; corpus note 24 §4, §5d; corpus note 37 §7 (pelvic diameters); corpus note 23 §2e, note 27 §7 (the head)',
           },
           {
-            id: 'sacrum', label: 'The sacrum and the tailbone', standing: 'specimen',
+            id: 'sacrum', label: tr('The sacrum and the tailbone'), standing: 'specimen',
             shape: mp([PGm.sag.sac, PGm.sag.sacB]),
-            what: 'The sacrum is five bones fused into one, curved hollow to the front, with the promontory at its top where the lowest lumbar bone meets it. Cut down the middle, its front wall and the thin back wall enclose the canal for the nerves; the tailbone (coccyx) hangs from its end. Short strokes mark the cut bone.',
-            setting: 'traced from the same CT of one adult woman, bone only; its small nodding and the tailbone giving way are taught; measured in seven women by MRI in the second stage, lying down, under epidural',
-            how: 'In those seven women the distance from the lower pubic joint to the tailbone grew by 0.78 cm (spread 0.41; range 0.48 to 1.35) and the distance from the tailbone to the promontory by 0.80 cm (spread 0.30), though the second figure cannot be right as printed. The paper says the tailbone was pushed backward, and also that it swings forward relative to the sacrum: which, and why, is not settled. While the head passes the outlet the lower sacrum and the tailbone are drawn moved back, by up to about 1 cm, inside the measured range; the dotted line is where they rest. When and which way they move is ours. This tailbone is short; tailbones vary a great deal.',
+            what: tr('The sacrum is five bones fused into one, curved hollow to the front, with the promontory at its top where the lowest lumbar bone meets it. Cut down the middle, its front wall and the thin back wall enclose the canal for the nerves; the tailbone (coccyx) hangs from its end. Short strokes mark the cut bone.'),
+            setting: tr('traced from the same CT of one adult woman, bone only; its small nodding and the tailbone giving way are taught; measured in seven women by MRI in the second stage, lying down, under epidural'),
+            how: tr('In those seven women the distance from the lower pubic joint to the tailbone grew by 0.78 cm (spread 0.41; range 0.48 to 1.35) and the distance from the tailbone to the promontory by 0.80 cm (spread 0.30), though the second figure cannot be right as printed. The paper says the tailbone was pushed backward, and also that it swings forward relative to the sacrum: which, and why, is not settled. While the head passes the outlet the lower sacrum and the tailbone are drawn moved back, by up to about 1 cm, inside the measured range; the dotted line is where they rest. When and which way they move is ours. This tailbone is short; tailbones vary a great deal.'),
             source: 'corpus note 24 §5d–§5e; NIH 3D 3DPX-014841, traced',
           },
           {
-            id: 'spine', label: 'The lumbar spine', standing: 'specimen',
+            id: 'spine', label: tr('The lumbar spine'), standing: 'specimen',
             shape: mp([PGm.sag.l4, PGm.sag.l4sp, PGm.sag.l4sp2, PGm.sag.l5sp, ...PGm.up.map((u) => u.body), ...PGm.discs]),
-            what: 'The five lumbar bones, cut down the middle: each body in front, its arch and spine behind, and the discs between them. The fifth sits on the sacrum and the fourth above it are hers, traced; the three above are copies of her fourth, stepped up a gentle curve because she is half sitting up.',
-            setting: 'the same CT, bone only; the discs are drawn by us as the space between the bones; the copies above the fourth and the curve of the spine are ours',
-            how: 'Lying back tips the pelvis against the spine; how far her back curves in labour is not measured here. The scene’s tilt is ours.',
+            what: tr('The five lumbar bones, cut down the middle: each body in front, its arch and spine behind, and the discs between them. The fifth sits on the sacrum and the fourth above it are hers, traced; the three above are copies of her fourth, stepped up a gentle curve because she is half sitting up.'),
+            setting: tr('the same CT, bone only; the discs are drawn by us as the space between the bones; the copies above the fourth and the curve of the spine are ours'),
+            how: tr('Lying back tips the pelvis against the spine; how far her back curves in labor is not measured here. The scene’s tilt is ours.'),
             source: 'NIH 3D 3DPX-014841, traced; corpus note 24 §5',
           },
           {
-            id: 'her', label: 'Her body', standing: 'invented',
+            id: 'her', label: tr('Her body'), standing: 'invented',
             shape: sh([...this.body(G).front, ...this.body(G).seat.slice().reverse()]),
-            what: 'The mother, half sitting up with her knees raised, seen from her right side and cut down the middle below the ribs: the wall of her belly over the womb, the pubic mound, the opening of the vagina, the perineum, the buttock on the bed, the lower back, the thigh.',
-            setting: 'drawn by us; no outline of a labouring woman exists as data',
-            how: 'Her pose and her outline are ours. Above the pelvis her outline is the one the next chapter draws. The scanned women lay on their backs.',
+            what: tr('The mother, half sitting up with her knees raised, seen from her right side and cut down the middle below the ribs: the wall of her belly over the womb, the pubic mound, the opening of the vagina, the perineum, the buttock on the bed, the lower back, the thigh.'),
+            setting: tr('drawn by us; no outline of a laboring woman exists as data'),
+            how: tr('Her pose and her outline are ours. Above the pelvis her outline is the one the next chapter draws. The scanned women lay on their backs.'),
             source: 'corpus note 24 §5; corpus note 37',
           },
           {
-            id: 'floor', label: 'The floor of the pelvis', standing: 'invented',
+            id: 'floor', label: tr('The floor of the pelvis'), standing: 'invented',
             shape: sh(bandW([PGm.arch, C.inner[Math.round(C.inner.length * 0.7)].l, C.inner[Math.round(C.inner.length * 0.7)].r, PGm.tip], 10)),
-            what: G.funnel > 0.4 ? 'The floor, now a funnel.' : 'The floor of the pelvis, a hammock under the head. As the head comes down it is pressed into a funnel.',
-            setting: 'MRI in 7 women, lying down, under epidural',
-            how: 'The floor was compressed and turned into a concave shape. How far and when is not timed. Its drawn form is ours.',
+            what: G.funnel > 0.4 ? tr('The floor, now a funnel.') : tr('The floor of the pelvis, a hammock under the head. As the head comes down it is pressed into a funnel.'),
+            setting: tr('MRI in 7 women, lying down, under epidural'),
+            how: tr('The floor was compressed and turned into a concave shape. How far and when is not timed. Its drawn form is ours.'),
             source: 'corpus note 24 §5d–§5e',
           },
         );
         const SGc = C.sac;
         if (SGc.fluidA > 0.3) els.push({
-          id: 'waters', label: SGc.fore && G.cm > 4.5 ? 'The waters and the forewaters' : 'The waters', standing: 'woman',
+          id: 'waters', label: SGc.fore && G.cm > 4.5 ? tr('The waters and the forewaters') : tr('The waters'), standing: 'woman',
           shape: mp([ellipse(SGc.fluidPt[0], SGc.fluidPt[1], 14, 14, 12).map((p) => p), ...(SGc.fore ? [bandW(SGc.fore, 7)] : [])]),
-          what: 'The fluid round the child inside the sac, drawn as a very pale wash.' + (SGc.fore ? ' Below the head the sac and a little of the fluid, the forewaters, bulge into the opening cervix.' : ''),
-          setting: 'the amount: women at an elective caesarean at term; where it comes from: a review of studies in women and sheep',
-          how: 'At term it is a median of 450 mL (250 to 953; 17 women). Near term most of it comes from the child, as urine, about 700 to 900 mL a day, and the child swallows some of it back, so it is renewed roughly once a day. The shape of the bulge below the head and how much it bulges as the cervix opens are ours.',
+          what: tr('The fluid round the child inside the sac, drawn as a very pale wash.') + (SGc.fore ? ' ' + tr('Below the head the sac and a little of the fluid, the forewaters, bulge into the opening cervix.') : ''),
+          setting: tr('the amount: women at an elective cesarean at term; where it comes from: a review of studies in women and sheep'),
+          how: tr('At term it is a median of 450 mL (250 to 953; 17 women). Near term most of it comes from the child, as urine, about 700 to 900 mL a day, and the child swallows some of it back, so it is renewed roughly once a day. The shape of the bulge below the head and how much it bulges as the cervix opens are ours.'),
           source: 'corpus note 23 §7; corpus note 31 §7',
         });
         if (lipA > 0.3) {
           const d = G.cm * 10, yl = lerp(-30, -14, G.tauT);
           els.push({
-            id: 'cervix', label: 'The cervix', standing: 'invented',
+            id: 'cervix', label: tr('The cervix'), standing: 'invented',
             shape: (() => { const P0 = pathAt(395), n = [-Math.sin(P0.a), Math.cos(P0.a)], dd = d / 2 + 14; return sh([[P0.x + n[0] * (dd + 30), P0.y + n[1] * (dd + 30) - 26], [P0.x + n[0] * (dd + 30), P0.y + n[1] * (dd + 30) + 16], [P0.x - n[0] * (dd + 30), P0.y - n[1] * (dd + 30) + 16], [P0.x - n[0] * (dd + 30), P0.y - n[1] * (dd + 30) - 26]]); })(),
-            what: 'The neck of the womb, which thins and opens in the first stage.',
-            setting: 'first labours, US records; the shape is ours',
-            how: 'From admission at 2 to 2.5 cm to full opening (10 cm) took a median of 8.4 hours (95th percentile 20; 4,247 labours with spontaneous onset and a good outcome; 84 per cent had an epidural and 47 per cent oxytocin). Step by step the medians were 4 to 5 cm 1.3 h, 5 to 6 0.8, 6 to 7 0.6, then 0.5 h each to 10; these medians must not be added up. Active labour often began only at 6 cm or later. How the cervix looks as it opens is not measured; the shape and the pace between the two ends are ours.',
+            what: tr('The neck of the womb, which thins and opens in the first stage.'),
+            setting: tr('first labors, US records; the shape is ours'),
+            how: tr('From admission at 2 to 2.5 cm to full opening (10 cm) took a median of 8.4 hours (95th percentile 20; 4,247 labors with spontaneous onset and a good outcome; 84 percent had an epidural and 47 percent oxytocin). Step by step the medians were 4 to 5 cm 1.3 h, 5 to 6 0.8, 6 to 7 0.6, then 0.5 h each to 10; these medians must not be added up. Active labor often began only at 6 cm or later. How the cervix looks as it opens is not measured; the shape and the pace between the two ends are ours.'),
             source: 'corpus note 24 §2c–§2e',
           });
         }
         if (G.full || G.T > 6) els.push({
-          id: 'breaking', label: 'The waters breaking', standing: 'woman',
+          id: 'breaking', label: tr('The waters breaking'), standing: 'woman',
           shape: mp([bandW(SGc.rim[0], 7), bandW(SGc.rim[1], 7), ...(SGc.trick ? [SGc.trick] : []), ...(SGc.fore ? [bandW(SGc.fore, 7)] : [])]),
-          what: G.rup > 0.02 ? 'The sac opens over the cervix and the waters drain away quietly. It is drawn here near full opening, as the course pictured implies; when it happens varies widely, and in some births the sac stays whole until the child is out.' : 'The sac is still whole. In this picture it opens near full opening; when it happens varies widely.',
-          setting: '1,001 uncomplicated births at term in the 1930s, before the sac was commonly opened by hand (an abstract quoted second-hand); 447 first labours in Korea (abstract only); 7 women scanned by MRI in the second stage',
-          how: 'In the old series the sac stayed whole until full opening in 40 per cent, broke before regular pains in 31 per cent, and lasted only to 4 to 7 cm in 29 per cent (some of those opened by hand). In the Korean labours it broke before 4 cm in about a quarter. Of the seven women scanned in the second stage, six had broken waters; in the seventh the whole sac was seen at full opening, bulging down toward the perineum. Before labour a zone of the sac over the cervix is weaker than the rest. No source read gives how often a child is born in the unbroken sac. The moment drawn, the tear and the way the fluid leaves are ours.',
+          what: G.rup > 0.02 ? tr('The sac opens over the cervix and the waters drain away quietly. It is drawn here near full opening, as the course pictured implies; when it happens varies widely, and in some births the sac stays whole until the child is out.') : tr('The sac is still whole. In this picture it opens near full opening; when it happens varies widely.'),
+          setting: tr('1,001 uncomplicated births at term in the 1930s, before the sac was commonly opened by hand (an abstract quoted second-hand); 447 first labors in Korea (abstract only); 7 women scanned by MRI in the second stage'),
+          how: tr('In the old series the sac stayed whole until full opening in 40 percent, broke before regular pains in 31 percent, and lasted only to 4 to 7 cm in 29 percent (some of those opened by hand). In the Korean labors it broke before 4 cm in about a quarter. Of the seven women scanned in the second stage, six had broken waters; in the seventh the whole sac was seen at full opening, bulging down toward the perineum. Before labor a zone of the sac over the cervix is weaker than the rest. No source read gives how often a child is born in the unbroken sac. The moment drawn, the tear and the way the fluid leaves are ours.'),
           source: 'corpus note 31 §5; corpus note 21 §1; corpus note 24 §3b',
         });
         // the small plan (an inset or, along the canal, the large page): the whole line
@@ -2040,18 +2099,18 @@ const SCENE = {
           const pp = this.panels(this.layout(e.free), G).find((q) => q.id === 'plan');
           const a = tl(pp ? pp.x : -99, pp ? pp.y : -99), b = tl(pp ? pp.x + pp.w : -99, pp ? pp.y + pp.h : -99);
           const planCard = {
-            id: 'plan', label: 'The head from below', standing: 'invented',
-            what: 'The pelvis seen from below, from her feet, front up, at the level the head has reached (the top, the middle, the bottom), with the head turning: slanted at the top, straight to the front at the bottom. Its crown with the two soft spots shows where the face is: toward the brow end, the front soft spot (diamond); toward the back of the head, the small one (triangle).' + (G.full ? '' : ' In the first stage the head lies above the top of the pelvis and sinks onto it.'),
-            setting: 'bone traced from the CT of one adult woman (a slab at each level, bone only); the head’s places from MRI of the second stage in 7 women, lying down, under epidural',
-            how: 'At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them, and nobody has scanned the head turning back and the shoulders turning after it is born. The angles drawn are ours. At the middle and the bottom the bones do not close round the opening: the line round it is drawn by us, closing the gap the ligaments close in life; the three levels have their own planes, which are ours too. The sac is not drawn in this view.',
+            id: 'plan', label: tr('The head from below'), standing: 'invented',
+            what: tr('The pelvis seen from below, from her feet, front up, at the level the head has reached (the top, the middle, the bottom), with the head turning: slanted at the top, straight to the front at the bottom. Its crown with the two soft spots shows where the face is: toward the brow end, the front soft spot (diamond); toward the back of the head, the small one (triangle).') + (G.full ? '' : ' ' + tr('In the first stage the head lies above the top of the pelvis and sinks onto it.')),
+            setting: tr('bone traced from the CT of one adult woman (a slab at each level, bone only); the head’s places from MRI of the second stage in 7 women, lying down, under epidural'),
+            how: tr('At the upper level every child but one lay with the back of the head to the front and her left; at the lower level the back of the head was straight to the front. Six of seven had turned to face their placentas. Textbooks show a fixed series of turns; no study has timed them, and nobody has scanned the head turning back and the shoulders turning after it is born. The angles drawn are ours. At the middle and the bottom the bones do not close round the opening: the line round it is drawn by us, closing the gap the ligaments close in life; the three levels have their own planes, which are ours too. The sac is not drawn in this view.'),
             source: 'corpus note 24 §3b, §5c, §6d; NIH 3D 3DPX-014841 (CC BY-NC-SA 4.0), traced',
           };
           // step 1: the two sides the head can enter with (corpus note 59), the card of the plan says how each is known
           const sideCard = G.full && G.ph === 0 ? {
-            label: 'The head from below: two sides', standing: 'woman',
-            what: 'The top of the pelvis seen from below, from her feet, front up. The head comes in with the back of it toward her left, as drawn in this chapter, or toward her right, drawn faint: the same way in, the other way round. Both are common; neither is called the right one here.',
-            setting: 'ultrasound across the belly in women already in the first stage of labour, two hospitals (165 women in India, 196 in Ghana); MRI of 7 women at full opening, lying down, under epidural; bone traced from the CT of one adult woman',
-            how: 'In the first stage, ultrasound found the back of the head toward her left in 98 of 165 women and in 116 of 196 (about 59 in 100 in each study), toward her right in 66 of 165 and 75 of 196 (38 to 40 in 100), the rest straight to her front or her back. The papers count each position; the sums by side and the bars, drawn to the two studies taken together (214 and 141 of 361), are ours. The scans of seven women at full opening are another kind of evidence, a later moment and too few for a share: six had the back of the head toward her left front, one toward her back, none toward her right. What midwives and doctors write: LOA, LOT, LOP for the back of the head toward her left (to the front, the side, the back), ROA, ROT, ROP toward her right. The school names the two a left and a right birth lie, after Emerson, by the side of the child’s head that lies against her spine; Sills writes that some form of the left one “is seen in 50–55 percent of births”, citing a textbook of 1986 that is not held here. From either side the back of the head then turns to her front: from her left one way, from her right the mirror way. How far it turns depends on whether it starts toward her front, her side or her back; no source held says one side turns further than the other. Not known from these sources: the side before admission, and the side of each at the birth. The faint outline’s angle and place are ours.',
+            label: tr('The head from below: two sides'), standing: 'woman',
+            what: tr('The top of the pelvis seen from below, from her feet, front up. The head comes in with the back of it toward her left, as drawn in this chapter, or toward her right, drawn faint: the same way in, the other way round. Both are common; neither is called the right one here.'),
+            setting: tr('ultrasound across the belly in women already in the first stage of labor, two hospitals (165 women in India, 196 in Ghana); MRI of 7 women at full opening, lying down, under epidural; bone traced from the CT of one adult woman'),
+            how: tr('In the first stage, ultrasound found the back of the head toward her left in 98 of 165 women and in 116 of 196 (about 59 in 100 in each study), toward her right in 66 of 165 and 75 of 196 (38 to 40 in 100), the rest straight to her front or her back. The papers count each position; the sums by side and the bars, drawn to the two studies taken together (214 and 141 of 361), are ours. The scans of seven women at full opening are another kind of evidence, a later moment and too few for a share: six had the back of the head toward her left front, one toward her back, none toward her right. What midwives and doctors write: LOA, LOT, LOP for the back of the head toward her left (to the front, the side, the back), ROA, ROT, ROP toward her right. The school names the two a left and a right birth lie, after Emerson, by the side of the child’s head that lies against her spine; Sills writes that some form of the left one “is seen in 50–55 percent of births,” citing a textbook of 1986 that is not held here. From either side the back of the head then turns to her front: from her left one way, from her right the mirror way. How far it turns depends on whether it starts toward her front, her side or her back; no source held says one side turns further than the other. Not known from these sources: the side before admission, and the side of each at the birth. The faint outline’s angle and place are ours.'),
             source: 'corpus note 59 (Shetty et al. 2014; Wiafe et al. 2019; Sills, Foundations in Craniosacral Biodynamics 2, ch. 4 and 5; Agustoni 14.2); corpus note 24 §5c; corpus note 44 §1c, §3',
           } : null;
           if (pp) els.push({ ...planCard, ...(sideCard || {}), shape: { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y } });
@@ -2066,66 +2125,66 @@ const SCENE = {
         const sx0 = Rs.x0 + (nr ? 40 : 60), sx1 = Rs.x1 - (nr ? 30 : 110), sX = (x) => lerp(sx0, sx1, x);
         const box = (x, y, w, hh) => { const a = tl(x, y), b = tl(x + w, y + hh); return { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y }; };
         els.push({
-          id: 'line', label: 'The line, from the first wave to the child born', standing: 'woman',
+          id: 'line', label: tr('The line, from the first wave to the child born'), standing: 'woman',
           shape: box(sX(X_ADM), Rs.line - 24, sx1 - sX(X_ADM), 34),
-          what: 'One line for the whole birth: the first waves, the opening from admission to full opening, the waters breaking, then the second stage in the four steps a school of birth work names, and the moments of the last, to the child born.',
-          setting: 'US hospital records of first labours that began by themselves and ended well (the hours); a school’s division (the steps); the moments in the order taught to midwives and doctors',
-          how: 'How much of the line each stretch gets is ours. From admission at 2 to 2.5 cm to full opening the records give a median of 8.4 hours (one in twenty took more than 20), and the times by which half had reached each centimetre: 3.2 hours for 4 cm, 6.0 for 6 cm, 7.1 for 8 cm; between those marks the line is straight. The second stage took a median of 1.1 hours with an epidural and 0.6 without; on the line it is drawn far wider than its time so that its steps can be seen, and how it divides among the steps and moments is ours: no study has a measured time sequence of the movements. The waters are drawn breaking near full opening; when they break varies widely.',
+          what: tr('One line for the whole birth: the first waves, the opening from admission to full opening, the waters breaking, then the second stage in the four steps a school of birth work names, and the moments of the last, to the child born.'),
+          setting: tr('US hospital records of first labors that began by themselves and ended well (the hours); a school’s division (the steps); the moments in the order taught to midwives and doctors'),
+          how: tr('How much of the line each stretch gets is ours. From admission at 2 to 2.5 cm to full opening the records give a median of 8.4 hours (one in twenty took more than 20), and the times by which half had reached each centimeter: 3.2 hours for 4 cm, 6.0 for 6 cm, 7.1 for 8 cm; between those marks the line is straight. The second stage took a median of 1.1 hours with an epidural and 0.6 without; on the line it is drawn far wider than its time so that its steps can be seen, and how it divides among the steps and moments is ours: no study has a measured time sequence of the movements. The waters are drawn breaking near full opening; when they break varies widely.'),
           source: 'corpus note 24 §2c, §2d, §6d; corpus note 28 §3; corpus note 31 §5; corpus note 44',
         });
         els.push({
-          id: 'before-admission', label: 'From the first wave to admission', standing: 'woman',
+          id: 'before-admission', label: tr('From the first wave to admission'), standing: 'woman',
           shape: box(sX(0) - 4, Rs.line - 24, sX(X_ADM) - sX(0) + 8, 48),
-          what: 'From the first wave to admission at about 2 cm: not measured. The line is drawn dotted and broken here, and no hour is written on it.',
-          setting: 'the US records count from admission; no study held times labour from its first wave',
-          how: 'The hours here are counted from admission at 2 to 2.5 cm, as the records count them: when labour began is rarely observed, and the curves in those records were counted back from full opening. An older textbook gives a mean of 12 hours for the whole first stage of first labours, counted from regular painful waves less than ten minutes apart; it comes from older data and is no longer held as a norm, and it cannot be set against the 8.4 hours, which start at admission and come from other women. The few waves drawn here, far apart, short and weaker at first, how open the cervix is at the first wave, and how long this stretch takes on the screen are ours.',
+          what: tr('From the first wave to admission at about 2 cm: not measured. The line is drawn dotted and broken here, and no hour is written on it.'),
+          setting: tr('the US records count from admission; no study held times labor from its first wave'),
+          how: tr('The hours here are counted from admission at 2 to 2.5 cm, as the records count them: when labor began is rarely observed, and the curves in those records were counted back from full opening. An older textbook gives a mean of 12 hours for the whole first stage of first labors, counted from regular painful waves less than ten minutes apart; it comes from older data and is no longer held as a norm, and it cannot be set against the 8.4 hours, which start at admission and come from other women. The few waves drawn here, far apart, short and weaker at first, how open the cervix is at the first wave, and how long this stretch takes on the screen are ours.'),
           source: 'corpus note 24 §2b, §2d; corpus note 07 §2f',
         });
         // the school's four steps: the marks on the line, the name beside the picture, and (layer on) the reading
         const cardS = (ph) => ({
-          standing: 'lineage', standingWords: 'A school’s division of birth into four steps, shown as theirs',
-          what: (ph ? 'Step ' + ph.n + ' of the school’s four, “' + ph.name + '”. ' + ph.reading + ' ' + ph.ownLong + ' What midwives and doctors call the head’s movements here: ' + ph.mid + '.' : 'The school’s four steps, marked on the line of the second stage: 1 Entering the pelvis, 2 Down and turning, 3 Under the pubic bone, 4 Head out, then body.'),
-          setting: 'a teaching division by where the head is in the pelvis, devised by Emerson and Sills (in Sills’s own account), retold by his students; Emerson’s own text of it is not held; the readings are drawn from adults’ sessions, nothing in them is measured',
-          how: DIVISION + ' Its first stage begins with the first contractions, so it also covers the opening; it is marked here from full opening, where the head’s way is drawn step by step. Its fourth runs on past the placenta, into bonding. The marks on the line and the pace of the steps are ours: no study has timed these steps. This is one course, the one most often described; there are others, and the school itself describes them.',
+          standing: 'lineage', standingWords: tr('A school’s division of birth into four steps, shown as theirs'),
+          what: (ph ? tr('Step {n} of the school’s four, “{name}.” {reading} {own} What midwives and doctors call the head’s movements here: {mid}.', { n: ph.n, name: ph.name, reading: ph.reading, own: ph.ownLong, mid: ph.mid }) : tr('The school’s four steps, marked on the line of the second stage: 1 Entering the pelvis, 2 Down and turning, 3 Under the pubic bone, 4 Head out, then body.')),
+          setting: tr('a teaching division by where the head is in the pelvis, devised by Emerson and Sills (in Sills’s own account), retold by his students; Emerson’s own text of it is not held; the readings are drawn from adults’ sessions, nothing in them is measured'),
+          how: DIVISION + ' ' + tr('Its first stage begins with the first contractions, so it also covers the opening; it is marked here from full opening, where the head’s way is drawn step by step. Its fourth runs on past the placenta, into bonding. The marks on the line and the pace of the steps are ours: no study has timed these steps. This is one course, the one most often described; there are others, and the school itself describes them.'),
           source: 'corpus note 44 (sections 1c, 3, 4 and 5); Sills, Foundations in Craniosacral Biodynamics 2, ch. 4 and 5',
         });
-        els.push({ id: 'phases', label: 'The school’s four steps', ...cardS(G.full ? PHASES[G.ph] : null), shape: box(sX(X_FULL), Rs.line + 6, sx1 - sX(X_FULL), 24) });
+        els.push({ id: 'phases', label: tr('The school’s four steps'), ...cardS(G.full ? PHASES[G.ph] : null), shape: box(sX(X_FULL), Rs.line + 6, sx1 - sX(X_FULL), 24) });
         if (G.full) {
           const pr = this.panels(LoP, G).find((q) => q.id === 'ruler');
           const c = tl(pr ? pr.x : -99, pr ? pr.y : -99), d = tl(pr ? pr.x + pr.w : -99, pr ? pr.y + pr.h : -99);
           if (pr) els.push({
-            id: 'ruler', label: 'How long the second stage took', standing: 'woman',
+            id: 'ruler', label: tr('How long the second stage took'), standing: 'woman',
             shape: { type: 'rect', x0: c.x, y0: c.y, x1: d.x, y1: d.y },
-            what: 'In first labours the second stage took a median of 0.6 hours without an epidural and 1.1 hours with one.',
-            setting: 'US hospital records, first babies, spontaneous onset and a good outcome; 25,624 first births in all',
-            how: 'The 95th percentile was 2.8 hours without and 3.6 hours with an epidural. The second stage on the line is drawn in the median with an epidural, 1.1 hours: about a minute at “The hours”. How it divides among the steps is ours.',
+            what: tr('In first labors the second stage took a median of 0.6 hours without an epidural and 1.1 hours with one.'),
+            setting: tr('US hospital records, first babies, spontaneous onset and a good outcome; 25,624 first births in all'),
+            how: tr('The 95th percentile was 2.8 hours without and 3.6 hours with an epidural. The second stage on the line is drawn in the median with an epidural, 1.1 hours: about a minute at “The hours.” How it divides among the steps is ours.'),
             source: 'corpus note 24 §2c',
           });
           const ph = PHASES[G.ph];
-          els.push({ id: 'phase-now', label: 'Step ' + ph.n + ': ' + ph.name, ...cardS(ph), shape: box(PL.blk.x, PL.blk.y, PL.blk.w, PL.blk.h) });
+          els.push({ id: 'phase-now', label: tr('Step {n}: {name}', { n: ph.n, name: ph.name }), ...cardS(ph), shape: box(PL.blk.x, PL.blk.y, PL.blk.w, PL.blk.h) });
           // what happens in this step: the child, her body; how each is known
-          const CT = LoP.text.cap, capW = Math.min(CT.w, Math.max(60, ...CT.lines.map((l) => l.length * CT.size * 0.52)));
+          const CT = LoP.text.cap, capW = Math.min(CT.w, Math.max(60, ...CT.lines.map((l) => Math.max(l.length * CT.size * 0.52, textWidth(l, CT.size)))));
           const sub = G.ph === 3 && G.sub >= 0 ? SUB[G.sub] : null;
           els.push({
-            id: 'now', label: sub ? 'Now: ' + sub.name.toLowerCase() : 'What happens in step ' + ph.n, standing: 'animal',
+            id: 'now', label: sub ? tr('Now: {name}', { name: sub.low }) : tr('What happens in step {n}', { n: ph.n }), standing: 'animal',
             shape: box(CT.x, CT.y - CT.size, capW, Math.max(1, CT.lines.length) * CT.lh + 4),
-            what: 'The child. ' + (sub ? SUB_WORDS[sub.id] : ph.child) + ' Her body. ' + ph.her,
-            setting: 'the order of the movements: Sills’s account of the four stages and the textbook order midwives and doctors are taught, from examination and models; seen from inside only in snapshots (MRI of seven women in the second stage, lying down, under epidural) and in one filmed birth (MRI, 37 5/7 weeks, stopped before the head was out)',
+            what: tr('The child. {child} Her body. {her}', { child: sub ? SUB_WORDS[sub.id] : ph.child, her: ph.her }),
+            setting: tr('the order of the movements: Sills’s account of the four stages and the textbook order midwives and doctors are taught, from examination and models; seen from inside only in snapshots (MRI of seven women in the second stage, lying down, under epidural) and in one filmed birth (MRI, 37 5/7 weeks, stopped before the head was out)'),
             how: ({
-              0: 'Measured: at the top of the pelvis the back of the head lay toward her left front in six of seven women scanned at full opening, in one toward her back. Not measured: how the head comes down into the pelvis; Sills writes that it ends “fully engaged in the birth canal”. Whether the head tilts to pass the promontory is not drawn: no text held measures it. The movement in a wave is ours. The head can also come in with the back of it toward her right: in two studies by ultrasound in the first stage of labour, about 6 in 10 women had it toward her left and about 4 in 10 toward her right (165 and 196 women). That is a different kind of evidence from the seven scanned at full opening; the course drawn is the left one, the other side is shown faint in the small plan.',
-              1: 'Measured: all six heads recorded at the lowest level had the back of the head to her front; six of seven children turned to face the placenta; the head shortened front to back by 1.8 to 15.2 mm (median 11.6). Not measured: when and how fast it turns. That the shoulders stay slanted is Sills’s account and Zamurut’s, not a measurement. From her left, as drawn, the back of the head turns forward to her front; from her right it turns the mirror way. How far depends on where it starts, toward her front, her side or her back (from her left front an eighth of a turn, in a craniosacral textbook), not on the side: no source held says one side turns further.',
-              2: 'Measured: the floor of the pelvis pressed into a funnel and the tailbone moved back (by 0.78 cm on average, 0.48 to 1.35) in seven women; in one filmed birth the head began to tip back when the back of it touched the lower edge of the pubic joint. Not imaged: the head’s birth itself. The tailbone is drawn moved back by 1.04 cm here while the head passes, inside the measured range; its direction is ours.',
-              3: 'Not imaged by anyone: the head turning back, the shoulders and the body. The order is Sills’s (the head born, its turning back, the front shoulder, the other, the body) and the order taught to midwives and doctors (turning back and the outward turn: both named in an embryology atlas’s figure of the birth, and as the cardinal movements). That the body bends up round the pubic joint, how the legs and feet come out and how the child lies once born are ours: no text held describes them.',
-            })[G.ph] + ' This is one course, head first with the back of the head to her front; others are common, and none is called the right one here.',
+              0: tr('Measured: at the top of the pelvis the back of the head lay toward her left front in six of seven women scanned at full opening, in one toward her back. Not measured: how the head comes down into the pelvis; Sills writes that it ends “fully engaged in the birth canal.” Whether the head tilts to pass the promontory is not drawn: no text held measures it. The movement in a wave is ours. The head can also come in with the back of it toward her right: in two studies by ultrasound in the first stage of labor, about 6 in 10 women had it toward her left and about 4 in 10 toward her right (165 and 196 women). That is a different kind of evidence from the seven scanned at full opening; the course drawn is the left one, the other side is shown faint in the small plan.'),
+              1: tr('Measured: all six heads recorded at the lowest level had the back of the head to her front; six of seven children turned to face the placenta; the head shortened front to back by 1.8 to 15.2 mm (median 11.6). Not measured: when and how fast it turns. That the shoulders stay slanted is Sills’s account and Zamurut’s, not a measurement. From her left, as drawn, the back of the head turns forward to her front; from her right it turns the mirror way. How far depends on where it starts, toward her front, her side or her back (from her left front an eighth of a turn, in a craniosacral textbook), not on the side: no source held says one side turns further.'),
+              2: tr('Measured: the floor of the pelvis pressed into a funnel and the tailbone moved back (by 0.78 cm on average, 0.48 to 1.35) in seven women; in one filmed birth the head began to tip back when the back of it touched the lower edge of the pubic joint. Not imaged: the head’s birth itself. The tailbone is drawn moved back by 1.04 cm here while the head passes, inside the measured range; its direction is ours.'),
+              3: tr('Not imaged by anyone: the head turning back, the shoulders and the body. The order is Sills’s (the head born, its turning back, the front shoulder, the other, the body) and the order taught to midwives and doctors (turning back and the outward turn: both named in an embryology atlas’s figure of the birth, and as the cardinal movements). That the body bends up round the pubic joint, how the legs and feet come out and how the child lies once born are ours: no text held describes them.'),
+            })[G.ph] + ' ' + tr('This is one course, head first with the back of the head to her front; others are common, and none is called the right one here.'),
             source: 'corpus note 44 sections 1c and 3; corpus note 24 sections 3b, 5c-5e, 6d; corpus note 59 (the two sides); corpus note 28 section 2c; corpus note 21 section 2; Sills, Foundations in Craniosacral Biodynamics 2, ch. 5 (stage four); England, Life Before Birth, fig. 256; Agustoni, Craniosacral Therapy for Children, 14.2',
           });
           if (PL.read) {
             els.push({
-              id: 'phase-reading', label: 'A school’s reading of this step', standing: 'lineage', standingWords: 'A school’s reading, not a finding about the child',
+              id: 'phase-reading', label: tr('A school’s reading of this step'), standing: 'lineage', standingWords: tr('A school’s reading, not a finding about the child'),
               shape: box(PL.read.x, PL.read.y, PL.read.w, PL.read.lines.length * PL.read.lh),
               what: ph.readingLong,
-              setting: 'adults’ sessions and therapists’ work; nothing in it is measured',
-              how: 'Nothing in it was measured by the authors who give it, and no study held here links a step of birth to anything later in a life. Sills himself writes of possibilities: “It doesn’t have to come out this way.” It says nothing about any one person’s birth, and nothing in it is a fault of the mother.',
+              setting: tr('adults’ sessions and therapists’ work; nothing in it is measured'),
+              how: tr('Nothing in it was measured by the authors who give it, and no study held here links a step of birth to anything later in a life. Sills himself writes of possibilities: “It doesn’t have to come out this way.” It says nothing about any one person’s birth, and nothing in it is a fault of the mother.'),
               source: 'corpus note 44; corpus note 04; corpus note 10',
             });
           }
@@ -2134,11 +2193,11 @@ const SCENE = {
           const pc = this.panels(this.layout(e.free), G).find((q) => q.id === 'chart');
           const a = tl(pc ? pc.x : -99, pc ? pc.y : -99), b = tl(pc ? pc.x + pc.w : -99, pc ? pc.y + pc.h : -99);
           if (pc) els.push({
-            id: 'chart', label: 'The week labour began', standing: 'woman',
+            id: 'chart', label: tr('The week labor began'), standing: 'woman',
             shape: { type: 'rect', x0: a.x, y0: a.y, x1: b.x, y1: b.y },
-            what: 'The due date is a calculation, 280 days from the first day of the last period. About one labour in twenty that begins by itself begins on that day.',
-            setting: 'England 2019 to 2020, spontaneous labours (registry); the share on the day: one Australian district',
-            how: 'By week: 37 weeks 5.1 per cent, 38 12.1, 39 25.4, 40 32.5, 41 16.2, 42 and over 0.9 (care changes after 41 weeks, so that last figure is cut short); before 32 weeks 2.4, 32 to 36 weeks 5.3. In 18,708 women in one district, 5 per cent began on the date and about two thirds within a week of it (abstract only). Where ovulation was known, healthy pregnancies ended anywhere across 37 days.',
+            what: tr('The due date is a calculation, 280 days from the first day of the last period. About one labor in twenty that begins by itself begins on that day.'),
+            setting: tr('England 2019 to 2020, spontaneous labors (registry); the share on the day: one Australian district'),
+            how: tr('By week: 37 weeks 5.1 percent, 38 12.1, 39 25.4, 40 32.5, 41 16.2, 42 and over 0.9 (care changes after 41 weeks, so that last figure is cut short); before 32 weeks 2.4, 32 to 36 weeks 5.3. In 18,708 women in one district, 5 percent began on the date and about two thirds within a week of it (abstract only). Where ovulation was known, healthy pregnancies ended anywhere across 37 days.'),
             source: 'corpus note 30 §3a, §4',
           });
         }
@@ -2161,17 +2220,17 @@ const SCENE = {
 
       describe(e) {
         const G = this.G();
-        const lead = 'One birth, head first, drawn as a cut down the middle of her lower body, on one line from the first wave to the child born. ';
-        const course = 'The whole course: the first waves, before admission, a stretch nobody has measured; the opening of the cervix, from 2 to 2.5 cm on admission to 10 cm, which took half of first labours 8.4 hours or less in the US records, the sac opening near its end; then the second stage, in the four steps a school of birth work names: entering the pelvis, where the head comes into the top of the pelvis, the back of it toward her left front; down and turning, until the back of the head is toward her front; under the pubic bone, where the head tips back and is born over the perineum; head out, then body: the head turns back, the front shoulder comes under the pubic arch, the back one over the perineum, then the body, the legs and the feet. The order of the movements is taught; their places and pace are drawn by us. The chapter ends with the child born, the cord still joining it to the placenta inside her.';
+        const lead = tr('One birth, head first, drawn as a cut down the middle of her lower body, on one line from the first wave to the child born.') + ' ';
+        const course = tr('The whole course: the first waves, before admission, a stretch nobody has measured; the opening of the cervix, from 2 to 2.5 cm on admission to 10 cm, which took half of first labors 8.4 hours or less in the US records, the sac opening near its end; then the second stage, in the four steps a school of birth work names: entering the pelvis, where the head comes into the top of the pelvis, the back of it toward her left front; down and turning, until the back of the head is toward her front; under the pubic bone, where the head tips back and is born over the perineum; head out, then body: the head turns back, the front shoulder comes under the pubic arch, the back one over the perineum, then the body, the legs and the feet. The order of the movements is taught; their places and pace are drawn by us. The chapter ends with the child born, the cord still joining it to the placenta inside her.');
         let now;
-        if (G.pre) now = 'Now: labour begins with its first waves, far apart and short. The child lies head down and folded inside its sac and its waters, with the placenta and the cord. A small white patch above stands for what starts labour: not known in women.';
+        if (G.pre) now = tr('Now: labor begins with its first waves, far apart and short. The child lies head down and folded inside its sac and its waters, with the placenta and the cord. A small white patch above stands for what starts labor: not known in women.');
         else if (!G.full) {
-          if (G.rup <= 0) now = 'Now: the first stage. The womb tightens in waves and the cervix thins and opens; the head sinks a little; below it the sac bulges into the opening (the forewaters).';
-          else if (G.T < T_FULL - 0.01) now = 'Now: near full opening the sac opens over the cervix and the waters drain away quietly. When this happens varies widely; in some births the sac stays whole until the child is out.';
-          else now = 'Now: the cervix is fully open and the sac has opened. The head lies low, the womb and the vagina one tube.';
-        } else if (G.end) now = 'Now the child is born: wholly out of her, lying clear of her between her thighs, the cord from its navel running back into her to the placenta. The placenta and the membranes of the sac are still inside.';
-        else if (G.ph === 3 && G.sub >= 0) now = 'Now, in the fourth of the school’s steps: ' + SUB_WORDS[SUB[G.sub].id];
-        else { const ph = PHASES[G.ph]; now = 'Now, in step ' + ph.n + ' of the school’s four, ' + ph.name + ': ' + ph.mech + (SIDE_WORDS[G.ph] || ''); }
+          if (G.rup <= 0) now = tr('Now: the first stage. The womb tightens in waves and the cervix thins and opens; the head sinks a little; below it the sac bulges into the opening (the forewaters).');
+          else if (G.T < T_FULL - 0.01) now = tr('Now: near full opening the sac opens over the cervix and the waters drain away quietly. When this happens varies widely; in some births the sac stays whole until the child is out.');
+          else now = tr('Now: the cervix is fully open and the sac has opened. The head lies low, the womb and the vagina one tube.');
+        } else if (G.end) now = tr('Now the child is born: wholly out of her, lying clear of her between her thighs, the cord from its navel running back into her to the placenta. The placenta and the membranes of the sac are still inside.');
+        else if (G.ph === 3 && G.sub >= 0) now = tr('Now, in the fourth of the school’s steps: {words}', { words: SUB_WORDS[SUB[G.sub].id] });
+        else { const ph = PHASES[G.ph]; now = tr('Now, in step {n} of the school’s four, {name}: {mech}', { n: ph.n, name: ph.name, mech: ph.mech }) + (SIDE_WORDS[G.ph] || ''); }
         return lead + now + ' ' + course;
       },
 

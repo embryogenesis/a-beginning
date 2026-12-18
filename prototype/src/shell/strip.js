@@ -15,6 +15,8 @@
 // keeps one invisible slider element over it for the keyboard and for
 // screen readers (arrow keys, Home, End, PageUp, PageDown).
 
+import { tr, fmtNum } from '../i18n/i18n.js';
+
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /**
@@ -57,8 +59,10 @@ export function drawStrip(h, spec, L, PALETTE) {
     if (t.label) h.label(t.label, x, t.up ? L.y - 11 : L.y + 20, { key: key + '.cl' + t.at, size: 11, align: 'center', alpha: 0.75 * A });
   }
   h.blob(nowX, L.y, 5, 5, { key: key + '.now', standing: st, wash: PALETTE.apricot, washAlpha: 0.7, alpha: A, tag: false, n: 8 });
-  const read = stripReadout(spec);
-  if (read) h.label(read, L.x0, L.y - 32, { key: key + '.read', size: 12, alpha: 0.85 * A });
+  // spec.readoutLines (optional): the readout broken into lines by the scene, the last where the one line stands, the others above it
+  // (the scene keeps the room for them); the slider's words stay spec.readout
+  const read = spec.readoutLines ?? [stripReadout(spec)];
+  read.forEach((t, i) => { if (t) h.label(t, L.x0, L.y - 32 - (read.length - 1 - i) * 14, { key: key + '.read' + (i ? '.' + i : ''), size: 12, alpha: 0.85 * A }); });
 }
 
 /** The words that say where the mark is: spec.readout, else "<unitLabel>: <value>". */
@@ -66,5 +70,5 @@ export function stripReadout(spec) {
   if (spec.readout) return spec.readout;
   if (!spec.unitLabel) return '';
   const v = spec.value;
-  return `${spec.unitLabel}: ${Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1)}`;
+  return tr('{unit}: {value}', { unit: spec.unitLabel, value: fmtNum(Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : Number(v.toFixed(1))) });
 }

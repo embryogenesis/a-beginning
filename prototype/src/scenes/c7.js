@@ -80,6 +80,8 @@ import {
 } from './figures-hatching.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { placeForces } from '../draw/forces.js';
+import { tr, fmtNum, midSentence } from '../i18n/i18n.js';
+import { textWidth, wrapText, joinLines, thinLabels } from '../draw/measure.js';
 
 const TAU = Math.PI * 2;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -111,12 +113,12 @@ function key(D, K) {
 
 // specimens, for the size display and the lane: day -> whole child (longest side, mm) and the disc
 const SPECIMENS = [
-  { d: 7, whole: [0.3, 0.45], wl: '0.3-0.45 mm', disc: [0.09, 0.13], dl: '0.09-0.13 mm', n: 'two specimens (8225, 8020; longest sides 0.33 and 0.45 mm, the other sides about 0.3)', src: 'corpus note 31 §2a, from corpus note 18 §2d' },
-  { d: 8, whole: 0.306, wl: '0.31 mm (one specimen)', disc: 0.1, dl: 'about 0.1 mm', n: 'one specimen (8155)', src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
-  { d: 9, whole: [0.42, 0.58], wl: '0.42-0.58 mm', disc: 0.1, dl: 'about 0.1 mm', n: 'three specimens (8215, 8171, 8004)', src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
-  { d: 11, whole: 1.026, wl: '1.0 mm (one specimen)', disc: 0.138, dl: 'about 0.14 mm', n: 'one specimen (7699)', src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
-  { d: 12, whole: [0.75, 0.96], wl: '0.75-0.96 mm', disc: [0.16, 0.22], dl: '0.16-0.22 mm', n: 'four specimens (7950, 7700, 8558, 8330)', src: 'corpus note 31 §2a, from corpus note 18 §2d' },
-  { d: 13, whole: [1.0, 1.47], wl: '1.0-1.5 mm', disc: [0.188, 0.203], dl: '0.19-0.20 mm', n: 'two of the three specimens (8672, 8360; the third, 7801, is larger, 1.4 x 1.9 x 2.6 mm)', src: 'corpus note 31 §2a, from corpus note 18 §2d' },
+  { d: 7, whole: [0.3, 0.45], wl: tr('0.3-0.45 mm'), disc: [0.09, 0.13], dl: tr('0.09-0.13 mm'), n: tr('two specimens (8225, 8020; longest sides 0.33 and 0.45 mm, the other sides about 0.3)'), src: 'corpus note 31 §2a, from corpus note 18 §2d' },
+  { d: 8, whole: 0.306, wl: tr('0.31 mm (one specimen)'), disc: 0.1, dl: tr('about 0.1 mm'), n: tr('one specimen (8155)'), src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
+  { d: 9, whole: [0.42, 0.58], wl: tr('0.42-0.58 mm'), disc: 0.1, dl: tr('about 0.1 mm'), n: tr('three specimens (8215, 8171, 8004)'), src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
+  { d: 11, whole: 1.026, wl: tr('1.0 mm (one specimen)'), disc: 0.138, dl: tr('about 0.14 mm'), n: tr('one specimen (7699)'), src: 'corpus note 31 §2a, from corpus note 18 §2d; corpus note 38 §12' },
+  { d: 12, whole: [0.75, 0.96], wl: tr('0.75-0.96 mm'), disc: [0.16, 0.22], dl: tr('0.16-0.22 mm'), n: tr('four specimens (7950, 7700, 8558, 8330)'), src: 'corpus note 31 §2a, from corpus note 18 §2d' },
+  { d: 13, whole: [1.0, 1.47], wl: tr('1.0-1.5 mm'), disc: [0.188, 0.203], dl: tr('0.19-0.20 mm'), n: tr('two of the three specimens (8672, 8360; the third, 7801, is larger, 1.4 x 1.9 x 2.6 mm)'), src: 'corpus note 31 §2a, from corpus note 18 §2d' },
 ];
 
 
@@ -134,25 +136,25 @@ const hash = (k, s) => { const x = Math.sin(k * 12.9898 + s * 78.233) * 43758.54
 const SCENE = {
   id: 'c7',
   chapter: 7,
-  title: 'Hatching and implantation',
-  blurb: 'The child leaves its shell, touches the lining and goes in. Days 5 to 13.',
+  title: tr('Hatching and implantation'),
+  blurb: tr('The child leaves its shell, touches the lining and goes in. Days 5 to 13.'),
   built: true,
   stripRows: 2.1, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'Drag sideways to move the days. Hold anything to ask how we know.',
-  thresholdText: 'The child lies inside the lining, at about day 13. The way on goes to its first form, where the same child is drawn turned over: the disc with its amnion above, the yolk sac below.',
+  hint: tr('Drag sideways to move the days. Hold anything to ask how we know.'),
+  thresholdText: tr('The child lies inside the lining, at about day 13. The way on goes to its first form, where the same child is drawn turned over: the disc with its amnion above, the yolk sac below.'),
 
   clocks: [
-    { id: 'week', label: 'The days', rate: 1260, sentence: 'One second here is about twenty minutes there. The eight days pass in about nine minutes.' },
-    { id: 'quick', label: 'Quickly', rate: 8640, sentence: 'One second here is two and a half hours there. The eight days pass in about eighty seconds.' },
-    { id: 'slow', label: 'Slowly', rate: 420, sentence: 'One second here is seven minutes there. The eight days pass in about twenty-seven minutes.' },
+    { id: 'week', label: tr('The days'), rate: 1260, sentence: tr('One second here is about twenty minutes there. The eight days pass in about nine minutes.') },
+    { id: 'quick', label: tr('Quickly'), rate: 8640, sentence: tr('One second here is two and a half hours there. The eight days pass in about eighty seconds.') },
+    { id: 'slow', label: tr('Slowly'), rate: 420, sentence: tr('One second here is seven minutes there. The eight days pass in about twenty-seven minutes.') },
   ],
   defaultClock: 'week',
 
   rungs: [
-    { id: 'lining', label: 'The lining', x: SX, y: 1200, span: 20000, spanUm: 20000 },
-    { id: 'child', label: 'The child and the wall', x: SX, y: SY + 220, span: 1000, spanUm: 1000 }, // x, y, span are fitted to the free area every frame (updateRungs)
-    { id: 'door', label: 'The way in', x: SX, y: SY + 40, span: 520, spanUm: 520 },
-    { id: 'disc', label: 'The disc', x: SX, y: SY + 200, span: 300, spanUm: 300 },
+    { id: 'lining', label: tr('The lining'), x: SX, y: 1200, span: 20000, spanUm: 20000 },
+    { id: 'child', label: tr('The child and the wall'), x: SX, y: SY + 220, span: 1000, spanUm: 1000 }, // x, y, span are fitted to the free area every frame (updateRungs)
+    { id: 'door', label: tr('The way in'), x: SX, y: SY + 40, span: 520, spanUm: 520 },
+    { id: 'disc', label: tr('The disc'), x: SX, y: SY + 200, span: 300, spanUm: 300 },
   ],
   defaultRung: 1,
 
@@ -168,22 +170,22 @@ const SCENE = {
   hard: hardIdsForChapter(7),
 
   invented: [
-    'the whole body side of days 5 to 7: where the child lies in the cavity, where the shell sits, how it opens (a hole at the end with the inner cells, about 12 to 28 micrometres wide), how the child squeezes out in a figure of eight, where the shell goes and that it stays behind, how the child comes down to the wall and which way up it is (the inner cells toward the wall, as in the dish), how it flattens and how deep it sinks by day 7 (nobody has seen any of it in a woman)',
-    'the size of the free child between the shell and day 7: about 135 micrometres at the shell, 200 at day 6.5 (our middle between fresh specimens of 153 by 115 and 230 by 190 micrometres), then the flat shape of the 7-day specimens; the thickness of the shell on its way out (9 down to 6 micrometres)',
-    'the cells in the section: the number of flat outer cells and of inner cells drawn (computed from the counts in a dish, a cut through a ball of that many cells), their outline, their nuclei, which inner cells are the lower layer, and the one mass without cell borders at the touch (where it starts, how far it spreads, how thick it is by day 7)',
-    'the thickness of the slit between the two walls and how the walls touch each other (not in the sources read)',
-    'one wall as half of the measured thickness, the spacing of the glands, how they are drawn and the pale fluid above the surface',
-    'where on the wall the child lands (the sources give only the upper half, mostly the back wall) and how deep it lies on each day (no measurements of depth)',
-    'the shape of the child between the days with a specimen, and its steady growth through day 10, for which no specimen exists',
-    'where each part lies inside the child (the disc toward the wall, the cleft under it, the yolk sac above), the number, size and shape of the spaces in the outer layer and of the round vacuoles before them, of the cells drawn in each layer, of the clumps and the villi, of the few loose cells and strands in the cavity and of the spaces opening in them, and the look of every cell and nucleus',
-    'how the first yolk sac turns into the second one between 12 and 13 days (the specimens only show before and after: here it shrinks and leaves three vesicles), how the disc comes to hang a little clear of the wall on its stalk, which side the stalk lies on, the first blood islands on the second sac at the end of day 13 (their number and place), and the short amniotic duct',
-    'living form: the specimens are fixed and their cavities collapsed or flat at 7 and 8 days; the drawing opens them (cavity about half the thickness), fills the yolk sac, amnion and chorionic cavity, and draws the blastocyst full and expanded; how far the living cavity was open is not measured',
-    'the day the strip now ends: it runs to day 13, one day beyond the earlier version, because the first specimens with the second yolk sac are of 13 days',
-    'the gap in the surface cells over the entry before 11 days (its width) and the clot over it from 11 days (size, shape, the little escaped blood beside it at 13 days) and the surface cells growing over it; the thin sheets of the outer layer between the surface cells next to the child (length, number, place)',
-    'the lining round the child: the swelling and the round cells of the decidual change (their number and spread), the swollen vessel under the child and its branches, the widening of the glands near the child, the one gland the child has met (which, its length), the spiral arteries (number, place, coil), the surface cells, the glands\' opening and length',
-    'which way the child turns while it is free (from day 5.9 the pole with the inner cells swings sideways and comes back toward the lining as the child comes down: nobody has seen it), and that the inner cells then lie flat against the thickened wall at that pole, a lens about as wide as the 7-day disc (the specimens show it only from day 7)',
-    'the faintly lighter ground round the shell and the child on days 5 to 7, with no edge: it stands for nothing in the body, only for the words beside it (nobody has seen this); the speck of the child on the far view is drawn at its true size with a ring round it so that it can be found',
-    'the dish film placed beside the body and fading after day 6, with the empty shell and the child beside it, the lanes under the picture, the colours and the speeds (x1,260, x8,640, x420)',
+    tr('the whole body side of days 5 to 7: where the child lies in the cavity, where the shell sits, how it opens (a hole at the end with the inner cells, about 12 to 28 micrometers wide), how the child squeezes out in a figure of eight, where the shell goes and that it stays behind, how the child comes down to the wall and which way up it is (the inner cells toward the wall, as in the dish), how it flattens and how deep it sinks by day 7 (nobody has seen any of it in a woman)'),
+    tr('the size of the free child between the shell and day 7: about 135 micrometers at the shell, 200 at day 6.5 (our middle between fresh specimens of 153 by 115 and 230 by 190 micrometers), then the flat shape of the 7-day specimens; the thickness of the shell on its way out (9 down to 6 micrometers)'),
+    tr('the cells in the section: the number of flat outer cells and of inner cells drawn (computed from the counts in a dish, a cut through a ball of that many cells), their outline, their nuclei, which inner cells are the lower layer, and the one mass without cell borders at the touch (where it starts, how far it spreads, how thick it is by day 7)'),
+    tr('the thickness of the slit between the two walls and how the walls touch each other (not in the sources read)'),
+    tr('one wall as half of the measured thickness, the spacing of the glands, how they are drawn and the pale fluid above the surface'),
+    tr('where on the wall the child lands (the sources give only the upper half, mostly the back wall) and how deep it lies on each day (no measurements of depth)'),
+    tr('the shape of the child between the days with a specimen, and its steady growth through day 10, for which no specimen exists'),
+    tr('where each part lies inside the child (the disc toward the wall, the cleft under it, the yolk sac above), the number, size and shape of the spaces in the outer layer and of the round vacuoles before them, of the cells drawn in each layer, of the clumps and the villi, of the few loose cells and strands in the cavity and of the spaces opening in them, and the look of every cell and nucleus'),
+    tr('how the first yolk sac turns into the second one between 12 and 13 days (the specimens only show before and after: here it shrinks and leaves three vesicles), how the disc comes to hang a little clear of the wall on its stalk, which side the stalk lies on, the first blood islands on the second sac at the end of day 13 (their number and place), and the short amniotic duct'),
+    tr('living form: the specimens are fixed and their cavities collapsed or flat at 7 and 8 days; the drawing opens them (cavity about half the thickness), fills the yolk sac, amnion and chorionic cavity, and draws the blastocyst full and expanded; how far the living cavity was open is not measured'),
+    tr('the day the strip now ends: it runs to day 13, one day beyond the earlier version, because the first specimens with the second yolk sac are of 13 days'),
+    tr('the gap in the surface cells over the entry before 11 days (its width) and the clot over it from 11 days (size, shape, the little escaped blood beside it at 13 days) and the surface cells growing over it; the thin sheets of the outer layer between the surface cells next to the child (length, number, place)'),
+    tr('the lining round the child: the swelling and the round cells of the decidual change (their number and spread), the swollen vessel under the child and its branches, the widening of the glands near the child, the one gland the child has met (which, its length), the spiral arteries (number, place, coil), the surface cells, the glands\' opening and length'),
+    tr('which way the child turns while it is free (from day 5.9 the pole with the inner cells swings sideways and comes back toward the lining as the child comes down: nobody has seen it), and that the inner cells then lie flat against the thickened wall at that pole, a lens about as wide as the 7-day disc (the specimens show it only from day 7)'),
+    tr('the faintly lighter ground round the shell and the child on days 5 to 7, with no edge: it stands for nothing in the body, only for the words beside it (nobody has seen this); the speck of the child on the far view is drawn at its true size with a ring round it so that it can be found'),
+    tr('the dish film placed beside the body and fading after day 6, with the empty shell and the child beside it, the lanes under the picture, the colors and the speeds (x1,260, x8,640, x420)'),
   ],
 
   create(env) {
@@ -284,38 +286,38 @@ const SCENE = {
           const sg = shellGeom(D);
           const hatching = D < 5.95;
           if (S.shellA > 0.3) {
-            wa(SHELL_AT.x, SHELL_AT.y - (sg.zin + sg.th / 2), hatching ? 'the shell (zona)' : 'the empty shell', hatching ? 'shell' : 'empty shell', 2);
+            wa(SHELL_AT.x, SHELL_AT.y - (sg.zin + sg.th / 2), hatching ? tr('the shell (zona)') : tr('the empty shell'), hatching ? tr('shell') : tr('empty shell'), 2);
           }
           const l = at(Math.round(N * 0.56)), r = at(Math.round(N * 0.06));
-          wa(l[0], l[1], 'outer cells: one flat layer', 'outer cells', 1);
-          wa(W.center[0], W.center[1], 'inner cells', 'inner cells', 3);
+          wa(l[0], l[1], tr('outer cells: one flat layer'), tr('outer cells'), 1);
+          wa(W.center[0], W.center[1], tr('inner cells'), tr('inner cells'), 3);
           let mx = 0, my = 0; for (const q of W.inner) { mx += q[0]; my += q[1]; } mx /= W.inner.length; my /= W.inner.length;
-          if (!(hatching && sg.u > 0.1)) wa(mx - (D >= 6.4 ? S.a * 0.45 : 0), my - (S.b * 0.3), 'the cavity, full of fluid', 'cavity', 4);
-          if (D >= 6.4 && D < 6.95) { const bp = at(Math.round(N * 0.25)); wa(bp[0], bp[1] + 6, D >= 6.75 ? 'the first mass without cell borders' : 'the first touch', D >= 6.75 ? 'one mass' : 'touch', 2); }
+          if (!(hatching && sg.u > 0.1)) wa(mx - (D >= 6.4 ? S.a * 0.45 : 0), my - (S.b * 0.3), tr('the cavity, full of fluid'), tr('cavity'), 4);
+          if (D >= 6.4 && D < 6.95) { const bp = at(Math.round(N * 0.25)); wa(bp[0], bp[1] + 6, D >= 6.75 ? tr('the first mass without cell borders') : tr('the first touch'), D >= 6.75 ? tr('one mass') : tr('touch'), 2); }
           void r;
         } else {
-        add('the outer layer (syncytium)', 'outer layer', band(2.6, 0.8), 1);
-        if (D >= 8.95) add(D < 10.6 ? 'spaces, with plasma' : 'spaces, with her blood', 'spaces', band(1.25, 0.5), 2);
-        if (D >= 8.8) add('the cell layer under it', 'cell layer', [Math.cos(-2.4) * G.midA, G.cyc + Math.sin(-2.4) * G.midB], 5);
-        add(D < 12.2 ? 'the cavity' : 'the chorionic cavity', D < 12.2 ? 'cavity' : 'chorionic cavity', [-G.ac * 0.5, G.cyc - G.bc * 0.15], 3);
-        add(D < 10.8 ? 'the way in, still open' : 'clot over the entry', D < 10.8 ? 'way in' : 'clot', [0, -S.b - (D < 10.8 ? 2 : 6)], 4);
-        if (D >= 7.8) add('a swollen vessel of hers', 'her vessel', [0, 12 + S.b + 55 + 20 * smoothstep(9, 12, D)], 7);
+        add(tr('the outer layer (syncytium)'), tr('outer layer'), band(2.6, 0.8), 1);
+        if (D >= 8.95) add(D < 10.6 ? tr('spaces, with plasma') : tr('spaces, with her blood'), tr('spaces'), band(1.25, 0.5), 2);
+        if (D >= 8.8) add(tr('the cell layer under it'), tr('cell layer'), [Math.cos(-2.4) * G.midA, G.cyc + Math.sin(-2.4) * G.midB], 5);
+        add(D < 12.2 ? tr('the cavity') : tr('the chorionic cavity'), D < 12.2 ? tr('cavity') : tr('chorionic cavity'), [-G.ac * 0.5, G.cyc - G.bc * 0.15], 3);
+        add(D < 10.8 ? tr('the way in, still open') : tr('clot over the entry'), D < 10.8 ? tr('way in') : tr('clot'), [0, -S.b - (D < 10.8 ? 2 : 6)], 4);
+        if (D >= 7.8) add(tr('a swollen vessel of hers'), tr('her vessel'), [0, 12 + S.b + 55 + 20 * smoothstep(9, 12, D)], 7);
         const fl = (u) => G.botY(u) - 0.8;
-        if (D >= 8.3) add('amniotic cavity', 'amnion', [-G.dw * 0.12, fl(0) - Math.max(2, G.am * 0.5)], 6, 1);
-        add('upper layer (epiblast)', 'upper layer', [-G.dw * 0.3, fl(0) - G.am - G.epi * 0.5], 7, 1);
-        add('lower layer (hypoblast)', 'lower layer', [G.dw * 0.3, fl(0) - G.am - G.epi - G.hy * 0.5], 8, 1);
-        if (G.yw > 8 && D >= 8.9) add(D >= 12.6 ? 'second yolk sac' : 'yolk sac', 'yolk sac', [G.yw * 0.3, G.yc], 5, 0);
-        if (D >= 12.7) add('connecting stalk', 'stalk', [G.u1 + G.ws / 2, G.wallY(G.u1 + G.ws / 2) - G.hgt / 2], 6, 1);
-        if (D >= 12.7) add('first villi', 'villi', band(-1.45, 0.55), 6);
+        if (D >= 8.3) add(tr('amniotic cavity'), tr('amnion'), [-G.dw * 0.12, fl(0) - Math.max(2, G.am * 0.5)], 6, 1);
+        add(tr('upper layer (epiblast)'), tr('upper layer'), [-G.dw * 0.3, fl(0) - G.am - G.epi * 0.5], 7, 1);
+        add(tr('lower layer (hypoblast)'), tr('lower layer'), [G.dw * 0.3, fl(0) - G.am - G.epi - G.hy * 0.5], 8, 1);
+        if (G.yw > 8 && D >= 8.9) add(D >= 12.6 ? tr('second yolk sac') : tr('yolk sac'), tr('yolk sac'), [G.yw * 0.3, G.yc], 5, 0);
+        if (D >= 12.7) add(tr('connecting stalk'), tr('stalk'), [G.u1 + G.ws / 2, G.wallY(G.u1 + G.ws / 2) - G.hgt / 2], 6, 1);
+        if (D >= 12.7) add(tr('first villi'), tr('villi'), band(-1.45, 0.55), 6);
         }
         // the lining's own parts: a gland and a spiral artery to the right of the child
         {
           const gk = Math.ceil((SX + S.cx + S.a + 260) / GLAND_STEP);
           const gx = gk * GLAND_STEP + (hash(gk, 1) - 0.5) * 60;
-          items.push({ t: 'a gland', p: [gx + Math.sin(450 / 190 + hash(gk, 3) * 6) * 26, SY + EPI_H + 450], pri: 9 });
+          items.push({ t: tr('a gland'), p: [gx + Math.sin(450 / 190 + hash(gk, 3) * 6) * 26, SY + EPI_H + 450], pri: 9 });
           const ax = SX + 760, tt = 0.78;
           const amp = lerp(26, 60, 1 - Math.abs(2 * tt - 1)) * (1 - 0.5 * tt * tt);
-          items.push({ t: 'a spiral artery', short: 'artery', p: [ax + Math.sin(tt * 15 + ax * 0.01) * amp, lerp(SY + WALL - 350, SY + EPI_H + 120, tt)], pri: 9 });
+          items.push({ t: tr('a spiral artery'), short: tr('artery'), p: [ax + Math.sin(tt * 15 + ax * 0.01) * amp, lerp(SY + WALL - 350, SY + EPI_H + 120, tt)], pri: 9 });
         }
         const [Lx] = e.toScreen(SX + S.cx - S.a, 0), [Rx] = e.toScreen(SX + S.cx + S.a, 0);
         const [, topY] = e.toScreen(SX + S.cx, SY + S.cy - S.b), [, botY] = e.toScreen(SX + S.cx, SY + S.cy + S.b), midY = (topY + botY) / 2;
@@ -330,10 +332,10 @@ const SCENE = {
           if (it.disc !== undefined && it.disc !== 0) { const dwPx = G.dw * e.view.scale; if (dwPx < 70) continue; }
           const txt = port && it.short ? it.short : it.t;
           const size = port ? 10 : 11;
-          const w = txt.length * size * 0.5;
+          const w = Math.max(txt.length * size * 0.5, textWidth(txt, size)); // measured, never narrower than the estimate the labels were laid out with
           let side = sx < cxs ? -1 : 1;
           let lx = side < 0 ? Math.min(Lx - 14, sx - 18) : Math.max(Rx + 14, sx + 18);
-          if (it.pri === 9 && (side < 0 ? lx - it.t.length * 5.5 < f.x0 + 4 : lx + it.t.length * 5.5 > f.x1 - 4)) continue; // the lining's own words never cross the child to the other side
+          if (it.pri === 9 && (side < 0 ? lx - Math.max(it.t.length * 5.5, textWidth(it.t, 11)) < f.x0 + 4 : lx + Math.max(it.t.length * 5.5, textWidth(it.t, 11)) > f.x1 - 4)) continue; // the lining's own words never cross the child to the other side
           let leader = !port, zone = 0;
           if (side < 0 ? lx - w < f.x0 + 4 : lx + w > f.x1 - 4) { // no room at that side: the other side, else above or under the child with a leader
             const lx2 = side < 0 ? Math.max(Rx + 14, sx + 18) : Math.min(Lx - 14, sx - 18);
@@ -352,9 +354,9 @@ const SCENE = {
           if (!ok || ly > f.y1 - 6 || ly - 11 < f.y0 + 2 || out.length >= maxN) continue; // (a word's top stays below the hint row too)
           out.push({ txt, sx, sy, lx, ly, side, leader, size, zone });
         }
-        const tag = S.spec && D >= 7 ? 'preserved specimens' : null; // the words that say whose picture this is, under the child, clear of the other labels
+        const tag = S.spec && D >= 7 ? tr('preserved specimens') : null; // the words that say whose picture this is, under the child, clear of the other labels
         if (tag && !port) {
-          const w = tag.length * 6 + 6, lx = Math.max(f.x0 + 4 + w / 2, Math.min(f.x1 - 4 - w / 2, cxs));
+          const w = Math.max(tag.length * 6, textWidth(tag, 12)) + 6, lx = Math.max(f.x0 + 4 + w / 2, Math.min(f.x1 - 4 - w / 2, cxs));
           for (let r = 0, ly = botY + 20; r < 4; r++, ly += 15) {
             if (ly > f.y1 - 6) break;
             if (!clash(lx - w / 2, lx + w / 2, ly)) { placed.push({ x0: lx - w / 2, x1: lx + w / 2, y0: ly - 12, y1: ly + 4 }); out.push({ txt: tag, sx: lx, sy: ly, lx, ly, side: 0, leader: false, size: 12, zone: 0, tag: true }); break; }
@@ -528,7 +530,12 @@ const SCENE = {
           gr.addColorStop(0, 'rgba(255,252,244,0.34)'); gr.addColorStop(1, 'rgba(255,252,244,0)');
           g.globalAlpha = pa; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill();
           g.restore();
-          h.label(S.portrait ? 'in the womb: nobody has seen this' : 'in the womb, days 5 to 7: nobody has seen this', px, py - ry - 10, { key: 'lab.patch', size: 12, align: 'center', alpha: 0.85 * pa, color: '#7d756a' });
+          // the words over the patch: in more lines (upward) where they would reach the dish's film beside it or the free area's edge
+          const pt = S.portrait ? tr('in the womb: nobody has seen this') : tr('in the womb, days 5 to 7: nobody has seen this');
+          const ps = e.toScreen(SX + px, SY + py - ry - 10)[0], dishR = S.filmA > 0.02 && S.dish.x < px ? e.toScreen(SX + S.dish.x + 92, 0)[0] : e.free.x0; // (this drawing stands at SX, SY)
+          const psy = e.toScreen(SX + px, SY + py - ry - 10)[1], mt = e.regions.meta, rEdge = mt && psy > mt.y0 - 4 && psy - 14 < mt.y1 ? Math.min(e.free.x1, mt.x0 - 6) : e.free.x1; // (clear of the box of ages, where it reaches down beside the words)
+          const proom = 2 * Math.min(ps - dishR - 6, rEdge - ps - 4), pls = textWidth(pt, 12) > proom ? wrapText(pt, Math.max(90, proom), 12) : [pt];
+          pls.forEach((t, j) => h.label(t, px, py - ry - 10 - ((pls.length - 1 - j) * 15) / e.view.scale, { key: j ? 'lab.patch' + j : 'lab.patch', size: 12, align: 'center', alpha: 0.85 * pa, color: '#7d756a' }));
         }
 
         // the lining round the child: oedema and the round cells of the decidual reaction, a dilated sinus, from day 7-8
@@ -554,9 +561,9 @@ const SCENE = {
         const { D, dish } = S;
         const fa = S.filmA * A;
         drawBlasto(e, { D, key: 'film', st: 'dish', A: fa, course: filmCourse(D, dish), shell: dish, dir: 0, pole: 0, shellA: 1 });
-        h.label('what was filmed', dish.x, dish.y - 108, { key: 'lab.film', size: 13, align: 'center', alpha: 0.9 * fa });
-        h.label('in a dish', dish.x - 92, dish.y + 4, { key: 'lab.film0', size: 11, align: 'right', alpha: 0.85 * fa });
-        if (D >= 6) h.label('the empty shell stays behind', dish.x, dish.y + 96, { key: 'lab.film2', size: 11, align: 'center', alpha: 0.8 * fa * smoothstep(6, 6.3, D) });
+        h.label(tr('what was filmed'), dish.x, dish.y - 108, { key: 'lab.film', size: 13, align: 'center', alpha: 0.9 * fa });
+        h.label(tr('in a dish'), dish.x - 92, dish.y + 4, { key: 'lab.film0', size: 11, align: 'right', alpha: 0.85 * fa });
+        if (D >= 6) h.label(tr('the empty shell stays behind'), dish.x, dish.y + 96, { key: 'lab.film2', size: 11, align: 'center', alpha: 0.8 * fa * smoothstep(6, 6.3, D) });
       },
 
       // the child at its day: until day 7 in its shell, hatching, free and on the lining, dotted (nobody has seen it in a woman; figures-hatching.js);
@@ -585,17 +592,17 @@ const SCENE = {
         const mx = v.x - halfW * 0.5;
         h.stroke([[mx, -SY - WALL], [mx, 0], [mx, SY + WALL]], { key: 'meas', standing: 'woman', alpha: A, weight: 1.1, tag: false, smooth: false });
         for (const yy of [-SY - WALL, SY + WALL]) h.stroke([[mx - inv(7), yy], [mx + inv(7), yy]], { key: 'meast' + yy, standing: 'woman', alpha: A, weight: 1.1, tag: false, smooth: false });
-        h.label('about 10 mm,', mx + inv(12), -inv(6), { key: 'lab.meas1', size: 13, alpha: 0.95 * A });
-        h.label('front to back', mx + inv(12), inv(10), { key: 'lab.meas2', size: 13, alpha: 0.95 * A });
-        h.label('the front wall', v.x - halfW * 0.4, -SY - 1500, { key: 'lab.front', size: 12, align: 'center', alpha: 0.8 * A });
-        h.label('the back wall', v.x - halfW * 0.4, SY + 1500, { key: 'lab.back', size: 12, align: 'center', alpha: 0.8 * A });
-        if (e.width > 600) h.label('the slit between them', v.x + halfW * 0.45, -inv(14), { key: 'lab.slit', size: 11, align: 'center', alpha: 0.75 * A });
+        h.label(tr('about 10 mm,'), mx + inv(12), -inv(6), { key: 'lab.meas1', size: 13, alpha: 0.95 * A });
+        h.label(tr('front to back'), mx + inv(12), inv(10), { key: 'lab.meas2', size: 13, alpha: 0.95 * A });
+        h.label(tr('the front wall'), v.x - halfW * 0.4, -SY - 1500, { key: 'lab.front', size: 12, align: 'center', alpha: 0.8 * A });
+        h.label(tr('the back wall'), v.x - halfW * 0.4, SY + 1500, { key: 'lab.back', size: 12, align: 'center', alpha: 0.8 * A });
+        if (e.width > 600) h.label(tr('the slit between them'), v.x + halfW * 0.45, -inv(14), { key: 'lab.slit', size: 11, align: 'center', alpha: 0.75 * A });
         // the child: a speck, with a ring (the speck is larger than true size here)
         const rr = Math.max(S.a, inv(1.7)); // its true size (about three pixels at day 6); the ring round it is there to find it
         h.blob(px, py, rr, rr, { key: 'far.child', standing: S.free ? 'invented' : 'specimen', wash: PALETTE.apricot, washAlpha: 0.7 * A, alpha: A, tag: false, n: 9 });
         h.blob(px, py, inv(15), inv(15), { key: 'far.ring', standing: 'invented', alpha: 0.8 * A, tag: false, n: 10, weight: 0.9 });
-        h.label('the child', px, py - inv(24), { key: 'lab.child', size: 13, align: 'center', alpha: 0.95 * A });
-        h.label(S.spec ? S.spec.wl : S.D < 6.5 ? 'about 0.15 mm' : 'under a millimetre', px, py - inv(40), { key: 'lab.child2', size: 11, align: 'center', alpha: 0.8 * A });
+        h.label(tr('the child'), px, py - inv(24), { key: 'lab.child', size: 13, align: 'center', alpha: 0.95 * A });
+        h.label(S.spec ? S.spec.wl : S.D < 6.5 ? tr('about 0.15 mm') : tr('under a millimeter'), px, py - inv(40), { key: 'lab.child2', size: 11, align: 'center', alpha: 0.8 * A });
       },
 
       // the ledger under the picture: three ways of knowing, on the days of the strip
@@ -603,15 +610,18 @@ const SCENE = {
         const h = e.hand, D = S.D;
         const x0 = Math.max(62, e.width * 0.08), x1 = e.width - x0;
         const y = e.regions.strip.y1 - 28; // the ledger's three lanes stand above the strip, in the shell's strip rows
+        const ticks = [
+          { at: 5, label: tr('hatching'), up: false },
+          { at: 7, label: tr('first specimens'), up: false },
+          { at: 9, label: tr('plasma in the spaces'), up: true },
+          { at: 11.5, label: tr('red ring'), up: false },
+          { at: 13, label: tr('first villi'), up: true },
+        ];
+        // the words on each side of the line keep a measured gap: where a longer language would make two touch, the later is left out
+        for (const up of [false, true]) thinLabels(ticks.filter((t) => t.up === up).map((t) => Object.assign(t, { x: lerp(x0, x1, (t.at - D0) / (D1 - D0)) })), 11, { gap: 4 });
         e.strip({
           key: 'days', from: D0, to: D1, value: D, step: 0.25, x0, x1, y,
-          ticks: [
-            { at: 5, label: 'hatching', up: false },
-            { at: 7, label: 'first specimens', up: false },
-            { at: 9, label: 'plasma in the spaces', up: true },
-            { at: 11.5, label: 'red ring', up: false },
-            { at: 13, label: 'first villi', up: true },
-          ],
+          ticks,
           unitLabel: '', readout: '', standing: 'specimen', interactive: true,
           onChange: (x, phase) => {
             this.D = Math.max(D0, Math.min(D1, x));
@@ -630,23 +640,25 @@ const SCENE = {
         const A = lanes.dish, B = lanes.spec, C = lanes.woman;
         h.stroke([[X(5), A], [X(8.5), A], [X(D1), A]], { key: 'ln.dish', standing: 'specimen', alpha: 0.9, weight: 1.1, tag: false, smooth: false });
         h.stroke([[X(D1), A], [x1 + 14, A]], { key: 'ln.dish2', standing: 'specimen', alpha: 0.5, weight: 0.8, tag: false, smooth: false });
-        h.label('in a dish', x0, A - 5, { key: 'ln.l1', size: 11, alpha: 0.85 });
-        h.label('to day 14', x1, A - 5, { key: 'ln.l1b', size: 10, align: 'right', alpha: 0.7 });
+        h.label(tr('in a dish'), x0, A - 5, { key: 'ln.l1', size: 11, alpha: 0.85 });
+        // a lane's second word (at its right end, or over day 10) is left out where a longer language would make it touch the lane's name
+        const room = (name, x) => x0 + textWidth(name, 11) + 8 <= x;
+        if (room(tr('in a dish'), x1 - textWidth(tr('to day 14'), 10))) h.label(tr('to day 14'), x1, A - 5, { key: 'ln.l1b', size: 10, align: 'right', alpha: 0.7 });
         // lane B: preserved specimens, one mark each day they exist
         h.stroke([[X(5), B], [X(8.5), B], [X(D1), B]], { key: 'ln.spec', standing: 'specimen', alpha: 0.3, weight: 0.8, tag: false, smooth: false });
         for (const s of SPECIMENS) h.blob(X(s.d), B, 4.2, 4.2, { key: 'ln.sp' + s.d, standing: 'specimen', wash: PALETTE.apricot, washAlpha: 0.7, tag: false, n: 8 });
-        h.label('preserved specimens', x0, B - 6, { key: 'ln.l2', size: 11, alpha: 0.85 });
-        h.label('none for day 10', X(10), B - 6, { key: 'ln.l2b', size: 10, align: 'center', alpha: 0.7 });
+        h.label(tr('preserved specimens'), x0, B - 6, { key: 'ln.l2', size: 11, alpha: 0.85 });
+        if (room(tr('preserved specimens'), X(10) - textWidth(tr('none for day 10'), 10) / 2)) h.label(tr('none for day 10'), X(10), B - 6, { key: 'ln.l2b', size: 10, align: 'center', alpha: 0.7 });
         // lane C: in a woman: white paper; one trace
         h.stroke([[X(5), C], [X(8.5), C], [X(D1), C]], { key: 'ln.wom', standing: 'unseen', alpha: 0.95, tag: false, smooth: false });
         h.stroke([[X(6), C], [X(9), C], [X(D1), C]], { key: 'ln.hor', standing: 'woman', alpha: 0.9, weight: 0.9, tag: false, smooth: false });
         h.stroke([[X(8), C], [X(9), C], [X(10), C]], { key: 'ln.hor2', standing: 'woman', alpha: 1, weight: 2.2, tag: false, smooth: false });
-        h.label('in a woman', x0, C - 7, { key: 'ln.l3', size: 11, alpha: 0.85 });
-        h.label('her urine, days 6 to 12', x1, C - 7, { key: 'ln.l3b', size: 10, align: 'right', alpha: 0.75 });
+        h.label(tr('in a woman'), x0, C - 7, { key: 'ln.l3', size: 11, alpha: 0.85 });
+        if (room(tr('in a woman'), x1 - textWidth(tr('her urine, days 6 to 12'), 10))) h.label(tr('her urine, days 6 to 12'), x1, C - 7, { key: 'ln.l3b', size: 10, align: 'right', alpha: 0.75 });
         // the cursor through the lanes
         const cx = X(D);
         h.stroke([[cx, y - 3], [cx, (y + C) / 2], [cx, C - 6]], { key: 'ln.cur', standing: 'specimen', alpha: 0.45, weight: 0.8, tag: false, smooth: false });
-        h.label('about day ' + Math.round(D), Math.max(cx, x0 + 95), C - 25, { key: 'ln.day', size: 12, align: 'center', alpha: 0.95 });
+        h.label(tr('about day {n}', { n: fmtNum(Math.round(D)) }), Math.max(cx, x0 + 95), C - 25, { key: 'ln.day', size: 12, align: 'center', alpha: 0.95 });
 
         // the words of the play, near the finger
         if (this.mark) {
@@ -657,8 +669,10 @@ const SCENE = {
             h.blob(mxs, mys, 15, 15, { key: 'pt.ring', standing: 'invented', alpha: al, tag: false, n: 10, weight: 1 });
             h.blob(mxs, mys, 4, 4, { key: 'pt.dot', standing: 'invented', alpha: al, tag: false, n: 7, weight: 1 });
             const cy = C - 52 - 3;
-            const lines = ['The child does not go where it is pointed. In 26 preserved specimens all lay in the upper half of the cavity;', 'in 17 others, 12 lay on the back wall and 5 on the front. Where it lands, and that it lands, is not chosen here.'];
-            lines.forEach((t, i) => h.label(t, e.width / 2, cy - 14 + (i - 1) * 15, { key: 'pt.w' + i, size: 12, align: 'center', alpha: 0.9 * al }));
+            const two = [tr('The child does not go where it is pointed. In 26 preserved specimens all lay in the upper half of the cavity;'), tr('in 17 others, 12 lay on the back wall and 5 on the front. Where it lands, and that it lands, is not chosen here.')]; // two lines, each centred on its own width
+            // where either is wider than the screen, the two are joined and broken anew by measure; the last line keeps its place, the others go up
+            const lines = two.every((t) => textWidth(t, 12) <= e.width - 24) ? two : wrapText(joinLines(two), e.width - 24, 12);
+            lines.forEach((t, i) => h.label(t, e.width / 2, cy - 14 - (lines.length - 1 - i) * 15, { key: 'pt.w' + i, size: 12, align: 'center', alpha: 0.9 * al }));
           }
         }
       },
@@ -677,17 +691,17 @@ const SCENE = {
         const D = this.D;
         if (D < 6.4) {
           return {
-            wholeMm: [0.155, 0.16], wholeLabel: '0.155-0.16 mm', setting: 'human blastocysts in a dish, day 5 after fertilisation',
-            source: 'corpus note 38 §12 (day 5); corpus note 29 §9', standing: 'animal', standingWords: 'Measured on human embryos in a dish',
+            wholeMm: [0.155, 0.16], wholeLabel: tr('0.155-0.16 mm'), setting: tr('human blastocysts in a dish, day 5 after fertilization'),
+            source: 'corpus note 38 §12 (day 5); corpus note 29 §9', standing: 'animal', standingWords: tr('Measured on human embryos in a dish'),
           };
         }
         const s = SPECIMENS.find((q) => Math.abs(D - q.d) < 0.5);
         if (!s) return null;
         return {
-          wholeMm: s.whole, wholeLabel: s.wl, innerMm: s.disc, innerLabel: s.dl, innerName: 'the disc inside',
-          setting: `preserved specimens (fixed, so smaller than in life), ${s.n}, counted in days after ovulation (longest side)`,
-          how: 'These are sizes of fixed specimens, not living sizes. Fixing shrinks early embryos: by about a quarter on measured models (Streeter), "as much as 50 percent" in some. No living measurement exists for these days; the living size is larger by an unknown amount.',
-          source: s.src + '; corpus note 18 §3 (shrinkage)', standing: 'specimen', standingWords: 'Measured on preserved specimens, which shrink in fixing',
+          wholeMm: s.whole, wholeLabel: s.wl, innerMm: s.disc, innerLabel: s.dl, innerName: tr('the disc inside'),
+          setting: tr('preserved specimens (fixed, so smaller than in life), {n}, counted in days after ovulation (longest side)', { n: s.n }),
+          how: tr('These are sizes of fixed specimens, not living sizes. Fixing shrinks early embryos: by about a quarter on measured models (Streeter), "as much as 50 percent" in some. No living measurement exists for these days; the living size is larger by an unknown amount.'),
+          source: s.src + '; corpus note 18 §3 (shrinkage)', standing: 'specimen', standingWords: tr('Measured on preserved specimens, which shrink in fixing'),
         };
       },
 
@@ -707,21 +721,21 @@ const SCENE = {
 
         // the lining (lower wall)
         out.push({
-          id: 'lining', label: 'The lining of the womb', standing: 'invented',
+          id: 'lining', label: tr('The lining of the womb'), standing: 'invented',
           shape: wide
             ? { type: 'rect', x0: SX - 30000, x1: SX + 30000, y0: -SY - WALL, y1: SY + WALL }
             : { type: 'rect', x0: SX - 30000, x1: SX + 30000, y0: SY + 30, y1: SY + WALL },
-          what: 'The inner wall of the womb, soft and thick at this time. About ten millimetres across both walls together, so about five for each wall if the two are alike. It was built up over the cycle before any child came. The straight lines are its glands.',
-          setting: 'thickness: living women, ultrasound; the drawing: ours',
-          how: 'On the day a frozen embryo was transferred, five days after ovulation, the lining measured about 10 millimetres across (the middle of 808 women; the quarters ran 9.1, 10.1 and 12.1 millimetres). Ultrasound measures the front and back wall together; the five-for-each is our halving. Books give lower figures (4 to 7 millimetres), without a source. The glands are straight, parallel tubes in the upper lining and a net near the base (three-dimensional studies of women aged 30 to 50). How far apart they stand, and how wide the slit between the walls is, nobody has given: both are drawn from imagination.',
+          what: tr('The inner wall of the womb, soft and thick at this time. About ten millimeters across both walls together, so about five for each wall if the two are alike. It was built up over the cycle before any child came. The straight lines are its glands.'),
+          setting: tr('thickness: living women, ultrasound; the drawing: ours'),
+          how: tr('On the day a frozen embryo was transferred, five days after ovulation, the lining measured about 10 millimeters across (the middle of 808 women; the quarters ran 9.1, 10.1 and 12.1 millimeters). Ultrasound measures the front and back wall together; the five-for-each is our halving. Books give lower figures (4 to 7 millimeters), without a source. The glands are straight, parallel tubes in the upper lining and a net near the base (three-dimensional studies of women aged 30 to 50). How far apart they stand, and how wide the slit between the walls is, nobody has given: both are drawn from imagination.'),
           source: 'corpus note 38 §2a, §2b, §14; corpus note 13 §3',
         });
         out.push({
-          id: 'fluid', label: 'The fluid in the cavity', standing: 'invented',
+          id: 'fluid', label: tr('The fluid in the cavity'), standing: 'invented',
           shape: wide ? { type: 'rect', x0: SX - 3000, x1: SX + 3000, y0: -SY, y1: SY } : { type: 'rect', x0: SX - 3000, x1: SX + 3000, y0: SY - 650, y1: SY },
-          what: 'A thin film of fluid between the walls, about body warm, a little acid and low in oxygen. The child lies in it free for about two days before it touches the wall.',
-          setting: 'living women (temperature, acidity, oxygen); the free days: nobody has seen them',
-          how: 'Probes in the cavity three days after the signal of ovulation: 36.9 degrees (58 women), acidity pH 6.8 (53 women); oxygen at the surface about one eighth of the air (21 women, near ovulation). The glands give the fluid sugar and amino acids (22 women). The free days, and how the walls lie around the child, nobody has seen in a woman.',
+          what: tr('A thin film of fluid between the walls, about body warm, a little acid and low in oxygen. The child lies in it free for about two days before it touches the wall.'),
+          setting: tr('living women (temperature, acidity, oxygen); the free days: nobody has seen them'),
+          how: tr('Probes in the cavity three days after the signal of ovulation: 36.9 degrees (58 women), acidity pH 6.8 (53 women); oxygen at the surface about one eighth of the air (21 women, near ovulation). The glands give the fluid sugar and amino acids (22 women). The free days, and how the walls lie around the child, nobody has seen in a woman.'),
           source: 'corpus note 38 §2d; corpus note 38 §12',
         });
 
@@ -731,88 +745,90 @@ const SCENE = {
         const ox = SX + S.cx, oy = SY + S.cy;
         const ell = (x, y, rx, ry, n = 28) => ellipsePts(x, y, rx, ry, n);
         const ringPoly = (outerP, innerP) => ({ type: 'poly', pts: outerP.concat([outerP[0]], innerP.slice().reverse(), [innerP[innerP.length - 1], outerP[0]]) });
-        const SPEC = { standing: 'specimen', standingWords: 'Measured on preserved specimens, which shrink in fixing' };
+        const SPEC = { standing: 'specimen', standingWords: tr('Measured on preserved specimens, which shrink in fixing') };
         // the decidual reaction round the site (low priority: the child's own parts lie over it)
         if (D >= 7.2) {
           const reach = lerp(30, 230, smoothstep(7.6, 12.5, D));
           out.push({
-            id: 'decidua', label: 'The lining changing round the child', standing: 'invented',
+            id: 'decidua', label: tr('The lining changing round the child'), standing: 'invented',
             shape: { type: 'poly', pts: ell(ox, oy + 12, S.a + reach, S.b + reach * 0.8) },
             what: D < 9
-              ? 'The lining round the child swells with fluid and its vessels fill out: the first sign of pregnancy in the lining, at 7 to 8 days. It is the mother\'s tissue.'
-              : 'The lining round the child swells and changes. From 9 days its cells turn round and pale and begin to store; this spreads outward from the site over the next days, and later over the whole lining. It is the mother\'s tissue, even where it later forms the floor of the placenta.',
-            setting: 'preserved specimens (the first change and its spread); the picture of it is ours',
-            how: 'The first change was seen in a 7-day specimen; the first sign of pregnancy in the lining, swelling with a prominent blood supply, in the 8-day one; a predecidual reaction at 9 days (one 9-day specimen has none yet, another a first one); the full decidual change comes by the first missed period. At the site the lining is 3 to 12 millimetres thick at about 13 days. Immune cells gather round the arteries, the glands and the child. How far the change reaches on each day, and how many cells are drawn, are from imagination. These figures and shapes come from preserved specimens, which are fixed and shrink; no living measurement of this exists, and the living size is larger by an amount no source gives. The drawing shows the parts filled out and open, as they would be in life; that change is ours.',
+              ? tr('The lining round the child swells with fluid and its vessels fill out: the first sign of pregnancy in the lining, at 7 to 8 days. It is the mother\'s tissue.')
+              : tr('The lining round the child swells and changes. From 9 days its cells turn round and pale and begin to store; this spreads outward from the site over the next days, and later over the whole lining. It is the mother\'s tissue, even where it later forms the floor of the placenta.'),
+            setting: tr('preserved specimens (the first change and its spread); the picture of it is ours'),
+            how: tr('The first change was seen in a 7-day specimen; the first sign of pregnancy in the lining, swelling with a prominent blood supply, in the 8-day one; a predecidual reaction at 9 days (one 9-day specimen has none yet, another a first one); the full decidual change comes by the first missed period. At the site the lining is 3 to 12 millimeters thick at about 13 days. Immune cells gather round the arteries, the glands and the child. How far the change reaches on each day, and how many cells are drawn, are from imagination. These figures and shapes come from preserved specimens, which are fixed and shrink; no living measurement of this exists, and the living size is larger by an amount no source gives. The drawing shows the parts filled out and open, as they would be in life; that change is ours.'),
             source: 'corpus note 18 §2e, §3 stage 5, 6; corpus note 38 §4',
           });
         }
         const WG = free ? this.wombG(S) : null;
         const wl = (pts) => pts.map((q) => [SX + q[0], SY + q[1]]);
         out.push({
-          id: 'child', label: free ? (D < 5.95 ? 'The child, in its shell' : D < 6.45 ? 'The child, free in the cavity' : 'The child, on the lining') : 'The child, in the wall',
-          standing: free ? 'invented' : 'specimen', ...(free ? {} : { standingWords: 'Measured on preserved specimens, which shrink in fixing' }),
+          id: 'child', label: free ? (D < 5.95 ? tr('The child, in its shell') : D < 6.45 ? tr('The child, free in the cavity') : tr('The child, on the lining')) : tr('The child, in the wall'),
+          standing: free ? 'invented' : 'specimen', ...(free ? {} : { standingWords: tr('Measured on preserved specimens, which shrink in fixing') }),
           shape: free ? { type: 'poly', pts: wl(WG.P) } : { type: 'poly', pts: ellipsePts(ox, oy, S.a + 6, S.b + 6, 20) },
-          what: D < 5.3 ? 'A blastocyst, a hollow ball of about sixty cells, still in its thinning shell: one layer of flat cells round a cavity, and a knot of inner cells at one end. Those inner cells will make the body.'
-            : D < 5.95 ? 'Hatching. The shell has opened at one place, at the end with the inner cells, and the child squeezes out through the hole, narrowing where it passes. Then the shell is empty.'
-            : D < 6.45 ? 'Out of its shell, the child lies free in the fluid between the walls and swells to about two tenths of a millimetre. It is a ball: one layer of flat cells and, at one end, the inner cells.'
-            : D < 6.8 ? 'The child has come down to the lining and touches it with the end that carries the inner cells. It begins to flatten on the surface.'
-            : D < 7 ? 'Where the child touches the lining, its outer layer has run together into one mass without cell borders, and the child is going in.'
-            : D < 8.2 ? 'The child has touched the wall and is going in: its outer layer is working between the surface cells, and part of it still faces the cavity.'
-            : D < 10.7 ? 'The child lies inside the lining, its way in a small gap in the surface. Its outer layer grows fast and, from 9 days, opens spaces in itself.'
-            : D < 12.6 ? 'The child lies in the lining, a little dome toward the cavity, with a clot over the entry. The outer layer, the spaces in it and the cavity inside make nearly all of its size.'
-            : 'About thirteen days. The outer layer is a spongy shell with the first villi; inside it a large cavity, and in the cavity the disc between the amniotic cleft and a small second yolk sac, held by a short stalk.',
-          setting: free ? (D < 5.95 ? 'days 5 to 6 in a dish; in a woman nobody has seen it' : 'in a woman nobody has seen it; drawn from dishes and from the nearest preserved specimens') : 'preserved specimens, one to four embryos for each day that has any, counted in days after ovulation',
+          what: D < 5.3 ? tr('A blastocyst, a hollow ball of about sixty cells, still in its thinning shell: one layer of flat cells round a cavity, and a knot of inner cells at one end. Those inner cells will make the body.')
+            : D < 5.95 ? tr('Hatching. The shell has opened at one place, at the end with the inner cells, and the child squeezes out through the hole, narrowing where it passes. Then the shell is empty.')
+            : D < 6.45 ? tr('Out of its shell, the child lies free in the fluid between the walls and swells to about two tenths of a millimeter. It is a ball: one layer of flat cells and, at one end, the inner cells.')
+            : D < 6.8 ? tr('The child has come down to the lining and touches it with the end that carries the inner cells. It begins to flatten on the surface.')
+            : D < 7 ? tr('Where the child touches the lining, its outer layer has run together into one mass without cell borders, and the child is going in.')
+            : D < 8.2 ? tr('The child has touched the wall and is going in: its outer layer is working between the surface cells, and part of it still faces the cavity.')
+            : D < 10.7 ? tr('The child lies inside the lining, its way in a small gap in the surface. Its outer layer grows fast and, from 9 days, opens spaces in itself.')
+            : D < 12.6 ? tr('The child lies in the lining, a little dome toward the cavity, with a clot over the entry. The outer layer, the spaces in it and the cavity inside make nearly all of its size.')
+            : tr('About thirteen days. The outer layer is a spongy shell with the first villi; inside it a large cavity, and in the cavity the disc between the amniotic cleft and a small second yolk sac, held by a short stalk.'),
+          setting: free ? (D < 5.95 ? tr('days 5 to 6 in a dish; in a woman nobody has seen it') : tr('in a woman nobody has seen it; drawn from dishes and from the nearest preserved specimens')) : tr('preserved specimens, one to four embryos for each day that has any, counted in days after ovulation'),
           how: free
-            ? 'Human blastocysts in a dish: about 155 to 160 micrometres across with the shell, and on day 5 about 58 cells, 38 in the outer wall and 20 inside. After the shell the ball swells; the sizes drawn run from 135 micrometres at the shell to 200 at day 6.5, between two fresh specimens of 153 by 115 and 230 by 190 micrometres (neither with a day that can be trusted to the half day). On day 7 the two preserved specimens are 0.3 to 0.45 millimetres long and 0.12 thick, already flattened on the lining. In a woman nothing has been seen between 4 and a half days (one specimen, the shell already gone) and 7 days (already attached). How it lies, drifts and comes to the wall is drawn from imagination, dotted.'
-            : 'Preserved specimens from hysterectomies, one to four embryos for each day that has any: ' + (S.spec ? S.spec.n + '; ' : '') + 'sizes are the longest side. Preserving shrinks tissue and the cavity at 7 to 8 days is partly handling. Between the days with a specimen the shape is ours, and there is no specimen for day 10. Depth in the wall has no measurements: how deep it lies on each day is drawn from imagination. Each part inside is drawn after the written descriptions of the specimens, not traced from any one.',
+            ? tr('Human blastocysts in a dish: about 155 to 160 micrometers across with the shell, and on day 5 about 58 cells, 38 in the outer wall and 20 inside. After the shell the ball swells; the sizes drawn run from 135 micrometers at the shell to 200 at day 6.5, between two fresh specimens of 153 by 115 and 230 by 190 micrometers (neither with a day that can be trusted to the half day). On day 7 the two preserved specimens are 0.3 to 0.45 millimeters long and 0.12 thick, already flattened on the lining. In a woman nothing has been seen between 4 and a half days (one specimen, the shell already gone) and 7 days (already attached). How it lies, drifts and comes to the wall is drawn from imagination, dotted.')
+            : S.spec
+              ? tr('Preserved specimens from hysterectomies, one to four embryos for each day that has any: {n}; sizes are the longest side. Preserving shrinks tissue and the cavity at 7 to 8 days is partly handling. Between the days with a specimen the shape is ours, and there is no specimen for day 10. Depth in the wall has no measurements: how deep it lies on each day is drawn from imagination. Each part inside is drawn after the written descriptions of the specimens, not traced from any one.', { n: S.spec.n })
+              : tr('Preserved specimens from hysterectomies, one to four embryos for each day that has any: sizes are the longest side. Preserving shrinks tissue and the cavity at 7 to 8 days is partly handling. Between the days with a specimen the shape is ours, and there is no specimen for day 10. Depth in the wall has no measurements: how deep it lies on each day is drawn from imagination. Each part inside is drawn after the written descriptions of the specimens, not traced from any one.'),
           source: 'corpus note 38 §10, §12; corpus note 18 §2d, §3 stage 3, §5; corpus note 31 §2a; corpus note 29 §9',
         });
         const fc = [];
         if (free) {
-          const SH = { standing: 'invented', standingWords: 'Drawn from imagination: nobody has seen this in a woman' };
+          const SH = { standing: 'invented', standingWords: tr('Drawn from imagination: nobody has seen this in a woman') };
           if (S.shellA > 0.3) {
             const sg = shellGeom(D);
             fc.push({
-              id: 'shellw', label: D < 5.95 ? 'The shell (zona pellucida)' : 'The empty shell', ...SH,
+              id: 'shellw', label: D < 5.95 ? tr('The shell (zona pellucida)') : tr('The empty shell'), ...SH,
               shape: { type: 'circle', x: SX + SHELL_AT.x, y: SY + SHELL_AT.y, r: 80 },
-              what: 'The clear shell that has surrounded the egg since before it was fertilised. It thins as the ball inside swells, opens at one place and is left behind empty. It is the first part of the child\'s surround that it leaves.',
-              setting: 'human embryos in a dish; not seen in a woman',
-              how: 'On the egg the shell is about 15 to 20 micrometres thick; as the cavity swells it grows thinner, with no number given for the hatching ball, so the thickness drawn (9 down to 6 micrometres) is ours. In a dish the child pushes out through a crack and the empty shell stays: one filmed hatching took 7 hours 25 minutes. Where the hole lies is stated once, in a textbook: over the inner cells, in primates. Whether in a woman the shell opens, as in a dish, or is dissolved on the spot by the womb, as in the mouse, is not known. The size of the hole (' + Math.round(sg.hw * 2) + ' micrometres across now) is drawn from imagination.',
+              what: tr('The clear shell that has surrounded the egg since before it was fertilized. It thins as the ball inside swells, opens at one place and is left behind empty. It is the first part of the child\'s surround that it leaves.'),
+              setting: tr('human embryos in a dish; not seen in a woman'),
+              how: tr('On the egg the shell is about 15 to 20 micrometers thick; as the cavity swells it grows thinner, with no number given for the hatching ball, so the thickness drawn (9 down to 6 micrometers) is ours. In a dish the child pushes out through a crack and the empty shell stays: one filmed hatching took 7 hours 25 minutes. Where the hole lies is stated once, in a textbook: over the inner cells, in primates. Whether in a woman the shell opens, as in a dish, or is dissolved on the spot by the womb, as in the mouse, is not known. The size of the hole ({d} micrometers across now) is drawn from imagination.', { d: fmtNum(Math.round(sg.hw * 2)) }),
               source: 'corpus note 20 §7b; corpus note 29 §9, §11; corpus note 13 §3; corpus note 18 §3 stage 4',
             });
           }
           fc.push({
-            id: 'trophectoderm', label: 'The outer layer: one layer of flat cells', ...SH,
+            id: 'trophectoderm', label: tr('The outer layer: one layer of flat cells'), ...SH,
             shape: { type: 'poly', pts: [...wl(WG.P), wl(WG.P)[0], ...wl(WG.inner).slice().reverse(), wl(WG.inner)[wl(WG.inner).length - 1], wl(WG.P)[0]] },
-            what: 'The wall of the hollow ball is a single layer of flat cells, the trophectoderm. It becomes the child\'s side of the placenta and its outer shell. Over the inner cells it is thicker; round the rest of the ball it is thin.',
-            setting: 'human embryos in a dish (cell counts); preserved specimens (sizes); the cells drawn are ours',
-            how: 'Counted in a dish: about 38 outer cells on day 5, 40 on day 6 and 81 on day 7. A cut through the middle of a ball of that many cells meets about ' + WG.cnt.te + ' of them now: that is the number drawn. In a fixed specimen of about 4 and a half days (8663), 99 of 107 cells were outer: 69 round the cavity, 30 over the inner cells, the wall 8 to 18 micrometres thick. The shape of the cells and of their nuclei is ours.',
+            what: tr('The wall of the hollow ball is a single layer of flat cells, the trophectoderm. It becomes the child\'s side of the placenta and its outer shell. Over the inner cells it is thicker; round the rest of the ball it is thin.'),
+            setting: tr('human embryos in a dish (cell counts); preserved specimens (sizes); the cells drawn are ours'),
+            how: tr('Counted in a dish: about 38 outer cells on day 5, 40 on day 6 and 81 on day 7. A cut through the middle of a ball of that many cells meets about {n} of them now: that is the number drawn. In a fixed specimen of about 4 and a half days (8663), 99 of 107 cells were outer: 69 round the cavity, 30 over the inner cells, the wall 8 to 18 micrometers thick. The shape of the cells and of their nuclei is ours.', { n: fmtNum(WG.cnt.te) }),
             source: 'corpus note 38 §10; corpus note 18 §2d, §3 stage 3; corpus note 13 §3',
           });
           fc.push({
-            id: 'icm', label: 'The inner cells', ...SH,
+            id: 'icm', label: tr('The inner cells'), ...SH,
             shape: { type: 'circle', x: SX + WG.center[0], y: SY + WG.center[1], r: WG.rI + 6 },
-            what: 'A knot of cells at one end, against the wall: the inner cell mass. Part of it makes the whole body; the rest makes the sacs round it. From about day 6 the cells sort into an upper layer (epiblast) and a lower layer (hypoblast), which faces the cavity.',
-            setting: 'human embryos in a dish (counts); preserved specimens; the drawing of the cells is ours',
-            how: 'Counted in a dish: about 20 inner cells on day 5, 42 on day 6 and 46 on day 7; a cut meets about ' + WG.cnt.icm + ' of them now. Two preserved specimens give far fewer (5 of 58, and 8 of 107): the two ways of counting differ by a factor of about four and are not reconciled; the dish figure is the one drawn. The knot is about a third of the width of the ball (36 to 40 micrometres in one specimen). Which cells are the lower layer is ours.',
+            what: tr('A knot of cells at one end, against the wall: the inner cell mass. Part of it makes the whole body; the rest makes the sacs round it. From about day 6 the cells sort into an upper layer (epiblast) and a lower layer (hypoblast), which faces the cavity.'),
+            setting: tr('human embryos in a dish (counts); preserved specimens; the drawing of the cells is ours'),
+            how: tr('Counted in a dish: about 20 inner cells on day 5, 42 on day 6 and 46 on day 7; a cut meets about {n} of them now. Two preserved specimens give far fewer (5 of 58, and 8 of 107): the two ways of counting differ by a factor of about four and are not reconciled; the dish figure is the one drawn. The knot is about a third of the width of the ball (36 to 40 micrometers in one specimen). Which cells are the lower layer is ours.', { n: fmtNum(WG.cnt.icm) }),
             source: 'corpus note 38 §10; corpus note 18 §3 stage 3; corpus note 20 §6c',
           });
           fc.push({
-            id: 'blastocoel', label: 'The cavity of the ball', ...SH,
+            id: 'blastocoel', label: tr('The cavity of the ball'), ...SH,
             shape: { type: 'poly', pts: wl(WG.inner) },
-            what: 'The fluid-filled hollow inside the ball, the blastocoel. It swells once the shell is left, and stretches the outer cells thin. The child floats in the fluid of the womb and is itself a small drop of fluid held by one layer of cells.',
-            setting: 'preserved specimens and a dish; the sizes between them are ours',
-            how: 'In one fixed specimen the cavity was 54 by 56 by 71 micrometres in a ball of 153 by 115 (fresh). A ball of 230 by 190 micrometres has been described fresh too. Between these and the 7-day specimens (0.3 to 0.45 millimetres long) nothing is measured; the 0.2 millimetres at day 6.5 is our middle. In a dish the cavity stays round while the child sticks to its bed and sinks in at about day 8. The 7-day specimens\' cavities are flat, partly from handling.',
+            what: tr('The fluid-filled hollow inside the ball, the blastocoel. It swells once the shell is left, and stretches the outer cells thin. The child floats in the fluid of the womb and is itself a small drop of fluid held by one layer of cells.'),
+            setting: tr('preserved specimens and a dish; the sizes between them are ours'),
+            how: tr('In one fixed specimen the cavity was 54 by 56 by 71 micrometers in a ball of 153 by 115 (fresh). A ball of 230 by 190 micrometers has been described fresh too. Between these and the 7-day specimens (0.3 to 0.45 millimeters long) nothing is measured; the 0.2 millimeters at day 6.5 is our middle. In a dish the cavity stays round while the child sticks to its bed and sinks in at about day 8. The 7-day specimens\' cavities are flat, partly from handling.'),
             source: 'corpus note 18 §2d, §3 stage 3; corpus note 20 §7b; corpus note 29 §9',
           });
           if (D >= 6.45) {
             const bp = WG.P[Math.round(WG.N * 0.25)];
             fc.push({
-              id: 'contact', label: D < 6.75 ? 'The first touch' : 'The mass without cell borders', ...SH,
+              id: 'contact', label: D < 6.75 ? tr('The first touch') : tr('The mass without cell borders'), ...SH,
               shape: { type: 'circle', x: SX + bp[0], y: SY + bp[1] - 16, r: 70 },
-              what: 'The end with the inner cells meets the lining first. The child lies on the surface cells and flattens on them. Where it touches, its outer layer runs together into one mass without cell borders, the syncytium, which is the part that will enter the lining.',
-              setting: 'human embryos in a dish; preserved specimens from 7 days; in a woman nobody has seen it',
-              how: 'In a dish 5 of 7 embryos whose position could be told attached with the end over the inner cells. Of 46 embryos in a dish, 37 broke through a layer of cells (days 6 to 8); the borderless mass was in all 37, and in the 7 breaches where the first cells could be told, it was the first through. In the mouse it is the other end that attaches. The two 7-day specimens are already partly in the surface, with the surface cells worn away under them. The touch itself, how long it lasts, and how the child comes to bring the end with the inner cells down, are not known for a woman; they are drawn from imagination.',
+              what: tr('The end with the inner cells meets the lining first. The child lies on the surface cells and flattens on them. Where it touches, its outer layer runs together into one mass without cell borders, the syncytium, which is the part that will enter the lining.'),
+              setting: tr('human embryos in a dish; preserved specimens from 7 days; in a woman nobody has seen it'),
+              how: tr('In a dish 5 of 7 embryos whose position could be told attached with the end over the inner cells. Of 46 embryos in a dish, 37 broke through a layer of cells (days 6 to 8); the borderless mass was in all 37, and in the 7 breaches where the first cells could be told, it was the first through. In the mouse it is the other end that attaches. The two 7-day specimens are already partly in the surface, with the surface cells worn away under them. The touch itself, how long it lasts, and how the child comes to bring the end with the inner cells down, are not known for a woman; they are drawn from imagination.'),
               source: 'corpus note 38 §6, §12; corpus note 20 §7b; corpus note 18 §3 stage 5a',
             });
           }
@@ -823,167 +839,167 @@ const SCENE = {
           const outerP = ell(ox, oy, S.a, S.b, 36), midP = ell(ox, oy + G.cyc, G.midA, G.midB, 36), cavP = ell(ox, oy + G.cyc, G.ac, G.bc, 36);
           const innerBand = ell(ox + 0, oy + (G.cyc * 0.55), lerp(G.midA, S.a, 0.45), lerp(G.midB, S.b, 0.45), 36);
           // every card of the picture of the implanted child ends with the same words on what the picture is
-          const HOW = ' These sizes and shapes come from preserved specimens, which are fixed and shrink; no living measurement of this exists. The picture is drawn after written descriptions of preserved specimens, not traced; between the days that have a specimen it interpolates, and that is ours. It shows the parts filled out and open, as they would be in life.';
+          const HOW = tr(' These sizes and shapes come from preserved specimens, which are fixed and shrink; no living measurement of this exists. The picture is drawn after written descriptions of preserved specimens, not traced; between the days that have a specimen it interpolates, and that is ours. It shows the parts filled out and open, as they would be in life.');
           out.push({
-            id: 'syncytium', label: 'The outer layer (syncytium)', ...SPEC,
+            id: 'syncytium', label: tr('The outer layer (syncytium)'), ...SPEC,
             shape: ringPoly(outerP, midP),
             what: D < 8.4
-              ? `The child's outer layer where it meets the wall: one dark mass of cytoplasm with many nuclei and no cell boundaries. It is thick at the end that lies in the wall and as thin as one flat cell at the other end, which still faces the cavity. It eats its way in between the wall's cells and spreads into the stroma in rounded lobes.`
+              ? tr(`The child's outer layer where it meets the wall: one dark mass of cytoplasm with many nuclei and no cell boundaries. It is thick at the end that lies in the wall and as thin as one flat cell at the other end, which still faces the cavity. It eats its way in between the wall's cells and spreads into the stroma in rounded lobes.`)
               : D < 11
-                ? `The child's outer layer: one mass of cytoplasm with many nuclei and no cell boundaries. It is the part that meets the mother. It grows fast, its edge is lobed, and from 9 days it has spaces in it.`
-                : `The child's outer layer is now spongy, with spaces that run together, and makes about three quarters of the child's shell. At the end away from the wall it stays thin.`,
-            setting: 'preserved specimens; the way it enters, in a dish and in a rhesus monkey',
-            how: `From the first specimens, 7 days old: dark and thick at the centre of the end in the wall (86 to 90 micrometres at most), thin and unchanged (3 to 6 micrometres) at the other end; "invasive, ingestive, and digestive", lobed where it eats into the stroma, with rare round vacuoles that hold no blood. It works between the surface cells and destroys little. The whole trophoblast is 0.012 to 0.28 millimetre thick at 12 days and 0.07 to 0.49 at 13. Where its edge runs and how many nuclei it shows are drawn from imagination.` + HOW,
+                ? tr(`The child's outer layer: one mass of cytoplasm with many nuclei and no cell boundaries. It is the part that meets the mother. It grows fast, its edge is lobed, and from 9 days it has spaces in it.`)
+                : tr(`The child's outer layer is now spongy, with spaces that run together, and makes about three quarters of the child's shell. At the end away from the wall it stays thin.`),
+            setting: tr('preserved specimens; the way it enters, in a dish and in a rhesus monkey'),
+            how: tr(`From the first specimens, 7 days old: dark and thick at the center of the end in the wall (86 to 90 micrometers at most), thin and unchanged (3 to 6 micrometers) at the other end; "invasive, ingestive, and digestive," lobed where it eats into the stroma, with rare round vacuoles that hold no blood. It works between the surface cells and destroys little. The whole trophoblast is 0.012 to 0.28 millimeter thick at 12 days and 0.07 to 0.49 at 13. Where its edge runs and how many nuclei it shows are drawn from imagination.`) + HOW,
             source: 'corpus note 18 §2d, §3 stage 5, 6; corpus note 38 §6',
           });
           if (D >= 8.95) {
             out.push({
-              id: 'spaces', label: 'The spaces in the outer layer', ...SPEC,
+              id: 'spaces', label: tr('The spaces in the outer layer'), ...SPEC,
               shape: ringPoly(innerBand, midP),
               what: D < 10.6
-                ? `Spaces open inside the child's own outer layer, the lacunae. At 9 days most have run together and meet the mother's small vessels at several points. Very little blood gets in, mostly plasma, a pale fluid.`
-                : `The spaces now carry some of her blood: in the preserved specimens it shows as a broken red ring about a millimetre across at 11 to 12 days. At 11 days the spaces and the clot over the entry join. It is still not the flow of the placenta.`,
-              setting: 'preserved specimens; nobody has seen it living',
-              how: `Before 9 days there are no spaces: at 7 days only rare round vacuoles without blood, and red cells in irregular channels where her small vessels run through the mass. At 9 days (three specimens): "relatively little maternal blood, and that mostly plasma", "an ooze". One textbook says the spaces are blood-filled at day 9; that is overstated. At 11 to 12 days a red ring about 1 millimetre across was seen on the whole specimens. The spaces are made by the child, inside its own tissue: in a dish they form with no maternal vessel at all. Her blood flows freely among the villi only from about weeks 10 to 12 counted from the last period. How many spaces there are, and where, is not given: the drawn ones are ours.` + HOW,
+                ? tr(`Spaces open inside the child's own outer layer, the lacunae. At 9 days most have run together and meet the mother's small vessels at several points. Very little blood gets in, mostly plasma, a pale fluid.`)
+                : tr(`The spaces now carry some of her blood: in the preserved specimens it shows as a broken red ring about a millimeter across at 11 to 12 days. At 11 days the spaces and the clot over the entry join. It is still not the flow of the placenta.`),
+              setting: tr('preserved specimens; nobody has seen it living'),
+              how: tr(`Before 9 days there are no spaces: at 7 days only rare round vacuoles without blood, and red cells in irregular channels where her small vessels run through the mass. At 9 days (three specimens): "relatively little maternal blood, and that mostly plasma," "an ooze." One textbook says the spaces are blood-filled at day 9; that is overstated. At 11 to 12 days a red ring about 1 millimeter across was seen on the whole specimens. The spaces are made by the child, inside its own tissue: in a dish they form with no maternal vessel at all. Her blood flows freely among the villi only from about weeks 10 to 12 counted from the last period. How many spaces there are, and where, is not given: the drawn ones are ours.`) + HOW,
               source: 'corpus note 18 §4.3, §5; corpus note 20 §6c, §7c; corpus note 31 §11',
             });
           }
           out.push({
-            id: 'cytotrophoblast', label: 'The cell layer under the outer layer', ...SPEC,
+            id: 'cytotrophoblast', label: tr('The cell layer under the outer layer'), ...SPEC,
             shape: ringPoly(midP, cavP),
             what: D < 9
-              ? `A single layer of the child's own cells, with clear boundaries, lies just inside the many-nucleus layer, nearest the disc. The cells are large, and many are dividing. They feed the outer layer with new cells.`
+              ? tr(`A single layer of the child's own cells, with clear boundaries, lies just inside the many-nucleus layer, nearest the disc. The cells are large, and many are dividing. They feed the outer layer with new cells.`)
               : D < 12.6
-                ? `The single layer of the child's own cells under the outer layer. From 9 days clumps of it push out into the outer layer, the first sign of the villi; from 11 days they have cores of loose cells.`
-                : `The single layer of the child's own cells under the outer layer, the cytotrophoblast. Its clumps have grown into columns, and at 13 days the first villi stand on it.`,
-            setting: 'preserved specimens (and a dish at day 12)',
-            how: `At 7 days: large, many-sided cells with clear boundaries, nearer the disc than the many-nucleus mass. At 9 days an irregular inner rim with small clumps that project into the mass (8004). At 11 to 12 days the clumps have "mesoblastic crests" (7700), and the columns are first described at 12 days in a dish. The number of clumps and their places are ours.` + HOW,
+                ? tr(`The single layer of the child's own cells under the outer layer. From 9 days clumps of it push out into the outer layer, the first sign of the villi; from 11 days they have cores of loose cells.`)
+                : tr(`The single layer of the child's own cells under the outer layer, the cytotrophoblast. Its clumps have grown into columns, and at 13 days the first villi stand on it.`),
+            setting: tr('preserved specimens (and a dish at day 12)'),
+            how: tr(`At 7 days: large, many-sided cells with clear boundaries, nearer the disc than the many-nucleus mass. At 9 days an irregular inner rim with small clumps that project into the mass (8004). At 11 to 12 days the clumps have "mesoblastic crests" (7700), and the columns are first described at 12 days in a dish. The number of clumps and their places are ours.`) + HOW,
             source: 'corpus note 18 §3 stage 5, 6; corpus note 20 §7c',
           });
           out.push({
-            id: 'cavity', label: D < 12.2 ? 'The cavity inside' : 'The chorionic cavity', ...SPEC,
+            id: 'cavity', label: D < 12.2 ? tr('The cavity inside') : tr('The chorionic cavity'), ...SPEC,
             shape: { type: 'poly', pts: ell(ox, oy + G.cyc, G.ac * 0.92, G.bc * 0.9, 28) },
-            what: D < 8.4 ? `The hollow of the blastocyst, flat and collapsed at 7 and 8 days. Partly this is the handling of the specimens.`
-              : D < 12.2 ? `The cavity inside the outer layer. It holds a loose tissue of strands and a few cells; the yolk sac and the disc lie in it.`
-              : `The chorionic cavity, a large fluid-filled space inside the child's outer shell, now opening in the loose tissue. The disc with its two small bags lies in it.`,
-            setting: 'preserved specimens',
-            how: `The cavity grows from about 0.2 millimetre at 7 days to about 0.8 at 13 days (long axis: 0.19 to 0.29 at 7, 0.4 to 0.58 at 12, 0.79 and 0.66 at 13). At 7 and 8 days it was collapsed and flat in the specimens; in 9-day ones it is "slightly flattened but undergoing distension", and "an enormous expansion" begins toward the end of the 11 to 12 days. The textbook name of the space changes as the loose tissue inside it opens: first the blastocyst cavity, then the chorionic cavity.` + HOW,
+            what: D < 8.4 ? tr(`The hollow of the blastocyst, flat and collapsed at 7 and 8 days. Partly this is the handling of the specimens.`)
+              : D < 12.2 ? tr(`The cavity inside the outer layer. It holds a loose tissue of strands and a few cells; the yolk sac and the disc lie in it.`)
+              : tr(`The chorionic cavity, a large fluid-filled space inside the child's outer shell, now opening in the loose tissue. The disc with its two small bags lies in it.`),
+            setting: tr('preserved specimens'),
+            how: tr(`The cavity grows from about 0.2 millimeter at 7 days to about 0.8 at 13 days (long axis: 0.19 to 0.29 at 7, 0.4 to 0.58 at 12, 0.79 and 0.66 at 13). At 7 and 8 days it was collapsed and flat in the specimens; in 9-day ones it is "slightly flattened but undergoing distension," and "an enormous expansion" begins toward the end of the 11 to 12 days. The textbook name of the space changes as the loose tissue inside it opens: first the blastocyst cavity, then the chorionic cavity.`) + HOW,
             source: 'corpus note 18 §2d, §3 stage 5, 6; corpus note 31 §2a',
           });
           if (D >= 8) {
             const meshP = ell(ox, oy + G.cyc, G.ac * 0.98, G.bc * 0.98, 28), meshI = ell(ox, oy + G.cyc, G.ac * 0.74, G.bc * 0.72, 28);
             out.push({
-              id: 'mesoblast', label: 'The loose cells in the cavity', ...SPEC,
+              id: 'mesoblast', label: tr('The loose cells in the cavity'), ...SPEC,
               shape: ringPoly(meshP, meshI),
               what: D < 9
-                ? `A few loose cells lie in the cavity at 8 days, the first of the extraembryonic mesoderm.`
+                ? tr(`A few loose cells lie in the cavity at 8 days, the first of the extraembryonic mesoderm.`)
                 : D < 12
-                  ? `A loose meshwork of fine strands and a few star-shaped cells lies in the cavity round the first yolk sac: the extraembryonic mesoderm, tissue of the child's surround. What it is, and where it comes from, is disputed.`
-                  : `The loose tissue has thinned to filmy strands, and by 13 days to a lining on the inside of the shell and over the sacs. Spaces open in it from 11 days: the chorionic cavity forms.`,
-              setting: 'preserved specimens; dish at day 14 (cells over the yolk sac)',
-              how: `A few cells in the cavity at 8 days, a meshwork by 9, "filmy trabeculae" at 12 days, a lining that reaches into the villi at 13. Who says what: Hertig and Rock, that it splits off in place from the child's outer cells; Hill, Florian and Luckett, that it comes from the edge of the disc; Luckett adds that in these days "most of the extraembryonic tissue is endoderm", the old "magma" perhaps a leftover of the first yolk sac. Dish embryos do not settle it. Only a few cells and strands are drawn, fewer than a section would show, because the nature of the tissue is open.` + HOW,
+                  ? tr(`A loose meshwork of fine strands and a few star-shaped cells lies in the cavity round the first yolk sac: the extraembryonic mesoderm, tissue of the child's surround. What it is, and where it comes from, is disputed.`)
+                  : tr(`The loose tissue has thinned to filmy strands, and by 13 days to a lining on the inside of the shell and over the sacs. Spaces open in it from 11 days: the chorionic cavity forms.`),
+              setting: tr('preserved specimens; dish at day 14 (cells over the yolk sac)'),
+              how: tr(`A few cells in the cavity at 8 days, a meshwork by 9, "filmy trabeculae" at 12 days, a lining that reaches into the villi at 13. Who says what: Hertig and Rock, that it splits off in place from the child's outer cells; Hill, Florian and Luckett, that it comes from the edge of the disc; Luckett adds that in these days "most of the extraembryonic tissue is endoderm," the old "magma" perhaps a leftover of the first yolk sac. Dish embryos do not settle it. Only a few cells and strands are drawn, fewer than a section would show, because the nature of the tissue is open.`) + HOW,
               source: 'corpus note 18 §3 stage 5 (disputed), §2d; corpus note 31 §2b; corpus note 20 §7c',
             });
           }
           if (G.yw > 8) {
             out.push({
-              id: 'yolk', label: D < 12.2 ? 'The first yolk sac' : D < 12.6 ? 'The yolk sac changing' : 'The second, smaller yolk sac', ...SPEC,
+              id: 'yolk', label: D < 12.2 ? tr('The first yolk sac') : D < 12.6 ? tr('The yolk sac changing') : tr('The second, smaller yolk sac'), ...SPEC,
               shape: { type: 'poly', pts: ell(ox, oy + G.yc, G.yw / 2 + 6, G.yh / 2 + 6, 24) },
               what: D < 12.2
-                ? `A bag lined by flat cells, hanging on the lower layer of the disc: the first, or primary, yolk sac. It is first seen at 9 days, very small, and grows to be the largest space inside the child at 12 days.`
+                ? tr(`A bag lined by flat cells, hanging on the lower layer of the disc: the first, or primary, yolk sac. It is first seen at 9 days, very small, and grows to be the largest space inside the child at 12 days.`)
                 : D < 12.6
-                  ? `Between 12 and 13 days the first yolk sac turns into the second. How is disputed: it blows up, it pinches off, it tears. Here it shrinks and leaves a few small vesicles behind.`
-                  : `The second, or secondary, yolk sac: a much smaller bag under the disc. The first one has gone, leaving a few small vesicles in the cavity. At the end of this day its wall shows the first blood islands.`,
-              setting: 'preserved specimens; dish (the cavity at day 11)',
-              how: `At 9 days 0.023 to 0.043 millimetre thick and 0.06 to 0.08 wide (8171, 8215; the picture draws it 0.03 by 0.07); at 11 days 0.12 to 0.17 by 0.25; at 12 days at its largest, 0.19 to 0.41 by 0.3 to 0.5; at 13 days a bag of 0.11 to 0.24 by 0.20 to 0.24 with remains of the first one as vesicles near the opposite wall (7801). Whether the 13-day bag has a double wall is disputed. The way the change happens is not known; the way drawn, a shrinking and three vesicles, is ours. In a dish the cavity lined by the lower layer's cells appears at about 11 days.` + HOW,
+                  ? tr(`Between 12 and 13 days the first yolk sac turns into the second. How is disputed: it blows up, it pinches off, it tears. Here it shrinks and leaves a few small vesicles behind.`)
+                  : tr(`The second, or secondary, yolk sac: a much smaller bag under the disc. The first one has gone, leaving a few small vesicles in the cavity. At the end of this day its wall shows the first blood islands.`),
+              setting: tr('preserved specimens; dish (the cavity at day 11)'),
+              how: tr(`At 9 days 0.023 to 0.043 millimeter thick and 0.06 to 0.08 wide (8171, 8215; the picture draws it 0.03 by 0.07); at 11 days 0.12 to 0.17 by 0.25; at 12 days at its largest, 0.19 to 0.41 by 0.3 to 0.5; at 13 days a bag of 0.11 to 0.24 by 0.20 to 0.24 with remains of the first one as vesicles near the opposite wall (7801). Whether the 13-day bag has a double wall is disputed. The way the change happens is not known; the way drawn, a shrinking and three vesicles, is ours. In a dish the cavity lined by the lower layer's cells appears at about 11 days.`) + HOW,
               source: 'corpus note 18 §3 stage 5, 6, §2d; corpus note 31 §2a, §2b; corpus note 20 §6c; corpus note 55 A1',
             });
           }
           if (D >= 12.8) {
             out.push({
-              id: 'bloodislands', label: 'The first blood', ...SPEC,
+              id: 'bloodislands', label: tr('The first blood'), ...SPEC,
               shape: { type: 'poly', pts: ell(ox, oy + G.yc, G.yw / 2 + 12, G.yh / 2 + 12, 24) },
-              what: `The child's first blood is made outside its body, in the wall of the second yolk sac: small clumps of cells, blood islands. Vessels begin in the loose tissue of the shell and the stalk about the same time. Nothing of the body itself has blood yet.`,
-              setting: 'preserved specimens of 13 to 14 days; the books disagree on the day',
-              how: `Blood islands on the yolk sac and vessels in the loose tissue of the shell were seen in two specimens of 13 and 13 to 14 days (Peters, 6734) and vessels in the villi of another (6900); angioblasts were described at the edge of the cavity already at 11 to 12 days. Books date the first blood at day 13, day 17 or "3 weeks". The three 13-day specimens named in this chapter are not described with islands, so the few drawn, at the very end of the day, are ours. No vessel is drawn in the stalk: its first vessel beginnings come by the end of the next stage.` + HOW,
+              what: tr(`The child's first blood is made outside its body, in the wall of the second yolk sac: small clumps of cells, blood islands. Vessels begin in the loose tissue of the shell and the stalk about the same time. Nothing of the body itself has blood yet.`),
+              setting: tr('preserved specimens of 13 to 14 days; the books disagree on the day'),
+              how: tr(`Blood islands on the yolk sac and vessels in the loose tissue of the shell were seen in two specimens of 13 and 13 to 14 days (Peters, 6734) and vessels in the villi of another (6900); angioblasts were described at the edge of the cavity already at 11 to 12 days. Books date the first blood at day 13, day 17 or "3 weeks." The three 13-day specimens named in this chapter are not described with islands, so the few drawn, at the very end of the day, are ours. No vessel is drawn in the stalk: its first vessel beginnings come by the end of the next stage.`) + HOW,
               source: 'corpus note 18 §3 stage 6, §4 item 9; corpus note 55 A1',
             });
           }
           const cy0 = G.botY(0);
           out.push({
-            id: 'disc', label: 'The disc inside', ...SPEC,
+            id: 'disc', label: tr('The disc inside'), ...SPEC,
             shape: { type: 'ellipse', x: ox, y: oy + cy0 - G.stack * 0.5, rx: G.dw / 2 + 10, ry: G.stack * 0.6 + 8 },
-            what: `The disc: the part that will become the body. It stays tiny, between 0.1 and 0.2 millimetres across, while the surround around it grows several times over. Most of the child at this time is not the body. It has two layers, the epiblast and the hypoblast, with the amniotic cleft beside it. It has no streak yet.`,
-            setting: 'preserved specimens (disc); dish and a preserved specimen (cell counts)',
-            how: `Disc sizes from the preserved specimens (width, thickness): 7 days 0.09 to 0.13, 0.04; 8 days 0.05 to 0.09, 0.03; 9 days 0.08 to 0.13, 0.05; 11 days 0.14; 12 days 0.16 to 0.22, 0.045 to 0.08; 13 days 0.19 to 0.20, 0.055 to 0.07. The first streak is in one specimen of 13 to 13 and a half days (7801, 0.04 millimetre in a disc 0.25 across); the two specimens drawn at 13 days have none, and neither has the picture. Cell counts: about 20 of 58 cells are inner cells in a dish on day 5, but only 5 of 58 in a fixed specimen; in a dish the epiblast has about 20 cells at 7 to 8 days and about 328 at 11. The places inside the child are ours.` + HOW,
+            what: tr(`The disc: the part that will become the body. It stays tiny, between 0.1 and 0.2 millimeters across, while the surround around it grows several times over. Most of the child at this time is not the body. It has two layers, the epiblast and the hypoblast, with the amniotic cleft beside it. It has no streak yet.`),
+            setting: tr('preserved specimens (disc); dish and a preserved specimen (cell counts)'),
+            how: tr(`Disc sizes from the preserved specimens (width, thickness): 7 days 0.09 to 0.13, 0.04; 8 days 0.05 to 0.09, 0.03; 9 days 0.08 to 0.13, 0.05; 11 days 0.14; 12 days 0.16 to 0.22, 0.045 to 0.08; 13 days 0.19 to 0.20, 0.055 to 0.07. The first streak is in one specimen of 13 to 13 and a half days (7801, 0.04 millimeter in a disc 0.25 across); the two specimens drawn at 13 days have none, and neither has the picture. Cell counts: about 20 of 58 cells are inner cells in a dish on day 5, but only 5 of 58 in a fixed specimen; in a dish the epiblast has about 20 cells at 7 to 8 days and about 328 at 11. The places inside the child are ours.`) + HOW,
             source: 'corpus note 18 §2d, §3 stage 5, 6, §6; corpus note 38 §10; corpus note 31 §2a; corpus note 20 §6c',
           });
           out.push({
-            id: 'amnion', label: 'The amniotic cavity', ...SPEC,
+            id: 'amnion', label: tr('The amniotic cavity'), ...SPEC,
             shape: { type: 'ellipse', x: ox, y: oy + cy0 - Math.max(G.am, 6) * 0.5, rx: Math.max(G.aw / 2, 18) + 4, ry: Math.max(G.am, 8) * 0.5 + 5 },
-            what: `A thin cleft between the disc and the wall of the outer layer, lined by flat cells: the beginning of the amniotic cavity, in which the child will float. At first a slit; by day 13 a flat bag as wide as the disc, and in some specimens it sends out a short pointed process toward the wall, the amniotic duct.`,
-            setting: 'preserved specimens; dish (it opens inside the upper layer)',
-            how: `At 7 days 0.003 to 0.006 millimetre thick and 0.05 to 0.06 wide, in one specimen a cell layer with scarcely any cavity; at 8 days a cavity without lining cells; at 9 days smaller than the yolk sac and almost closed; at 12 days up to 0.14 to 0.22 wide and 0.0125 to 0.05 thick; at 13 days 0.05 to 0.07 thick and 0.18 to 0.23 wide. The amniotic duct is "inconstant and transitory": a thickening in one 13-day specimen (7801), a process in another (7034). The origin of the lining is disputed: from the outer cells (Hertig and Rock) or from the epiblast itself (Luckett, rhesus monkey; and in a dish, where a cavity opens inside the epiblast at 8 to 9 days).` + HOW,
+            what: tr(`A thin cleft between the disc and the wall of the outer layer, lined by flat cells: the beginning of the amniotic cavity, in which the child will float. At first a slit; by day 13 a flat bag as wide as the disc, and in some specimens it sends out a short pointed process toward the wall, the amniotic duct.`),
+            setting: tr('preserved specimens; dish (it opens inside the upper layer)'),
+            how: tr(`At 7 days 0.003 to 0.006 millimeter thick and 0.05 to 0.06 wide, in one specimen a cell layer with scarcely any cavity; at 8 days a cavity without lining cells; at 9 days smaller than the yolk sac and almost closed; at 12 days up to 0.14 to 0.22 wide and 0.0125 to 0.05 thick; at 13 days 0.05 to 0.07 thick and 0.18 to 0.23 wide. The amniotic duct is "inconstant and transitory": a thickening in one 13-day specimen (7801), a process in another (7034). The origin of the lining is disputed: from the outer cells (Hertig and Rock) or from the epiblast itself (Luckett, rhesus monkey; and in a dish, where a cavity opens inside the epiblast at 8 to 9 days).`) + HOW,
             source: 'corpus note 18 §2d, §3 stage 5 (disputed), 6; corpus note 20 §6c, §6e',
           });
           out.push({
-            id: 'epiblast', label: 'The upper layer, the epiblast', ...SPEC,
+            id: 'epiblast', label: tr('The upper layer, the epiblast'), ...SPEC,
             shape: { type: 'ellipse', x: ox, y: oy + cy0 - G.am - G.epi * 0.5, rx: G.dw / 2, ry: G.epi * 0.5 + 3 },
-            what: `The upper layer of the disc: a layer of tall cells. The whole body is made from it. In the dish about 20 cells at 7 to 8 days and about 328 at 11; the drawn section shows a row of them.`,
-            setting: 'preserved specimens (shape); dish (cell counts)',
-            how: `In specimens the disc is lens-shaped; the cells are many-sided without a pattern in one specimen of 7 days and a tall layer in one of 8 days, and from 9 days a tall layer with vacuoles. In a dish, 20 cells of the upper layer and 50 of the lower at 7 to 8 days, 328 and up to 79 at 11 (the dish counts spread widely). The number of cells drawn across is ours.` + HOW,
+            what: tr(`The upper layer of the disc: a layer of tall cells. The whole body is made from it. In the dish about 20 cells at 7 to 8 days and about 328 at 11; the drawn section shows a row of them.`),
+            setting: tr('preserved specimens (shape); dish (cell counts)'),
+            how: tr(`In specimens the disc is lens-shaped; the cells are many-sided without a pattern in one specimen of 7 days and a tall layer in one of 8 days, and from 9 days a tall layer with vacuoles. In a dish, 20 cells of the upper layer and 50 of the lower at 7 to 8 days, 328 and up to 79 at 11 (the dish counts spread widely). The number of cells drawn across is ours.`) + HOW,
             source: 'corpus note 18 §2d, §3 stage 5; corpus note 20 §6c',
           });
           out.push({
-            id: 'hypoblast', label: 'The lower layer, the hypoblast', ...SPEC,
+            id: 'hypoblast', label: tr('The lower layer, the hypoblast'), ...SPEC,
             shape: { type: 'ellipse', x: ox, y: oy + cy0 - G.am - G.epi - G.hy * 0.5, rx: G.dw / 2 + 10, ry: G.hy * 0.5 + 4 },
-            what: `The lower layer of the disc: a thin layer of flat cells over the epiblast, facing the cavity and the yolk sac. It lines the yolk sac. In the dish it lies to one side of the epiblast first, then spreads under it.`,
-            setting: 'preserved specimens; dish',
-            how: `In a dish the lower layer's cells (about 50) surround the upper cluster at 7 to 8 days and move to one side at 8 to 9 days; they line the first yolk-sac cavity at 11 days, which supports the view that the first yolk sac's lining comes from them, against Hertig and Rock. All of this is in embryos in a dish, with no mother's tissue around them. In the specimens the lower layer is a cap of small dark cells at 7 to 8 days, then a single layer of cuboidal cells.` + HOW,
+            what: tr(`The lower layer of the disc: a thin layer of flat cells over the epiblast, facing the cavity and the yolk sac. It lines the yolk sac. In the dish it lies to one side of the epiblast first, then spreads under it.`),
+            setting: tr('preserved specimens; dish'),
+            how: tr(`In a dish the lower layer's cells (about 50) surround the upper cluster at 7 to 8 days and move to one side at 8 to 9 days; they line the first yolk-sac cavity at 11 days, which supports the view that the first yolk sac's lining comes from them, against Hertig and Rock. All of this is in embryos in a dish, with no mother's tissue around them. In the specimens the lower layer is a cap of small dark cells at 7 to 8 days, then a single layer of cuboidal cells.`) + HOW,
             source: 'corpus note 20 §6c, §6e; corpus note 18 §3 stage 5',
           });
           if (G.st > 0.2) {
             const um = G.u1 + G.ws / 2;
             out.push({
-              id: 'stalk', label: D < 12.6 ? 'A dense patch beside the disc' : 'The connecting stalk', ...SPEC,
+              id: 'stalk', label: D < 12.6 ? tr('A dense patch beside the disc') : tr('The connecting stalk'), ...SPEC,
               shape: { type: 'ellipse', x: ox + um, y: oy + G.wallY(um) - G.hgt / 2, rx: G.ws / 2 + 18, ry: Math.max(20, G.hgt * 0.6 + 12) },
               what: D < 12.6
-                ? `At 12 days one specimen has a dense patch of loose cells at one end of the disc, "perhaps indicating the beginning of axis formation". It is where the connecting stalk will be.`
-                : `A bridge of loose cells joining the disc's amnion to the child's shell: the connecting stalk. It makes an acute angle with the disc, open toward the tail end. Later it carries the child's blood vessels and becomes the cord.`,
-              setting: 'preserved specimens (12 and 13 days); the picture of it is ours',
-              how: `No specimen of 11 days has a stalk, and the Peters embryo of 13 days has none "yet present"; in the specimens that have its beginning (about 13 days) it makes an acute angle with the disc, open toward the tail end, and the first vessel beginnings come only by the end of the next stage. The 12-day specimen 8330 has the dense mesoblast on one side. Which side of the disc it lies on, how long it is and how far the disc hangs from the wall are drawn from imagination.` + HOW,
+                ? tr(`At 12 days one specimen has a dense patch of loose cells at one end of the disc, "perhaps indicating the beginning of axis formation." It is where the connecting stalk will be.`)
+                : tr(`A bridge of loose cells joining the disc's amnion to the child's shell: the connecting stalk. It makes an acute angle with the disc, open toward the tail end. Later it carries the child's blood vessels and becomes the cord.`),
+              setting: tr('preserved specimens (12 and 13 days); the picture of it is ours'),
+              how: tr(`No specimen of 11 days has a stalk, and the Peters embryo of 13 days has none "yet present"; in the specimens that have its beginning (about 13 days) it makes an acute angle with the disc, open toward the tail end, and the first vessel beginnings come only by the end of the next stage. The 12-day specimen 8330 has the dense mesoblast on one side. Which side of the disc it lies on, how long it is and how far the disc hangs from the wall are drawn from imagination.`) + HOW,
               source: 'corpus note 18 §3 stage 5, 6, §2d; corpus note 31 §2',
             });
           }
           if (D >= 12.7) {
             out.push({
-              id: 'villi', label: 'The first villi', ...SPEC,
+              id: 'villi', label: tr('The first villi'), ...SPEC,
               shape: { type: 'circle', x: ox, y: oy + G.cyc - G.bc - G.ct - G.tw * 0.3, r: Math.max(55, G.tw * 0.8) },
-              what: `The first villi: columns of the child's cell layer with a core of loose cells, pushing out through the outer layer into the spaces. In the picture they stand at the end away from the wall. They begin to branch almost at once, and later they cover the whole shell.`,
-              setting: 'preserved specimens; dish (the columns)',
-              how: `Villi are a finding of 13 days: in one specimen (8672) they are at the end of the shell away from the wall, and one with 85 villi of 0.1 to 0.2 millimetre is of about 13 days. They arise by the outer layer folding in, not by sprouting. From 9 to 12 days only their beginnings are seen (clumps, then clumps with cores). In other specimens the shell is more developed at the sides and deep: the picture follows 8672. Their number and places are ours; the "all round" of the later weeks is not yet in these specimens.` + HOW,
+              what: tr(`The first villi: columns of the child's cell layer with a core of loose cells, pushing out through the outer layer into the spaces. In the picture they stand at the end away from the wall. They begin to branch almost at once, and later they cover the whole shell.`),
+              setting: tr('preserved specimens; dish (the columns)'),
+              how: tr(`Villi are a finding of 13 days: in one specimen (8672) they are at the end of the shell away from the wall, and one with 85 villi of 0.1 to 0.2 millimeter is of about 13 days. They arise by the outer layer folding in, not by sprouting. From 9 to 12 days only their beginnings are seen (clumps, then clumps with cores). In other specimens the shell is more developed at the sides and deep: the picture follows 8672. Their number and places are ours; the "all round" of the later weeks is not yet in these specimens.`) + HOW,
               source: 'corpus note 18 §3 stage 6, §2d; corpus note 31 §3d; corpus note 20 §7c',
             });
           }
           out.push({
-            id: 'plug', label: D < 10.7 ? 'The way in' : 'The clot over the entry', ...SPEC,
+            id: 'plug', label: D < 10.7 ? tr('The way in') : tr('The clot over the entry'), ...SPEC,
             shape: { type: 'ellipse', x: ox, y: oy - S.b - 6, rx: 80, ry: 24 },
             what: D < 10.7
-              ? `The gap in the lining's surface cells through which the child went in. At 7 days part of the child still faces the cavity; at 8 days it lies almost flush with the surface; at 9 days the gap is a small shallow sore, and the surface cells begin to repair it. Books draw a plug of fibrin here from day 9; no preserved specimen shows one before 11 days.`
+              ? tr(`The gap in the lining's surface cells through which the child went in. At 7 days part of the child still faces the cavity; at 8 days it lies almost flush with the surface; at 9 days the gap is a small shallow sore, and the surface cells begin to repair it. Books draw a plug of fibrin here from day 9; no preserved specimen shows one before 11 days.`)
               : D < 12.7
-                ? `A clot over the entry, joined to the blood in the child's spaces (11 days). At 12 days the surface cells are growing in from the sides but have not closed it.`
-                : `At 13 days a scab of clotted blood on the dome over the entry, and a little escaped blood beside it. The surface cells are still growing in.`,
-            setting: 'preserved specimens; the size and look of it are ours',
-            how: `7 days: the surface cells are worn away and part of the child is "still exposed to the uterine cavity" (8020, 8225). 8 days: the surface is "inconspicuous, slightly raised" (8155). 9 days: "imperfectly covered by epithelium", a small shallow ulcer (8171). 11 days: a clot (coagulum) from the surface defect joins the blood of the spaces (7699). 12 days: a clot over a defect "not completely healed" (7950, 8558). 13 days: a scab and a little escaped blood on one side (7801). Textbooks put a fibrin plug at day 9 or 10. Its size is not given.` + HOW,
+                ? tr(`A clot over the entry, joined to the blood in the child's spaces (11 days). At 12 days the surface cells are growing in from the sides but have not closed it.`)
+                : tr(`At 13 days a scab of clotted blood on the dome over the entry, and a little escaped blood beside it. The surface cells are still growing in.`),
+            setting: tr('preserved specimens; the size and look of it are ours'),
+            how: tr(`7 days: the surface cells are worn away and part of the child is "still exposed to the uterine cavity" (8020, 8225). 8 days: the surface is "inconspicuous, slightly raised" (8155). 9 days: "imperfectly covered by epithelium," a small shallow ulcer (8171). 11 days: a clot (coagulum) from the surface defect joins the blood of the spaces (7699). 12 days: a clot over a defect "not completely healed" (7950, 8558). 13 days: a scab and a little escaped blood on one side (7801). Textbooks put a fibrin plug at day 9 or 10. Its size is not given.`) + HOW,
             source: 'corpus note 18 §3 stage 5, 6, §2d; corpus note 13 §2',
           });
           if (D >= 7.8) {
             out.push({
-              id: 'sinus', label: 'A swollen vessel of the lining', standing: 'invented',
+              id: 'sinus', label: tr('A swollen vessel of the lining'), standing: 'invented',
               shape: { type: 'circle', x: ox, y: oy + 12 + S.b + 55 + 20 * smoothstep(9, 12, D), r: 46 },
-              what: `The small vessels of the lining near the child swell. At 7 and 8 days they are nearly empty. By 9 days some of them open into the spaces in the child's outer layer; what flows in is mostly plasma. At 11 to 12 days they have grown and carry blood.`,
-              setting: 'preserved specimens; the picture of the vessel is ours',
-              how: `At 7 to 8 days capillaries are dilated but nearly empty and "the endometrium itself is adequate for the nourishment of the conceptus"; at 9 days spaces are in continuity at several points with dilated sinusoids, with few blood cells ("an ooze"); at 11 to 12 days the sinusoids dilate and grow and join the spaces by new branches. Place and shape here are drawn from imagination.`,
+              what: tr(`The small vessels of the lining near the child swell. At 7 and 8 days they are nearly empty. By 9 days some of them open into the spaces in the child's outer layer; what flows in is mostly plasma. At 11 to 12 days they have grown and carry blood.`),
+              setting: tr('preserved specimens; the picture of the vessel is ours'),
+              how: tr(`At 7 to 8 days capillaries are dilated but nearly empty and "the endometrium itself is adequate for the nourishment of the conceptus"; at 9 days spaces are in continuity at several points with dilated sinusoids, with few blood cells ("an ooze"); at 11 to 12 days the sinusoids dilate and grow and join the spaces by new branches. Place and shape here are drawn from imagination.`),
               source: 'corpus note 18 §3 stage 5, §4.3',
             });
           }
@@ -995,13 +1011,13 @@ const SCENE = {
               const yb = S.cy + S.b * Math.sqrt(Math.max(0.02, 1 - Math.pow(Math.min(0.98, (pk.x - S.cx) / S.a), 2)));
               const gxp = (y) => pk.x + Math.sin((y + SY) / 190 + pk.ph) * 26;
               late.push({
-                id: 'sitegland', label: D < 12.7 ? 'A gland the child has met' : 'A gland full of blood', ...SPEC,
+                id: 'sitegland', label: D < 12.7 ? tr('A gland the child has met') : tr('A gland full of blood'), ...SPEC,
                 shape: { type: 'poly', pts: [[SX + gxp(yb) - 40, SY + yb - 6], [SX + gxp(yb + 300) - 40, SY + yb + 294], [SX + gxp(yb + 300) + 40, SY + yb + 294], [SX + gxp(yb) + 40, SY + yb - 6]] },
                 what: D < 12.7
-                  ? `At 12 days the child's outer layer has closed round one of the lining's glands. What the gland holds, its secretion, can reach the child's spaces: the first exchange with the mother besides her plasma.`
-                  : `At 13 days a gland at the base of the child is full of blood that has leaked from the child's spaces into it.`,
-                setting: 'preserved specimens (12 and 13 days); that the secretion enters is a reading, not seen',
-                how: `At 12 days "syncytium surrounding a gland" (8558); at 13 days a blood-filled gland at the base of the ovum, a leak from the spaces (8360, 7801); increased flow ruptures the thin trophoblast at the far end and blood leaks into eroded glands. That the glands' secretion feeds the child at this time is the reading of reviews and of the lining's own studies; no specimen shows it entering. Which gland, and how many, is ours.` + HOW,
+                  ? tr(`At 12 days the child's outer layer has closed round one of the lining's glands. What the gland holds, its secretion, can reach the child's spaces: the first exchange with the mother besides her plasma.`)
+                  : tr(`At 13 days a gland at the base of the child is full of blood that has leaked from the child's spaces into it.`),
+                setting: tr('preserved specimens (12 and 13 days); that the secretion enters is a reading, not seen'),
+                how: tr(`At 12 days "syncytium surrounding a gland" (8558); at 13 days a blood-filled gland at the base of the ovum, a leak from the spaces (8360, 7801); increased flow ruptures the thin trophoblast at the far end and blood leaks into eroded glands. That the glands' secretion feeds the child at this time is the reading of reviews and of the lining's own studies; no specimen shows it entering. Which gland, and how many, is ours.`) + HOW,
                 source: 'corpus note 18 §2d, §4.3; corpus note 38 §5',
               });
             }
@@ -1017,51 +1033,53 @@ const SCENE = {
             gl.push([[x - 24, SY + 36], [x + 24, SY + 36], [x + 24, SY + 900], [x - 24, SY + 900]]);
           }
           if (!wide) out.push({
-            id: 'glands', label: 'The glands of the lining', standing: 'invented',
+            id: 'glands', label: tr('The glands of the lining'), standing: 'invented',
             shape: { type: 'poly', polys: gl },
-            what: 'The lining\'s glands: straight, parallel tubes standing in the wall, opening into the cavity. At this time they are at their busiest and their secretions are part of what feeds the child before the placenta works.' + (D >= 7 ? ' Near the child some of them are widened, as in the preserved specimens; at 13 days one is full of blood.' : ''),
-            setting: 'women, three-dimensional studies of the lining (30 to 50 years); the spacing and the drawing are ours',
-            how: 'The upper layer, which is shed each month, has straight tubes that run side by side without branching; near the base they run sideways in a net that reaches the muscle. Gland secretions and the plasma that leaks from the vessels feed the child until about 10 to 13 weeks counted from the last period. How far apart the glands stand at the surface and how wide they are, nobody has given: both are drawn from imagination.',
+            what: D >= 7
+              ? tr('The lining\'s glands: straight, parallel tubes standing in the wall, opening into the cavity. At this time they are at their busiest and their secretions are part of what feeds the child before the placenta works. Near the child some of them are widened, as in the preserved specimens; at 13 days one is full of blood.')
+              : tr('The lining\'s glands: straight, parallel tubes standing in the wall, opening into the cavity. At this time they are at their busiest and their secretions are part of what feeds the child before the placenta works.'),
+            setting: tr('women, three-dimensional studies of the lining (30 to 50 years); the spacing and the drawing are ours'),
+            how: tr('The upper layer, which is shed each month, has straight tubes that run side by side without branching; near the base they run sideways in a net that reaches the muscle. Gland secretions and the plasma that leaks from the vessels feed the child until about 10 to 13 weeks counted from the last period. How far apart the glands stand at the surface and how wide they are, nobody has given: both are drawn from imagination.'),
             source: 'corpus note 38 §2b, §5, §14',
           });
           if (!wide && v.span < 4000) out.push({
-            id: 'epithelium', label: 'The surface cells of the lining', standing: 'invented',
+            id: 'epithelium', label: tr('The surface cells of the lining'), standing: 'invented',
             shape: { type: 'rect', x0: SX - 3500, x1: SX + 3500, y0: SY - 6, y1: SY + 40 },
-            what: 'The layer of tall cells that covers the lining. At this time their tops swell into small smooth domes. The child\'s outer layer works in between these cells rather than destroying them.',
-            setting: 'women (the domes, in biopsies); human embryos in a dish and rhesus monkeys (the entry); the drawing is ours',
-            how: 'The domes, 5 to 10 micrometres across, are seen on biopsies in the days of the window; whether they matter for the child\'s attaching is not agreed. Human embryos breached a layer of cultured cells (37 of 46, days 6 to 8), always first with the many-nucleus outer layer; in a rhesus monkey at 9 and a half days a column of it had passed between the surface cells, with shared junctions. The size, shape and number of the cells drawn are ours.',
+            what: tr('The layer of tall cells that covers the lining. At this time their tops swell into small smooth domes. The child\'s outer layer works in between these cells rather than destroying them.'),
+            setting: tr('women (the domes, in biopsies); human embryos in a dish and rhesus monkeys (the entry); the drawing is ours'),
+            how: tr('The domes, 5 to 10 micrometers across, are seen on biopsies in the days of the window; whether they matter for the child\'s attaching is not agreed. Human embryos breached a layer of cultured cells (37 of 46, days 6 to 8), always first with the many-nucleus outer layer; in a rhesus monkey at 9 and a half days a column of it had passed between the surface cells, with shared junctions. The size, shape and number of the cells drawn are ours.'),
             source: 'corpus note 38 §2c, §6',
           });
         }
         // the spiral arteries
         if (wide || v.span > 2000) out.push({
-          id: 'spiral', label: 'The spiral arteries', standing: 'invented',
+          id: 'spiral', label: tr('The spiral arteries'), standing: 'invented',
           shape: { type: 'poly', polys: [SX - 2600, SX - 1250, SX + 1300, SX + 2700].map((x) => [[x - 90, SY + 560], [x + 90, SY + 560], [x + 90, SY + WALL - 350], [x - 90, SY + WALL - 350]]) },
-          what: 'The coiled arteries that carry the mother\'s blood up through the lining toward the surface. In these days they are not yet open to the child; they are plugged, and only a clear fluid filters through. Free flow comes at about weeks 10 to 12 counted from the last period.',
-          setting: 'women (pregnancy time); the drawing here is ours',
-          how: 'No source read gives how many spiral arteries there are, how wide, or how far apart in the lining before pregnancy; the number, place and coil drawn are from imagination. In early pregnancy, arterial connections are tortuous networks until about week 8, plugs loosen at about 10 weeks, and continuous flow among the villi is seen from about 11.7 weeks, all counted from the last period.',
+          what: tr('The coiled arteries that carry the mother\'s blood up through the lining toward the surface. In these days they are not yet open to the child; they are plugged, and only a clear fluid filters through. Free flow comes at about weeks 10 to 12 counted from the last period.'),
+          setting: tr('women (pregnancy time); the drawing here is ours'),
+          how: tr('No source read gives how many spiral arteries there are, how wide, or how far apart in the lining before pregnancy; the number, place and coil drawn are from imagination. In early pregnancy, arterial connections are tortuous networks until about week 8, plugs loosen at about 10 weeks, and continuous flow among the villi is seen from about 11.7 weeks, all counted from the last period.'),
           source: 'corpus note 38 §2b, §5; corpus note 31 §3d',
         });
 
         // the dish film
         if (S.filmA > 0.3 && !wide) {
           out.push({
-            id: 'film', label: 'The shell, in the dish', standing: 'specimen',
+            id: 'film', label: tr('The shell, in the dish'), standing: 'specimen',
             shape: { type: 'circle', x: SX + S.dish.x, y: SY + S.dish.y, r: 100 },
-            what: 'The clear shell, filmed in a dish. The child pushes out through it and leaves it empty. It is the first part of its surround that it leaves behind.',
-            setting: 'human embryos in a dish; not seen in a woman',
-            how: 'In a dish, day 5 is still hatching and by day 6 the shell stands empty. One filmed hatching took 7 hours 25 minutes, through a crack after a slight collapse; hatching times from other films were noted in only 5 videos. In a woman, nobody has seen it: the nearest specimens are one of 4 and a half days with the shell already gone and the next, attached, at 7 days. Whether the shell opens, dissolves or stays is not known for the body.',
+            what: tr('The clear shell, filmed in a dish. The child pushes out through it and leaves it empty. It is the first part of its surround that it leaves behind.'),
+            setting: tr('human embryos in a dish; not seen in a woman'),
+            how: tr('In a dish, day 5 is still hatching and by day 6 the shell stands empty. One filmed hatching took 7 hours 25 minutes, through a crack after a slight collapse; hatching times from other films were noted in only 5 videos. In a woman, nobody has seen it: the nearest specimens are one of 4 and a half days with the shell already gone and the next, attached, at 7 days. Whether the shell opens, dissolves or stays is not known for the body.'),
             source: 'corpus note 20 §10; corpus note 29 §9; corpus note 18 §5',
           });
         }
         // the white patch
         if (S.patchA > 0.3 && !wide) {
           out.push({
-            id: 'patch', label: 'Days 5 to 7 in the womb (the lighter ground)', standing: 'unseen',
+            id: 'patch', label: tr('Days 5 to 7 in the womb (the lighter ground)'), standing: 'unseen',
             shape: { type: 'rect', x0: SX - 300, y0: SY - 490, x1: SX + 460, y1: SY - 8 },
-            what: 'A barely lighter ground, with no edge: our way of saying that nobody has seen what the child does in the womb on these days. It is not a part of the body or of the womb.',
-            setting: 'nobody has seen this',
-            how: 'Implantation has never been watched in a woman. The only human specimens are one at 4 and a half days (free, the shell gone) and the next at 7 days, already attached. What happens between is known from dishes and from animals only. The child here is drawn dotted from imagination.',
+            what: tr('A barely lighter ground, with no edge: our way of saying that nobody has seen what the child does in the womb on these days. It is not a part of the body or of the womb.'),
+            setting: tr('nobody has seen this'),
+            how: tr('Implantation has never been watched in a woman. The only human specimens are one at 4 and a half days (free, the shell gone) and the next at 7 days, already attached. What happens between is known from dishes and from animals only. The child here is drawn dotted from imagination.'),
             source: 'corpus note 26 §3a; corpus note 18 §5',
           });
         }
@@ -1072,11 +1090,11 @@ const SCENE = {
         // the ledger
         const x0 = Math.max(62, e.width * 0.08), x1 = e.width - x0, y = e.regions.strip.y1 - 28;
         out.push({
-          id: 'ledger', label: 'Three ways this is known', standing: 'woman', standingWords: 'Three lines: a dish, preserved specimens, and a living woman',
+          id: 'ledger', label: tr('Three ways this is known'), standing: 'woman', standingWords: tr('Three lines: a dish, preserved specimens, and a living woman'),
           shape: rectOf(x0 - 10, y - 100, x1 + 10, y - 14),
-          what: 'Three lines for the same days. In a dish, human embryos have been watched hatching and going in, to day 14. Preserved specimens, a few for most days, give the child\'s size and shape from day 7. From a woman only one trace is known: the child\'s hormone in her urine.',
-          setting: 'a dish; preserved specimens; living women',
-          how: 'In a woman nobody has seen hatching or implantation. A daily urine test in 189 women found the child\'s hormone first 6 to 12 days after ovulation (in the 141 pregnancies that lasted, 118 of them on days 8 to 10); it marks the going-in, not the touching. Preserved specimens exist for days 7, 8, 9, 11 and 12, none for day 10. The dish time runs about one to two days behind the specimens\' ages.',
+          what: tr('Three lines for the same days. In a dish, human embryos have been watched hatching and going in, to day 14. Preserved specimens, a few for most days, give the child\'s size and shape from day 7. From a woman only one trace is known: the child\'s hormone in her urine.'),
+          setting: tr('a dish; preserved specimens; living women'),
+          how: tr('In a woman nobody has seen hatching or implantation. A daily urine test in 189 women found the child\'s hormone first 6 to 12 days after ovulation (in the 141 pregnancies that lasted, 118 of them on days 8 to 10); it marks the going-in, not the touching. Preserved specimens exist for days 7, 8, 9, 11 and 12, none for day 10. The dish time runs about one to two days behind the specimens\' ages.'),
           source: 'corpus note 26 §3a, §3b; corpus note 18 §5; corpus note 20 §9; corpus note 38 §12',
         });
         for (const el of out) { // the shell's hit test knows circles, rings, rects and polygons: an ellipse is a polygon
@@ -1126,18 +1144,18 @@ const SCENE = {
       describe(e) {
         const S = this.S(e), D = S.D, r = e.view.rungIndex;
         let s;
-        if (D < 5.3) s = 'A blastocyst in its thinning shell has arrived in the womb. On the left, in ink, a film from a dish; on white paper beside it, the same child in the womb, dotted: nobody has seen this. One layer of flat cells round a cavity, and a knot of inner cells at one end.';
-        else if (D < 5.95) s = 'Hatching. The shell has opened at one place, at the end with the inner cells, and the child squeezes out through the hole in a figure of eight. On the left, in ink, the film from a dish; on white paper the same in the womb: nobody has seen this.';
-        else if (D < 6.45) s = 'The child has left its shell, which stays behind empty. On white paper it lies free in the fluid as a ball of flat cells with a knot of inner cells at one end, swelling, and comes down to the wall. Nobody has seen this in a woman.';
-        else if (D < 6.8) s = 'The child touches the lining with the end that carries the inner cells, and begins to flatten on the surface cells. White paper: nobody has seen this in a woman; in a dish it has been watched.';
-        else if (D < 7) s = 'The child lies on the lining. Where it touches, its outer layer has run together into one mass without cell borders, which spreads round the child from the touching end. The cavity above and the knot of inner cells are still there.';
-        else if (D < 7.4) s = 'In pencil, from the preserved specimens of 7 days: the same child, lying at the surface of the lining and going in. Its outer layer is one dark mass without cell borders, thick where it lies in the wall and thin at the end still facing the cavity. The disc inside is a tiny flat plate with a slit over it, the beginning of the amniotic cavity.';
-        else if (D < 9) s = 'About 8 days. The child sinks into the lining until it lies almost flush with the surface; its outer layer, lobed and solid, works in between the wall\'s cells. The wall swells with fluid. Inside, the disc of two layers, a slit above it, a few loose cells. The disc is under a tenth of a millimetre across.';
-        else if (D < 10.7) s = 'About 9 days. The child lies inside the lining; the way in is a small gap in the surface. Spaces open in its outer layer and meet the mother\'s small vessels, taking in mostly plasma. Inside, the disc, the amniotic slit, a first very small yolk sac and a loose meshwork. No specimen exists for day 10.';
-        else if (D < 12.6) s = 'About 11 and 12 days. The child is a dome in the lining, under a millimetre across, nearly all of it outer layer, with a clot over the entry. Her blood shows in the spaces as a broken ring about a millimetre across. The first yolk sac is at its largest and the cavity opens in the loose tissue. The disc is 0.14 to 0.22 millimetres.';
-        else s = 'About day 13. A spongy outer shell with the first villi at the end away from the wall, round a large cavity. In the cavity the disc, over the amniotic cleft and under a small second yolk sac, is held by a short stalk; the first yolk sac has left a few small vesicles. The first blood islands appear on the sac. The disc is about 0.2 millimetres and has no streak. Here the lining lies below and the womb\'s cavity above; the next chapter draws the same child turned over, the amnion above the disc.';
-        const ex = r === 0 ? ' You are far away: the lining is about ten millimetres across, and the child is a speck.' : r === 2 ? ' You are close to the surface, where the outer layer works in between the wall\'s cells.' : '';
-        const sp = e.clock.id !== 'week' ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        if (D < 5.3) s = tr('A blastocyst in its thinning shell has arrived in the womb. On the left, in ink, a film from a dish; on white paper beside it, the same child in the womb, dotted: nobody has seen this. One layer of flat cells round a cavity, and a knot of inner cells at one end.');
+        else if (D < 5.95) s = tr('Hatching. The shell has opened at one place, at the end with the inner cells, and the child squeezes out through the hole in a figure of eight. On the left, in ink, the film from a dish; on white paper the same in the womb: nobody has seen this.');
+        else if (D < 6.45) s = tr('The child has left its shell, which stays behind empty. On white paper it lies free in the fluid as a ball of flat cells with a knot of inner cells at one end, swelling, and comes down to the wall. Nobody has seen this in a woman.');
+        else if (D < 6.8) s = tr('The child touches the lining with the end that carries the inner cells, and begins to flatten on the surface cells. White paper: nobody has seen this in a woman; in a dish it has been watched.');
+        else if (D < 7) s = tr('The child lies on the lining. Where it touches, its outer layer has run together into one mass without cell borders, which spreads round the child from the touching end. The cavity above and the knot of inner cells are still there.');
+        else if (D < 7.4) s = tr('In pencil, from the preserved specimens of 7 days: the same child, lying at the surface of the lining and going in. Its outer layer is one dark mass without cell borders, thick where it lies in the wall and thin at the end still facing the cavity. The disc inside is a tiny flat plate with a slit over it, the beginning of the amniotic cavity.');
+        else if (D < 9) s = tr('About 8 days. The child sinks into the lining until it lies almost flush with the surface; its outer layer, lobed and solid, works in between the wall\'s cells. The wall swells with fluid. Inside, the disc of two layers, a slit above it, a few loose cells. The disc is under a tenth of a millimeter across.');
+        else if (D < 10.7) s = tr('About 9 days. The child lies inside the lining; the way in is a small gap in the surface. Spaces open in its outer layer and meet the mother\'s small vessels, taking in mostly plasma. Inside, the disc, the amniotic slit, a first very small yolk sac and a loose meshwork. No specimen exists for day 10.');
+        else if (D < 12.6) s = tr('About 11 and 12 days. The child is a dome in the lining, under a millimeter across, nearly all of it outer layer, with a clot over the entry. Her blood shows in the spaces as a broken ring about a millimeter across. The first yolk sac is at its largest and the cavity opens in the loose tissue. The disc is 0.14 to 0.22 millimeters.');
+        else s = tr('About day 13. A spongy outer shell with the first villi at the end away from the wall, round a large cavity. In the cavity the disc, over the amniotic cleft and under a small second yolk sac, is held by a short stalk; the first yolk sac has left a few small vesicles. The first blood islands appear on the sac. The disc is about 0.2 millimeters and has no streak. Here the lining lies below and the womb\'s cavity above; the next chapter draws the same child turned over, the amnion above the disc.');
+        const ex = r === 0 ? tr(' You are far away: the lining is about ten millimeters across, and the child is a speck.') : r === 2 ? tr(' You are close to the surface, where the outer layer works in between the wall\'s cells.') : '';
+        const sp = e.clock.id !== 'week' ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';
         return s + ex + sp;
       },
 
@@ -1145,9 +1163,9 @@ const SCENE = {
 
       actions() {
         return [
-          { id: 'earlier', label: 'Earlier day', disabled: this.D <= D0 + 0.01 },
-          { id: 'later', label: 'Later day', disabled: this.D >= D1 - 0.01 },
-          { id: 'place', label: 'Try to choose the place' },
+          { id: 'earlier', label: tr('Earlier day'), disabled: this.D <= D0 + 0.01 },
+          { id: 'later', label: tr('Later day'), disabled: this.D >= D1 - 0.01 },
+          { id: 'place', label: tr('Try to choose the place') },
         ];
       },
       onAction(id) {

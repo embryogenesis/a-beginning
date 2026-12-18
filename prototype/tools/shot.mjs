@@ -15,7 +15,7 @@
 // --size    viewport, default 1280x800
 // --wait    milliseconds to wait after load before acting (default 300)
 // --script  a module exporting `default async (page, shot) => {}`; `shot(name)`
-//           saves an extra picture to shots/<name>.png
+//           saves an extra picture to shots/<name>.png (or $SHOTS_DIR/<name>.png)
 // Exit code 1 if the page threw or logged an error.
 
 import { chromium } from 'playwright';
@@ -46,7 +46,12 @@ const shell = join(root, '.browsers/chrome-headless-shell-mac-arm64/chrome-headl
 const browser = await chromium.launch(existsSync(shell) ? { executablePath: shell } : {});
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+page.on('console', async (m) => {
+  if (m.type() !== 'error') return;
+  // where it happened: the address (the scene and moment) and, for an Error object, the first lines of its stack
+  const stack = await m.args()[0]?.evaluate((e) => (e && e.stack ? e.stack.split('\n').slice(1, 4).join(' | ') : '')).catch(() => '');
+  errors.push('console: ' + m.text() + '  @ ' + page.url().replace(/^.*?\?/, '?') + (stack ? '  ' + stack : ''));
+});
 page.on('pageerror', (e) => errors.push('thrown: ' + (e.stack || e.message)));
 await page.route('**/*', async (route) => {
   const u = new URL(route.request().url());
@@ -68,7 +73,7 @@ let url = args.url ?? '';
 if (!url.startsWith('/')) url = '/index.html' + url;
 await page.goto(origin + url, { waitUntil: 'load' });
 await page.waitForTimeout(Number(args.wait ?? 300));
-const shot = async (name) => page.screenshot({ path: resolve(root, 'shots', name + '.png') });
+const shot = async (name) => page.screenshot({ path: resolve(root, process.env.SHOTS_DIR || 'shots', name + '.png') }); // SHOTS_DIR: elsewhere (a walk in another language)
 if (args.script) {
   const mod = await import(pathToFileURL(resolve(root, args.script)).href);
   await mod.default(page, shot);

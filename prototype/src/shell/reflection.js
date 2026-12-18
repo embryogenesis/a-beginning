@@ -8,6 +8,8 @@
 
 import { el, crayonMark } from './ui.js';
 import { REFLECTION_UI as T } from './text.js';
+import { tr } from '../i18n/i18n.js';
+import { quoteView } from '../i18n/data.js';
 
 /**
  * buildReflection(root, {data, chapters, hrefOfSection(id), hrefOfChapter(n), onSection(id), onChapter(n), onSeen(id|null)})
@@ -166,13 +168,16 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
     d.appendChild(sm);
     const more = el('div', 'more');
     if (it.quote) {
-      const de = it.quoteLang === 'de';
-      more.appendChild(el('blockquote', 'rq', de ? it.quoteGloss : it.quote));
-      if (de) {
-        more.appendChild(el('p', 'rnote', T.translated));
-        more.appendChild(el('h4', null, T.originalGerman));
-        const o = el('p', 'rorig', it.quote);
-        o.lang = 'de';
+      // in the viewer's language; a translation is marked as one, with the original under it (decision 11)
+      const q = quoteView(it.quote, it.quoteLang ?? 'en', it.quoteTr ?? null, it.quoteGloss ?? null);
+      const bq = el('blockquote', 'rq', q.text);
+      if (!q.note) bq.lang = q.lang;
+      more.appendChild(bq);
+      if (q.note) {
+        more.appendChild(el('p', 'rnote', q.note));
+        more.appendChild(el('h4', null, tr('Original, in {language}', { language: T.langName(q.lang) })));
+        const o = el('p', 'rorig', q.original);
+        o.lang = q.lang;
         more.appendChild(o);
       }
     }

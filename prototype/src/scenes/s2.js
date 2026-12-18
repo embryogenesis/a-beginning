@@ -84,6 +84,8 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
 import { drawSperm, SPERM_HEAD_L, SPERM_HEAD_W, SPERM_TAIL_L, SPERM_WAVELENGTH, SPERM_AMP } from './figures.js';
 import { drawSpermDetail } from './figures-sperm.js';
+import { tr, fmtNum, LANG, midSentence } from '../i18n/i18n.js';
+import { textWidth, wrapText, joinLines } from '../draw/measure.js';
 
 const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -313,36 +315,36 @@ const N_FEW = 14, N_DUST = 300;
 // here, in the outer third"), on the tube's centre line; not on the follicle, which the egg has left by the hour of the counts (the exact point is ours)
 const EGG_AT = (() => { const u = SEG.isth + ((SEG.amp - SEG.isth) * 5) / 6; let i = 0; while (i < TUBE.length - 1 && TC[i] < u) i++; return [TUBE[i][0], TUBE[i][1]]; })();
 const STATIONS = [
-  { id: 'put', n: 2.5e8, narrow: ['put in', '200–300', 'million', 'textbook value'], wide: ['put in', '200–300 million', 'textbook round value'], w: 1, at: [0, 7500] },
-  { id: 'canal', n: 2.5e6, narrow: ['into the canal', 'about 1', 'in 100', 'one textbook'], wide: ['into the canal', 'about 1 in 100', 'one textbook'], w: 1, at: [0, -17000] },
-  { id: 'cavity', n: null, narrow: ['cavity', 'not', 'counted'], wide: ['in the cavity', 'not counted'], w: 0.7, at: [pathAt(48000, 1)[0], pathAt(48000, 1)[1]] },
-  { id: 'tubes', n: 251, narrow: ['both tubes', '251', '10 women,', '18 h later'], wide: ['in both tubes', '251', '10 women, 18 h later'], w: 1, at: pathAt(S_END, 1).slice(0, 2) },
-  { id: 'egg', n: 1, narrow: ['at the egg', 'mice:', 'about 1'], wide: ['at the egg', 'not counted in women', 'mice: about 1'], w: 1.15, at: EGG_AT },
+  { id: 'put', n: 2.5e8, narrow: [tr('put in'), '200–300', tr('million'), tr('textbook value')], wide: [tr('put in'), tr('200–300 million'), tr('textbook round value')], w: 1, at: [0, 7500] },
+  { id: 'canal', n: 2.5e6, narrow: [tr('into the canal'), tr('about 1'), tr('in 100'), tr('one textbook')], wide: [tr('into the canal'), tr('about 1 in 100'), tr('one textbook')], w: 1, at: [0, -17000] },
+  { id: 'cavity', n: null, narrow: [tr('cavity'), tr('not'), tr('counted')], wide: [tr('in the cavity'), tr('not counted')], w: 0.7, at: [pathAt(48000, 1)[0], pathAt(48000, 1)[1]] },
+  { id: 'tubes', n: 251, narrow: [tr('both tubes'), '251', tr('10 women,'), tr('18 h later')], wide: [tr('in both tubes'), '251', tr('10 women, 18 h later')], w: 1, at: pathAt(S_END, 1).slice(0, 2) },
+  { id: 'egg', n: 1, narrow: [tr('at the egg'), tr('mice:'), tr('about 1')], wide: [tr('at the egg'), tr('not counted in women'), tr('mice: about 1')], w: 1.15, at: EGG_AT },
 ];
 const STRIP_H = (narrow) => (narrow ? 130 : 120);
 
 // ---- the scene ----------------------------------------------------------------
 const SCENE = {
   id: 's2',
-  title: 'Carried, then waiting',
-  blurb: 'She carries them. In the tube they wait, and change.',
+  title: tr('Carried, then waiting'),
+  blurb: tr('She carries them. In the tube they wait, and change.'),
   built: true,
-  hint: 'Her body carries them. Drag through the crowd: you can touch, not steer.',
-  thresholdText: 'Meanwhile the egg has been released, in its cloud. Next: the egg on its own way, in the tube.',
+  hint: tr('Her body carries them. Drag through the crowd: you can touch, not steer.'),
+  thresholdText: tr('Meanwhile the egg has been released, in its cloud. Next: the egg on its own way, in the tube.'),
 
   clocks: [
-    { id: 'beat', label: "A tail's beat", rate: 0.1, sentence: "One second here is a tenth of a second there. A tail's beat becomes visible." },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. The squeezes keep their pace; the journey is shortened.' },
-    { id: 'hours', label: 'The hours', rate: 168, sentence: 'One second here is about three minutes there. In the tube only; the carrying keeps its own pace.' },
+    { id: 'beat', label: tr("A tail's beat"), rate: 0.1, sentence: tr("One second here is a tenth of a second there. A tail's beat becomes visible.") },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The squeezes keep their pace; the journey is shortened.') },
+    { id: 'hours', label: tr('The hours'), rate: 168, sentence: tr('One second here is about three minutes there. In the tube only; the carrying keeps its own pace.') },
   ],
   defaultClock: 'real',
 
   rungs: [
-    { id: 'body', label: 'Her body', x: 0, y: -45000, span: 170000, spanUm: null },
-    { id: 'crowd', label: 'The crowd', x: 0, y: 0, span: 2500, follow: 1, spanUm: null },
-    { id: 'few', label: 'A few, close', x: 0, y: 0, span: 420, follow: 1, spanUm: null },
+    { id: 'body', label: tr('Her body'), x: 0, y: -45000, span: 170000, spanUm: null },
+    { id: 'crowd', label: tr('The crowd'), x: 0, y: 0, span: 2500, follow: 1, spanUm: null },
+    { id: 'few', label: tr('A few, close'), x: 0, y: 0, span: 420, follow: 1, spanUm: null },
     // sizes of a sperm are textbook: the bar is drawn (span and spanUm are fitted to the screen every frame, updateRungs)
-    { id: 'one', label: 'One sperm', x: 0, y: 0, span: 60, follow: 1, spanUm: 60 },
+    { id: 'one', label: tr('One sperm'), x: 0, y: 0, span: 60, follow: 1, spanUm: 60 },
   ],
   defaultRung: 1,
 
@@ -355,20 +357,20 @@ const SCENE = {
   hard: ['hard.con.struggle'],
 
   invented: [
-    'the curves of the uterus, its cavity (a triangle with a slit in the lining), the cervical canal and the tube, and the tube winding; textbooks give lengths and parts but no shape, so the sizes are textbook and the outlines are ours',
-    'the pelvis (only a frame, its brim 13 cm across), the pool of semen, the ovary\'s size and place, the follicle\'s place, the number, length and curl of the fringes, and the small follicles',
-    'the lengths of the parts of the tube (the whole is 11 cm, textbook), the width of the canal (2 mm drawn), the width of the tube, the folds and crypts (their number, depth and place) and what stands for the mucus',
-    'how a wave looks and how fast it runs up the wall (the band takes 27 s here); that sperm ride it is the researchers\' inference, only particles were followed',
-    'the journey is shortened: three waves carry the crowd all the way in about 70 s (the sources give 10-45 min); how far one wave carries is made up',
-    'the crowd: about 300 drawn (a real ejaculate holds hundreds of millions), how they spread, and what stands for "most are left behind" (some stay in the grooves, some flow back out; nobody is drawn dying)',
-    'the look of the gel, how it loosens (drawn in under a minute; the sources give 15-60 min) and of the mucus: threads, grooves and the width of the canal',
-    'where in the tube the waiting happens, the distribution of the few along it, and that the fluid has no direction; the exact place of the ring "at the egg" (the textbooks say the outer third of the wide part; the point in it is ours)',
-    'the numbers\' ribbon: its width is the logarithm of each count, our way of showing a number; the stretch between two counts is drawn straight and dotted because nobody has counted there; "about 2.5 million" at the canal is our arithmetic (1 in 100 of 250 million), used only for the width',
-    'how "ripe" is shown (a faint dotted ring and a thrashing tail), when each sperm ripens (set so that 8 % are ripe at a time, inside the dish range) and the size of the thrashing bends (about 8 um)',
-    'the single sperm: where the midpiece, principal piece and end piece begin (a midpiece of 5 um, an end piece of 4 um), the thickness of the tail, how far the acrosome reaches (0.6 of the head; books say half to two thirds), the number of turns of the mitochondria (12), the size of the centriole, the colour of every part and the small cross sections (drawn about 4 times larger than the scale)',
-    'on the clocks: beating tails are drawn at most about 4 a second at "As it happens" and "The hours" because 19 a second cannot be followed; the true beat shows on "A tail\'s beat"',
-    'on "The hours" the crowd thins: some sperm swim on up the tube out of view, at a speed made up; the 18 h mark of the dial is the time of the count, not a prediction',
-    'colour of every part; the camera path; "The hours" in the first part runs as "As it happens", since 10-45 min of transit is already compressed',
+    tr('the curves of the uterus, its cavity (a triangle with a slit in the lining), the cervical canal and the tube, and the tube winding; textbooks give lengths and parts but no shape, so the sizes are textbook and the outlines are ours'),
+    tr('the pelvis (only a frame, its brim 13 cm across), the pool of semen, the ovary\'s size and place, the follicle\'s place, the number, length and curl of the fringes, and the small follicles'),
+    tr('the lengths of the parts of the tube (the whole is 11 cm, textbook), the width of the canal (2 mm drawn), the width of the tube, the folds and crypts (their number, depth and place) and what stands for the mucus'),
+    tr('how a wave looks and how fast it runs up the wall (the band takes 27 s here); that sperm ride it is the researchers\' inference, only particles were followed'),
+    tr('the journey is shortened: three waves carry the crowd all the way in about 70 s (the sources give 10-45 min); how far one wave carries is made up'),
+    tr('the crowd: about 300 drawn (a real ejaculate holds hundreds of millions), how they spread, and what stands for "most are left behind" (some stay in the grooves, some flow back out; nobody is drawn dying)'),
+    tr('the look of the gel, how it loosens (drawn in under a minute; the sources give 15-60 min) and of the mucus: threads, grooves and the width of the canal'),
+    tr('where in the tube the waiting happens, the distribution of the few along it, and that the fluid has no direction; the exact place of the ring "at the egg" (the textbooks say the outer third of the wide part; the point in it is ours)'),
+    tr('the numbers\' ribbon: its width is the logarithm of each count, our way of showing a number; the stretch between two counts is drawn straight and dotted because nobody has counted there; "about 2.5 million" at the canal is our arithmetic (1 in 100 of 250 million), used only for the width'),
+    tr('how "ripe" is shown (a faint dotted ring and a thrashing tail), when each sperm ripens (set so that 8% are ripe at a time, inside the dish range) and the size of the thrashing bends (about 8 um)'),
+    tr('the single sperm: where the midpiece, principal piece and end piece begin (a midpiece of 5 um, an end piece of 4 um), the thickness of the tail, how far the acrosome reaches (0.6 of the head; books say half to two thirds), the number of turns of the mitochondria (12), the size of the centriole, the color of every part and the small cross sections (drawn about 4 times larger than the scale)'),
+    tr('on the clocks: beating tails are drawn at most about 4 a second at "As it happens" and "The hours" because 19 a second cannot be followed; the true beat shows on "A tail\'s beat"'),
+    tr('on "The hours" the crowd thins: some sperm swim on up the tube out of view, at a speed made up; the 18 h mark of the dial is the time of the count, not a prediction'),
+    tr('color of every part; the camera path; "The hours" in the first part runs as "As it happens," since 10-45 min of transit is already compressed'),
   ],
 
   create(env) {
@@ -568,7 +570,7 @@ const SCENE = {
 
       actions(e) {
         if (!e || !e.view || e.view.rungIndex !== 3) return [];
-        return [{ id: 'ripe', label: 'Show it ripe', pressed: this.ripeView(), disabled: !this.arrived }];
+        return [{ id: 'ripe', label: tr('Show it ripe'), pressed: this.ripeView(), disabled: !this.arrived }];
       },
       onAction(id) {
         if (id !== 'ripe' || !this.arrived) return;
@@ -992,18 +994,29 @@ const SCENE = {
         const h = e.hand;
         const narrow = e.width < 520;
         const lab = (t, x, y, al, o = {}) => al > 0.05 && h.label(t, x, y, { alpha: al, key: 'lab' + t + (o.k ?? ''), ...o });
+        // a word on the body kept inside the free area (its width measured; screen px)
+        const blab = (t, x, y, al, o = {}) => {
+          if (al <= 0.05) return;
+          const F = e.free, w = textWidth(t, o.size ?? 12), al2 = o.align ?? 'left';
+          const [sx, sy] = e.toScreen(x, y);
+          const off = al2 === 'right' ? w : al2 === 'center' ? w / 2 : 0;
+          const l0 = sx - off, seen = Math.min(F.x1, l0 + w) - Math.max(F.x0, l0);
+          const l = seen < w / 2 ? l0 : Math.min(F.x1 - 4 - w, Math.max(F.x0 + 4, l0)); // a word mostly off the picture stays where it is
+          const [x2] = e.toWorld(l + off, sy);
+          lab(t, l + off === sx ? x : x2, y, al, o);
+        };
         if (aBody > 0.05) {
-          lab('uterus', -31500, -58000, aBody, { size: 14, align: 'right' });
-          lab('cervix and its mucus', -12500, -14500, aBody, { size: 13, align: 'right' });
-          if (!narrow) lab('vagina', -18000, 22000, aBody, { size: 13, align: 'right' });
-          if (!narrow) lab('lining and its slit', 0, -84000, aBody * 0.9, { size: 11, align: 'center' });
-          lab('isthmus', 36000, -62000, aBody, { size: 12 });
-          lab('ampulla', 44000, -106000, aBody, { size: 12, align: 'right' });
-          lab('tube', -86000, -96000, aBody, { size: 14, align: 'right' });
-          if (!narrow) lab('fringes', E_END[0] + 7000, E_END[1] + 10500, aBody, { size: 12 });
-          if (narrow) lab('ovary', -OVC[0] - 2000, OVC[1] + 17000, aBody, { size: 13, align: 'center' });
-          else lab('ovary', -OVC[0] - 14000, OVC[1] + 14000, aBody, { size: 13, align: 'right' });
-          if (!narrow) lab('follicle, 20 mm', FOL[0] + 12000, FOL[1] - 16000, aBody, { size: 11 });
+          blab(tr('uterus'), -31500, -58000, aBody, { size: 14, align: 'right' });
+          blab(tr('cervix and its mucus'), -12500, -14500, aBody, { size: 13, align: 'right' });
+          if (!narrow) blab(tr('vagina'), -18000, 22000, aBody, { size: 13, align: 'right' });
+          if (!narrow) blab(tr('lining and its slit'), 0, -84000, aBody * 0.9, { size: 11, align: 'center' });
+          blab(tr('isthmus'), 36000, -62000, aBody, { size: 12 });
+          blab(tr('ampulla'), 44000, -106000, aBody, { size: 12, align: 'right' });
+          blab(tr('tube'), -86000, -96000, aBody, { size: 14, align: 'right' });
+          if (!narrow) blab(tr('fringes'), E_END[0] + 7000, E_END[1] + 10500, aBody, { size: 12 });
+          if (narrow) blab(tr('ovary'), -OVC[0] - 2000, OVC[1] + 17000, aBody, { size: 13, align: 'center' });
+          else blab(tr('ovary'), -OVC[0] - 14000, OVC[1] + 14000, aBody, { size: 13, align: 'right' });
+          if (!narrow) blab(tr('follicle, 20 mm'), FOL[0] + 12000, FOL[1] - 16000, aBody, { size: 11 });
         }
       },
 
@@ -1024,19 +1037,24 @@ const SCENE = {
         const closeUp = aOne > 0.5;
         // said beforehand, part two (when they have arrived)
         const a2 = fade(0.3, 2, 12, 16, this.waitWall) * (this.arrived ? 1 : 0);
-        const two = narrow
-          ? ['The next hours pass in the tube.', 'Watch on the sperm’s clock, where a', 'single beat shows, or on the tube’s,', 'where the hours pass. Switch any time.']
-          : ['The next hours pass in the tube. Watch on the sperm’s clock, where a single', 'beat of a tail shows, or on the tube’s clock, where the hours pass. Switch any time.'];
+        // English is broken by hand into these lines (each piece a message of its own; translated, they read in the same order):
+        // in English the pieces are the lines; in another language they are joined and broken anew to the width (measured)
+        const pieces = narrow
+          ? [tr('The next hours pass in the tube.'), tr('Watch on the sperm’s clock, where a'), tr('single beat shows, or on the tube’s,'), tr('where the hours pass. Switch any time.')]
+          : [tr('The next hours pass in the tube. Watch on the sperm’s clock, where a single'), tr('beat of a tail shows, or on the tube’s clock, where the hours pass. Switch any time.')];
+        const tw2 = narrow ? e.width - 24 : Math.min(e.width - 40, 600, 2 * (cx - e.free.x0) - 16);
+        const two = LANG === 'en' && pieces.every((t) => textWidth(t, 13) <= e.width - 24) ? pieces : wrapText(joinLines(pieces), tw2, 13);
         line(two, cx, fb.top + 26, a2 * 0.95 * (1 - aOne) * (1 - aBody), { align: 'center' });
         const a3 = fade(10, 13, 40, 60, this.waitWall) * (this.arrived ? 1 : 0);
-        T('Look for the few whose tails beat differently.', cx, fb.top + 26 + (narrow ? 4 : 2) * 17 + 6, Math.max(a3, a2 * 0.0) * 0.95 * (1 - aOne) * (1 - aBody), { align: 'center' });
+        const few = wrapText(tr('Look for the few whose tails beat differently.'), e.width - 24, 13);
+        few.forEach((t, i) => T(t, cx, fb.top + 26 + (two.length + i) * 17 + 6, Math.max(a3, a2 * 0.0) * 0.95 * (1 - aOne) * (1 - aBody), { align: 'center' }));
         // the caption for the whole scene
         const ac = smoothstep(16, 20, this.life);
         if (closeUp) {
-          const cap = narrow ? 'sizes are textbook' : 'head 4–5 µm long, tail about 50 µm: textbook sizes';
+          const cap = narrow ? tr('sizes are textbook') : tr('head 4–5 µm long, tail about 50 µm: textbook sizes');
           T(cap, cx, fb.bottom - 10, aOne * 0.85, { align: 'center', size: 13, key: 'sc.cap1' });
         } else {
-          T(narrow ? 'She carries them; in the tube they wait, and change.' : 'The uterus carries them; in the tube they wait, and change.', cx, fb.bottom - 10, ac * 0.85 * (1 - aOne), { align: 'center', size: 13 });
+          T(narrow ? tr('She carries them; in the tube they wait, and change.') : tr('The uterus carries them; in the tube they wait, and change.'), cx, fb.bottom - 10, ac * 0.85 * (1 - aOne), { align: 'center', size: 13 });
         }
         // the numbers: a strip at the foot of the body picture; a short note at the other rungs
         this.numBoxes = []; this.noteBox = null;
@@ -1059,7 +1077,18 @@ const SCENE = {
         const tw = STATIONS.reduce((s, c) => s + c.w, 0);
         const cols = [];
         let x = x0;
-        for (const st of STATIONS) { const w = ((x1 - x0) * st.w) / tw; cols.push({ st, x0: x, x1: x + w, cx: x + w / 2 }); x += w; }
+        // the columns share the width by their weights; where a column's words are wider than its share (measured; a longer
+        // language), each column first gets the width of its words, and what is left is shared by the weights
+        const fs = narrow ? 10 : 12;
+        const sizeOf = (j) => (j === 0 ? fs : j === 1 ? fs + 2 : fs - 1);
+        const textOf = (t, i, j) => (j === 0 ? (i + 1) + '  ' + t : t);
+        const need = STATIONS.map((st, i) => Math.max(...(narrow ? st.narrow : st.wide).map((t, j) => textWidth(textOf(t, i, j), sizeOf(j)))) + 6);
+        const share = STATIONS.map((st) => ((x1 - x0) * st.w) / tw);
+        const sumNeed = need.reduce((a, b) => a + b, 0);
+        const widths = need.every((n, i) => n <= share[i]) ? share
+          : sumNeed <= x1 - x0 ? need.map((n, i) => n + ((x1 - x0 - sumNeed) * STATIONS[i].w) / tw)
+          : need.map((n) => (n * (x1 - x0)) / sumNeed);
+        STATIONS.forEach((st, i) => { const w = widths[i]; cols.push({ st, x0: x, x1: x + w, cx: x + w / 2 }); x += w; });
         const k = narrow ? 3.2 : 4; // px per decade (the ribbon's full width = k * log10(count))
         const thick = (n) => (n == null ? null : Math.max(1.2, k * Math.log10(Math.max(n, 1)) * (n <= 1.5 ? 0 : 1)));
         const ty = y0 + 20;
@@ -1076,7 +1105,6 @@ const SCENE = {
         h.stroke(up, { key: 'rib.u', standing: 'invented', scale: 1, alpha: 0.85 * a, tag: false });
         h.stroke(dn, { key: 'rib.d', standing: 'invented', scale: 1, alpha: 0.85 * a, tag: false });
         // a small numbered ring on the body at each place, the same number over its column, and the words
-        const fs = narrow ? 10 : 12;
         cols.forEach((c, i) => {
           const st = c.st;
           const p = e.toScreen(st.at[0], st.at[1]);
@@ -1085,8 +1113,7 @@ const SCENE = {
           h.label(String(i + 1), p[0], p[1] + 3.5, { key: 'ringn.' + st.id, scale: 1, size: 10, align: 'center', alpha: a, halo: false });
           const lines = narrow ? st.narrow : st.wide;
           lines.forEach((t, j) => {
-            const txt = j === 0 ? (i + 1) + '  ' + t : t;
-            h.label(txt, c.cx, y0 + 46 + j * (fs + 3), { key: 'num.' + st.id + j, scale: 1, size: j === 0 ? fs : j === 1 ? fs + 2 : fs - 1, align: 'center', alpha: a * (j === 1 ? 1 : 0.88), color: j === 0 ? '#5b554e' : undefined });
+            h.label(textOf(t, i, j), c.cx, y0 + 46 + j * (fs + 3), { key: 'num.' + st.id + j, scale: 1, size: sizeOf(j), align: 'center', alpha: a * (j === 1 ? 1 : 0.88), color: j === 0 ? '#5b554e' : undefined });
           });
           this.numBoxes.push({ id: st.id, x0: c.x0, x1: c.x1, y0: y0 + 32, y1: y0 + H - 14 });
         });
@@ -1097,14 +1124,14 @@ const SCENE = {
         const h = e.hand;
         const sC = this.sc;
         let id, lines;
-        if (this.J < 0.04) { id = 'put'; lines = ['put in: 200–300 million', 'textbook round value']; }
-        else if (sC < 30000) { id = 'canal'; lines = ['into the canal: about 1 in 100', 'one textbook, no source quoted']; }
-        else if (!this.arrived) { id = 'cavity'; lines = ['in the cavity: nobody has counted', 'sperm here in a woman']; }
-        else { id = 'tubes'; lines = ['in both tubes: 251, median', '10 women, 18 hours after']; }
+        if (this.J < 0.04) { id = 'put'; lines = [tr('put in: 200–300 million'), tr('textbook round value')]; }
+        else if (sC < 30000) { id = 'canal'; lines = [tr('into the canal: about 1 in 100'), tr('one textbook, no source quoted')]; }
+        else if (!this.arrived) { id = 'cavity'; lines = [tr('in the cavity: nobody has counted'), tr('sperm here in a woman')]; }
+        else { id = 'tubes'; lines = [tr('in both tubes: 251, median'), tr('10 women, 18 hours after')]; }
         const x = e.free.x0 + (narrow ? 8 : 16), y = fb.bottom - (narrow ? 54 : 46);
         const al = smoothstep(2, 4, this.life) * 0.9;
         lines.forEach((t, i) => h.label(t, x, y + i * 16, { key: 'note' + id + i, scale: 1, size: i ? 11 : 13, alpha: al * (i ? 0.85 : 1) }));
-        this.noteBox = { id, x0: x - 4, x1: x + (narrow ? 250 : 250), y0: y - 14, y1: y + 22 };
+        this.noteBox = { id, x0: x - 4, x1: x + Math.max(250, ...lines.map((t, i) => textWidth(t, i ? 11 : 13) + 4)), y0: y - 14, y1: y + 22 };
       },
 
       /** the names of the parts of the sperm, with fine leader lines, in screen pixels */
@@ -1128,46 +1155,46 @@ const SCENE = {
         };
         // the tail's parts, on the sperm itself
         if (land) {
-          lab('midpiece', 'midpiece: mitochondria', P('midpiece'), -4, -64, 'center');
-          lab('principal', 'principal piece', P('principal'), 0, -96, 'center');
-          lab('end', 'end piece', P('end'), 0, 58, 'center');
+          lab('midpiece', tr('midpiece: mitochondria'), P('midpiece'), -4, -64, 'center');
+          lab('principal', tr('principal piece'), P('principal'), 0, -96, 'center');
+          lab('end', tr('end piece'), P('end'), 0, 58, 'center');
         } else {
-          lab('midpiece', 'midpiece', P('midpiece'), -34, -4, 'right');
-          lab('principal', 'principal piece', P('principal'), -46, 0, 'right');
-          lab('end', 'end piece', P('end'), -30, 4, 'right');
+          lab('midpiece', tr('midpiece'), P('midpiece'), -34, -4, 'right');
+          lab('principal', tr('principal piece'), P('principal'), -46, 0, 'right');
+          lab('end', tr('end piece'), P('end'), -30, 4, 'right');
         }
         // the head's parts, in the lens
         const Q = (k) => e.toScreen(LA[k].x, LA[k].y);
         const R = lens.R;
         if (land) {
-          lab('acrosome', 'acrosome cap', Q('acrosome'), 6, -R * 0.95 - 4, 'center');
-          lab('head', 'nucleus', Q('head'), -R * 0.2, R * 1.05 + 4, 'center');
-          lab('neck', 'neck, centriole', Q('neck'), -R * 1.05, 6, 'right');
-          if (!ripe) lab('membrane', 'membrane', Q('membrane'), R * 0.7, R * 1.05 + 4, 'center');
+          lab('acrosome', tr('acrosome cap'), Q('acrosome'), 6, -R * 0.95 - 4, 'center');
+          lab('head', tr('nucleus'), Q('head'), -R * 0.2, R * 1.05 + 4, 'center');
+          lab('neck', tr('neck, centriole'), Q('neck'), -R * 1.05, 6, 'right');
+          if (!ripe) lab('membrane', tr('membrane'), Q('membrane'), R * 0.7, R * 1.05 + 4, 'center');
         } else {
-          lab('acrosome', 'acrosome cap', Q('acrosome'), 4, -R - 5, 'center');
-          lab('neck', 'neck, centriole', Q('neck'), -R * 0.5, -R - 21, 'center');
-          lab('head', 'nucleus', Q('head'), R * 0.3, R + 5, 'center');
-          if (!ripe) lab('membrane', 'membrane', Q('membrane'), -R * 1.05, R * 0.7, 'right');
+          lab('acrosome', tr('acrosome cap'), Q('acrosome'), 4, -R - 5, 'center');
+          lab('neck', tr('neck, centriole'), Q('neck'), -R * 0.5, -R - 21, 'center');
+          lab('head', tr('nucleus'), Q('head'), R * 0.3, R + 5, 'center');
+          if (!ripe) lab('membrane', tr('membrane'), Q('membrane'), -R * 1.05, R * 0.7, 'right');
         }
-        h.label('the head, enlarged about ' + (Math.round(lens.mag * 2) / 2) + ' times', lens.sx, lens.sy + R * 1.05 + 22, { key: 'one.enl', scale: 1, size: 10, alpha: a * 0.7, align: 'center' });
+        h.label(tr('the head, enlarged about {m} times', { m: fmtNum(Math.round(lens.mag * 2) / 2) }), lens.sx, lens.sy + R * 1.05 + 22, { key: 'one.enl', scale: 1, size: 10, alpha: a * 0.7, align: 'center' });
         g.restore();
         if (pn.anc.sectionMid && !ripe && land) {
           const pa = e.toScreen(pn.anc.sectionMid.x, pn.anc.sectionMid.y), pb = e.toScreen(pn.anc.sectionPrin.x, pn.anc.sectionPrin.y);
           const off = pn.anc.mag * 3.2 * e.view.scale;
           if (land) {
-            h.label('midpiece, cut across', pa[0], pa[1] + off + 14, { key: 'one.sxa', scale: 1, size: 10, alpha: a * 0.8, align: 'center' });
-            h.label('tail, cut across: 9 + 2', pb[0], pb[1] + off + 14, { key: 'one.sxb', scale: 1, size: 10, alpha: a * 0.8, align: 'center' });
+            h.label(tr('midpiece, cut across'), pa[0], pa[1] + off + 14, { key: 'one.sxa', scale: 1, size: 10, alpha: a * 0.8, align: 'center' });
+            h.label(tr('tail, cut across: 9 + 2'), pb[0], pb[1] + off + 14, { key: 'one.sxb', scale: 1, size: 10, alpha: a * 0.8, align: 'center' });
           } else {
-            h.label('midpiece, cut across', pa[0] + off + 4, pa[1] + 4, { key: 'one.sxa', scale: 1, size: 10, alpha: a * 0.8, align: 'left' });
-            h.label('tail, cut across', pb[0] + off + 4, pb[1] + 4, { key: 'one.sxb', scale: 1, size: 10, alpha: a * 0.8, align: 'left' });
+            h.label(tr('midpiece, cut across'), pa[0] + off + 4, pa[1] + 4, { key: 'one.sxa', scale: 1, size: 10, alpha: a * 0.8, align: 'left' });
+            h.label(tr('tail, cut across'), pb[0] + off + 4, pb[1] + 4, { key: 'one.sxb', scale: 1, size: 10, alpha: a * 0.8, align: 'left' });
           }
         }
         // what it is doing, in a line
         const cx = e.free.cx;
-        const mode = ripe ? 'ripe: slower, wider, one-sided bends' : (this.sc < 40000 ? 'swimming in mucus: about 10 beats a second' : 'swimming: about 19 beats a second in watery fluid');
+        const mode = ripe ? tr('ripe: slower, wider, one-sided bends') : (this.sc < 40000 ? tr('swimming in mucus: about 10 beats a second') : tr('swimming: about 19 beats a second in watery fluid'));
         h.label(mode, cx, fb.top + (narrow ? 24 : 30), { key: 'one.mode', scale: 1, size: 13, alpha: a * 0.9, align: 'center' });
-        h.label('shown at most about 4 a second so the eye can follow', cx, fb.top + (narrow ? 40 : 47), { key: 'one.mode2', scale: 1, size: 11, alpha: a * 0.65, align: 'center' });
+        h.label(tr('shown at most about 4 a second so the eye can follow'), cx, fb.top + (narrow ? 40 : 47), { key: 'one.mode2', scale: 1, size: 11, alpha: a * 0.65, align: 'center' });
       },
 
       drawDial(e, fb, a) {
@@ -1175,7 +1202,14 @@ const SCENE = {
         const narrow = e.width < 520;
         // on a phone the dial goes to the lower right corner, out of the crowd; captions run right-aligned from the edge
         const cx = narrow ? e.width - 52 : e.width - 92, cy = narrow ? fb.bottom - 205 : fb.top + 50 + 38, R = 22;
-        const cap = (t, y, o) => h.label(t, narrow ? e.width - 8 : cx, y, { scale: 1, align: narrow ? 'right' : 'center', ...o });
+        // on a wide screen centred under the dial, as wide as the room to the edge allows; on a phone right-aligned from the edge,
+        // no wider than half the screen. A longer caption is broken into lines (measured); `dy` counts the lines added
+        let dy = 0;
+        const cap = (t, y, o) => {
+          const lines = wrapText(t, narrow ? e.width * 0.5 : 2 * (e.width - 8 - cx), o.size);
+          lines.forEach((l, i) => h.label(l, narrow ? e.width - 8 : cx, y + dy + i * 12, { scale: 1, align: narrow ? 'right' : 'center', ...o, key: o.key + (i || '') }));
+          dy += (lines.length - 1) * 12;
+        };
         const ring = [];
         for (let i = 0; i < 28; i++) ring.push([cx + Math.cos((i / 28) * TAU) * R, cy + Math.sin((i / 28) * TAU) * R]);
         h.contour(ring, { key: 'dial.ring', standing: 'invented', scale: 1, alpha: 0.8 * a, tag: false });
@@ -1193,11 +1227,11 @@ const SCENE = {
         };
         const p7 = tick(7, 'animal', 'dial.t7');
         const p18 = tick(18, 'woman', 'dial.t18');
-        h.label('7 h', p7[0], p7[1] + 4, { key: 'dial.l7', scale: 1, size: 11, alpha: a * 0.9 });
-        h.label('18 h', p18[0], p18[1] + 4, { key: 'dial.l18', scale: 1, size: 11, alpha: a * 0.9, align: 'right' });
-        cap('the tube’s hours', cy + R + 28, { key: 'dial.cap', size: 11, alpha: a * 0.9 });
-        cap('7 h: textbook, no stated basis', cy + R + 41, { key: 'dial.n7', size: 10, alpha: a * 0.7 });
-        cap('18 h: the count, 10 women', cy + R + 53, { key: 'dial.n18', size: 10, alpha: a * 0.7 });
+        h.label(tr('7 h'), p7[0], p7[1] + 4, { key: 'dial.l7', scale: 1, size: 11, alpha: a * 0.9 });
+        h.label(tr('18 h'), p18[0], p18[1] + 4, { key: 'dial.l18', scale: 1, size: 11, alpha: a * 0.9, align: 'right' });
+        cap(tr('the tube’s hours'), cy + R + 28, { key: 'dial.cap', size: 11, alpha: a * 0.9 });
+        cap(tr('7 h: textbook, no stated basis'), cy + R + 41, { key: 'dial.n7', size: 10, alpha: a * 0.7 });
+        cap(tr('18 h: the count, 10 women'), cy + R + 53, { key: 'dial.n18', size: 10, alpha: a * 0.7 });
       },
 
       // ------------------------------------------------------- the rest
@@ -1215,187 +1249,187 @@ const SCENE = {
           const A = pn.anc, ripe = pn.sp.ripe;
           const circ = (k, r) => ({ type: 'circle', x: A[k].x, y: A[k].y, r: r ?? A[k].r });
           const lensc = (k) => ({ type: 'circle', x: A.lens[k].x, y: A.lens[k].y, r: A.lens[k].r });
-          const standingTB = { standing: 'animal', standingWords: 'Textbook sizes; never seen in a woman. The drawing is ours' };
+          const standingTB = { standing: 'animal', standingWords: tr('Textbook sizes; never seen in a woman. The drawing is ours') };
           out.push({
-            id: 'p-principal', label: 'The principal piece of the tail', ...standingTB,
+            id: 'p-principal', label: tr('The principal piece of the tail'), ...standingTB,
             shape: circ('principal'),
-            what: 'The long part of the tail, about 40 of its 50 micrometres, where the beat runs.',
-            setting: 'textbooks (cut sections of the tail); the beat is from human sperm in a dish',
-            how: 'The tail is one thread of nine pairs of tubes round a central pair (the axoneme), with nine coarser outer fibres along it and a sheath round them (Singh, Fig. 3.12; Moore names the three parts of the tail: midpiece, principal piece, end piece). A bend runs from the neck to the tip and pushes the sperm on. In a dish, in a watery fluid, the tail beats about 19 times a second (median, 205 sperm) with bends 31 micrometres long; in a mucus-like fluid about 10 times a second with bends 17 micrometres long (119 sperm). The tail is about 1 micrometre across (a model input from a dish study). No source gives where the principal piece begins and ends; those points are ours, and the dotted ticks show them. On screen the beat is slowed to at most about 4 a second.',
-            source: 'corpus note 12 §2.11; corpus note 29 §2 (GAL19); library: Moore Abb. 2.5; Singh Fig. 3.12 as quoted in corpus note 12',
+            what: tr('The long part of the tail, about 40 of its 50 micrometers, where the beat runs.'),
+            setting: tr('textbooks (cut sections of the tail); the beat is from human sperm in a dish'),
+            how: tr('The tail is one thread of nine pairs of tubes round a central pair (the axoneme), with nine coarser outer fibers along it and a sheath round them (Singh, Fig. 3.12; Moore names the three parts of the tail: midpiece, principal piece, end piece). A bend runs from the neck to the tip and pushes the sperm on. In a dish, in a watery fluid, the tail beats about 19 times a second (median, 205 sperm) with bends 31 micrometers long; in a mucus-like fluid about 10 times a second with bends 17 micrometers long (119 sperm). The tail is about 1 micrometer across (a model input from a dish study). No source gives where the principal piece begins and ends; those points are ours, and the dotted ticks show them. On screen the beat is slowed to at most about 4 a second.'),
+            source: 'corpus note 12 §2.11; corpus note 29 §2 (GAL19); library: Moore Abb. 2.5; Singh Fig. 3.12 as quoted in corpus note 12', // i18n-skip
           });
           out.push({
-            id: 'p-end', label: 'The end piece', ...standingTB,
+            id: 'p-end', label: tr('The end piece'), ...standingTB,
             shape: circ('end'),
-            what: 'The last stretch of the tail: the bare thread, thinner than the rest.',
-            setting: 'textbook description (Williams)',
-            how: 'Past the principal piece the sheath stops and "the fibrils of the end-piece appear naked" (Williams). It tapers to a tip. How long it is no source gives; four micrometres is drawn, and the tick marks it as ours.',
-            source: 'corpus note 12 §2.11',
+            what: tr('The last stretch of the tail: the bare thread, thinner than the rest.'),
+            setting: tr('textbook description (Williams)'),
+            how: tr('Past the principal piece the sheath stops and "the fibrils of the end-piece appear naked" (Williams). It tapers to a tip. How long it is no source gives; four micrometers is drawn, and the tick marks it as ours.'),
+            source: 'corpus note 12 §2.11', // i18n-skip
           });
           out.push({
-            id: 'p-midpiece', label: 'The midpiece and its mitochondria', ...standingTB,
+            id: 'p-midpiece', label: tr('The midpiece and its mitochondria'), ...standingTB,
             shape: circ('midpiece'),
-            what: 'The thick first part of the tail, wrapped in mitochondria, the part that supplies the energy of the beat.',
-            setting: 'textbooks; how long it is and how many mitochondria: no source gives it',
-            how: 'The midpiece "contains large, helical mitochondria and generates energy for swimming" (Larsen); Moore describes a collar-like sheath of mitochondria round the first part of the tail thread. It ends at a ring. The fuel in semen is fructose (textbooks). Five micrometres and twelve turns are drawn; both are ours. The two small drawings beside it, the tail cut across, are enlarged about four times and show the textbook plan: a central pair, nine pairs round it, nine outer fibres, mitochondria outside them.',
-            source: 'corpus note 12 §2.11; library: Larsen 6e Fig. 1.4; Moore Abb. 2.4',
+            what: tr('The thick first part of the tail, wrapped in mitochondria, the part that supplies the energy of the beat.'),
+            setting: tr('textbooks; how long it is and how many mitochondria: no source gives it'),
+            how: tr('The midpiece "contains large, helical mitochondria and generates energy for swimming" (Larsen); Moore describes a collar-like sheath of mitochondria round the first part of the tail thread. It ends at a ring. The fuel in semen is fructose (textbooks). Five micrometers and twelve turns are drawn; both are ours. The two small drawings beside it, the tail cut across, are enlarged about four times and show the textbook plan: a central pair, nine pairs round it, nine outer fibers, mitochondria outside them.'),
+            source: 'corpus note 12 §2.11; library: Larsen 6e Fig. 1.4; Moore Abb. 2.4', // i18n-skip
           });
           out.push({
-            id: 'p-neck', label: 'The neck and its centriole', ...standingTB,
+            id: 'p-neck', label: tr('The neck and its centriole'), ...standingTB,
             shape: lensc('neck'),
-            what: 'The short joint between head and tail, with the centriole, which the sperm brings to the egg.',
-            setting: 'textbooks (electron microscopy of fixed sperm); no sizes given',
-            how: 'The connecting piece sits in a small notch at the back of the head. Singh describes nine segmented rod-like structures, Williams the centrioles as rings stacked like vertebrae. Carlson: in humans the sperm contributes the centrosome; Larsen shows it organising the first spindle of the new cell. Its size is not given; the neck is drawn 1 micrometre long and that is ours.',
-            source: 'corpus note 12 §2.11, §2.12; library: Carlson ch. 2',
+            what: tr('The short joint between head and tail, with the centriole, which the sperm brings to the egg.'),
+            setting: tr('textbooks (electron microscopy of fixed sperm); no sizes given'),
+            how: tr('The connecting piece sits in a small notch at the back of the head. Singh describes nine segmented rod-like structures, Williams the centrioles as rings stacked like vertebrae. Carlson: in humans the sperm contributes the centrosome; Larsen shows it organizing the first spindle of the new cell. Its size is not given; the neck is drawn 1 micrometer long and that is ours.'),
+            source: 'corpus note 12 §2.11, §2.12; library: Carlson ch. 2', // i18n-skip
           });
           out.push({
-            id: 'p-acrosome', label: 'The acrosome', ...standingTB,
+            id: 'p-acrosome', label: tr('The acrosome'), ...standingTB,
             shape: lensc('acrosome'),
-            what: 'A cap over the front of the nucleus, filled with enzymes. It is not used on this journey; it opens later, at the egg’s shell.',
-            setting: 'textbooks; in mice, what the acrosome does has been watched in the tube',
-            how: 'Sadler: the acrosome covers half of the nuclear surface; Moore: the front two thirds; the books differ and 0.6 is drawn. It holds enzymes (acrosin, hyaluronidase, neuraminidase; Larsen). Textbooks say it opens after the sperm binds to the shell of the egg; in mice most sperm that fertilised had begun to open it before reaching the shell, so the textbook order is itself uncertain. Nothing here is needed for the carrying.',
-            source: 'corpus note 12 §2.11; corpus note 07 myths table; library: Sadler 2.24, Moore 2.5, Larsen',
+            what: tr('A cap over the front of the nucleus, filled with enzymes. It is not used on this journey; it opens later, at the egg’s shell.'),
+            setting: tr('textbooks; in mice, what the acrosome does has been watched in the tube'),
+            how: tr('Sadler: the acrosome covers half of the nuclear surface; Moore: the front two thirds; the books differ and 0.6 is drawn. It holds enzymes (acrosin, hyaluronidase, neuraminidase; Larsen). Textbooks say it opens after the sperm binds to the shell of the egg; in mice most sperm that fertilized had begun to open it before reaching the shell, so the textbook order is itself uncertain. Nothing here is needed for the carrying.'),
+            source: 'corpus note 12 §2.11; corpus note 07 myths table; library: Sadler 2.24, Moore 2.5, Larsen', // i18n-skip
           });
           out.push({
-            id: 'p-head', label: 'The head and its nucleus', ...standingTB,
+            id: 'p-head', label: tr('The head and its nucleus'), ...standingTB,
             shape: lensc('head'),
-            what: 'The head: 4 to 5 micrometres long, 2 to 3 wide. Inside is the nucleus, the father’s half of the egg’s instructions, packed tight.',
-            setting: 'textbook sizes (no measured series); the shape is ours',
-            how: 'Carlson: "2 to 3 µm wide and 4 to 5 µm long", the nucleus condensed; Williams: flattened, oval from the front and pear-shaped from the side. Mid-range sizes are drawn; the scale bar uses them. How the head rolls as the sperm swims is not drawn: its direction is contested.',
-            source: 'corpus note 12 §2.11; library: Carlson ch. 1',
+            what: tr('The head: 4 to 5 micrometers long, 2 to 3 wide. Inside is the nucleus, the father’s half of the egg’s instructions, packed tight.'),
+            setting: tr('textbook sizes (no measured series); the shape is ours'),
+            how: tr('Carlson: "2 to 3 µm wide and 4 to 5 µm long," the nucleus condensed; Williams: flattened, oval from the front and pear-shaped from the side. Mid-range sizes are drawn; the scale bar uses them. How the head rolls as the sperm swims is not drawn: its direction is contested.'),
+            source: 'corpus note 12 §2.11; library: Carlson ch. 1', // i18n-skip
           });
           if (!ripe) out.push({
-            id: 'p-membrane', label: 'The membrane', ...standingTB,
+            id: 'p-membrane', label: tr('The membrane'), ...standingTB,
             shape: lensc('membrane'),
-            what: 'One thin skin round the whole cell.',
-            setting: 'textbooks',
-            how: 'The head’s membrane is divided into regions with different jobs (Carlson). During the hours of ripening, called capacitation, proteins and cholesterol are taken off it by the fluid of the tube; nothing of this shows in a picture. At the egg the sperm’s membrane joins the egg’s and is left on its surface (Sadler). The line round the head is drawn a little outside the outline: our way of showing it.',
-            source: 'corpus note 12 §2.11, §2.4; corpus note 07 con.sperm-journey',
+            what: tr('One thin skin round the whole cell.'),
+            setting: tr('textbooks'),
+            how: tr('The head’s membrane is divided into regions with different jobs (Carlson). During the hours of ripening, called capacitation, proteins and cholesterol are taken off it by the fluid of the tube; nothing of this shows in a picture. At the egg the sperm’s membrane joins the egg’s and is left on its surface (Sadler). The line round the head is drawn a little outside the outline: our way of showing it.'),
+            source: 'corpus note 12 §2.11, §2.4; corpus note 07 con.sperm-journey', // i18n-skip
           });
           out.push({
-            id: 'p-beat', label: ripe ? 'A ripe tail: slower, wider, one-sided' : 'The beat of the tail', ...standingTB,
+            id: 'p-beat', label: ripe ? tr('A ripe tail: slower, wider, one-sided') : tr('The beat of the tail'), ...standingTB,
             shape: { type: 'circle', x: A.tip.x, y: A.tip.y, r: 3 * A.mag },
-            what: ripe ? 'How the beat changes in a ripe sperm.' : 'How the tail beats.',
-            setting: 'human sperm in a dish; one woman’s tube fluid (1 woman, 4 sperm)',
+            what: ripe ? tr('How the beat changes in a ripe sperm.') : tr('How the tail beats.'),
+            setting: tr('human sperm in a dish; one woman’s tube fluid (1 woman, 4 sperm)'),
             how: ripe
-              ? 'In a dish, sperm made ripe by a drug beat slower (median 11.7 beats a second against 17.9 before; 34 sperm, 21 °C, head stuck to the glass) and in larger, lopsided bends. Three of four sperm in one woman’s tube fluid looked like that. The size of the bends and the one-sidedness drawn here are ours; the beat rate is measured. In a dish only 2–14 % are ripe at any moment, each for 50–240 minutes. Nothing about the sperm tells the eye it is ripe. Arriving first earns nothing.'
-              : 'In a dish, in water-like fluid a tail beats about 19 times a second with bends 31 micrometres long; in a mucus-like fluid 10 times a second with 17. The size of the bend (3.5 micrometres) is ours. Ripening, in the tube, changes it: press "Show it ripe" in the tube.',
-            source: 'corpus note 29 §2; corpus note 19 §3a, §3c; corpus note 25 §4a',
+              ? tr('In a dish, sperm made ripe by a drug beat slower (median 11.7 beats a second against 17.9 before; 34 sperm, 21 °C, head stuck to the glass) and in larger, lopsided bends. Three of four sperm in one woman’s tube fluid looked like that. The size of the bends and the one-sidedness drawn here are ours; the beat rate is measured. In a dish only 2–14% are ripe at any moment, each for 50–240 minutes. Nothing about the sperm tells the eye it is ripe. Arriving first earns nothing.')
+              : tr('In a dish, in water-like fluid a tail beats about 19 times a second with bends 31 micrometers long; in a mucus-like fluid 10 times a second with 17. The size of the bend (3.5 micrometers) is ours. Ripening, in the tube, changes it: press "Show it ripe" in the tube.'),
+            source: 'corpus note 29 §2; corpus note 19 §3a, §3c; corpus note 25 §4a', // i18n-skip
           });
           return out;
         }
         // ------------------------------------------------ the body: the parts of her
         const body = v.span > 40000;
         out.push({
-          id: 'uterus', label: 'The uterus and its slow squeezes', standing: 'invented',
+          id: 'uterus', label: tr('The uterus and its slow squeezes'), standing: 'invented',
           shape: { type: 'poly', polys: [UTERUS] },
-          what: 'The uterus, and the slow squeezes that run up its wall from the cervix.',
-          setting: 'the rhythm: women, ultrasound; the sizes: textbooks; the shape and the look of a wave: ours',
-          how: 'Textbooks give the resting uterus as 7–8 cm long and 5–7 cm wide above, pear-shaped, the cervix its lower third. The wall has three layers: a thin outer skin, a thick muscle and a lining inside; in the first half of the cycle the lining is 2–3 mm thick (one textbook). The inner muscle squeezes in slow waves all through the cycle; near ovulation they run mostly from the cervix towards the top, about 2.8 a minute late in the first half of the cycle (1.2, then 1.6, then 2.8 a minute; 36 women, 5 minutes of ultrasound each). Other groups count about 4 a minute per wave type, so no number is "the" number. How fast one wave runs and what it looks like has never been measured: the band and its arrows are ours. The drawing shows this as one of her own movements; it is not a race.',
-          source: 'corpus note 25 §3a; corpus note 12 §2.5',
+          what: tr('The uterus, and the slow squeezes that run up its wall from the cervix.'),
+          setting: tr('the rhythm: women, ultrasound; the sizes: textbooks; the shape and the look of a wave: ours'),
+          how: tr('Textbooks give the resting uterus as 7–8 cm long and 5–7 cm wide above, pear-shaped, the cervix its lower third. The wall has three layers: a thin outer skin, a thick muscle and a lining inside; in the first half of the cycle the lining is 2–3 mm thick (one textbook). The inner muscle squeezes in slow waves all through the cycle; near ovulation they run mostly from the cervix toward the top, about 2.8 a minute late in the first half of the cycle (1.2, then 1.6, then 2.8 a minute; 36 women, 5 minutes of ultrasound each). Other groups count about 4 a minute per wave type, so no number is "the" number. How fast one wave runs and what it looks like has never been measured: the band and its arrows are ours. The drawing shows this as one of her own movements; it is not a race.'),
+          source: 'corpus note 25 §3a; corpus note 12 §2.5', // i18n-skip
         });
         if (body) {
           out.push({
-            id: 'cavity', label: 'The cavity and its lining', standing: 'invented',
+            id: 'cavity', label: tr('The cavity and its lining'), standing: 'invented',
             shape: { type: 'poly', polys: [CAVITY] },
-            what: 'The inside of the uterus: a lining, with a slit between its front and back.',
-            setting: 'textbooks give the lining; the cavity’s shape: no source states it',
-            how: 'The lining (endometrium) is a thin layer; it grows from under 1 mm after the period to 2–3 mm in the first half of the cycle and to 5–7 mm in the second (one textbook). Seen from the front the cavity is drawn as a triangle with the two tube mouths at its upper corners, as in textbook pictures; whether it is a slit or a space is not stated by the sources, and the dotted line shows our slit. Nobody has counted sperm in it.',
-            source: 'corpus note 12 §2.5; corpus note 25 §9',
+            what: tr('The inside of the uterus: a lining, with a slit between its front and back.'),
+            setting: tr('textbooks give the lining; the cavity’s shape: no source states it'),
+            how: tr('The lining (endometrium) is a thin layer; it grows from under 1 mm after the period to 2–3 mm in the first half of the cycle and to 5–7 mm in the second (one textbook). Seen from the front the cavity is drawn as a triangle with the two tube mouths at its upper corners, as in textbook pictures; whether it is a slit or a space is not stated by the sources, and the dotted line shows our slit. Nobody has counted sperm in it.'),
+            source: 'corpus note 12 §2.5; corpus note 25 §9', // i18n-skip
           });
           out.push({
-            id: 'pelvis', label: 'The pelvis, as a frame', standing: 'invented',
+            id: 'pelvis', label: tr('The pelvis, as a frame'), standing: 'invented',
             shape: { type: 'poly', polys: [PELVIS.brim] },
-            what: 'The ring of bone she carries all this in. Only a frame is drawn.',
-            setting: 'women, measured diameters; the lines are ours',
-            how: 'The brim of the pelvis measures roughly 10–13.5 cm across in women (values collected for the birth, cited). The ring here is 13 cm; the wings and the arch are dotted lines to say where the bone is, nothing more.',
-            source: 'corpus note 37',
+            what: tr('The ring of bone she carries all this in. Only a frame is drawn.'),
+            setting: tr('women, measured diameters; the lines are ours'),
+            how: tr('The brim of the pelvis measures roughly 10–13.5 cm across in women (values collected for the birth, cited). The ring here is 13 cm; the wings and the arch are dotted lines to say where the bone is, nothing more.'),
+            source: 'corpus note 37', // i18n-skip
           });
           out.push({
-            id: 'vagina', label: 'The vagina and the pool of semen', standing: 'invented',
+            id: 'vagina', label: tr('The vagina and the pool of semen'), standing: 'invented',
             shape: { type: 'poly', polys: [[[-16000, -14000], [-16500, 30000], [16500, 30000], [16000, -14000]]] },
-            what: 'The top of the vagina, round the cervix, where the semen is put and gathers.',
-            setting: 'textbooks; the pool: ours',
-            how: 'Semen is placed in the upper vagina near the outer opening of the cervix, where it pools, and sets to a loose gel within a minute (textbooks and reviews). The vagina is acid; within seconds of semen arriving the top of it is much less so (one couple, measured). The shape of the pool is ours.',
-            source: 'corpus note 12 §2.3; corpus note 25 §4b',
+            what: tr('The top of the vagina, round the cervix, where the semen is put and gathers.'),
+            setting: tr('textbooks; the pool: ours'),
+            how: tr('Semen is placed in the upper vagina near the outer opening of the cervix, where it pools, and sets to a loose gel within a minute (textbooks and reviews). The vagina is acid; within seconds of semen arriving the top of it is much less so (one couple, measured). The shape of the pool is ours.'),
+            source: 'corpus note 12 §2.3; corpus note 25 §4b', // i18n-skip
           });
           out.push({
-            id: 'isthmus', label: 'The narrow part of the tube', standing: 'invented',
+            id: 'isthmus', label: tr('The narrow part of the tube'), standing: 'invented',
             shape: { type: 'poly', polys: [polyOf(BAND.isth, 1), polyOf(BAND.isth, -1)] },
-            what: 'The isthmus: the narrow stretch of the tube beside the uterus. Before it, a very thin channel runs inside the uterine wall.',
-            setting: 'textbook names and order; how long and how wide: no source gives it',
-            how: 'Textbooks name four parts: the part inside the uterine wall ("a very thin lumen containing mucus"), the isthmus, the ampulla, the funnel. Carlson calls the isthmus a place where sperm wait and ripen for a time; in the one count in women no sperm were seen held to the lining, so whether it is a reservoir as in animals is disputed. The lengths of the parts and the widths are ours.',
-            source: 'corpus note 12 §2.6; corpus note 25 §4',
+            what: tr('The isthmus: the narrow stretch of the tube beside the uterus. Before it, a very thin channel runs inside the uterine wall.'),
+            setting: tr('textbook names and order; how long and how wide: no source gives it'),
+            how: tr('Textbooks name four parts: the part inside the uterine wall ("a very thin lumen containing mucus"), the isthmus, the ampulla, the funnel. Carlson calls the isthmus a place where sperm wait and ripen for a time; in the one count in women no sperm were seen held to the lining, so whether it is a reservoir as in animals is disputed. The lengths of the parts and the widths are ours.'),
+            source: 'corpus note 12 §2.6; corpus note 25 §4', // i18n-skip
           });
           out.push({
-            id: 'ampulla', label: 'The wide part of the tube', standing: 'invented',
+            id: 'ampulla', label: tr('The wide part of the tube'), standing: 'invented',
             shape: { type: 'poly', polys: [polyOf(BAND.amp, 1), polyOf(BAND.amp, -1)] },
-            what: 'The ampulla: the longest and widest part of the tube, folded inside like a maze.',
-            setting: 'textbook descriptions; the folds are drawn from them, not measured',
-            how: 'Textbooks: the ampulla is the longest and widest part; the lining has many long folds, most in the upper part, "progressively simpler" toward the uterus, and they cut the space into fine connecting passages. The lining has ciliated and secretory cells. The egg is met here, in the outer third. The short slanted lines are the folds seen through the wall; how many there are and how high is not given.',
-            source: 'corpus note 12 §2.6; corpus note 25 §4a',
+            what: tr('The ampulla: the longest and widest part of the tube, folded inside like a maze.'),
+            setting: tr('textbook descriptions; the folds are drawn from them, not measured'),
+            how: tr('Textbooks: the ampulla is the longest and widest part; the lining has many long folds, most in the upper part, "progressively simpler" toward the uterus, and they cut the space into fine connecting passages. The lining has ciliated and secretory cells. The egg is met here, in the outer third. The short slanted lines are the folds seen through the wall; how many there are and how high is not given.'),
+            source: 'corpus note 12 §2.6; corpus note 25 §4a', // i18n-skip
           });
           out.push({
-            id: 'fringes', label: 'The funnel and its fringes', standing: 'invented',
+            id: 'fringes', label: tr('The funnel and its fringes'), standing: 'invented',
             shape: { type: 'circle', x: E_END[0] + 1500, y: E_END[1] - 2000, r: 9500 },
-            what: 'The open end of the tube, a funnel with finger-like fringes laid on the ovary.',
-            setting: 'textbook descriptions; the number and length of the fringes are ours',
-            how: 'Numerous finger-like fringes reach from the funnel toward the ovary; at ovulation the funnel lies close against the ovary and the fringes sweep over its surface and take up the egg and its sticky mass of cells (Carlson, Larsen, Moore, Williams). How many fringes and how long: not given. Nine are drawn.',
-            source: 'corpus note 12 §2.7; corpus note 22',
+            what: tr('The open end of the tube, a funnel with finger-like fringes laid on the ovary.'),
+            setting: tr('textbook descriptions; the number and length of the fringes are ours'),
+            how: tr('Numerous finger-like fringes reach from the funnel toward the ovary; at ovulation the funnel lies close against the ovary and the fringes sweep over its surface and take up the egg and its sticky mass of cells (Carlson, Larsen, Moore, Williams). How many fringes and how long: not given. Nine are drawn.'),
+            source: 'corpus note 12 §2.7; corpus note 22', // i18n-skip
           });
           out.push({
-            id: 'ovary', label: 'The ovaries', standing: 'invented',
+            id: 'ovary', label: tr('The ovaries'), standing: 'invented',
             shape: { type: 'poly', polys: [OVARY_R, OVARY_L] },
-            what: 'The two ovaries, almond-shaped, with their follicles.',
-            setting: 'textbook descriptions; their size: no source gives it',
-            how: 'The ovaries are almond-shaped and dull grey (Carlson, Moore, Singh). Several follicles are recruited each month; one grows on. Only one ovary ovulates this month; the picture shows the right, and both tubes receive sperm in what is drawn. The small round follicles are ours. The ovary is drawn large enough for a follicle of 20 mm.',
-            source: 'corpus note 12 §2.7',
+            what: tr('The two ovaries, almond-shaped, with their follicles.'),
+            setting: tr('textbook descriptions; their size: no source gives it'),
+            how: tr('The ovaries are almond-shaped and dull gray (Carlson, Moore, Singh). Several follicles are recruited each month; one grows on. Only one ovary ovulates this month; the picture shows the right, and both tubes receive sperm in what is drawn. The small round follicles are ours. The ovary is drawn large enough for a follicle of 20 mm.'),
+            source: 'corpus note 12 §2.7', // i18n-skip
           });
           out.push({
-            id: 'follicle', label: 'The egg’s follicle', standing: 'invented',
+            id: 'follicle', label: tr('The egg’s follicle'), standing: 'invented',
             shape: { type: 'circle', x: FOL[0], y: FOL[1], r: FOL_R },
-            what: 'The follicle in which the egg grew. It bulges from the ovary, pink and swollen, with a pale nipple where it will open.',
-            setting: 'textbooks: size before ovulation; the look: pictures of the living ovary',
-            how: 'Just before ovulation a follicle measures 20–25 mm (textbooks give "almost 2 cm", "25 mm or more", "up to 2.5 cm"); it is "visibly pink and edematous", with an avascular pale spot, the stigma, drawn as a small nipple. The opening is not explosive: the egg and its cells are slowly pushed out onto the ovary’s surface. The egg itself is not drawn at this size; the next chapter is its own.',
-            source: 'corpus note 12 §2.7',
+            what: tr('The follicle in which the egg grew. It bulges from the ovary, pink and swollen, with a pale nipple where it will open.'),
+            setting: tr('textbooks: size before ovulation; the look: pictures of the living ovary'),
+            how: tr('Just before ovulation a follicle measures 20–25 mm (textbooks give "almost 2 cm," "25 mm or more," "up to 2.5 cm"); it is "visibly pink and edematous," with an avascular pale spot, the stigma, drawn as a small nipple. The opening is not explosive: the egg and its cells are slowly pushed out onto the ovary’s surface. The egg itself is not drawn at this size; the next chapter is its own.'),
+            source: 'corpus note 12 §2.7', // i18n-skip
           });
         }
         // the numbers (screen boxes turned into world boxes)
         const NUMCARD = {
           put: {
-            label: 'How many are put in', standing: 'animal', standingWords: 'Textbook round value; the spread of the books and the limit set by the World Health Organization are below',
-            what: 'About 200 to 300 million sperm are put in at once, in a few millilitres.',
-            setting: 'textbooks; semen counts of men',
-            how: 'Sadler gives "200 to 300 million", Larsen "as many as 300 million", Carlson 40–250 million, Moore 200–600 million, Singh 200–500 million. The World Health Organization sets the lower reference limit at 39 million sperm in one ejaculate (the value under which only 5 in 100 fertile men fall; its medians were not read here). The volume is 2–6 mL in the books, 1.5 mL as the lower limit. These are counts in the ejaculate, not in her. Up to 10 % of the sperm are grossly abnormal in form (Carlson, Sadler, Moore); Williams says 20–25 %.',
-            source: 'corpus note 12 §2.2, §4; corpus note 07 con.intercourse, COO',
+            label: tr('How many are put in'), standing: 'animal', standingWords: tr('Textbook round value; the spread of the books and the limit set by the World Health Organization are below'),
+            what: tr('About 200 to 300 million sperm are put in at once, in a few millilitres.'),
+            setting: tr('textbooks; semen counts of men'),
+            how: tr('Sadler gives "200 to 300 million," Larsen "as many as 300 million," Carlson 40–250 million, Moore 200–600 million, Singh 200–500 million. The World Health Organization sets the lower reference limit at 39 million sperm in one ejaculate (the value under which only 5 in 100 fertile men fall; its medians were not read here). The volume is 2–6 mL in the books, 1.5 mL as the lower limit. These are counts in the ejaculate, not in her. Up to 10% of the sperm are grossly abnormal in form (Carlson, Sadler, Moore); Williams says 20–25%.'),
+            source: 'corpus note 12 §2.2, §4; corpus note 07 con.intercourse, COO', // i18n-skip
           },
           canal: {
-            label: 'How many enter the canal', standing: 'animal', standingWords: 'One textbook, no source quoted; the numbers beside it are our arithmetic',
-            what: 'About 1 in 100 is said to enter the cervix.',
-            setting: 'one textbook (Sadler); no other book gives a figure',
-            how: '"Only 1% of sperm deposited in the vagina enter the cervix." The sentence has no source. One in a hundred of 250 million is about 2.5 million: that is our arithmetic, used only for the width of the ribbon. What becomes of the rest is not described. Carlson: a change of pressure in the vagina may suck sperm into the opening.',
-            source: 'corpus note 12 §2.4, §4; corpus note 07 con.sperm-journey',
+            label: tr('How many enter the canal'), standing: 'animal', standingWords: tr('One textbook, no source quoted; the numbers beside it are our arithmetic'),
+            what: tr('About 1 in 100 is said to enter the cervix.'),
+            setting: tr('one textbook (Sadler); no other book gives a figure'),
+            how: tr('"Only 1% of sperm deposited in the vagina enter the cervix." The sentence has no source. One in a hundred of 250 million is about 2.5 million: that is our arithmetic, used only for the width of the ribbon. What becomes of the rest is not described. Carlson: a change of pressure in the vagina may suck sperm into the opening.'),
+            source: 'corpus note 12 §2.4, §4; corpus note 07 con.sperm-journey', // i18n-skip
           },
           cavity: {
-            label: 'In the cavity: not counted', standing: 'unseen', standingWords: 'Nobody has counted sperm here',
-            what: 'Between the canal and the tube nobody has counted sperm in a woman.',
-            setting: 'no count exists',
-            how: 'Particles of sperm size laid in the vagina were over the uterus and the tubes in the first ultrasound picture, at one minute (28 women). Sperm themselves were not followed. The ribbon is drawn straight and dotted across this stretch because it is only a guess in the line between two counts.',
-            source: 'corpus note 25 §3a, §9',
+            label: tr('In the cavity: not counted'), standing: 'unseen', standingWords: tr('Nobody has counted sperm here'),
+            what: tr('Between the canal and the tube nobody has counted sperm in a woman.'),
+            setting: tr('no count exists'),
+            how: tr('Particles of sperm size laid in the vagina were over the uterus and the tubes in the first ultrasound picture, at one minute (28 women). Sperm themselves were not followed. The ribbon is drawn straight and dotted across this stretch because it is only a guess in the line between two counts.'),
+            source: 'corpus note 25 §3a, §9', // i18n-skip
           },
           tubes: {
-            label: 'How many are found in the tubes', standing: 'woman', standingWords: 'Counted in ten women, after artificial insemination',
-            what: 'A median of 251 sperm in both tubes together, about 18 hours after insemination (range 79 to 1386).',
-            setting: 'ten women, before a planned removal of the womb; insemination at the cervix, not intercourse',
-            how: 'Each woman was given 0.5 mL of semen at the cervix, about 6.1 million moving sperm (median; range 2.9 to 38.7 million). 17 to 22 hours later each tube was flushed and counted: 79 to 1386 in both, median 251, about 1 in 25,000 of the moving sperm put in (1 in 8,000 to 1 in 68,000). The counts are low: 25 to 61 % of sperm were recovered and no correction was made. The tube on the side of the ovulating ovary held no more in total, but more in its ampulla; no sperm were seen held to the lining. Another figure, "about 1 in a million" of an ejaculate, comes from a review that cites a 1982 source; it counts against the whole ejaculate and is a different ratio, so the two are not joined. Textbooks say 200 to 500 reach the ampulla.',
-            source: 'corpus note 25 §4, §4a; corpus note 19 §2d; corpus note 12 §3 row 17',
+            label: tr('How many are found in the tubes'), standing: 'woman', standingWords: tr('Counted in ten women, after artificial insemination'),
+            what: tr('A median of 251 sperm in both tubes together, about 18 hours after insemination (range 79 to 1386).'),
+            setting: tr('ten women, before a planned removal of the womb; insemination at the cervix, not intercourse'),
+            how: tr('Each woman was given 0.5 mL of semen at the cervix, about 6.1 million moving sperm (median; range 2.9 to 38.7 million). 17 to 22 hours later each tube was flushed and counted: 79 to 1386 in both, median 251, about 1 in 25,000 of the moving sperm put in (1 in 8,000 to 1 in 68,000). The counts are low: 25 to 61% of sperm were recovered and no correction was made. The tube on the side of the ovulating ovary held no more in total, but more in its ampulla; no sperm were seen held to the lining. Another figure, "about 1 in a million" of an ejaculate, comes from a review that cites a 1982 source; it counts against the whole ejaculate and is a different ratio, so the two are not joined. Textbooks say 200 to 500 reach the ampulla.'),
+            source: 'corpus note 25 §4, §4a; corpus note 19 §2d; corpus note 12 §3 row 17', // i18n-skip
           },
           egg: {
-            label: 'How many are at the egg', standing: 'animal', standingWords: 'Not counted in women; mice and other animals are the nearest count',
-            what: 'In women nobody has counted sperm at the egg. In mice it is about one.',
-            setting: 'mice (8 hours after mating): 0.58 ± 0.15 sperm per egg with its cells; about 1 per egg in mouse, rat and pig (a review, cited)',
-            how: 'Several textbooks say "a few hundred" sperm reach or surround the egg. That counts the ampulla, not the egg. In the one tube count in women the figure is about 251 in both tubes together, spread along the tubes. In animals the egg is meant not to be crowded: about one sperm is found with each egg. A review works out, by arithmetic and not by counting, that perhaps 10–20 ripe sperm lie in the tube on the egg’s side; at any moment up to about a tenth of sperm are ripe in a dish. How many touch the egg’s cell layers in a woman is not known.',
-            source: 'corpus note 19 §2d, §3c; corpus note 07 myths table; corpus note 12 §4',
+            label: tr('How many are at the egg'), standing: 'animal', standingWords: tr('Not counted in women; mice and other animals are the nearest count'),
+            what: tr('In women nobody has counted sperm at the egg. In mice it is about one.'),
+            setting: tr('mice (8 hours after mating): 0.58 ± 0.15 sperm per egg with its cells; about 1 per egg in mouse, rat and pig (a review, cited)'),
+            how: tr('Several textbooks say "a few hundred" sperm reach or surround the egg. That counts the ampulla, not the egg. In the one tube count in women the figure is about 251 in both tubes together, spread along the tubes. In animals the egg is meant not to be crowded: about one sperm is found with each egg. A review works out, by arithmetic and not by counting, that perhaps 10–20 ripe sperm lie in the tube on the egg’s side; at any moment up to about a tenth of sperm are ripe in a dish. How many touch the egg’s cell layers in a woman is not known.'),
+            source: 'corpus note 19 §2d, §3c; corpus note 07 myths table; corpus note 12 §4', // i18n-skip
           },
         };
         if (body && this.numBoxes.length) {
@@ -1407,49 +1441,49 @@ const SCENE = {
           out.push({ id: 'count-' + this.noteBox.id, ...NUMCARD[this.noteBox.id], shape: box(this.noteBox) });
         }
         out.push({
-          id: 'mucus', label: 'The cervical canal and its mucus', standing: 'invented',
+          id: 'mucus', label: tr('The cervical canal and its mucus'), standing: 'invented',
           shape: { type: 'poly', polys: [[[-2600, 0], [2600, 0], [2600, -30000], [-2600, -30000]]] },
-          what: 'The canal of the cervix, with grooves and pockets along its wall and the mucus that fills it.',
-          setting: 'tissue pictures (human; bull) and textbooks; the look at sperm scale is ours',
-          how: 'The lining of the canal is "studded with irregular crypts" (Carlson) and ridged, with large branched glands (Williams). From tissue pictures the canal has main grooves running in from the outer opening, with smaller grooves branching off; sperm line up along mucus threads (cited, from a review). Whether sperm are stored in the crypts is not known: reviews say they are "thought to" be. Mid-cycle mucus is often over 96 % water (cited). Motile sperm have been recovered from the canal up to 5 days after insemination (cited, Gould 1984). Textbooks give a speed in the mucus of 2 to 3 mm an hour; in a dish, in a mucus-like fluid, the tail beats about 10 times a second (median, 119 sperm) with bends 17 micrometres long. The mucus is said to filter out poor swimmers; it is not drawn as rejection, and nobody is drawn dying. Canal length (2–3 cm) and width have no source: 2 mm is drawn.',
-          source: 'corpus note 25 §4b; corpus note 12 §2.4, §2.11; corpus note 29 §2',
+          what: tr('The canal of the cervix, with grooves and pockets along its wall and the mucus that fills it.'),
+          setting: tr('tissue pictures (human; bull) and textbooks; the look at sperm scale is ours'),
+          how: tr('The lining of the canal is "studded with irregular crypts" (Carlson) and ridged, with large branched glands (Williams). From tissue pictures the canal has main grooves running in from the outer opening, with smaller grooves branching off; sperm line up along mucus threads (cited, from a review). Whether sperm are stored in the crypts is not known: reviews say they are "thought to" be. Mid-cycle mucus is often over 96% water (cited). Motile sperm have been recovered from the canal up to 5 days after insemination (cited, Gould 1984). Textbooks give a speed in the mucus of 2 to 3 mm an hour; in a dish, in a mucus-like fluid, the tail beats about 10 times a second (median, 119 sperm) with bends 17 micrometers long. The mucus is said to filter out poor swimmers; it is not drawn as rejection, and nobody is drawn dying. Canal length (2–3 cm) and width have no source: 2 mm is drawn.'),
+          source: 'corpus note 25 §4b; corpus note 12 §2.4, §2.11; corpus note 29 §2', // i18n-skip
         });
         out.push({
-          id: 'tube', label: 'The tube', standing: 'invented',
+          id: 'tube', label: tr('The tube'), standing: 'invented',
           shape: { type: 'poly', polys: [tubePoly(1), tubePoly(-1)] },
-          what: 'The tube, where the sperm wait.',
-          setting: 'textbook sizes; the inside is drawn from textbook descriptions, not measured',
-          how: 'Textbooks give the tube as 10–12 cm long and about 1 cm wide. The path from the cervix to the end of the tube is about 10–20 cm (inferred). Nothing of the inside of a woman’s tube has been drawn from measurement: the folds, their height and number, the wall, the fluid and where the waiting happens are ours. In ten women a median of about 250 sperm lay in both tubes together some 18 hours after insemination; whether the human tube holds sperm in a reservoir, as in animals, is disputed.',
-          source: 'corpus note 12 §2.6; corpus note 07 §3; corpus note 25 §4a',
+          what: tr('The tube, where the sperm wait.'),
+          setting: tr('textbook sizes; the inside is drawn from textbook descriptions, not measured'),
+          how: tr('Textbooks give the tube as 10–12 cm long and about 1 cm wide. The path from the cervix to the end of the tube is about 10–20 cm (inferred). Nothing of the inside of a woman’s tube has been drawn from measurement: the folds, their height and number, the wall, the fluid and where the waiting happens are ours. In ten women a median of about 250 sperm lay in both tubes together some 18 hours after insemination; whether the human tube holds sperm in a reservoir, as in animals, is disputed.'),
+          source: 'corpus note 12 §2.6; corpus note 07 §3; corpus note 25 §4a', // i18n-skip
         });
         if (this.loosen() < 0.95) {
           out.push({
-            id: 'gel', label: 'The semen, loosening', standing: 'invented',
+            id: 'gel', label: tr('The semen, loosening'), standing: 'invented',
             shape: { type: 'circle', x: 0, y: -S_START, r: 1700 },
-            what: 'The gel the semen set into, loosening again.',
-            setting: 'reviews and textbooks (cited, unchecked); the look is ours',
-            how: 'Semen sets within about a minute into a loose gel, and loosens again within 15 minutes to an hour; the sources differ. Some of it flows back out, which is the rule rather than the exception: a median of 30 minutes (range 5–120) in 11 women. Here the loosening takes under a minute; how it looks is ours.',
-            source: 'corpus note 25 §4b',
+            what: tr('The gel the semen set into, loosening again.'),
+            setting: tr('reviews and textbooks (cited, unchecked); the look is ours'),
+            how: tr('Semen sets within about a minute into a loose gel, and loosens again within 15 minutes to an hour; the sources differ. Some of it flows back out, which is the rule rather than the exception: a median of 30 minutes (range 5–120) in 11 women. Here the loosening takes under a minute; how it looks is ours.'),
+            source: 'corpus note 25 §4b', // i18n-skip
           });
         }
         const cp = pathAt(this.sc, 1);
         out.push({
-          id: 'crowd', label: 'The crowd of sperm', standing: 'animal', standingWords: 'Inferred from particles in women; never seen for sperm',
+          id: 'crowd', label: tr('The crowd of sperm'), standing: 'animal', standingWords: tr('Inferred from particles in women; never seen for sperm'),
           shape: { type: 'circle', x: cp[0], y: cp[1], r: 4500 },
-          what: 'The crowd of sperm, carried by the squeezes of the wall.',
-          setting: 'women, inert particles; no sperm have been followed',
-          how: 'Nobody has followed sperm inside a woman’s uterus. Particles the size of sperm (5–40 micrometres), laid in the vagina, were already over the uterus and the tubes in the first picture, at one minute (28 women; one minute is the first picture, not a travel time). That sperm ride the same waves is the researchers’ inference. In the one count of sperm in women the two tubes held no different totals, so the crowd goes into both tubes here. About 1 in 100 is said to enter the cervix (one textbook, no source). The fastest arrivals reported in the far tube: 5 minutes (2 women, cited, unchecked); the peak 10–45 minutes. About 300 are drawn; a real ejaculate has hundreds of millions. How they spread, and which stay in the grooves, flow back out or go on are ours.',
-          source: 'corpus note 25 §3a, §4b, §8, §10',
+          what: tr('The crowd of sperm, carried by the squeezes of the wall.'),
+          setting: tr('women, inert particles; no sperm have been followed'),
+          how: tr('Nobody has followed sperm inside a woman’s uterus. Particles the size of sperm (5–40 micrometers), laid in the vagina, were already over the uterus and the tubes in the first picture, at one minute (28 women; one minute is the first picture, not a travel time). That sperm ride the same waves is the researchers’ inference. In the one count of sperm in women the two tubes held no different totals, so the crowd goes into both tubes here. About 1 in 100 is said to enter the cervix (one textbook, no source). The fastest arrivals reported in the far tube: 5 minutes (2 women, cited, unchecked); the peak 10–45 minutes. About 300 are drawn; a real ejaculate has hundreds of millions. How they spread, and which stay in the grooves, flow back out or go on are ours.'),
+          source: 'corpus note 25 §3a, §4b, §8, §10', // i18n-skip
         });
         if (this.sc > S_OST) {
           const cq = pathAt(this.sc, -1);
           out.push({
-            id: 'crowd-l', label: 'The crowd in the other tube', standing: 'animal', standingWords: 'Inferred from particles in women; never seen for sperm',
+            id: 'crowd-l', label: tr('The crowd in the other tube'), standing: 'animal', standingWords: tr('Inferred from particles in women; never seen for sperm'),
             shape: { type: 'circle', x: cq[0], y: cq[1], r: 4500 },
-            what: 'The other half of the crowd, in the other tube.',
-            setting: 'women, one count of sperm in both tubes; the picture is inferred',
-            how: 'In ten women both tubes together held a median of 251 sperm about 18 hours after insemination, from about six million moving sperm put in (range 79–1386; recovery 25–61 %, not corrected). In that count the tube on the side of the ovulating ovary held a larger share in its ampulla, not more sperm in total. Which side is not drawn as favoured.',
-            source: 'corpus note 25 §4, §4a, §8',
+            what: tr('The other half of the crowd, in the other tube.'),
+            setting: tr('women, one count of sperm in both tubes; the picture is inferred'),
+            how: tr('In ten women both tubes together held a median of 251 sperm about 18 hours after insemination, from about six million moving sperm put in (range 79–1386; recovery 25–61%, not corrected). In that count the tube on the side of the ovulating ovary held a larger share in its ampulla, not more sperm in total. Which side is not drawn as favored.'),
+            source: 'corpus note 25 §4, §4a, §8', // i18n-skip
           });
         }
         if (v.span < 1500) {
@@ -1457,19 +1491,19 @@ const SCENE = {
             const ripe = this.rip[i] > 0.5;
             const x = this.px[i], y = this.py[i];
             out.push(ripe ? {
-              id: 'sperm' + i, label: 'A sperm with a thrashing tail', standing: 'animal', standingWords: 'Measured in a dish; never seen in a living tube',
+              id: 'sperm' + i, label: tr('A sperm with a thrashing tail'), standing: 'animal', standingWords: tr('Measured in a dish; never seen in a living tube'),
               shape: { type: 'circle', x, y, r: 40 },
-              what: 'A ripe sperm: its tail beats slower and wider, and after each thrash it turns to a new heading.',
-              setting: 'human sperm in a dish; one woman’s tube fluid (1 woman, 4 sperm)',
-              how: 'In a dish, ripe sperm beat slower and wider and turn to a new heading after each thrash (median 11.7 beats a second against 17.9 before, 34 sperm, drug-induced, at 21 °C). Three of four sperm seen in one woman’s tube fluid did this. In a dish only 2–14 % of sperm are ripe at any moment, each for 50–240 minutes (one 1995 study). Arriving first earns nothing. The faint dotted ring that marks it here is ours: no visible sign of ripeness exists. The size of the bends is ours. The closest rung shows one sperm large, part by part.',
-              source: 'corpus note 29 §2; corpus note 19 §3a, §3c; corpus note 25 §4a',
+              what: tr('A ripe sperm: its tail beats slower and wider, and after each thrash it turns to a new heading.'),
+              setting: tr('human sperm in a dish; one woman’s tube fluid (1 woman, 4 sperm)'),
+              how: tr('In a dish, ripe sperm beat slower and wider and turn to a new heading after each thrash (median 11.7 beats a second against 17.9 before, 34 sperm, drug-induced, at 21 °C). Three of four sperm seen in one woman’s tube fluid did this. In a dish only 2–14% of sperm are ripe at any moment, each for 50–240 minutes (one 1995 study). Arriving first earns nothing. The faint dotted ring that marks it here is ours: no visible sign of ripeness exists. The size of the bends is ours. The closest rung shows one sperm large, part by part.'),
+              source: 'corpus note 29 §2; corpus note 19 §3a, §3c; corpus note 25 §4a', // i18n-skip
             } : {
-              id: 'sperm' + i, label: 'A sperm', standing: 'animal', standingWords: 'Textbook sizes; never seen in a woman',
+              id: 'sperm' + i, label: tr('A sperm'), standing: 'animal', standingWords: tr('Textbook sizes; never seen in a woman'),
               shape: { type: 'circle', x, y, r: 40 },
-              what: 'One sperm: head 4–5 micrometres long, tail about 50.',
-              setting: 'textbook sizes; the beat is from human sperm in a dish',
-              how: 'Head 4–5 micrometres long and 2–3 wide, tail about 50 (textbook; no measured shape). In a dish, in water-like fluid the tail beats about 19 times a second (median, 205 sperm) with bends 31 micrometres long; in a mucus-like fluid 10 times a second with 17. 19 a second cannot be followed, so on screen it beats at most about 4 a second; on the clock "A tail’s beat" it beats 1.9 a second, the true beat slowed ten times. Nobody has seen a sperm inside a woman’s tract; its path and heading here are ours. Drag it: it comes back, because the body, not the finger, moves it. One rung closer, a single sperm is drawn large with its parts.',
-              source: 'corpus note 12 §2.11; corpus note 29 §2',
+              what: tr('One sperm: head 4–5 micrometers long, tail about 50.'),
+              setting: tr('textbook sizes; the beat is from human sperm in a dish'),
+              how: tr('Head 4–5 micrometers long and 2–3 wide, tail about 50 (textbook; no measured shape). In a dish, in water-like fluid the tail beats about 19 times a second (median, 205 sperm) with bends 31 micrometers long; in a mucus-like fluid 10 times a second with 17. 19 a second cannot be followed, so on screen it beats at most about 4 a second; on the clock "A tail’s beat" it beats 1.9 a second, the true beat slowed ten times. Nobody has seen a sperm inside a woman’s tract; its path and heading here are ours. Drag it: it comes back, because the body, not the finger, moves it. One rung closer, a single sperm is drawn large with its parts.'),
+              source: 'corpus note 12 §2.11; corpus note 29 §2', // i18n-skip
             });
           }
         }
@@ -1494,24 +1528,25 @@ const SCENE = {
 
       describe(e) {
         const r = e.view.rungIndex;
-        const speed = e.clock.rate !== 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
-        const nums = ' Along the foot of the picture runs a ribbon that thins from left to right: about 200 to 300 million put in (textbook), about 1 in 100 entering the canal (one textbook), nobody has counted in the cavity, 251 found in both tubes (median of ten women), and at the egg none counted in women and about one in mice.';
+        const lc = midSentence;
+        const speed = e.clock.rate !== 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: lc(e.clock.label), sentence: lc(e.clock.sentence) }) : '';
+        const nums = ' ' + tr('Along the foot of the picture runs a ribbon that thins from left to right: about 200 to 300 million put in (textbook), about 1 in 100 entering the canal (one textbook), nobody has counted in the cavity, 251 found in both tubes (median of ten women), and at the egg none counted in women and about one in mice.');
         let a;
         if (!this.arrived) {
           a = [
-            'Her pelvis as a frame, the uterus with its wall and a triangular lining, the cervix below it with its canal full of mucus, the vagina round its tip with a pool of semen, and both tubes arching over the ovaries to a funnel with fringes. A slow darker band with arrows runs up the wall from the cervix, the squeeze of the wall, about every 21 seconds. A fine speckle of sperm lies at the cervix and rides the squeeze upward.' + nums,
-            'The mouth of the cervix from inside. The semen has set and is loosening; grooves, pockets and threads of mucus run along the canal. Many sperm, drawn in pencil, drift in it, and each squeeze carries the whole crowd on, up the canal. Some stay near the walls and some flow back out. Your drag pulls a few and they come back. A line at the foot says how many are known to be at this place.',
-            'A few sperm close up, each with a tail beating in a wave. A squeeze of the wall carries them all along together while specks of the fluid streak past. A drag pulls the nearest few a short way and they return to their heading.',
-            'One sperm, large, swimming left to right with its tail in a wave, in its parts: the head with its dark nucleus and the cap of the acrosome in front, the neck with the centriole, the thick midpiece wrapped in mitochondria, the long principal piece, the thin end piece, and a thin skin round all of it. A scale bar shows textbook sizes: head 4 to 5 micrometres long, the whole about 55. Two small drawings show the tail cut across. Hold any part to read what it is and how we know.',
+            tr('Her pelvis as a frame, the uterus with its wall and a triangular lining, the cervix below it with its canal full of mucus, the vagina round its tip with a pool of semen, and both tubes arching over the ovaries to a funnel with fringes. A slow darker band with arrows runs up the wall from the cervix, the squeeze of the wall, about every 21 seconds. A fine speckle of sperm lies at the cervix and rides the squeeze upward.') + ' ' + nums,
+            tr('The mouth of the cervix from inside. The semen has set and is loosening; grooves, pockets and threads of mucus run along the canal. Many sperm, drawn in pencil, drift in it, and each squeeze carries the whole crowd on, up the canal. Some stay near the walls and some flow back out. Your drag pulls a few and they come back. A line at the foot says how many are known to be at this place.'),
+            tr('A few sperm close up, each with a tail beating in a wave. A squeeze of the wall carries them all along together while specks of the fluid streak past. A drag pulls the nearest few a short way and they return to their heading.'),
+            tr('One sperm, large, swimming left to right with its tail in a wave, in its parts: the head with its dark nucleus and the cap of the acrosome in front, the neck with the centriole, the thick midpiece wrapped in mitochondria, the long principal piece, the thin end piece, and a thin skin round all of it. A scale bar shows textbook sizes: head 4 to 5 micrometers long, the whole about 55. Two small drawings show the tail cut across. Hold any part to read what it is and how we know.'),
           ][r];
         } else {
           a = [
-            'Her pelvis as a frame, the uterus with its wall and a triangular lining, the cervix with its canal, and both tubes arching over the ovaries. The crowd has been carried into both tubes and waits there, a faint speckle in each. A small dial shows the hours in the tube, with a mark at 7 hours and one at 18.' + nums,
-            'Inside the tube: pale folds in pencil, branching into a maze, and a few hundred sperm lingering, some near the wall, none held. A few have a faint dotted ring and a wide, slow, thrashing tail; a different few at each moment. A line at the foot says how many were counted in the tubes.',
-            'A few sperm close up, waiting in the tube. Most beat evenly; one or two have a ring around them and a wider, slower beat, and turn to a new heading after each thrash. Hold one to see how we know.',
+            tr('Her pelvis as a frame, the uterus with its wall and a triangular lining, the cervix with its canal, and both tubes arching over the ovaries. The crowd has been carried into both tubes and waits there, a faint speckle in each. A small dial shows the hours in the tube, with a mark at 7 hours and one at 18.') + ' ' + nums,
+            tr('Inside the tube: pale folds in pencil, branching into a maze, and a few hundred sperm lingering, some near the wall, none held. A few have a faint dotted ring and a wide, slow, thrashing tail; a different few at each moment. A line at the foot says how many were counted in the tubes.'),
+            tr('A few sperm close up, waiting in the tube. Most beat evenly; one or two have a ring around them and a wider, slower beat, and turn to a new heading after each thrash. Hold one to see how we know.'),
             this.ripeView()
-              ? 'One sperm, large, in its ripe form: its tail beats slower in wide, lopsided bends. Its parts are named around it: head with nucleus and the acrosome cap, neck, midpiece, principal piece, end piece. A scale bar shows textbook sizes. The button "Show it ripe" switches back to the ordinary beat. Hold any part to read what it is and how we know.'
-              : 'One sperm, large, in the ordinary beat: an even wave along its tail. Its parts are named around it. The button "Show it ripe" switches to the slower, wider, lopsided beat of a ripe sperm. A scale bar shows textbook sizes.',
+              ? tr('One sperm, large, in its ripe form: its tail beats slower in wide, lopsided bends. Its parts are named around it: head with nucleus and the acrosome cap, neck, midpiece, principal piece, end piece. A scale bar shows textbook sizes. The button "Show it ripe" switches back to the ordinary beat. Hold any part to read what it is and how we know.')
+              : tr('One sperm, large, in the ordinary beat: an even wave along its tail. Its parts are named around it. The button "Show it ripe" switches to the slower, wider, lopsided beat of a ripe sperm. A scale bar shows textbook sizes.'),
           ][r];
         }
         return a + speed;

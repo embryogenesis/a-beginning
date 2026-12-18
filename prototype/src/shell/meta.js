@@ -9,16 +9,18 @@
 
 import { drawStroke, drawLabel } from '../draw/hand.js';
 import { rngFor } from '../draw/rng.js';
+import { tr, trn, fmtNum, breakPieces, isCJK } from '../i18n/i18n.js';
 
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const nDays = (n) => trn(n, '{n} day', '{n} days');
+const nWeeks = (n) => trn(n, '{n} week', '{n} weeks');
 
 /** days (a number) as words: "5 days", "3 weeks", "3 weeks 5 days". */
 export function spanWords(days, wholeWeeks = false) {
   const d = Math.round(days);
-  if (d < 14) return plural(d, 'day');
+  if (d < 14) return nDays(d);
   const w = Math.floor(d / 7), r = d % 7;
-  if (wholeWeeks || r === 0) return plural(w, 'week');
-  return `${plural(w, 'week')} ${plural(r, 'day')}`;
+  if (wholeWeeks || r === 0) return nWeeks(w);
+  return tr('{weeks} {days}', { weeks: nWeeks(w), days: nDays(r) });
 }
 
 /**
@@ -31,26 +33,28 @@ export function ageWords(age) {
   const weeksGiven = age.weeks != null && age.days == null;
   const d = weeksGiven ? age.weeks * 7 : age.days;
   if (!Number.isFinite(d)) return null;
-  const ab = age.uncertain ? 'about ' : '';
-  const pf = d <= 0 ? (age.uncertain ? 'about the day of conception' : 'the day of conception') : `${ab}${spanWords(d, weeksGiven)} since conception`;
-  const ga = `${ab}${spanWords(d + 14, weeksGiven)} since the last period`;
+  const u = !!age.uncertain;
+  const pf = d <= 0 ? (u ? tr('about the day of conception') : tr('the day of conception'))
+    : u ? tr('about {span} since conception', { span: spanWords(d, weeksGiven) }) : tr('{span} since conception', { span: spanWords(d, weeksGiven) });
+  const ga = u ? tr('about {span} since the last period', { span: spanWords(d + 14, weeksGiven) }) : tr('{span} since the last period', { span: spanWords(d + 14, weeksGiven) });
   return { pf, ga };
 }
 
 /** A length in millimetres as words. */
 export function fmtMm(mm) {
-  if (mm < 1) return `${Number(mm.toPrecision(2))} mm`;
-  if (mm < 100) return `${Number(mm.toPrecision(3))} mm`;
-  if (mm < 1000) return `${Number((mm / 10).toPrecision(3))} cm`;
-  return `${Number((mm / 1000).toPrecision(3))} m`;
+  if (mm < 1) return tr('{n} mm', { n: fmtNum(Number(mm.toPrecision(2))) });
+  if (mm < 100) return tr('{n} mm', { n: fmtNum(Number(mm.toPrecision(3))) });
+  if (mm < 1000) return tr('{n} cm', { n: fmtNum(Number((mm / 10).toPrecision(3))) });
+  return tr('{n} m', { n: fmtNum(Number((mm / 1000).toPrecision(3))) });
 }
-const lenOf = (v, label) => label ?? (Array.isArray(v) ? `${fmtMm(v[0])} to ${fmtMm(v[1])}` : fmtMm(v));
+const lenOf = (v, label) => label ?? (Array.isArray(v) ? tr('{a} to {b}', { a: fmtMm(v[0]), b: fmtMm(v[1]) }) : fmtMm(v));
 
 /** The size as plain words: [first line, second line or null, setting]. */
 export function sizeWords(sz) {
   if (!sz || sz.wholeMm == null) return null;
-  const a = `The whole child: ${lenOf(sz.wholeMm, sz.wholeLabel)}`;
-  const b = sz.innerMm != null || sz.innerLabel ? `${sz.innerName ? sz.innerName[0].toUpperCase() + sz.innerName.slice(1) : 'The embryo or fetus'}: ${lenOf(sz.innerMm, sz.innerLabel)}` : null;
+  const a = tr('The whole child: {length}', { length: lenOf(sz.wholeMm, sz.wholeLabel) });
+  // innerName comes from the scene, already in the viewer's language
+  const b = sz.innerMm != null || sz.innerLabel ? tr('{name}: {length}', { name: sz.innerName ? sz.innerName[0].toUpperCase() + sz.innerName.slice(1) : tr('The embryo or fetus'), length: lenOf(sz.innerMm, sz.innerLabel) }) : null;
   return [a, b, sz.setting ?? ''];
 }
 
@@ -71,7 +75,7 @@ export function sizeStrip(sz, w = 216, h = 34) {
   const x0 = 8, x1 = w - 8, y = 11;
   const st = sz.standing ?? 'woman';
   drawStroke(g, rng, [[x0, y], [(x0 + x1) / 2, y], [x1, y]], { standing: 'dish', scale: 1, tag: false, smooth: false, weight: 0.8 });
-  [[0.1, '0.1 mm'], [1, '1 mm'], [10, '1 cm'], [100, '10 cm'], [1000, '1 m']].forEach(([mm, lab], i, a) => {
+  [[0.1, tr('{n} mm', { n: fmtNum(0.1) })], [1, tr('{n} mm', { n: fmtNum(1) })], [10, tr('{n} cm', { n: fmtNum(1) })], [100, tr('{n} cm', { n: fmtNum(10) })], [1000, tr('{n} m', { n: fmtNum(1) })]].forEach(([mm, lab], i, a) => {
     const x = logPos(mm, x0, x1);
     drawStroke(g, rng, [[x, y - 3], [x, y + 3]], { standing: 'dish', scale: 1, tag: false, smooth: false, weight: 0.8 });
     drawLabel(g, rng, lab, x, y + 17, { scale: 1, size: 10, align: i === 0 ? 'left' : i === a.length - 1 ? 'right' : 'center', alpha: 0.8, halo: false });
@@ -96,13 +100,14 @@ export function sizeStrip(sz, w = 216, h = 34) {
 /** How many lines the band's text takes at this width, and the size of its type. */
 export function bandLines(text, W) {
   const size = W < 600 ? 12.5 : 14;
-  const maxChars = Math.max(20, Math.floor(Math.min(W - 24, 760) / (size * 0.5)));
+  // a Japanese or Chinese character is about twice as wide as a Latin letter
+  const maxChars = Math.max(isCJK() ? 10 : 20, Math.floor(Math.min(W - 24, 760) / (size * (isCJK() ? 1 : 0.5))));
   const lines = [];
   let cur = '';
-  for (const wd of String(text).split(/\s+/)) {
-    if ((cur + ' ' + wd).trim().length > maxChars) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim();
+  for (const piece of breakPieces(String(text).replace(/\s+/g, ' ').trim())) {
+    if ((cur + piece).trim().length > maxChars && cur.trim()) { lines.push(cur.trim()); cur = piece.trimStart(); } else cur += piece;
   }
-  if (cur) lines.push(cur);
+  if (cur.trim()) lines.push(cur.trim());
   return { size, lines: lines.slice(0, 6) };
 }
 

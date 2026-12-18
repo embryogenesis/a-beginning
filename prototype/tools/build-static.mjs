@@ -27,6 +27,7 @@ const out = resolve(argv.find((a) => !a.startsWith('--')) ?? join(root, 'dist'))
 if (out === root || root.startsWith(out)) throw new Error('refusing to write over the source: ' + out);
 
 execFileSync(process.execPath, [join(root, 'tools/gen-pages.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'tools/i18n.mjs'), 'build'], { stdio: 'inherit' }); // the catalogs of the languages, from tools/i18n/<lang>/*.json
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const pages = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'index.html')) && (/^\d+-/.test(d.name) || d.name === 'reflection')).map((d) => d.name);

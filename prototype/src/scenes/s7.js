@@ -38,6 +38,8 @@ import { smoothstep, makeRng } from '../draw/rng.js';
 import { CLOUD_R } from './figures.js';
 import { drawEgg, drawCumulus, eggGeometry, ZONA_OUTER_R, EGG_R } from './figures-egg.js';
 import { drawCutEgg, drawFirstSpindle } from './figures-egg-firstday.js';
+import { tr, fmtNum, midSentence } from '../i18n/i18n.js';
+import { wrapText } from '../draw/measure.js';
 
 // ---- the day, in hours after injection -----------------------------------
 const T_PB2 = 3.4;
@@ -72,24 +74,24 @@ const P = (L, a, c) => (L.portrait ? [c, a] : [a, c]);
 // ---- the scene -------------------------------------------------------------
 export default {
   id: 's7',
-  title: 'The first day, and rest',
-  blurb: 'A day passes. Two nuclei, then two cells. Then rest.',
+  title: tr('The first day, and rest'),
+  blurb: tr('A day passes. Two nuclei, then two cells. Then rest.'),
   built: true,
   stripRows: 1, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'Let the day pass, or drag sideways through it. Hold anything to ask how we know.',
-  thresholdText: 'This is where the first chapter rests. The way on goes down the tube.',
+  hint: tr('Let the day pass, or drag sideways through it. Hold anything to ask how we know.'),
+  thresholdText: tr('This is where the first chapter rests. The way on goes down the tube.'),
 
   clocks: [
-    { id: 'hours', label: 'The hours', rate: 600, sentence: 'One second here is ten minutes there. The day passes in about three minutes.' },
-    { id: 'cut', label: 'The cut', rate: 7, sentence: 'One second here is seven seconds there. The cut itself takes about two minutes.' },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. The cut itself takes fourteen minutes.' },
+    { id: 'hours', label: tr('The hours'), rate: 600, sentence: tr('One second here is ten minutes there. The day passes in about three minutes.') },
+    { id: 'cut', label: tr('The cut'), rate: 7, sentence: tr('One second here is seven seconds there. The cut itself takes about two minutes.') },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The cut itself takes fourteen minutes.') },
   ],
   defaultClock: 'hours',
 
   rungs: [
-    { id: 'both', label: 'The dish and the tube', x: 0, y: 0, span: 780, spanUm: null },
-    { id: 'dish', label: 'The egg in the dish', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
-    { id: 'tube', label: 'The egg in the tube', x: 0, y: 0, span: 300, follow: 1, spanUm: null },
+    { id: 'both', label: tr('The dish and the tube'), x: 0, y: 0, span: 780, spanUm: null },
+    { id: 'dish', label: tr('The egg in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
+    { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },
   ],
   // S6 ended on the egg and its shell: open there (the dish egg, same scale), then draw back to show the two pictures
   defaultRung: 1,
@@ -104,18 +106,18 @@ export default {
   hard: ['hard.tube.fall', 'hard.con.laboratory'],
 
   invented: [
-    'the nuclei\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)',
-    'how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)',
-    "the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them",
-    "the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibres over the hours; the fibres themselves (number and place); that the egg is drawn 110 um across and does not shrink",
-    'how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow forms',
-    "the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)",
-    'the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the slow rocking (amplitude 6-12 um, period 20 s)',
-    'when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds',
-    'the dish: the drop, the colours, the light',
-    'the fold, the side-by-side layout, the camera, and the moment the dish half folds away',
-    'the closing view: the two cells at rest in the tube, and its one line of words',
-    'the speeds: x600, x7 for the cut, x1',
+    tr('the nuclei\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)'),
+    tr('how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)'),
+    tr("the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them"),
+    tr("the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibers over the hours; the fibers themselves (number and place); that the egg is drawn 110 um across and does not shrink"),
+    tr('how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow forms'),
+    tr("the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)"),
+    tr('the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the slow rocking (amplitude 6-12 um, period 20 s)'),
+    tr('when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds'),
+    tr('the dish: the drop, the colors, the light'),
+    tr('the fold, the side-by-side layout, the camera, and the moment the dish half folds away'),
+    tr('the closing view: the two cells at rest in the tube, and its one line of words'),
+    tr('the speeds: x600, x7 for the cut, x1'),
   ],
 
   create(env) {
@@ -194,16 +196,23 @@ export default {
 
         // ---- tube words (outside the clip) ----
         const [tx, ty] = [G.tx, G.ty];
-        h.label('in the tube', tx, ty - ZONA_OUTER_R - 24 - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });
+        h.label(tr('in the tube'), tx, ty - ZONA_OUTER_R - 24 - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });
         if (G.qT <= 0.02) {
           // the white egg: the words on its own paper, in two short lines (not under the cloud's cells)
           const bw = ZONA_OUTER_R * sc > 40;
           if (bw) {
-            h.label('nobody has', tx, ty - inv(2), { key: 'lab.unseen1', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
-            h.label('seen this', tx, ty + inv(13), { key: 'lab.unseen2', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
+            // one message, broken at the space nearest its middle (English: "nobody has" / "seen this"); no space (Chinese, Japanese): one line
+            const ns = tr('nobody has seen this');
+            let cut = -1;
+            for (let i = 0; i < ns.length; i++) if (ns[i] === ' ' && (cut < 0 || Math.abs(i - ns.length / 2) < Math.abs(cut - ns.length / 2))) cut = i;
+            if (cut < 0) h.label(ns, tx, ty + inv(6), { key: 'lab.unseen1', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
+            else {
+              h.label(ns.slice(0, cut), tx, ty - inv(2), { key: 'lab.unseen1', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
+              h.label(ns.slice(cut + 1), tx, ty + inv(13), { key: 'lab.unseen2', size: 12, align: 'center', alpha: 0.95, color: '#6f675c' });
+            }
           }
         } else {
-          h.label('nobody has seen this', tx, ty + ZONA_OUTER_R + 26 + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });
+          h.label(tr('nobody has seen this'), tx, ty + ZONA_OUTER_R + 26 + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });
         }
 
         // ---- the clock: the hours of the day, in a dish ----
@@ -215,8 +224,11 @@ export default {
           const bt = e.free.y1 + (L.portrait ? 128 : 78); // two lines at the foot of the picture, above the strip row
           const [x1, y1] = W(v.cx, bt - (L.portrait ? 150 : 100));
           const [x2, y2] = W(v.cx, bt - (L.portrait ? 127 : 78));
-          h.label('The end of the first day.', x1, y1, { key: 'end1', size: 15, align: 'center', alpha: endA });
-          h.label('Two cells, in the same shell, still in the tube.', x2, y2, { key: 'end2', size: 14, align: 'center', alpha: endA });
+          // each line no wider than the free area (measured); a longer one is broken, its lines standing upward from its place
+          const mw = e.free.x1 - e.free.x0 - 16, l2 = wrapText(tr('Two cells, in the same shell, still in the tube.'), mw, 14), up = inv(18 * (l2.length - 1));
+          const l1 = wrapText(tr('The end of the first day.'), mw, 15), up1 = up + inv(19 * (l1.length - 1));
+          l1.forEach((t, i) => h.label(t, x1, y1 - up1 + inv(19 * i), { key: i ? 'end1' + i : 'end1', size: 15, align: 'center', alpha: endA }));
+          l2.forEach((t, i) => h.label(t, x2, y2 - up + inv(18 * i), { key: i ? 'end2' + i : 'end2', size: 14, align: 'center', alpha: endA }));
         }
       },
 
@@ -340,7 +352,7 @@ export default {
           }
         }
 
-        h.label('what was filmed', dx, dy - ZONA_OUTER_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });
+        h.label(tr('what was filmed'), dx, dy - ZONA_OUTER_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });
       },
 
       clockY(e, L) {
@@ -360,13 +372,13 @@ export default {
           key: 'clock', from: 0, to: T_MAX, until: T_T2 + 0.4, value: T, step: 0.5,
           x0: e.width * (L.portrait ? 0.1 : 0.06), x1: e.width * (L.portrait ? 0.9 : 0.46), y: this.clockY(e, L),
           ticks: [
-            { at: T_PB2, label: 'second polar body', up: true },
-            { at: T_PN, label: 'two nuclei', up: false },
-            { at: T_FADE, label: 'they fade', up: true },
-            { at: T_T2, label: 'two cells', up: false },
+            { at: T_PB2, label: tr('second polar body'), up: true },
+            { at: T_PN, label: tr('two nuclei'), up: false },
+            { at: T_FADE, label: tr('they fade'), up: true },
+            { at: T_T2, label: tr('two cells'), up: false },
           ],
-          unitLabel: 'hours after the injection, in a dish',
-          readout: `hours after the injection, in a dish: about ${hrs}`,
+          unitLabel: tr('hours after the injection, in a dish'),
+          readout: tr('hours after the injection, in a dish: about {n}', { n: fmtNum(hrs) }),
           standing: 'dish', alpha: A, interactive: G.dishA > 0.3,
           onChange: (x, phase) => {
             this.T = Math.max(0, Math.min(T_MAX, x));
@@ -385,119 +397,119 @@ export default {
         // the tube half
         const half = L.portrait ? { x0: -2000, x1: 2000, y0: G.creaseA, y1: 3000 } : { x0: G.creaseA, x1: 3000, y0: -2000, y1: 2000 };
         out.push({
-          id: 'tube', label: 'The tube', standing: 'invented',
+          id: 'tube', label: tr('The tube'), standing: 'invented',
           shape: { type: 'rect', ...half },
-          what: 'The tube, where the egg is. Its walls, its fluid and its specks are drawn from imagination, and they rock a little, slowly.',
-          setting: 'nothing here is measured',
-          how: "Nothing of the inside of a woman's tube has been drawn from measurement. A slow rocking has been seen in the tubes of living mice (a swing every 10-30 seconds); how much and how fast it would be in a woman nobody has measured. The rocking here is drawn at 20 seconds, our own number.",
+          what: tr('The tube, where the egg is. Its walls, its fluid and its specks are drawn from imagination, and they rock a little, slowly.'),
+          setting: tr('nothing here is measured'),
+          how: tr("Nothing of the inside of a woman's tube has been drawn from measurement. A slow rocking has been seen in the tubes of living mice (a swing every 10-30 seconds); how much and how fast it would be in a woman nobody has measured. The rocking here is drawn at 20 seconds, our own number."),
           source: 'corpus note 22 §5c',
         });
         if (dishOn) {
           out.push({
-            id: 'dish', label: 'The dish', standing: 'invented',
+            id: 'dish', label: tr('The dish'), standing: 'invented',
             shape: { type: 'circle', x: G.dx, y: G.dy, r: 190 },
-            what: 'The dish this was filmed in. A drop of culture medium, drawn pale.',
-            setting: 'laboratory film of human eggs, injected with a sperm (ICSI)',
-            how: 'The films of human eggs through their first day are real and have been made thousands of times, in a laboratory, from eggs fertilised there. The cloud of cells is removed before injection. Colour, light and the drop are drawn from imagination.',
+            what: tr('The dish this was filmed in. A drop of culture medium, drawn pale.'),
+            setting: tr('laboratory film of human eggs, injected with a sperm (ICSI)'),
+            how: tr('The films of human eggs through their first day are real and have been made thousands of times, in a laboratory, from eggs fertilized there. The cloud of cells is removed before injection. Color, light and the drop are drawn from imagination.'),
             source: 'corpus note 20 §2b; corpus note 33 §6',
           });
         }
         // the cloud and the tube egg
         out.push({
-          id: 'cloud', label: 'What is left of the cloud', standing: 'invented',
+          id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',
           shape: { type: 'circle', x: G.tx, y: G.ty, r: CLOUD_R * 1.5 },
-          what: 'The cloud of cells the egg was carried in, loosening and thinning around the shell.',
-          setting: 'no measurement in a woman',
-          how: 'Textbooks say only that the cloud expands several-fold over a few hours; how large it is, and how long it lasts around the egg, nobody has measured. How it looks here, and how fast it loosens, is invented.',
+          what: tr('The cloud of cells the egg was carried in, loosening and thinning around the shell.'),
+          setting: tr('no measurement in a woman'),
+          how: tr('Textbooks say only that the cloud expands several-fold over a few hours; how large it is, and how long it lasts around the egg, nobody has measured. How it looks here, and how fast it loosens, is invented.'),
           source: 'corpus note 12 §2.10',
         });
         const cut = G.qT > 0.3;
         out.push({
-          id: 'tube-egg', label: cut ? 'The two cells, in the tube' : 'The egg, in the tube', standing: 'unseen',
+          id: 'tube-egg', label: cut ? tr('The two cells, in the tube') : tr('The egg, in the tube'), standing: 'unseen',
           shape: { type: 'circle', x: G.tx, y: G.ty, r: ZONA_OUTER_R },
-          what: cut ? 'The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.' : 'The egg inside its shell, in the tube. Only its outline is drawn.',
-          setting: 'nobody has seen this',
-          how: 'The first division of a human egg has been filmed many times in a dish. In a woman\'s tube nobody has ever seen it: not the egg\'s place in the tube, not what is around it, not when it divides. Textbooks say only that the embryo is still within the tube at this stage. The picture is drawn to follow the dish by an hour and a half so that it can arrive after the film has folded away; that gap is ours. The ring of cells at the shell is drawn in outline only, loosening, and its cells are ours.',
+          what: cut ? tr('The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.') : tr('The egg inside its shell, in the tube. Only its outline is drawn.'),
+          setting: tr('nobody has seen this'),
+          how: tr('The first division of a human egg has been filmed many times in a dish. In a woman\'s tube nobody has ever seen it: not the egg\'s place in the tube, not what is around it, not when it divides. Textbooks say only that the embryo is still within the tube at this stage. The picture is drawn to follow the dish by an hour and a half so that it can arrive after the film has folded away; that gap is ours. The ring of cells at the shell is drawn in outline only, loosening, and its cells are ours.'),
           source: 'corpus note 20 §2b',
         });
         if (dishOn) {
           const dx = G.dx, dy = G.dy;
           out.push({
-            id: 'zona', label: 'The shell (zona)', standing: 'dish',
+            id: 'zona', label: tr('The shell (zona)'), standing: 'dish',
             shape: { type: 'ring', x: dx, y: dy, r0: G.R - 3, r1: ZONA_OUTER_R + 4 },
-            what: 'The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'The egg with its shell measures 135-180 micrometres, the shell itself 19.5 micrometres thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays enclosed in the shell.',
+            what: tr('The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('The egg with its shell measures 135-180 micrometers, the shell itself 19.5 micrometers thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays enclosed in the shell.'),
             source: 'corpus note 12 §2.13',
           });
           out.push({
-            id: 'egg', label: G.qD > 0.3 ? 'The two cells' : 'The egg', standing: 'dish',
+            id: 'egg', label: G.qD > 0.3 ? tr('The two cells') : tr('The egg'), standing: 'dish',
             shape: { type: 'circle', x: dx, y: dy, r: G.R },
             what: G.qD > 0.3
-              ? 'A furrow cuts into the egg\'s surface and divides it in two. Filmed thousands of times in a dish; in a woman\'s tube nobody has seen it.'
-              : 'The egg, in its shell. Over the day its body shrinks slightly, from about 112 to 106 micrometres across.',
-            setting: 'human eggs in a dish (ICSI)',
+              ? tr('A furrow cuts into the egg\'s surface and divides it in two. Filmed thousands of times in a dish; in a woman\'s tube nobody has seen it.')
+              : tr('The egg, in its shell. Over the day its body shrinks slightly, from about 112 to 106 micrometers across.'),
+            setting: tr('human eggs in a dish (ICSI)'),
             how: G.qD > 0.3
-              ? 'The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow\'s shape, the plane, and the sizes of the two cells are invented; no source gives them, and the books disagree whether the two are equal.'
-              : 'Ooplasm 112 falling to 106 micrometres over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so is its gathering toward the middle.',
+              ? tr('The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow\'s shape, the plane, and the sizes of the two cells are invented; no source gives them, and the books disagree whether the two are equal.')
+              : tr('Ooplasm 112 falling to 106 micrometers over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so is its gathering toward the middle.'),
             source: 'corpus note 20 §2b; corpus note 07 §2b; corpus note 29 §6; corpus note 12 §2.13',
           });
           const geo = eggGeometry({ pb2: smoothstep(0.45, 0.8, clamp01((T - (T_PB2 - 0.7)) / 0.9)) });
           out.push({
-            id: 'pb', label: 'The polar bodies', standing: 'invented',
+            id: 'pb', label: tr('The polar bodies'), standing: 'invented',
             shape: { type: 'circle', x: G.dx + geo.pb1Pos[0], y: G.dy + geo.pb1Pos[1], r: 14 },
-            what: T < T_PB2 ? 'The first small polar body, in the space under the shell. A second is about to be pushed out.' : 'The egg has pushed out its second small polar body. Two remain in the space under the shell.',
-            setting: 'timing: human eggs in a dish; size and shape: invented',
-            how: 'Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say "immediately after entry"; time-lapse contradicts that. Size and shape: no source, drawn about 5 micrometres; the space is a little wider round them, ours.',
+            what: T < T_PB2 ? tr('The first small polar body, in the space under the shell. A second is about to be pushed out.') : tr('The egg has pushed out its second small polar body. Two remain in the space under the shell.'),
+            setting: tr('timing: human eggs in a dish; size and shape: invented'),
+            how: tr('Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say "immediately after entry"; time-lapse contradicts that. Size and shape: no source, drawn about 5 micrometers; the space is a little wider round them, ours.'),
             source: 'corpus note 20 §2b; corpus note 07 §2b; corpus note 12 §3 row 26, §4',
           });
           if (T < T_PN) {
             out.push({
-              id: 'spindle2', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+              id: 'spindle2', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),
               shape: { type: 'circle', x: G.dx + geo.spindleSite[0], y: G.dy + geo.spindleSite[1], r: 10 },
-              what: T < T_PB2 - 0.7 ? 'The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibres under the skin, next to the first polar body.' : 'The egg finishes its last division. The barrel turns toward the skin, one set of chromosomes goes into the second polar body and the other stays in the egg.',
-              setting: 'textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish',
-              how: 'The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the turn are ours, from textbook drawings that are not human photographs.',
+              what: T < T_PB2 - 0.7 ? tr('The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.') : tr('The egg finishes its last division. The barrel turns toward the skin, one set of chromosomes goes into the second polar body and the other stays in the egg.'),
+              setting: tr('textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish'),
+              how: tr('The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the turn are ours, from textbook drawings that are not human photographs.'),
               source: 'corpus note 12 §2.8, §2.11; corpus note 20 §2b',
             });
           }
           if (T < 0.5) {
             out.push({
-              id: 'skin', label: 'The egg’s skin, its fingers and granules', standing: 'specimen',
+              id: 'skin', label: tr('The egg’s skin, its fingers and granules'), standing: 'specimen',
               shape: { type: 'ring', x: G.dx, y: G.dy, r0: EGG_R - 6, r1: EGG_R + 3.2 },
-              what: 'The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.',
-              setting: 'electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg',
-              how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long and a layer of granules about 0.3 micrometres across lies just under it; thousands in the egg, about 300 drawn, larger than true size so that they show. When they empty and how fast, after the injection, is not known from films; the minutes drawn are ours.',
+              what: tr('The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.'),
+              setting: tr('electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg'),
+              how: tr('In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long and a layer of granules about 0.3 micrometers across lies just under it; thousands in the egg, about 300 drawn, larger than true size so that they show. When they empty and how fast, after the injection, is not known from films; the minutes drawn are ours.'),
               source: 'corpus note 39 §6, §7; corpus note 29 §4',
             });
           }
           if (T >= T_PN && G.gone < 0.8) {
             out.push({
-              id: 'halo', label: 'The clearer zone', standing: 'invented',
+              id: 'halo', label: tr('The clearer zone'), standing: 'invented',
               shape: { type: 'circle', x: G.dx, y: G.dy + 2, r: 40 },
-              what: 'A clearer zone gathers around the two nuclei, with less grain in it.',
-              setting: 'timing: human eggs in a dish; look: invented',
-              how: 'In time-lapse a halo forms 2-4 hours after the nuclei appear and is gone about an hour before they break down; seen in 82-98 % of eggs. Described as a cortical zone of reduced granularity, probably mitochondria and organelles drawn towards the nuclei. How it looks here is invented.',
+              what: tr('A clearer zone gathers around the two nuclei, with less grain in it.'),
+              setting: tr('timing: human eggs in a dish; look: invented'),
+              how: tr('In time-lapse a halo forms 2-4 hours after the nuclei appear and is gone about an hour before they break down; seen in 82-98% of eggs. Described as a cortical zone of reduced granularity, probably mitochondria and organelles drawn toward the nuclei. How it looks here is invented.'),
               source: 'corpus note 20 §3b, §3c',
             });
             out.push({
-              id: 'nuclei', label: 'The two nuclei', standing: 'dish',
+              id: 'nuclei', label: tr('The two nuclei'), standing: 'dish',
               shape: { type: 'poly', polys: [
                 h2c(G.dx + G.male[0], G.dy + G.male[1], PN_R_MALE + 2),
                 h2c(G.dx + G.female[0], G.dy + G.female[1], PN_R_FEMALE + 2),
               ] },
-              what: 'Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.',
-              setting: 'human eggs in a dish (ICSI)',
-              how: 'Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometres; the male one is normally a little larger (one textbook says they cannot be told apart). No source gives their path or speed: the dotted trail is ours.',
+              what: tr('Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.'),
+              setting: tr('human eggs in a dish (ICSI)'),
+              how: tr('Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometers; the male one is normally a little larger (one textbook says they cannot be told apart). No source gives their path or speed: the dotted trail is ours.'),
               source: 'corpus note 20 §2b, §3a-c; corpus note 29 §4, §13; corpus note 12 §2.12',
             });
           } else if (G.rodsA > 0.1) {
             out.push({
-              id: 'spindle', label: 'Where the chromosomes meet', standing: 'invented',
+              id: 'spindle', label: tr('Where the chromosomes meet'), standing: 'invented',
               shape: { type: 'circle', x: G.dx, y: G.dy + 2, r: 26 },
-              what: 'The nuclei\'s envelopes have dissolved and the chromosomes of both meet on the first spindle. Two sets, side by side. They do not merge into one nucleus.',
-              setting: 'timing: human eggs in a dish; the drawing: invented',
-              how: 'Nuclei fade at a median 24.6 hours (20.4-31.8; 2025 registry: 23 hours after injection, 24 after IVF). The film shows the nuclei vanish; the rods, their number and the spindle are drawn from imagination, and drawn so that they do not look fused.',
+              what: tr('The nuclei\'s envelopes have dissolved and the chromosomes of both meet on the first spindle. Two sets, side by side. They do not merge into one nucleus.'),
+              setting: tr('timing: human eggs in a dish; the drawing: invented'),
+              how: tr('Nuclei fade at a median 24.6 hours (20.4-31.8; 2025 registry: 23 hours after injection, 24 after IVF). The film shows the nuclei vanish; the rods, their number and the spindle are drawn from imagination, and drawn so that they do not look fused.'),
               source: 'corpus note 20 §2b; corpus note 07 §4',
             });
           }
@@ -505,11 +517,11 @@ export default {
           const sy = this.clockY(e, L), ex0 = e.width * (L.portrait ? 0.1 : 0.06) - 12, ex1 = e.width * (L.portrait ? 0.9 : 0.46) + 12;
           const tl = [[ex0, sy - 40], [ex1, sy + 32]].map(([sx, sy2]) => [v.x + (sx - v.cx) / v.scale, v.y + (sy2 - v.cy) / v.scale]);
           out.push({
-            id: 'clock', label: 'The hours of the day', standing: 'dish',
+            id: 'clock', label: tr('The hours of the day'), standing: 'dish',
             shape: { type: 'rect', x0: tl[0][0], y0: tl[0][1], x1: tl[1][0], y1: tl[1][1] },
-            what: 'The day, in hours after the injection, with four marks: the second polar body, the two nuclei, their fading, and two cells.',
-            setting: 'human eggs in a dish (ICSI), medians',
-            how: 'Medians of one dataset of time-lapse films (604-689 embryos): 3.4, 7.1, 24.6 and 27.0 hours. They do not add up exactly: the nuclei are visible for about 17 hours by another count of the same films. In a woman\'s tube none of these times has been seen. Drag sideways to move through the day.',
+            what: tr('The day, in hours after the injection, with four marks: the second polar body, the two nuclei, their fading, and two cells.'),
+            setting: tr('human eggs in a dish (ICSI), medians'),
+            how: tr('Medians of one dataset of time-lapse films (604-689 embryos): 3.4, 7.1, 24.6 and 27.0 hours. They do not add up exactly: the nuclei are visible for about 17 hours by another count of the same films. In a woman\'s tube none of these times has been seen. Drag sideways to move through the day.'),
             source: 'corpus note 20 §2b',
           });
         }
@@ -523,24 +535,24 @@ export default {
         const G = this.G(e), T = G.T, r = e.view.rungIndex;
         let s;
         if (G.f > 0.85 && G.qT >= 1) {
-          s = 'The day has come to rest. On white paper, in the tube, two cells lie inside one shell, with what is left of the cloud of cells loosened around them. Fluid specks drift and the tube rocks slowly. Nobody has seen this; it is drawn from imagination.';
+          s = tr('The day has come to rest. On white paper, in the tube, two cells lie inside one shell, with what is left of the cloud of cells loosened around them. Fluid specks drift and the tube rocks slowly. Nobody has seen this; it is drawn from imagination.');
         } else if (G.f > 0.05) {
-          s = 'The picture of the dish is folding away and the picture of the tube stays. The tube side is on white paper: nobody has seen what happens there.';
+          s = tr('The picture of the dish is folding away and the picture of the tube stays. The tube side is on white paper: nobody has seen what happens there.');
         } else if (G.qD >= 1) {
-          s = 'In the dish film the egg has become two cells inside the same shell. On the other side, on white paper, the egg in the tube is drawn as an empty outline: nobody has seen it.';
+          s = tr('In the dish film the egg has become two cells inside the same shell. On the other side, on white paper, the egg in the tube is drawn as an empty outline: nobody has seen it.');
         } else if (G.qD > 0) {
-          s = 'In the dish film a furrow is cutting the egg in two; the cut takes about fourteen minutes. On white paper beside it, the egg in the tube is only an outline.';
+          s = tr('In the dish film a furrow is cutting the egg in two; the cut takes about fourteen minutes. On white paper beside it, the egg in the tube is only an outline.');
         } else if (T >= T_FADE - 0.4) {
-          s = 'In the dish film the two nuclei have dissolved and their chromosomes meet on a small spindle, two sets side by side. In the tube, an empty outline on white paper.';
+          s = tr('In the dish film the two nuclei have dissolved and their chromosomes meet on a small spindle, two sets side by side. In the tube, an empty outline on white paper.');
         } else if (T >= T_PN) {
-          s = 'In the dish film two round nuclei have appeared. They come to the middle and lie against each other with a clearer zone around them. They do not merge. Beside it, on white paper, the egg in the tube is only an outline: nobody has seen inside it.';
+          s = tr('In the dish film two round nuclei have appeared. They come to the middle and lie against each other with a clearer zone around them. They do not merge. Beside it, on white paper, the egg in the tube is only an outline: nobody has seen inside it.');
         } else if (T >= T_PB2) {
-          s = 'In the dish film the egg has pushed out its second small polar body. On white paper beside it, the egg in the tube is drawn as an empty outline, in a cloud of cells that is slowly loosening.';
+          s = tr('In the dish film the egg has pushed out its second small polar body. On white paper beside it, the egg in the tube is drawn as an empty outline, in a cloud of cells that is slowly loosening.');
         } else {
-          s = 'Two pictures side by side, both real, in different places. On the left, in ink, a human egg filmed in a dish. On the right, on white paper, the same kind of egg in the tube, as an outline: nobody has seen it. The hours are passing.';
+          s = tr('Two pictures side by side, both real, in different places. On the left, in ink, a human egg filmed in a dish. On the right, on white paper, the same kind of egg in the tube, as an outline: nobody has seen it. The hours are passing.');
         }
-        const ex = r === 1 ? ' You are close to the dish egg; a scale bar shows 50 micrometres.' : r === 2 ? ' You are close to the egg in the tube.' : '';
-        const sp = e.clock.rate > 1 && e.clock.id !== 'hours' ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        const ex = r === 1 ? tr(' You are close to the dish egg; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are close to the egg in the tube.') : '';
+        const sp = e.clock.rate > 1 && e.clock.id !== 'hours' ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';
         return s + ex + sp;
       },
 
@@ -551,8 +563,8 @@ export default {
       // step along the day: to the neighbouring moment the dish films mark (the clock holds still a moment)
       actions() {
         return [
-          { id: 'earlier', label: 'Earlier in the day', disabled: this.T <= 0.01 },
-          { id: 'later', label: 'Later in the day', disabled: this.T >= T_MAX - 0.01 },
+          { id: 'earlier', label: tr('Earlier in the day'), disabled: this.T <= 0.01 },
+          { id: 'later', label: tr('Later in the day'), disabled: this.T >= T_MAX - 0.01 },
         ];
       },
       onAction(id) {

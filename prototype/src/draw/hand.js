@@ -34,23 +34,29 @@
 
 import { PALETTE } from './paper.js';
 import { rngFor } from './rng.js';
+import { tr, LANG } from '../i18n/i18n.js';
+import { LOCALE_BY_CODE } from '../i18n/locales.js';
 
 export const STANDINGS = ['woman', 'dish', 'animal', 'specimen', 'invented', 'unseen', 'lineage'];
 
 /** Plain-words names and line manners, for legends and cards. */
 export const STANDING_INFO = {
-  woman: { name: 'Measured in women', manner: 'firm ink, closed, with wash' },
-  dish: { name: 'Measured in human cells in a dish', manner: 'the same ink, with "in a dish" beside it' },
-  animal: { name: 'Seen in animals, a textbook value without a stated basis, or inferred', manner: 'pencil, lighter, open ends, species beside it' },
-  specimen: { name: 'Measured on preserved specimens, which shrink in fixing', manner: 'the same pencil, with "preserved specimens" beside it' },
-  invented: { name: 'Made up for this piece: our tempo, path, colour, number', manner: 'dotted pencil' },
-  unseen: { name: 'Nobody has seen this', manner: 'white paper, a thin outline, and the words' },
-  lineage: { name: "A school's reading, or what adults said in sessions", manner: 'crayon, in a second hand and its own colour (ultramarine)' },
+  woman: { name: tr('Measured in women'), manner: tr('firm ink, closed, with wash') },
+  dish: { name: tr('Measured in human cells in a dish'), manner: tr('the same ink, with "in a dish" beside it') },
+  animal: { name: tr('Seen in animals, a textbook value without a stated basis, or inferred'), manner: tr('pencil, lighter, open ends, species beside it') },
+  specimen: { name: tr('Measured on preserved specimens, which shrink in fixing'), manner: tr('the same pencil, with "preserved specimens" beside it') },
+  invented: { name: tr('Made up for this piece: our tempo, path, color, number'), manner: tr('dotted pencil') },
+  unseen: { name: tr('Nobody has seen this'), manner: tr('white paper, a thin outline, and the words') },
+  lineage: { name: tr("A school's reading, or what adults said in sessions"), manner: tr('crayon, in a second hand and its own color (ultramarine)') },
 };
 
 const INK = PALETTE.ink;
 const PENCIL = PALETTE.graphite;
-const FONT = 'italic {S}px Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif';
+// Japanese and Chinese have no italic: their own book faces, upright (the generic serif picks them where these are missing)
+const SERIF_CJK = { ja: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif', 'zh-Hans': '"Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif' };
+const FONT = SERIF_CJK[LANG] ? `{S}px ${SERIF_CJK[LANG]}` : 'italic {S}px Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif'; // i18n-skip
+/** The font of label() ('{S}' stands for the size in px), for measuring its words (src/draw/measure.js). */
+export const LABEL_FONT = FONT;
 
 // ---------------------------------------------------------------- geometry
 
@@ -386,14 +392,16 @@ export function drawWash(ctx, rng, pts, opts = {}) {
  * Small handwritten-looking text, always the same size on screen.
  * (x, y) are in the current (world) coordinates; opts: size (px, default
  * 14), align ('left'|'center'|'right'), color, alpha, angle (radians),
- * scale (needed to recover the device pixel ratio).
+ * scale (needed to recover the device pixel ratio), clamp (true: an unrotated label is moved sideways to stay 6 px
+ * inside the canvas; used for the standing tags, whose length depends on the language).
  * Returns {x, y, w, h} in CSS pixels, for placing neighbours.
  */
 export function drawLabel(ctx, rng, text, x, y, opts = {}) {
   const o = optsOf(opts);
   const m = ctx.getTransform();
   const dpr = Math.hypot(m.a, m.b) / o.scale;
-  const px = (m.a * x + m.c * y + m.e) / dpr, py = (m.b * x + m.d * y + m.f) / dpr;
+  let px = (m.a * x + m.c * y + m.e) / dpr;
+  const py = (m.b * x + m.d * y + m.f) / dpr;
   const size = o.size ?? 14;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -404,6 +412,11 @@ export function drawLabel(ctx, rng, text, x, y, opts = {}) {
   const total = widths.reduce((a, b) => a + b, 0);
   const align = o.align ?? 'left';
   let cx = align === 'center' ? -total / 2 : align === 'right' ? -total : 0;
+  if (o.clamp && !o.angle) {
+    const W = ctx.canvas.width / dpr, left = px + cx;
+    if (left + total > W - 6) px -= left + total - (W - 6);
+    if (px + cx < 6) px += 6 - (px + cx);
+  }
   ctx.translate(px, py);
   ctx.rotate((o.angle ?? 0) + (rng() - 0.5) * 0.03);
   const color = o.color ?? '#4a4239';
@@ -432,11 +445,12 @@ export function drawLabel(ctx, rng, text, x, y, opts = {}) {
 
 // --------------------------------------------------------- standings & tags
 
+// a scene passes `species` and `note` already in the viewer's language
 const TAG = {
-  dish: () => 'in a dish',
-  unseen: () => 'nobody has seen this',
-  animal: (o) => o.note ?? 'seen in ' + (o.species ?? 'animals'),
-  specimen: (o) => o.note ?? 'preserved specimens',
+  dish: () => tr('in a dish'),
+  unseen: () => tr('nobody has seen this'),
+  animal: (o) => o.note ?? (o.species ? tr('seen in {species}', { species: o.species }) : tr('seen in animals')),
+  specimen: (o) => o.note ?? tr('preserved specimens'),
 };
 
 function tagText(o) {
@@ -458,14 +472,15 @@ function putTag(ctx, rng, text, anchor, normal, o) {
   const tx = anchor[0] + normal[0] * off, ty = anchor[1] + normal[1] * off;
   drawLabel(ctx, rng, text, tx, ty + (normal[1] > 0.5 ? 12 : normal[1] < -0.5 ? -2 : 4) / o.scale, {
     scale: o.scale, size: o.tagSize ?? 12, align: o.tagAlign ?? align,
-    alpha: o.alpha, color: o.standing === 'unseen' ? '#7d756a' : '#4a4239',
+    alpha: o.alpha, color: o.standing === 'unseen' ? '#7d756a' : '#4a4239', clamp: true,
   });
 }
 
 // ------------------------------------------------------- crayon handwriting
 
 /** The font stack of the crayon hand (handwriting faces the system has, then the generic cursive). */
-export const CRAYON_FONT = '"Bradley Hand", "Segoe Print", "Chalkboard SE", "Marker Felt", "Comic Neue", "Comic Sans MS", cursive';
+// A language whose script those faces lack puts its own handwriting faces first (src/i18n/locales.js).
+export const CRAYON_FONT = (LOCALE_BY_CODE[LANG]?.crayon ? LOCALE_BY_CODE[LANG].crayon.replace(/,\s*cursive$/, '') + ', ' : '') + '"Bradley Hand", "Segoe Print", "Chalkboard SE", "Marker Felt", "Comic Neue", "Comic Sans MS", cursive'; // i18n-skip
 
 /**
  * Handwriting in crayon: `lines` (strings) written glyph by glyph, each a little off its line and its angle, then worn

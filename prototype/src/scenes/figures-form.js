@@ -65,6 +65,7 @@
 //   otic pit 0.14 just under the back line; arch ridges between 0.07 and 0.22 below it; heart and liver bulge on the belly at 0.40-0.50.
 // ---------------------------------------------------------------------------------------------------------------------------
 
+import { tr } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
 import { bodyAt } from './figures-body.js';
@@ -245,7 +246,7 @@ export function drawDorsalDetail(h, g) {
 // Local frame: x across (the right of the embryo on the right), y down, the back (toward the amnion) up; unit = half the width of the flat disc.
 const KS = [6, 8, 10, 12];
 const kv = (s, a) => { if (s <= KS[0]) return a[0]; if (s >= KS[3]) return a[3]; let i = 0; while (s > KS[i + 1]) i++; return lerp(a[i], a[i + 1], ss(KS[i], KS[i + 1], s)); };
-/** Dimensions of the section at stage s, in units of half the flat disc's width, and the box of the whole drawing (without labels). `narrow` makes the body slimmer (phone). */
+/** Dimensions of the section at stage s, in units of half the flat disc's width, and the box of the whole drawing (without labels). narrow makes the body slimmer (phone). */
 export function sectionGeom(s, narrow = false) {
   const tf = ss(8.6, 12.8, s), wN = narrow ? 0.86 : 1;
   const Hw = kv(s, [1.0, 1.0, 0.86, 0.7]) * wN, Tb = kv(s, [0.16, 0.32, 0.52, 0.62]);
@@ -320,15 +321,15 @@ export function drawSection(h, o) {
     if (nodeA > 0.03) p.blob('C.node', X(0), Y(top + gdep * 0.3 + G.Tb * 0.2), 0.06 * U + 1, 0.04 * U + 0.8, '#fffaf0', 0.8, { alpha: nodeA * e, n: 8 });
     const cA = e * strk * (1 - ss(7.3, 8.1, s));
     if (cA > 0.03) [-1, 1].forEach((sg) => p.line('C.cell' + sg, [[sg * Hw * 0.62, top - G.Tb * 0.1], [sg * Hw * 0.3, top + G.Tb * 0.45], [sg * Hw * 0.06, top + G.Tb * 1.0], [sg * Hw * 0.2, 0.0], [sg * Hw * 0.5, 0.0]].map(P2), { alpha: cA, weight: 1.1, inv: true }));
-    lab('epi', 'upper layer: tall cells', Hw * 0.96, top + G.Tb * 0.5, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
-    lab('mid', 'middle layer: loose cells', Hw * spread * 0.9, 0, 0.9 * e * ss(6.35, 6.9, s) * (1 - ss(8.0, 8.5, s)), 'r');
-    lab('hyp', 'lower layer: flat cells', Hw * 0.96, bot, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
-    if (s < 6.9) lab('streak', 'the streak groove', 0, top + gdep * 0.5, 0.9 * e * strk * (1 - ss(6.7, 7.1, s)), 'l');
+    lab('epi', tr('upper layer: tall cells'), Hw * 0.96, top + G.Tb * 0.5, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
+    lab('mid', tr('middle layer: loose cells'), Hw * spread * 0.9, 0, 0.9 * e * ss(6.35, 6.9, s) * (1 - ss(8.0, 8.5, s)), 'r');
+    lab('hyp', tr('lower layer: flat cells'), Hw * 0.96, bot, 0.9 * e * (1 - ss(8.0, 8.5, s)), 'r');
+    if (s < 6.9) lab('streak', tr('the streak groove'), 0, top + gdep * 0.5, 0.9 * e * strk * (1 - ss(6.7, 7.1, s)), 'l');
     // the amnion: a dome over the upper layer, its floor; the cleft is only a cavity of a fraction of a millimetre (corpus note 31 s2a)
     const amE = []; for (let i = 0; i <= 26; i++) { const t = lerp(Math.PI, TAU, i / 26); amE.push([Math.cos(t) * Hw * 1.1, top + Math.sin(t) * G.amH]); }
     p.wash('C.amnE', amE.map(P2).concat([P2([Hw * 1.1, top]), P2([-Hw * 1.1, top])]), PALETTE.mist, 0.2 * e, 1);
     p.line('C.amnE', amE.map(P2), { alpha: 0.9 * e, weight: 1, inv: true });
-    lab('amn', 'amnion: the cavity above the disc', Hw * 0.78, top - G.amH * 0.7, 0.9 * e, 'r');
+    lab('amn', tr('amnion: the cavity above the disc'), Hw * 0.78, top - G.amH * 0.7, 0.9 * e, 'r');
     // the neck of the yolk sac is wide: the lower layer is the roof of the yolk sac
     p.line('C.ysr1', [[-Hw, bot], [-Hw * 1.04, bot + 0.1]].map(P2), { alpha: 0.6 * e, weight: 0.8, inv: true });
     p.line('C.ysr2', [[Hw, bot], [Hw * 1.04, bot + 0.1]].map(P2), { alpha: 0.6 * e, weight: 0.8, inv: true });
@@ -426,11 +427,11 @@ export function drawSection(h, o) {
           p.line('C.sp' + sg, [[sx - sr * 0.8, somY + sr * 0.35], [sx + sr * 0.8, somY - sr * 0.45]].map(P2), { alpha: 0.7 * sp * bo, weight: 0.8, smooth: false });
           p.wash('C.scl' + sg, ell(X(sx - sg * sr * 0.25), Y(somY + sr * 0.35), sr * 0.55 * U, sr * 0.38 * U, 10), PALETTE.clay, 0.28 * sp * bo, 1);
         }
-        if (sg > 0) lab('som', s < 10 ? 'somite (block of the middle layer)' : s < 12 ? 'somite, with its cavity' : 'somite, splitting', sx + sr, somY, sA * 0.9, 'r');
+        if (sg > 0) lab('som', s < 10 ? tr('somite (block of the middle layer)') : s < 12 ? tr('somite, with its cavity') : tr('somite, splitting'), sx + sr, somY, sA * 0.9, 'r');
         // the middle strip: beside the somite, a small rose block (the kidney's beginning)
         const ix = sx + sg * (sr + 0.1 + 0.03 * (1 - closing)), iy = somY + lerp(0.1, 0.28, tf);
         p.blob('C.int' + sg, X(ix), Y(iy), (0.09 + 0.04 * ss(11.5, 13, s)) * U, 0.1 * U, PALETTE.rose, 0.55, { alpha: sA * bo, n: 9 });
-        if (sg > 0) lab('int', 'middle strip (kidney, later)', ix, iy, sA * 0.85 * ss(9.6, 10.2, s), 'r');
+        if (sg > 0) lab('int', tr('middle strip (kidney, later)'), ix, iy, sA * 0.85 * ss(9.6, 10.2, s), 'r');
       }
     });
     // the side plate with the body cavity splitting in it: an outer sheet (under the skin) and an inner sheet (on the gut) round the space
@@ -444,20 +445,20 @@ export function drawSection(h, o) {
       p.ring('C.lpol' + sg, outer, { alpha: 0.8 * cl * bo, weight: 0.9 });
       p.wash('C.lpi' + sg, inner, PALETTE.mist, 0.45 * cl * bo, 1);
       p.ring('C.lpil' + sg, inner, { alpha: 0.85 * cl * bo, weight: 0.8 });
-      if (sg > 0) lab('coel', 'body cavity, with the side plate round it', cx + rx + 0.04, cy, cl * 0.9, 'r');
+      if (sg > 0) lab('coel', tr('body cavity, with the side plate round it'), cx + rx + 0.04, cy, cl * 0.9, 'r');
     });
     // the paired aortae: small red rings under the somites, on each side of the rod
     const ao = ss(9.0, 9.6, s);
     [-1, 1].forEach((sg) => { if (ao > 0.03) p.blob('C.ao' + sg, X(sg * lerp(Hw * 0.3, 0.3, tf)), Y(rodY + lerp(0.12, 0.2, tf)), 0.05 * U + 0.9, 0.05 * U + 0.9, PALETTE.brick, 0.75, { alpha: ao * bo, n: 8 }); });
-    if (ao > 0.5) lab('ao', 'paired aortae', -lerp(Hw * 0.3, 0.3, tf), rodY + lerp(0.12, 0.2, tf), ao * 0.9 * ss(9.8, 10.4, s), 'l');
+    if (ao > 0.5) lab('ao', tr('paired aortae'), -lerp(Hw * 0.3, 0.3, tf), rodY + lerp(0.12, 0.2, tf), ao * 0.9 * ss(9.8, 10.4, s), 'l');
     // the lower layer (endoderm): a flat sheet at the bottom, rolling up into a trough, then a tube with a narrow neck to the yolk sac
     const gA = ss(8.3, 9.2, s);
     const gcy = lerp(Tb * 0.78, G.Vb * 0.5 - 0.02, gutC), grx = lerp(Hw * 0.8, Hw * 0.3, gutC), gry = lerp(0.04, 0.17, gutC);
     const closeF = ss(9.8, 12.6, s);
     if (closeF < 0.6) {
-      const tr = []; for (let i = 0; i <= 22; i++) { const u = (i / 22) * 2 - 1; tr.push([u * grx, gcy + gry * 2.0 * Math.pow(Math.abs(u), 2.4) - gry * 0.4 * (1 - u * u)]); }
-      p.line('C.gutopen', tr.map(P2), { alpha: gA * bo * (1 - closeF * 1.6), weight: 1.8 });
-      p.wash('C.gutopen', tr.concat([[grx, gcy - gry * 1.0], [-grx, gcy - gry * 1.0]]).map(P2), PALETTE.ochre, 0.3 * gA * bo * (1 - closeF * 1.6), 1);
+      const trg = []; for (let i = 0; i <= 22; i++) { const u = (i / 22) * 2 - 1; trg.push([u * grx, gcy + gry * 2.0 * Math.pow(Math.abs(u), 2.4) - gry * 0.4 * (1 - u * u)]); }
+      p.line('C.gutopen', trg.map(P2), { alpha: gA * bo * (1 - closeF * 1.6), weight: 1.8 });
+      p.wash('C.gutopen', trg.concat([[grx, gcy - gry * 1.0], [-grx, gcy - gry * 1.0]]).map(P2), PALETTE.ochre, 0.3 * gA * bo * (1 - closeF * 1.6), 1);
     }
     {
       const nk = lerp(grx * 0.95, 0.07, closeF), y0 = gcy + gry * lerp(1.1, 1.5, closeF) + 0.02, y1 = yCy - yRy * 0.9;
@@ -469,7 +470,7 @@ export function drawSection(h, o) {
       p.ring('C.gutl', gg, { alpha: ss(0.12, 0.5, closeF) * bo, weight: 1.2 });
       p.blob('C.gutlum', X(0), Y(gcy), grx * 0.34 * U, gry * 0.55 * U, PALETTE.paper, 0.7, { alpha: ss(0.4, 0.9, closeF) * bo, n: 8 });
     }
-    lab('gut', s < 9.8 ? 'lower layer: becoming the gut' : s < 11.2 ? 'gut, open below' : 'gut, with its neck to the yolk sac', -grx, gcy, gA * 0.9 * bo, 'l');
+    lab('gut', s < 9.8 ? tr('lower layer: becoming the gut') : s < 11.2 ? tr('gut, open below') : tr('gut, with its neck to the yolk sac'), -grx, gcy, gA * 0.9 * bo, 'l');
     // ---- the amnion: from the body's edge over the back; as the body rolls under, it follows the sides down toward the cord
     const ext = tf * 0.5 * Math.PI, jy = topY(Hw * 0.97) + 0.04;
     const am = [];
@@ -477,13 +478,13 @@ export function drawSection(h, o) {
     for (let i = 0; i <= 32; i++) { const t = lerp(Math.PI - ext, TAU + ext, i / 32); am.push([Math.cos(t) * G.amRx, ay(t)]); }
     p.wash('C.amn', am.map(P2).concat([[X(am[am.length - 1][0]), Y(jy)], [X(am[0][0]), Y(jy)]]), PALETTE.mist, 0.16 * bo, 1);
     p.line('C.amn', am.map(P2), { alpha: 0.9 * bo, weight: 1, inv: true });
-    lab('amn', 'amnion: arches over from the body\'s edge', am[16][0] * 0.7, am[16][1], bo * 0.9, 'r');
-    lab('skin', s < 9.6 ? 'skin ectoderm' : 'skin (surface ectoderm)', -Hw * 0.7, topY(-Hw * 0.7), bo * 0.9, 'l');
-    lab('np', s < 9.6 ? 'neural plate' : s < 10.7 ? 'neural groove closing' : 'neural tube', 0, topY(0) + (s < 10.7 ? 0.08 : tcy - topY(0) + 0.0), nA * 0.95, 'l');
-    lab('rod', s < 8.8 ? 'rod (notochordal plate)' : 'rod (notochord)', 0, rodY, rA * 0.9 * ss(8.4, 8.9, s), 'r');
-    if (s > 9.4) lab('crest', 'neural crest', foldX * 1.0 * (1 - mo) + trx * 0.9 * mo, (topY(foldX) + 0.05) * (1 - mo) + (tcy - try_ * 0.5) * mo, ncA * 0.85, 'r');
+    lab('amn', tr('amnion: arches over from the body\'s edge'), am[16][0] * 0.7, am[16][1], bo * 0.9, 'r');
+    lab('skin', s < 9.6 ? tr('skin ectoderm') : tr('skin (surface ectoderm)'), -Hw * 0.7, topY(-Hw * 0.7), bo * 0.9, 'l');
+    lab('np', s < 9.6 ? tr('neural plate') : s < 10.7 ? tr('neural groove closing') : tr('neural tube'), 0, topY(0) + (s < 10.7 ? 0.08 : tcy - topY(0) + 0.0), nA * 0.95, 'l');
+    lab('rod', s < 8.8 ? tr('rod (notochordal plate)') : tr('rod (notochord)'), 0, rodY, rA * 0.9 * ss(8.4, 8.9, s), 'r');
+    if (s > 9.4) lab('crest', tr('neural crest'), foldX * 1.0 * (1 - mo) + trx * 0.9 * mo, (topY(foldX) + 0.05) * (1 - mo) + (tcy - try_ * 0.5) * mo, ncA * 0.85, 'r');
   }
-  lab('yolk', 'yolk sac wall, with blood islands', yRx * 0.8, yCy + yRy * 0.3, 0.9, 'r');
+  lab('yolk', tr('yolk sac wall, with blood islands'), yRx * 0.8, yCy + yRy * 0.3, 0.9, 'r');
   return { G, X, Y };
 }
 
@@ -577,11 +578,11 @@ export function sideBase(s) {
   sideCache.set(q, out);
   return out;
 }
-/** A point on the back line at fraction u of its length, inset by `off` (chord units) toward the inside; returns {p, t} (t: unit tangent). */
+/** A point on the back line at fraction u of its length, inset by off (chord units) toward the inside; returns {p, t} (t: unit tangent). */
 function backAt(b, u, off = 0) {
   const run = b.run, tgt = Math.max(0, Math.min(1, u)) * b.runLen, cum = b.runCum;
   let i = 0; while (i < run.length - 2 && cum[i + 1] < tgt) i++;
-  const f = (tgt - cum[i]) / ((cum[i + 1] - cum[i]) || 1);
+  const dl = tgt - cum[i], dd = (cum[i + 1] - cum[i]) || 1, f = dl / dd;
   const a = run[i], c = run[i + 1];
   const tx = c[0] - a[0], ty = c[1] - a[1], l = Math.hypot(tx, ty) || 1;
   const p = [lerp(a[0], c[0], f), lerp(a[1], c[1], f)], t = [tx / l, ty / l];
@@ -589,9 +590,9 @@ function backAt(b, u, off = 0) {
   if (nx * (0 - p[0]) + ny * (0 - p[1]) < 0) { nx = -nx; ny = -ny; }   // toward the middle of the box
   return { p: [p[0] + nx * off, p[1] + ny * off], t, n: [nx, ny], edge: p };
 }
-/** A point on the back line at fraction u, inset by `off`, in chord units (for the scene's cards). */
+/** A point on the back line at fraction u, inset by off, in chord units (for the cards of the scene). */
 export function sideBackAt(s, u, off = 0) { return backAt(sideBase(s), u, off).p; }
-const uOfPoint = (b, pt) => { let best = 0, bd = 1e9; for (let i = 0; i < b.run.length; i++) { const d = (b.run[i][0] - pt[0]) ** 2 + (b.run[i][1] - pt[1]) ** 2; if (d < bd) { bd = d; best = i; } } return b.runCum[best] / b.runLen; };
+const uOfPoint = (b, pt) => { let best = 0, bd = 1e9; for (let i = 0; i < b.run.length; i++) { const d = (b.run[i][0] - pt[0]) ** 2 + (b.run[i][1] - pt[1]) ** 2; if (d < bd) { bd = d; best = i; } } const cu = b.runCum[best]; return cu / b.runLen; };
 const unit2 = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
 /** The side view's wider layout (chord units, same origin as sideBase): the amnion, the yolk sac with its stalk, the cord. yr: the yolk sac's
@@ -676,7 +677,7 @@ export function drawSide(h, g) {
     p.line('S.hg', hg, { alpha: 0.85 * gA, weight: 1.6 });
     const nk = mg[Math.round(mg.length * 0.45)];
     p.line('S.neck', [nk, [(nk[0] + cb[0]) / 2, (nk[1] + cb[1]) / 2], [cb[0] + 3 * k, cb[1]]], { alpha: 0.8 * gA, weight: 1.4 });
-    lab('gut', 'gut: fore, mid, hind', hg[2], gA * 0.9, 'r');
+    lab('gut', tr('gut: fore, mid, hind'), hg[2], gA * 0.9, 'r');
   }
   // ---- somites: a row of blocks along the back (numbered every fifth); the first behind the ear, spaced evenly to the rump
   const nS = g.nS | 0;
@@ -705,7 +706,7 @@ export function drawSide(h, g) {
     if (c0 - a0 > 0.01) p.line('S.nt.a', seg(a0, c0), { alpha: 0.8 * nt, weight: 1.2, inv: true });
     if (cHi - c0 > 0.01) p.line('S.nt.b', seg(c0, cHi), { alpha: 0.9 * nt, weight: 2.2 });
     if (cHi < 0.99) p.line('S.nt.c', seg(cHi, 0.98), { alpha: 0.8 * nt, weight: 1.2, inv: true });
-    lab('tube', 'neural tube', W(backAt(b, 0.62, 0.03).p), nt * 0.9, 'r');
+    lab('tube', tr('neural tube'), W(backAt(b, 0.62, 0.03).p), nt * 0.9, 'r');
   }
   // ---- the brain: bulges of the tube at the head end (from stage 10.3), the midbrain bend; the eye's stalk joins the forebrain
   const hc = LM.head, hR = hc[2], ef = unit2(LM.ear, LM.eye), dors = unit2(LM.heart, hc);
@@ -727,7 +728,7 @@ export function drawSide(h, g) {
     telP = W(V[0][1]); mesP = W(V[1][1]);
     // the bend: the tube turns sharply at the midbrain (a dotted tick across it)
     p.line('S.flex', [[mesP[0] - 4 * k - 3, mesP[1] - 4], [mesP[0] + 4 * k + 3, mesP[1] + 4]], { alpha: 0.5 * ss(11.2, 12, s), weight: 0.8, smooth: false, inv: true });
-    lab('brain', s < 11.6 ? 'brain: three swellings' : 'brain, bent at the midbrain', W(V[1][1]), bv * 0.95, 'r');
+    lab('brain', s < 11.6 ? tr('brain: three swellings') : tr('brain, bent at the midbrain'), W(V[1][1]), bv * 0.95, 'r');
   }
   // ---- the heart: a looped tube in a pericardial bulge on the belly, with its beat; the liver below it
   const hb = ss(9.8, 10.8, s);
@@ -741,8 +742,8 @@ export function drawSide(h, g) {
     p.blob('S.hven', pts[2][0], pts[2][1], r * 0.34 * pu * lerp(0.7, 1, lp), r * 0.3 * pu, PALETTE.brick, 0.6, { alpha: hb, inv: true, n: 9 });
     p.blob('S.hblb', pts[3][0], pts[3][1], r * 0.18, r * 0.16, PALETTE.brick, 0.5, { alpha: hb * ss(10.6, 11.4, s), inv: true, n: 7 });
     const liv = ss(11.4, 12.8, s);
-    if (liv > 0.03) { const lv = W([LM.liver[0], LM.liver[1]]), lr = LM.liver[2] * L; p.blob('S.liver', lv[0], lv[1], lr * 0.9, lr * 0.66, PALETTE.clay, 0.45, { alpha: liv, inv: true, n: 9 }); lab('liver', 'liver', lv, liv * 0.9, 'l'); }
-    lab('heart', s < 11.2 ? 'heart tube in its sac' : 'heart: looped tube in its sac', hp, hb * 0.95, 'l');
+    if (liv > 0.03) { const lv = W([LM.liver[0], LM.liver[1]]), lr = LM.liver[2] * L; p.blob('S.liver', lv[0], lv[1], lr * 0.9, lr * 0.66, PALETTE.clay, 0.45, { alpha: liv, inv: true, n: 9 }); lab('liver', tr('liver'), lv, liv * 0.9, 'l'); }
+    lab('heart', s < 11.2 ? tr('heart tube in its sac') : tr('heart: looped tube in its sac'), hp, hb * 0.95, 'l');
   }
   // ---- the head: eye (groove, vesicle with its stalk, cup and lens plate), ear (placode, pit, vesicle)
   const ov = ss(10.4, 11.4, s);
@@ -757,7 +758,7 @@ export function drawSide(h, g) {
       p.ring('S.cup', ell(ec[0], ec[1], er * 0.66, er * 0.6, 12), { alpha: 0.7 * cup, weight: 0.8 });
       p.blob('S.lens', ec[0] + ef[0] * er * 0.5, ec[1] + ef[1] * er * 0.5, er * 0.3, er * 0.16, PALETTE.paper, 0.7, { alpha: cup * ss(12.5, 13, s), n: 6 });
     }
-    lab('eye', s < 11.4 ? 'optic groove' : s < 12.2 ? 'eye vesicle and stalk' : 'eye cup, lens plate', ec, ov * 0.95, 'l');
+    lab('eye', s < 11.4 ? tr('optic groove') : s < 12.2 ? tr('eye vesicle and stalk') : tr('eye cup, lens plate'), ec, ov * 0.95, 'l');
   }
   const otP = W([LM.ear[0], LM.ear[1]]), otR = Math.max(1.4, LM.ear[2] * L);
   const ot = ss(9.5, 10.0, s);
@@ -766,7 +767,7 @@ export function drawSide(h, g) {
     p.ring('S.ot', ell(otP[0], otP[1], otR * lerp(1, 0.7, ves), otR * lerp(1, 0.7, ves), 12), { alpha: 0.85 * ot, weight: 0.9 });
     if (pit > 0.03) p.blob('S.otp', otP[0], otP[1], otR * 0.38, otR * 0.38, PALETTE.plum, 0.7, { alpha: pit, n: 6 });
     if (ves > 0.03) p.blob('S.otv', otP[0], otP[1], otR * 0.5, otR * 0.5, PALETTE.mist, 0.6, { alpha: ves, n: 8 });
-    lab('ear', s < 10.9 ? 'ear placode' : s < 12.3 ? 'ear pit' : 'ear vesicle', otP, ot * 0.95, 'r');
+    lab('ear', s < 10.9 ? tr('ear placode') : s < 12.3 ? tr('ear pit') : tr('ear vesicle'), otP, ot * 0.95, 'r');
   }
   // ---- the pharyngeal arches: ridges between the mouth and the ear (as chapter 10 places them); 1 at stage 10, 2 at 11, 3 at 12, 4 at 13
   {
@@ -782,7 +783,7 @@ export function drawSide(h, g) {
       p.wash('S.ar' + j, pts.concat([[pts[1][0] + sv[0] * 0.014 * L, pts[1][1] + sv[1] * 0.014 * L]]), PALETTE.rose, 0.22 * a);
       if (!first) first = W(c);
     });
-    if (first) lab('arch', s < 11.9 ? (s < 10.9 ? 'arch 1' : 'arches 1, 2') : s < 12.9 ? 'arches 1 to 3' : 'arches 1 to 4', first, 0.95, 'l');
+    if (first) lab('arch', s < 11.9 ? (s < 10.9 ? tr('arch 1') : tr('arches 1, 2')) : s < 12.9 ? tr('arches 1 to 3') : tr('arches 1 to 4'), first, 0.95, 'l');
   }
   // ---- the limb buds: the traced outlines of the arm and the leg (as chapter 10), the arm first, the leg just after
   if (b.armPoly) {
@@ -792,19 +793,19 @@ export function drawSide(h, g) {
     if (aL > 0.03) p.wash('S.leg', b.legPoly.map(W), PALETTE.clay, 0.2 * aL, 1);
     if (aA > 0.03) p.wash('S.arm', b.armPoly.map(W), PALETTE.clay, 0.2 * aA, 1);
     const ac = W([(LM.arm[0] + LM.arm[2]) / 2, (LM.arm[1] + LM.arm[3]) / 2]), lc = W([(LM.leg[0] + LM.leg[2]) / 2, (LM.leg[1] + LM.leg[3]) / 2]);
-    if (aA > 0.3) lab('arm', aL > 0.3 ? 'arm bud' : 'arm bud', ac, aA * 0.95, 'r');
-    if (aL > 0.3) lab('leg', 'leg bud', lc, aL * 0.95, 'l');
+    if (aA > 0.3) lab('arm', aL > 0.3 ? tr('arm bud') : tr('arm bud'), ac, aA * 0.95, 'r');
+    if (aL > 0.3) lab('leg', tr('leg bud'), lc, aL * 0.95, 'l');
   }
   // ---- the open ends of the neural tube
   const rost = (1 - ss(10.9, 11.7, s)) * ss(9.6, 10.2, s);
   const caud = (1 - ss(11.9, 12.7, s)) * ss(9.6, 10.2, s);
   const rnpP = bv > 0.2 && telP ? [telP[0] + ef[0] * hR * 0.3 * L, telP[1] + ef[1] * hR * 0.3 * L] : [dorsalEnd[0], dorsalEnd[1] - 2 * k];
   const cnpP = W(LM.rump);
-  if (rost > 0.03) { p.ring('S.rnp', ell(rnpP[0], rnpP[1], 3.4 * k + 1, 3.4 * k + 1, 12), { alpha: 0.9 * rost, weight: 1 }); lab('rnp', 'head opening', rnpP, rost * 0.9, 'l'); }
-  if (caud > 0.03) { p.ring('S.cnp', ell(cnpP[0], cnpP[1], 3.4 * k + 1, 3.4 * k + 1, 12), { alpha: 0.9 * caud, weight: 1 }); lab('cnp', 'tail opening', cnpP, caud * 0.9, 'r'); }
-  if (s > 12.4) lab('tail', 'tail-like end bud', cnpP, ss(12.4, 12.9, s) * 0.8, 'r');
-  lab('yolk', 'yolk sac', yc, 0.95, 'l');
-  lab('cord', s > 11.6 ? 'cord, on to the shell' : 'stalk, on to the shell', cs[4], 0.9, 'l');
+  if (rost > 0.03) { p.ring('S.rnp', ell(rnpP[0], rnpP[1], 3.4 * k + 1, 3.4 * k + 1, 12), { alpha: 0.9 * rost, weight: 1 }); lab('rnp', tr('head opening'), rnpP, rost * 0.9, 'l'); }
+  if (caud > 0.03) { p.ring('S.cnp', ell(cnpP[0], cnpP[1], 3.4 * k + 1, 3.4 * k + 1, 12), { alpha: 0.9 * caud, weight: 1 }); lab('cnp', tr('tail opening'), cnpP, caud * 0.9, 'r'); }
+  if (s > 12.4) lab('tail', tr('tail-like end bud'), cnpP, ss(12.4, 12.9, s) * 0.8, 'r');
+  lab('yolk', tr('yolk sac'), yc, 0.95, 'l');
+  lab('cord', s > 11.6 ? tr('cord, on to the shell') : tr('stalk, on to the shell'), cs[4], 0.9, 'l');
   return { yc, cs, hp, ec, otP, somAt: (i) => W(somAt(i).p), W, uEar };
 }
 
@@ -874,27 +875,27 @@ export function drawInnerA(h, g) {
   if (g.zoomed) {
     const cx = A.x + G.cen[0], cy = A.y + G.cen[1], S = G.Lw;
     const items = [
-      ['neural tube', at(Math.round(N * 0.5), 0.34), nA * ss(9.6, 10.2, s)],
-      ['rod (notochord)', at(Math.round(N * 0.3), 0.17), rA * 0.95],
-      ['foregut', at(Math.round(N * 0.8), -0.2), gA],
-      ['hindgut', at(Math.round(N * 0.15), -0.3), gA],
-      ['mouth plate', at(Math.round(N * 0.95), -0.2), mA],
-      ['allantois', at(Math.round(N * 0.1), -0.3), alA],
-      ['heart and its sac', [A.x + G.heart[0], A.y + G.heart[1]], hv],
-      ['paired aortae', at(Math.round(N * 0.5), 0.08), aA * 0.9],
+      [tr('neural tube'), at(Math.round(N * 0.5), 0.34), nA * ss(9.6, 10.2, s)],
+      [tr('rod (notochord)'), at(Math.round(N * 0.3), 0.17), rA * 0.95],
+      [tr('foregut'), at(Math.round(N * 0.8), -0.2), gA],
+      [tr('hindgut'), at(Math.round(N * 0.15), -0.3), gA],
+      [tr('mouth plate'), at(Math.round(N * 0.95), -0.2), mA],
+      [tr('allantois'), at(Math.round(N * 0.1), -0.3), alA],
+      [tr('heart and its sac'), [A.x + G.heart[0], A.y + G.heart[1]], hv],
+      [tr('paired aortae'), at(Math.round(N * 0.5), 0.08), aA * 0.9],
     ].filter((q) => q[2] > 0.3);
-    if (g.labels) items.forEach(([t, pt, al]) => g.labels.push({ id: 'in.' + t, text: t, ax: pt[0], ay: pt[1], alpha: al, side: 'l' }));
+    if (g.labels) items.forEach(([text, pt, al]) => g.labels.push({ id: 'in.' + text, text, ax: pt[0], ay: pt[1], alpha: al, side: 'l' }));
   }
 }
 
 /** Villi of three kinds at angle a on a shell of radius R: primary (cytotrophoblast column with syncytial cover), secondary (core of mesoderm),
- *  tertiary (with small vessels). `kind` 1..3 and `u` (length) given by the scene; the stage thresholds are the scene's. */
+ *  tertiary (with small vessels). kind 1..3 and u (length) given by the scene; the stage thresholds are the scene's. */
 export function drawVillus(h, key, cx, cy, R, a, len, kind, alpha, w) {
   const ca = Math.cos(a), sa = Math.sin(a);
   drawVillusAt(h, key, cx + ca * R, cy + sa * R, ca, sa, len, kind, alpha, w);
 }
 /** The same villus from any base point (bx, by) in the direction (ca, sa) (a unit vector): a shell that is not a circle, or a base inside the wall.
- *  `tint` is an optional wash colour (the young, unbranched villi are paler). */
+ *  tint is an optional wash colour (the young, unbranched villi are paler). */
 export function drawVillusAt(h, key, bx, by, ca, sa, len, kind, alpha, w, tint) {
   const nx = -sa, ny = ca;
   const wd = len * (kind === 1 ? 0.14 : 0.2);

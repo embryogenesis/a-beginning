@@ -22,7 +22,9 @@ import { layoutStrip, drawStrip, stripValue, stripReadout } from './strip.js';
 import { ageWords, sizeWords, sizeStrip, drawBand, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
 import { voicesForScene, VOICE_BY_ID, VOICE_THIN } from '../data/voices.js';
-import { orderVoices, fitText, shownText, SIZES } from './voices.js';
+import { orderVoices, fitText, shownText, voiceQuote, SIZES } from './voices.js';
+import { tr, trx, fmtNum, onBeforeLangSwitch, consumeLangSwitch, translateDom } from '../i18n/i18n.js';
+import { mountLangPickers } from '../i18n/picker.js';
 const V_NOTCH = { w: 30, h: 27 }; // the corner of the voices' box that the small cross takes (24 px and a little air): the statement wraps round it
 
 const $ = (id) => document.getElementById(id);
@@ -137,6 +139,7 @@ export function start() {
     const R = env.regions;
     const inScene = !$('frame').hidden;
     placeAbout();
+    if (inScene) fitTop();
     if (inScene) {
       insets.top = Math.max(0, r($('top')).bottom - 4);
       insets.bottom = S.mode === 'reflection' ? 0 : Math.max(0, H - r($('controls')).top - 4); // the controls are hidden on the page "Reflection"
@@ -150,8 +153,10 @@ export function start() {
     const hasMeta = sceneOn && !$('meta').hidden;
     const hasHint = sceneOn && !!$('hint').textContent;
     // the top: one row (desktop) or an age row and a hint row (phone)
-    const rowH = !sceneOn ? 0 : phone ? (hasMeta ? 30 : 0) : 32;
-    const hintH = !sceneOn ? 0 : phone ? (hasHint ? 36 : 0) : 0;
+    // (the hint's own height counts: a longer language may need a line more; the hint is observed, so a change lays out again)
+    const hintNeed = hasHint ? $('hint').offsetHeight : 0;
+    const rowH = !sceneOn ? 0 : phone ? (hasMeta ? 30 : 0) : Math.max(32, hintNeed + 4);
+    const hintH = !sceneOn ? 0 : phone ? (hasHint ? Math.max(36, hintNeed + 2) : 0) : 0;
     let right = W - insets.right;
     let metaRect = null;
     if (hasMeta) {
@@ -195,10 +200,11 @@ export function start() {
     const fl = $('forces-line');
     if (fl.hidden === fOn) fl.hidden = !fOn;
     if (fOn) {
-      const fh = phone ? 34 : 22;
       fl.style.left = (phone ? 8 : 48) + 'px';
       fl.style.top = freeTarget.y0 + 2 + 'px';
       fl.style.maxWidth = Math.max(160, right - (phone ? 8 : 48) - 8) + 'px';
+      // as tall as its words need (three lines on a phone in English, more in a longer language), never less than the old row
+      const fh = Math.max(phone ? 34 : 22, fl.offsetHeight + 4);
       freeTarget.y0 += fh;
     }
     let vRect = null;
@@ -231,7 +237,49 @@ export function start() {
     // the hint sits between the marker and the age line; on a phone it has a row of its own
     const hint = $('hint').style;
     if (phone) { hint.left = hasMeta ? '8px' : '44px'; hint.right = '8px'; }
-    else { hint.left = '48px'; hint.right = (hasMeta ? Math.max(48, W - metaRect.left + 8) : 48) + 'px'; }
+    else { hint.left = '48px'; hint.right = (hasMeta ? Math.max(48, W - metaRect.x0 + 8) : 48) + 'px'; }
+  }
+  /**
+   * The top bar fitted to its words, not to a width chosen for English: the chapter chips lose their names (all but the
+   * current one) when the row does not fit, and give way to the phone form ([‹] [chapter ▾] [›]) when even that does not;
+   * the tools lose the picker's language name when they do not fit one row. Measured anew on every layout (a resize,
+   * another chapter), from the full form down.
+   */
+  function fitTop() {
+    const f = $('frame'), chips = $('ribbon').querySelector('.chips'), tools = $('tools');
+    f.classList.remove('fit-chips', 'fit-compact', 'fit-tools', 'fit-wrap');
+    const shown = (e) => [...e.children].filter((c) => c.offsetParent !== null);
+    // a row that breaks onto a second line, or an item whose own words break (taller than the tallest single-line one may be)
+    const broken = (e, tall) => {
+      const k = shown(e);
+      return k.length > 0 && (k.some((c) => c.offsetTop > k[0].offsetTop + 8) || k.some((c) => c.offsetHeight > tall));
+    };
+    // too many chapter names for one row: names only near the current chapter (the widest window round it that fits, up to
+    // seven, the chapters ahead preferred), numbers for the rest; still too wide, the compact switch
+    const cs = [...chips.querySelectorAll('.chip.chap:not(.refl)')], cur = cs.findIndex((c) => c.hasAttribute('aria-current'));
+    cs.forEach((c) => c.classList.remove('near'));
+    // (below 1180 px wide the style sheet already keeps only the current name, in every language: the same window applies)
+    if (broken(chips, 46)) f.classList.add('fit-chips');
+    if (f.classList.contains('fit-chips') || matchMedia('(max-width: 1180px)').matches) {
+      if (cur >= 0) {
+        // k names in a row round the current one (one more ahead than behind when k is even), moved inward at either end
+        for (let k = Math.min(7, cs.length); k >= 2; k--) {
+          const a = Math.max(0, Math.min(cs.length - k, cur - Math.floor((k - 1) / 2)));
+          cs.forEach((c, i) => c.classList.toggle('near', i >= a && i < a + k));
+          if (!broken(chips, 46)) break;
+          cs.forEach((c) => c.classList.remove('near'));
+        }
+      }
+      if (broken(chips, 46)) f.classList.add('fit-compact');
+    }
+    if (broken(tools, 44)) f.classList.add('fit-tools');
+    // a tool name broken into three lines or more (a long name in a narrow phone column), or a Japanese or Chinese name broken
+    // at all (it breaks between any two characters): the tools go on two rows instead, each name on one line. English, with
+    // two-line names at most, keeps its single row. Lines are counted from the text's line boxes (a button's height hides
+    // them: its min-height holds two lines).
+    const lines = (c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
+    const cjk = /^(ja|zh)/.test(document.documentElement.lang);
+    if (shown(tools).some((c) => c.classList.contains('link') && lines(c) >= (cjk ? 2 : 3))) f.classList.add('fit-wrap', 'fit-tools');
   }
   /** Move the free area toward its target (k = 1: at once). Scenes read env.free every frame, so a change glides. */
   function applyFree(k) {
@@ -300,7 +348,7 @@ export function start() {
     S.scene = scene;
     S.mode = mode;
     // the tab's title: the chapter, then the piece (as the page Reflection has it); the front page keeps the full name
-    { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? `${ch.short} — ${TITLE}` : TITLE; }
+    { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? tr('{chapter} — {piece}', { chapter: ch.short, piece: TITLE }) : TITLE; }
     env.frontPage = mode !== 'scene'; // the picture behind the title: a scene leaves its small notes out there
     if (!S.metaSet) { const o = metaDefault(id); if (o !== S.metaOpen) { S.metaOpen = o; metaSig = ''; } }
     S.t = 0; S.boilTime = 0;
@@ -324,7 +372,7 @@ export function start() {
     ribbon.mark(id);
     S.strip = null;
     // one short line; leaves after ~8 s or at the first touch (under reduced motion it waits for the first touch or Resume)
-    $('hint').textContent = reduced ? 'Motion is reduced: the picture waits. Resume to let it move.' : scene.hint ?? '';
+    $('hint').textContent = reduced ? tr('Motion is reduced: the picture waits. Resume to let it move.') : scene.hint ?? '';
     $('hint').classList.remove('gone');
     S.hintUntil = performance.now() + (reduced ? 1e9 : 8000);
     metaSig = '';
@@ -432,10 +480,10 @@ export function start() {
     const box = $('threshold');
     box.innerHTML = '';
     const nx = nextScene(S.scene.id);
-    const p = ui.el('p', null, S.scene.thresholdText || 'This stretch is done.');
+    const p = ui.el('p', null, S.scene.thresholdText || tr('This stretch is done.'));
     box.appendChild(p);
     if (nx) {
-      const b = ui.el('button', 'btn big', 'Go on');
+      const b = ui.el('button', 'btn big', tr('Go on'));
       b.type = 'button';
       b.addEventListener('click', () => goScene(nx.id));
       box.appendChild(b);
@@ -451,7 +499,7 @@ export function start() {
     env.paused = v;
     if (!v && reduced) S.hintUntil = 0;
     const b = $('b-pause');
-    b.textContent = v ? 'Resume' : 'Pause';
+    b.textContent = v ? tr('Resume') : tr('Pause');
     b.setAttribute('aria-pressed', String(v));
     flushAddress();
   }
@@ -630,9 +678,9 @@ export function start() {
     t.hidden = !v;
     $('v-back').disabled = $('v-next').disabled = S.v.list.length < 2;
     if (v) {
-      const de = v.lang === 'de';
-      $('voice-lang').hidden = !de;
-      $('voice-lang').textContent = VOICES_UI.translated;
+      const q = voiceQuote(v);
+      $('voice-lang').hidden = !q.note;
+      $('voice-lang').textContent = q.note ?? '';
       const who = $('voice-who');
       who.textContent = '';
       if (v.invented) who.appendChild(ui.inventedBadge()); // the small mark: an invented sentence is told apart at first sight
@@ -640,13 +688,15 @@ export function start() {
       $('voice-moment').textContent = '';
       const lab = document.createElement('span');
       lab.className = 'lab';
-      lab.textContent = 'Placed at: ';
+      lab.textContent = tr('Placed at: ');
       $('voice-moment').append(lab, document.createTextNode(v.moment));
       t.dataset.id = v.id;
       if (v.invented) t.dataset.invented = '1'; else delete t.dataset.invented;
       t.setAttribute('aria-label', v.invented
-        ? `Invented by us, not a quotation: ${shownText(v)}. ${cap1(v.speakerWords)}. Placed at ${v.moment}. ${VOICES_UI.holdHintInvented}`
-        : `${shownText(v)}${de ? ' (translated from German)' : ''}. Said by ${v.speakerWords}. Placed at ${v.moment}. ${VOICES_UI.holdHint}`);
+        ? tr('Invented by us, not a quotation: {text}. {who}. Placed at {moment}. {hint}', { text: q.text, who: cap1(v.speakerWords), moment: v.moment, hint: VOICES_UI.holdHintInvented })
+        : q.note
+          ? tr('{text} ({note}). Said by {who}. Placed at {moment}. {hint}', { text: q.text, note: q.note, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint })
+          : tr('{text}. Said by {who}. Placed at {moment}. {hint}', { text: q.text, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint }));
     } else $('voice-lang').hidden = true;
     S.v.cache = null;
     layout(); // in a row the margin is as tall as this voice needs, and the free area follows
@@ -667,9 +717,9 @@ export function start() {
     const tx = $('voice-text');
     tx.style.flex = '1 1 auto';
     tx.style.height = '';
-    const tr = tx.getBoundingClientRect();
-    if (tr.height < 16 || tr.width < 40) { S.v.geom = null; return; }
-    const fit = fitText(shownText(v), tr.width, tr.height, SIZES[R.mode], R.mode === 'row' ? 1.18 : 1.3, V_NOTCH);
+    const box0 = tx.getBoundingClientRect();
+    if (box0.height < 16 || box0.width < 40) { S.v.geom = null; return; }
+    const fit = fitText(shownText(v), box0.width, box0.height, SIZES[R.mode], R.mode === 'row' ? 1.18 : 1.3, V_NOTCH);
     const hh = Math.ceil(fit.lines.length * fit.lh + 6);
     tx.style.flex = '0 0 auto';
     tx.style.height = hh + 'px';
@@ -773,7 +823,7 @@ export function start() {
     panel.show('force', f.id, f.name, (body) => ui.forceCardBody(body, f));
   }
   /** One sentence for each arrow on show, for "In words". */
-  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead, A = FORCES_UI.by[f.by]; return FORCES_UI.leadBy(lead, A ? A.lead : 'Blechschmidt') + f.name + '. ' + f.says.split(/(?<=\.) /)[0]; }).join(' ') : '');
+  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead, A = FORCES_UI.by[f.by]; const by = A ? (f.approximate ? FORCES_UI.leadByThin : f.directed === false ? FORCES_UI.leadByLine : FORCES_UI.leadByWords)(A.lead) : lead; return tr('{lead}{name}. {first}', { lead: by, name: f.name, first: f.says.split(/(?<=\.)\s+|(?<=。)/)[0] }); }).join(' ') : '');
   const describeAll = () => { const t = S.inst.describe(env), w = forcesWords(); return w ? `${t} ${w}` : t; };
   $('t-forces').textContent = FORCES_UI.switchLabel;
   $('t-forces').title = FORCES_UI.switchTitle;
@@ -788,7 +838,7 @@ export function start() {
     $('b-back').disabled = view.rungIndex <= 0;
     $('b-closer').disabled = view.rungIndex >= n - 1;
     $('rung-name').textContent = S.scene.rungs[view.rungIndex].label;
-    $('b-pause').textContent = S.paused ? 'Resume' : 'Pause';
+    $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');
     $('b-pause').setAttribute('aria-pressed', String(S.paused));
     $('b-closer').hidden = $('b-back').hidden = n < 2;
     $('rung-name').hidden = n < 2;
@@ -951,7 +1001,7 @@ export function start() {
     pill.type = 'button';
     pill.setAttribute('aria-expanded', String(S.metaOpen));
     pill.setAttribute('aria-controls', 'meta-more');
-    pill.setAttribute('aria-label', `${first[0].toUpperCase() + first.slice(1)}. ${S.metaOpen ? 'Fold away' : 'Show more'}: both counts of age${sw ? ' and the size' : ''}.`);
+    pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(first) })) : (sw ? tr('{first}. Show more: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Show more: both counts of age.', { first: cap1(first) }))));
     pill.appendChild(ui.el('span', null, first[0].toUpperCase() + first.slice(1)));
     pill.appendChild(ui.el('i', null, S.metaOpen ? '▴' : '▾'));
     pill.addEventListener('click', () => { S.metaOpen = !S.metaOpen; S.metaSet = true; metaSig = ''; updateMeta(); layout(); });
@@ -962,11 +1012,11 @@ export function start() {
     if (aw) {
       const a = ui.el('div', 'age');
       a.setAttribute('role', 'group');
-      a.setAttribute('aria-label', 'Age of the child');
+      a.setAttribute('aria-label', tr('Age of the child'));
       const second = S.conv === 'pf' ? aw.ga : aw.pf;
       a.appendChild(ui.el('div', 'l2', second[0].toUpperCase() + second.slice(1)));
       const sw2 = ui.el('div', 'sw');
-      for (const [id, label] of [['pf', 'since conception'], ['ga', 'since the last period']]) {
+      for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {
         const b = ui.el('button', null, label);
         b.type = 'button';
         b.dataset.conv = id;
@@ -980,17 +1030,17 @@ export function start() {
     if (sw) {
       const b = ui.el('button', 'size');
       b.type = 'button';
-      b.setAttribute('aria-label', [sw[0], sw[1], sw[2]].filter(Boolean).join('. ') + '. Open how this is known.');
+      b.setAttribute('aria-label', tr('{size}. Open how this is known.', { size: [sw[0], sw[1], sw[2]].filter(Boolean).join('. ') }));
       b.appendChild(ui.el('div', 's1', sw[0]));
       if (sw[1]) b.appendChild(ui.el('div', 's2', sw[1]));
       if (sw[2]) b.appendChild(ui.el('div', 's3', sw[2]));
       b.appendChild(sizeStrip(size));
       b.addEventListener('click', () => {
         const e = {
-          id: 'size', label: 'The size of the whole child', standing: size.standing ?? 'woman', standingWords: size.standingWords,
+          id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,
           what: [sw[0], sw[1]].filter(Boolean).join('. ') + '.',
           setting: size.setting,
-          how: size.how ?? 'Everything that grew from the fertilised egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimetre to 1 metre, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.',
+          how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.'),
           source: size.source,
         };
         panel.show('card', 'size', e.label, (body) => ui.cardBody(body, e));
@@ -1020,27 +1070,27 @@ export function start() {
     S.collected.add(f.id);
     S.opened.add(f.id);
     marker.dim(allRead());
-    panel.show('factoid', f.id, f.corrects ? 'A story you may have arrived with' : f.lineage ? 'A reading' : 'A finding', (body) => ui.factoidBody(body, f));
+    panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));
   }
   function openHard() {
-    panel.show('hard', 'hard', 'What can be hard here', (body) => ui.hardBody(body, S.scene));
+    panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));
   }
   function openLegend() {
     panel.show('legend', 'legend', ui.legendTitle(), (body) => ui.legendBody(body, () => showDialog({ reopen: true })));
   }
   function openStories() {
-    panel.show('stories', 'stories', 'Stories', (body) => ui.storiesBody(body, S.collected, openFactoid));
+    panel.show('stories', 'stories', tr('Stories'), (body) => ui.storiesBody(body, S.collected, openFactoid));
   }
   function openHere() {
     const ids = new Set(S.avail);
-    panel.show('stories', 'here', 'Here', (body) => ui.storiesBody(body, ids, openFactoid, true));
+    panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));
   }
   let wordsEl = null, wordsVoiceEl = null, wordsText = '', wordsVoice = '';
   const voiceText = () => (S.layer ? ui.voiceWords(currentVoice()) : '');
   function openWords(focus) {
     wordsText = S.scene ? describeAll() : '';
     wordsVoice = voiceText();
-    panel.show('words', 'words', 'In words', (body) => {
+    panel.show('words', 'words', tr('In words'), (body) => {
       const w = ui.wordsBody(body, wordsText, elements(), openCard, wordsVoice);
       wordsEl = w.p;
       wordsVoiceEl = w.vp;
@@ -1145,7 +1195,7 @@ export function start() {
     stripKey.hidden = false;
     const s = stripKey.style;
     s.left = L.x0 - 8 + 'px'; s.top = L.y - 14 + 'px'; s.width = L.x1 - L.x0 + 16 + 'px'; s.height = '28px';
-    stripKey.setAttribute('aria-label', spec.unitLabel || 'Time strip');
+    stripKey.setAttribute('aria-label', spec.unitLabel || tr('Time strip'));
     stripKey.setAttribute('aria-valuemin', String(spec.from));
     stripKey.setAttribute('aria-valuemax', String(L.max));
     stripKey.setAttribute('aria-valuenow', String(Math.round(spec.value * 100) / 100));
@@ -1275,7 +1325,7 @@ export function start() {
     dialogThen = then;
     S.modal = true;
     $('dialog').hidden = false;
-    $('dlg-begin').textContent = reopen ? 'Close' : 'Begin';
+    $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');
     $('dlg-no').hidden = reopen;
     $('dlg-begin').onclick = () => {
       $('dialog').hidden = true;
@@ -1324,7 +1374,7 @@ export function start() {
     drawStroke(ctx, r, [[x0, y], [x0 + len, y]], { standing: 'dish', scale: 1, tag: false, alpha: barAlpha });
     drawStroke(ctx, r, [[x0, y - 6], [x0, y + 6]], { standing: 'dish', scale: 1, tag: false, smooth: false, alpha: barAlpha });
     drawStroke(ctx, r, [[x0 + len, y - 6], [x0 + len, y + 6]], { standing: 'dish', scale: 1, tag: false, smooth: false, alpha: barAlpha });
-    const label = um >= 1000 ? `${um / 1000} mm` : `${um} µm`;
+    const label = um >= 1000 ? tr('{n} mm', { n: fmtNum(um / 1000) }) : tr('{n} µm', { n: fmtNum(um) });
     drawLabel(ctx, r, label, x0, y - 12, { scale: 1, size: 13, alpha: barAlpha });
     ctx.restore();
   }
@@ -1598,6 +1648,11 @@ export function start() {
       else { const e = elements().find((x) => x.id === P.card); if (e) openCard(e); }
     }
   }
+  // the language picker on every screen (src/i18n/picker.js); a change of language reloads the page at this place
+  mountLangPickers();
+  onBeforeLangSwitch(() => { flushAddress(); return { dialogPending: !$('dialog').hidden && $('dlg-no').hidden === false }; });
+  // after a change of language the viewer has already passed the dialog "Before you begin": it is not shown again
+  const noDialog = P.nodialog || consumeLangSwitch();
   const directReflection = P.scene === REFLECTION_PAGE.id && !directScene; // ?scene=reflection
   const linkedReflection = !directScene && !directReflection && reflectionAtLocation(); // /reflection/
   const linkedChapter = directScene || directReflection || linkedReflection ? null : chapterAtLocation();
@@ -1619,18 +1674,18 @@ export function start() {
     refreshControls();
     pickVoice(P.voice);
     openFromQuery();
-    if (!P.nodialog && P.scene !== 'hands') showDialog({ then: () => {} });
+    if (!noDialog && P.scene !== 'hands') showDialog({ then: () => {} });
   } else if (directReflection || linkedReflection) {
     // the page "Reflection" by its address: the dialog "Before you begin" comes first, as for every way in
     A.busy = true;
     try { showReflection(sectionOfHash()); } finally { A.busy = false; }
-    if (!P.nodialog) showDialog({ then: () => reflEl.focus({ preventScroll: true }) });
+    if (!noDialog) showDialog({ then: () => reflEl.focus({ preventScroll: true }) });
   } else if (linkedChapter) {
     // a chapter permalink: the chapter in the linked state, paused, behind the dialog (once)
     openLinked(linkedChapter, parseAnchor(), { pause: true });
     pickVoice(P.voice);
     openFromQuery();
-    if (!P.nodialog) showDialog({ then: () => {} });
+    if (!noDialog) showDialog({ then: () => {} });
   } else if (P.nodialog) {
     goScene('s3', { rung: queryRung });
     if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });

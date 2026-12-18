@@ -35,6 +35,8 @@ import {
 } from './figures.js';
 import { drawEggComplex, eggGeometry } from './figures-egg.js';
 import { drawSpermAtEgg, spermParts } from './figures-egg-meeting.js';
+import { tr } from '../i18n/i18n.js';
+import { textWidth } from '../draw/measure.js';
 
 const V_WATER = 49; // um/s, human sperm in a dish (GON21)
 const V_CLOUD = 4; // um/s INVENTED: slowed so that the passage can be watched
@@ -139,26 +141,26 @@ function spermAt(sp, tau) {
 // ---- the scene -----------------------------------------------------------
 export default {
   id: 's4',
-  title: 'A few arrive',
-  blurb: 'A few sperm come through the cloud to the shell.',
+  title: tr('A few arrive'),
+  blurb: tr('A few sperm come through the cloud to the shell.'),
   built: true,
-  hint: 'A few sperm come toward the egg. Hold one to ask how we know.',
+  hint: tr('A few sperm come toward the egg. Hold one to ask how we know.'),
   // the first frame is S3's middle rung (the egg in its cloud); after a moment the camera goes in among the cells with the leading sperm
   opening: { rung: 'cells', at: 2.5 },
-  thresholdText: 'Three have reached the shell. Go closer?',
+  thresholdText: tr('Three have reached the shell. Go closer?'),
 
   clocks: [
-    { id: 'beat', label: "A tail's beat", rate: 0.05, sentence: "One second here is a twentieth of a second there: a tail's beat can be followed." },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there for the swimming in the water.' },
-    { id: 'hours', label: 'The hours', rate: 100, sentence: 'One second here is about a minute and a half there: sperm trickle in over hours.' },
+    { id: 'beat', label: tr("A tail's beat"), rate: 0.05, sentence: tr("One second here is a twentieth of a second there: a tail's beat can be followed.") },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there for the swimming in the water.') },
+    { id: 'hours', label: tr('The hours'), rate: 100, sentence: tr('One second here is about a minute and a half there: sperm trickle in over hours.') },
   ],
   defaultClock: 'real',
 
   rungs: [
-    { id: 'approach', label: 'The approach', x: 0, y: 0, span: 3600, spanUm: null },
-    { id: 'cloud', label: 'The cloud', x: 0, y: 0, span: 1500, spanUm: null },
-    { id: 'cells', label: 'Among the cells', x: 0, y: 0, span: 400, follow: 1, spanUm: null },
-    { id: 'shell', label: 'The shell', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
+    { id: 'approach', label: tr('The approach'), x: 0, y: 0, span: 3600, spanUm: null },
+    { id: 'cloud', label: tr('The cloud'), x: 0, y: 0, span: 1500, spanUm: null },
+    { id: 'cells', label: tr('Among the cells'), x: 0, y: 0, span: 400, follow: 1, spanUm: null },
+    { id: 'shell', label: tr('The shell'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
   ],
   defaultRung: 1,
 
@@ -171,18 +173,18 @@ export default {
   hard: ['hard.con.struggle', 'hard.con.gelatin'],
 
   invented: [
-    'how many sperm are drawn (six), when each comes, from where, and by which path; that three pass by and three reach the shell, and where on the shell (the top, so that the next scene can begin from the same three)',
-    'the speed through the cloud (4 um/s; nothing is timed for the cloud in a body) and the cloud: its size, cells, gel and edge',
-    'the sperm\'s windings, in the water and between the cells (straight over seconds is measured, the turns are drawn by us)',
-    'how many sperm are at the shell together, and where each rests',
-    'the tail beat drawn at 5 beats a second at "As it happens" (measured: 19 a second; at 19 it would only flicker); at "A tail\'s beat" it is 19 x 0.05',
-    'the head drawn face-on and not rolling: the turning (5-8 a second) is not drawn because its direction is contested',
-    'the specks: where they are and that they drift without a net direction; the fluid does not move the sperm here',
-    'the tube (shape, folds, wall) and all colours; the dotted tracks behind the sperm',
-    'the speed of "The hours" (x100; a trickle over hours needs x100 or more to be seen)',
-    'the cloud\'s cells (330 of 11-21 um) and gel, and how far they loosen while the sperm come (to 0.55 of the way, over the first 100 seconds); the corona\'s 44 cells of about 15 x 8 um; how far the cells\' processes through the shell still reach (0.55 shortening to 0.4)',
-    'the egg: the width of the space under the shell (4 um), the first polar body (size 5 um, place), the spindle (14 x 7 um, nine chromosomes), the shell\'s threads (where each runs), the egg\'s microvilli, small packets and grain (number, spacing, lean; 300 packets drawn)',
-    'the sperm\'s cap: its share of the head (58 %, between the textbooks\' half and two thirds) and the dots in it; that it is still closed at the shell (the textbooks\' order, contested); the neck and the midpiece (5 um, a helix of slanted strokes)',
+    tr('how many sperm are drawn (six), when each comes, from where, and by which path; that three pass by and three reach the shell, and where on the shell (the top, so that the next scene can begin from the same three)'),
+    tr('the speed through the cloud (4 um/s; nothing is timed for the cloud in a body) and the cloud: its size, cells, gel and edge'),
+    tr('the sperm\'s windings, in the water and between the cells (straight over seconds is measured, the turns are drawn by us)'),
+    tr('how many sperm are at the shell together, and where each rests'),
+    tr('the tail beat drawn at 5 beats a second at "As it happens" (measured: 19 a second; at 19 it would only flicker); at "A tail\'s beat" it is 19 x 0.05'),
+    tr('the head drawn face-on and not rolling: the turning (5-8 a second) is not drawn because its direction is contested'),
+    tr('the specks: where they are and that they drift without a net direction; the fluid does not move the sperm here'),
+    tr('the tube (shape, folds, wall) and all colors; the dotted tracks behind the sperm'),
+    tr('the speed of "The hours" (x100; a trickle over hours needs x100 or more to be seen)'),
+    tr('the cloud\'s cells (330 of 11-21 um) and gel, and how far they loosen while the sperm come (to 0.55 of the way, over the first 100 seconds); the corona\'s 44 cells of about 15 x 8 um; how far the cells\' processes through the shell still reach (0.55 shortening to 0.4)'),
+    tr('the egg: the width of the space under the shell (4 um), the first polar body (size 5 um, place), the spindle (14 x 7 um, nine chromosomes), the shell\'s threads (where each runs), the egg\'s microvilli, small packets and grain (number, spacing, lean; 300 packets drawn)'),
+    tr('the sperm\'s cap: its share of the head (58%, between the textbooks\' half and two thirds) and the dots in it; that it is still closed at the shell (the textbooks\' order, contested); the neck and the midpiece (5 um, a helix of slanted strokes)'),
   ],
 
   create(env) {
@@ -305,20 +307,27 @@ export default {
         }
 
         // a few words, only where they help
-        const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, ...o, key: 'lab' + t });
-        lab('the egg, in its cloud', 0, CLOUD_R * 1.5 + 120, farness, { size: 13, align: 'center' });
+        // a word kept inside the free area where most of it is on the picture (its width measured; screen px)
+        const lab = (t, x, y, a, o = {}) => {
+          if (a <= 0.05) return;
+          const F = e.free, w = textWidth(t, o.size ?? 14), off = o.align === 'right' ? w : o.align === 'center' ? w / 2 : 0;
+          const [sx, sy] = e.toScreen(x, y), l0 = sx - off, seen = Math.min(F.x1, l0 + w) - Math.max(F.x0, l0);
+          const l = seen < w / 2 ? l0 : Math.min(F.x1 - 4 - w, Math.max(F.x0 + 4, l0));
+          h.label(t, l === l0 ? x : e.toWorld(l + off, sy)[0], y, { alpha: a, ...o, key: 'lab' + t });
+        };
+        lab(tr('the egg, in its cloud'), 0, CLOUD_R * 1.5 + 120, farness, { size: 13, align: 'center' });
         const midness = smoothstep(500, 1100, span) * (1 - smoothstep(2200, 3200, span));
-        lab('the cloud: size not known', 0, CLOUD_R * 1.4 + 18, midness, { size: 13, align: 'center' });
-        lab('the shell (zona)', -ZR - 12 / sc, 6 / sc, nearness > 0.5 ? nearness : 0, { size: 12, align: 'right' });
-        lab('the egg', 0, 4 / sc, nearness > 0.5 ? nearness : 0, { size: 13, align: 'center' });
+        lab(tr('the cloud: size not known'), 0, CLOUD_R * 1.4 + 18, midness, { size: 13, align: 'center' });
+        lab(tr('the shell (zona)'), -ZR - 12 / sc, 6 / sc, nearness > 0.5 ? nearness : 0, { size: 12, align: 'right' });
+        lab(tr('the egg'), 0, 4 / sc, nearness > 0.5 ? nearness : 0, { size: 13, align: 'center' });
         if (nearness > 0.5) {
           const pb = GEO.pb1Pos, sp = GEO.spindleSite, a = nearness;
           const ld = (p, q, key) => h.stroke([p, q], { key, standing: 'animal', tag: false, weight: 0.7, alpha: 0.8 * a, smooth: false });
           const wide = e.width >= 700; // on a phone the side words would run off the edge: the cards hold them
-          if (wide) { ld([-96, 76], [pb[0] - 5, pb[1] + 3], 'ldp'); lab('first polar body', -98, 80, a, { size: 11, align: 'right' }); }
+          if (wide) { ld([-96, 76], [pb[0] - 5, pb[1] + 3], 'ldp'); lab(tr('first polar body'), -98, 80, a, { size: 11, align: 'right' }); }
           ld([-6, 24], [sp[0] + 7, sp[1] - 3], 'lds');
-          lab('the egg’s spindle', -4, 28, a, { size: 11, align: 'left' });
-          if (wide) { ld([ZR * 0.7, -ZR * 0.56], [ZR + 16, -ZR * 0.8], 'ldc'); lab('corona: cells touching the shell', ZR + 18, -ZR * 0.8 + 3, a, { size: 11, align: 'left' }); }
+          lab(tr('the egg’s spindle'), -4, 28, a, { size: 11, align: 'left' });
+          if (wide) { ld([ZR * 0.7, -ZR * 0.56], [ZR + 16, -ZR * 0.8], 'ldc'); lab(tr('corona: cells touching the shell'), ZR + 18, -ZR * 0.8 + 3, a, { size: 11, align: 'left' }); }
         }
       },
 
@@ -364,93 +373,93 @@ export default {
       elements(e) {
         const els = [
           {
-            id: 'tube', label: "The tube's wall and folds", standing: 'invented',
+            id: 'tube', label: tr("The tube's wall and folds"), standing: 'invented',
             shape: { type: 'poly', polys: [TUBE.upperWall, TUBE.lowerWall] },
-            what: 'The wall and folds of the tube, as in the last scene.',
-            setting: 'nothing here is measured',
-            how: "Nothing of the inside of a woman's tube has been drawn from measurement: height, folds, wall and its movement are invented.",
-            source: 'our own drawing; no source',
+            what: tr('The wall and folds of the tube, as in the last scene.'),
+            setting: tr('nothing here is measured'),
+            how: tr("Nothing of the inside of a woman's tube has been drawn from measurement: height, folds, wall and its movement are invented."),
+            source: tr('our own drawing; no source'),
           },
           {
-            id: 'fluid', label: 'The fluid, and the specks in it', standing: 'invented',
+            id: 'fluid', label: tr('The fluid, and the specks in it'), standing: 'invented',
             shape: { type: 'circle', x: 0, y: 0, r: 900 },
-            what: 'The fluid in the tube and the specks in it. Stirring it does not move the sperm.',
-            setting: 'no measurement in a woman',
-            how: "Which way the fluid runs in a woman's tube is not known. In the one living mouse tube filmed it ran towards the ovary; that sperm swim with or against it is contested. The specks drift with no net direction on purpose.",
+            what: tr('The fluid in the tube and the specks in it. Stirring it does not move the sperm.'),
+            setting: tr('no measurement in a woman'),
+            how: tr("Which way the fluid runs in a woman's tube is not known. In the one living mouse tube filmed it ran toward the ovary; that sperm swim with or against it is contested. The specks drift with no net direction on purpose."),
             source: 'corpus note 22 §5c, §6',
           },
           {
-            id: 'cloud', label: 'The cloud of cells', standing: 'invented',
+            id: 'cloud', label: tr('The cloud of cells'), standing: 'invented',
             shape: { type: 'circle', x: 0, y: 0, r: CLOUD_R * 1.1 },
-            what: 'The cloud of cumulus cells in its sticky gel, and what sits inside it. A sperm works its way between the cells.',
-            setting: 'its size and inside are invented; the signals are from human cells in a dish',
-            how: "In a dish, about one in ten moving sperm turns toward substances from the cloud (progesterone at 1-100 picomolar, CCL20, DEFB119). Whether this guides them in a woman has not been seen. The gel is viscoelastic and resists stirring; how a sperm passes it, and how long it takes, nobody has timed in a body. The sperm's pace through it here is invented. The cloud swells to several times its size over the hours after the egg leaves the ovary (textbooks) and still clings to the egg at the stage of the two pronuclei (a dish study); it is drawn loosening slowly while the sperm come, by an amount that is made up.",
+            what: tr('The cloud of cumulus cells in its sticky gel, and what sits inside it. A sperm works its way between the cells.'),
+            setting: tr('its size and inside are invented; the signals are from human cells in a dish'),
+            how: tr("In a dish, about one in ten moving sperm turns toward substances from the cloud (progesterone at 1-100 picomolar, CCL20, DEFB119). Whether this guides them in a woman has not been seen. The gel is viscoelastic and resists stirring; how a sperm passes it, and how long it takes, nobody has timed in a body. The sperm's pace through it here is invented. The cloud swells to several times its size over the hours after the egg leaves the ovary (textbooks) and still clings to the egg at the stage of the two pronuclei (a dish study); it is drawn loosening slowly while the sperm come, by an amount that is made up."),
             source: 'corpus note 19 §3b, §4b; corpus note 12 §2.10, §3 row 18; corpus note 39 §6',
           },
           {
-            id: 'zona', label: 'The shell (zona pellucida)', standing: 'dish',
+            id: 'zona', label: tr('The shell (zona pellucida)'), standing: 'dish',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 4, r1: ZR + 4 },
-            what: 'The clear shell around the egg. The heads that touch it are resting on its outside.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: egg with shell 135-180 micrometres across, shell 19.5 ± 2.2 micrometres thick. In a dish several heads bind to it; in a woman\'s tube no count of heads at the shell has been found, so how many touch it at once here is invented. Its fine radial threads are drawn in pencil after textbook and electron-microscope pictures of preserved shells; where each thread runs is made up.',
+            what: tr('The clear shell around the egg. The heads that touch it are resting on its outside.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('Measured in human eggs in a dish: egg with shell 135-180 micrometers across, shell 19.5 ± 2.2 micrometers thick. In a dish several heads bind to it; in a woman\'s tube no count of heads at the shell has been found, so how many touch it at once here is invented. Its fine radial threads are drawn in pencil after textbook and electron-microscope pictures of preserved shells; where each thread runs is made up.'),
             source: 'corpus note 29 §3, §6; corpus note 12 §2.9',
           },
           {
-            id: 'egg', label: 'The egg', standing: 'dish',
+            id: 'egg', label: tr('The egg'), standing: 'dish',
             shape: { type: 'circle', x: 0, y: 0, r: EGG_R },
-            what: 'The egg itself, inside its shell. It does not turn here.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'About 106-112 micrometres across in human eggs in a dish. The egg turning under its sperm was filmed in a dish with the cloud removed; in the body the cloud probably prevents it, and few sperm touch at once. Nothing is drawn turning.',
+            what: tr('The egg itself, inside its shell. It does not turn here.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('About 106-112 micrometers across in human eggs in a dish. The egg turning under its sperm was filmed in a dish with the cloud removed; in the body the cloud probably prevents it, and few sperm touch at once. Nothing is drawn turning.'),
             source: 'corpus note 29 §6; corpus note 07 rotation verdict',
           },
           {
-            id: 'corona', label: 'The corona: the cells next to the shell', standing: 'animal', standingWords: 'Textbook drawing and animal eggs; number and size are ours',
+            id: 'corona', label: tr('The corona: the cells next to the shell'), standing: 'animal', standingWords: tr('Textbook drawing and animal eggs; number and size are ours'),
             shape: { type: 'ring', x: 0, y: 0, r0: ZR, r1: ZR + 24 },
-            what: 'The innermost cells of the cloud, set like a fringe round the shell. Sperm slip between them to reach the shell.',
-            setting: 'textbook and electron microscopy of animal eggs (rat); no human count',
-            how: 'The textbooks describe an inner layer of cloud cells set radially round the shell, the corona. No source gives its thickness in micrometres; 44 cells of about 15 by 8 micrometres are drawn, drifting a little further out as the cloud loosens. Their thin processes through the shell, seen on preserved eggs, are drawn: they are withdrawn before the egg leaves the ovary, and what is left in the tube is not stated, so they grow shorter here.',
+            what: tr('The innermost cells of the cloud, set like a fringe round the shell. Sperm slip between them to reach the shell.'),
+            setting: tr('textbook and electron microscopy of animal eggs (rat); no human count'),
+            how: tr('The textbooks describe an inner layer of cloud cells set radially round the shell, the corona. No source gives its thickness in micrometers; 44 cells of about 15 by 8 micrometers are drawn, drifting a little further out as the cloud loosens. Their thin processes through the shell, seen on preserved eggs, are drawn: they are withdrawn before the egg leaves the ovary, and what is left in the tube is not stated, so they grow shorter here.'),
             source: 'corpus note 12 §2.10; corpus note 39 §6',
           },
           {
-            id: 'skin', label: 'The egg’s own skin and its fine fingers', standing: 'specimen',
+            id: 'skin', label: tr('The egg’s own skin and its fine fingers'), standing: 'specimen',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 0.5, r1: EGG_R + 3.2 },
-            what: 'The egg’s own membrane, with short finger-like microvilli all over it.',
-            setting: 'electron microscopy of preserved human eggs',
-            how: 'Preserved human eggs show microvilli 1 to 3 micrometres long, evenly over the whole skin. How many, how they lean and how far apart is made up here, and living eggs may differ from preserved ones.',
+            what: tr('The egg’s own membrane, with short finger-like microvilli all over it.'),
+            setting: tr('electron microscopy of preserved human eggs'),
+            how: tr('Preserved human eggs show microvilli 1 to 3 micrometers long, evenly over the whole skin. How many, how they lean and how far apart is made up here, and living eggs may differ from preserved ones.'),
             source: 'corpus note 39 §6',
           },
           {
-            id: 'granules', label: 'Packets under the skin (cortical granules)', standing: 'specimen',
+            id: 'granules', label: tr('Packets under the skin (cortical granules)'), standing: 'specimen',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 6, r1: EGG_R - 0.5 },
-            what: 'Tiny packets just under the egg’s skin. After a sperm has joined, they empty into the space and change the shell.',
-            setting: 'electron microscopy of preserved human eggs',
-            how: 'In preserved human eggs the packets are about 0.3 micrometres across and lie in one to three layers below the skin. Thousands are there; 300 are drawn, and where they bunch is made up.',
+            what: tr('Tiny packets just under the egg’s skin. After a sperm has joined, they empty into the space and change the shell.'),
+            setting: tr('electron microscopy of preserved human eggs'),
+            how: tr('In preserved human eggs the packets are about 0.3 micrometers across and lie in one to three layers below the skin. Thousands are there; 300 are drawn, and where they bunch is made up.'),
             source: 'corpus note 39 §6',
           },
           {
-            id: 'spindle', label: 'The egg’s spindle', standing: 'animal', standingWords: 'Textbook drawing; its size and chromosome count are ours',
+            id: 'spindle', label: tr('The egg’s spindle'), standing: 'animal', standingWords: tr('Textbook drawing; its size and chromosome count are ours'),
             shape: { type: 'circle', x: GEO.spindleSite[0], y: GEO.spindleSite[1], r: 10 },
-            what: 'The thread-like spindle that holds the egg’s chromosomes at the edge, under the first polar body. The egg waits at this stage for a sperm.',
-            setting: 'textbook drawing (one textbook shows a fluorescence picture); the drawing is ours',
-            how: 'The egg is stopped part-way through its second division, with its chromosomes lined up on a spindle near the skin. The spindle drawn is 14 by 7 micrometres with nine chromosomes: both are made up.',
+            what: tr('The thread-like spindle that holds the egg’s chromosomes at the edge, under the first polar body. The egg waits at this stage for a sperm.'),
+            setting: tr('textbook drawing (one textbook shows a fluorescence picture); the drawing is ours'),
+            how: tr('The egg is stopped part-way through its second division, with its chromosomes lined up on a spindle near the skin. The spindle drawn is 14 by 7 micrometers with nine chromosomes: both are made up.'),
             source: 'corpus note 12 §2.8; corpus note 39 §6',
           },
           {
-            id: 'pb1', label: 'The first polar body', standing: 'invented',
+            id: 'pb1', label: tr('The first polar body'), standing: 'invented',
             shape: { type: 'circle', x: GEO.pb1Pos[0], y: GEO.pb1Pos[1], r: 7 },
-            what: 'A very small cell, given off by the egg earlier and left in the space under the shell.',
-            setting: 'textbook that it is there; its size and place are made up',
-            how: 'Every textbook puts the first polar body in the space under the shell at ovulation. No figure gives its size: 5 micrometres across is made up, as is the dip it makes in the shell.',
+            what: tr('A very small cell, given off by the egg earlier and left in the space under the shell.'),
+            setting: tr('textbook that it is there; its size and place are made up'),
+            how: tr('Every textbook puts the first polar body in the space under the shell at ovulation. No figure gives its size: 5 micrometers across is made up, as is the dip it makes in the shell.'),
             source: 'corpus note 12 §2.8',
           },
         ];
         for (const { sp, p } of this.places()) {
           els.push({
-            id: 'sperm-' + sp.id, label: 'A sperm', standing: 'animal', standingWords: 'Textbook shape, measured beat',
+            id: 'sperm-' + sp.id, label: tr('A sperm'), standing: 'animal', standingWords: tr('Textbook shape, measured beat'),
             shape: { type: 'circle', x: p.x - Math.cos(p.ang) * 18, y: p.y - Math.sin(p.ang) * 18, r: 26 },
-            what: 'One sperm: a head 4-5 micrometres long, a tail about 50. Here it swims almost straight. All the sperm drawn are alike; none is the one.',
-            setting: 'human sperm in a dish; textbook sizes; the number and paths are ours',
-            how: 'Swimming speed 49 ± 19 micrometres a second and a tail beat of about 19 a second were measured in human sperm in a dish; head and tail lengths are textbook values without measured shapes. How many reach the egg in a woman is not known; in mice about one sperm per egg is found at the site (0.58 ± 0.15, 8 hours after mating). Six are drawn here: the number, the spacing and the paths are invented. Which sperm gets in is not decided by being first, strongest or best. Over the front of each head lies the cap (acrosome) full of enzymes, still closed here; textbooks have it open after the sperm binds the shell, though in mice most began to open before it, and in human dish fertilisation the opening starts in the cloud. Its share of the head (58 %) is made up between the textbooks\' half and two thirds.',
+            what: tr('One sperm: a head 4-5 micrometers long, a tail about 50. Here it swims almost straight. All the sperm drawn are alike; none is the one.'),
+            setting: tr('human sperm in a dish; textbook sizes; the number and paths are ours'),
+            how: tr('Swimming speed 49 ± 19 micrometers a second and a tail beat of about 19 a second were measured in human sperm in a dish; head and tail lengths are textbook values without measured shapes. How many reach the egg in a woman is not known; in mice about one sperm per egg is found at the site (0.58 ± 0.15, 8 hours after mating). Six are drawn here: the number, the spacing and the paths are invented. Which sperm gets in is not decided by being first, strongest or best. Over the front of each head lies the cap (acrosome) full of enzymes, still closed here; textbooks have it open after the sperm binds the shell, though in mice most began to open before it, and in human dish fertilization the opening starts in the cloud. Its share of the head (58%) is made up between the textbooks\' half and two thirds.'),
             source: 'corpus note 19 §3a, §3c; corpus note 12 §2.11, §3 row 19; corpus note 29 §2, §7; corpus note 07 §2b',
           });
         }
@@ -467,14 +476,14 @@ export default {
       describe(e) {
         const n = this.arrivedCount();
         const r = e.view.rungIndex;
-        const where = ['At a wide view, the tube runs across the paper, with the egg in its cloud at the middle.', 'The egg sits in its soft cloud of cells, with specks drifting in the water.', 'Closer, the cells of the cloud lie round the egg like soft pebbles.', 'Close up, the egg and its clear shell fill the view, with the cloud cells pressing round it.'][r];
+        const where = [tr('At a wide view, the tube runs across the paper, with the egg in its cloud at the middle.'), tr('The egg sits in its soft cloud of cells, with specks drifting in the water.'), tr('Closer, the cells of the cloud lie round the egg like soft pebbles.'), tr('Close up, the egg and its clear shell fill the view, with the cloud cells pressing round it.')][r];
         const what = n === 0
-          ? 'A few sperm, six in all, swim in through the water, almost straight. Three will pass the cloud by; the others turn toward it and work their way between its cells.'
+          ? tr('A few sperm, six in all, swim in through the water, almost straight. Three will pass the cloud by; the others turn toward it and work their way between its cells.')
           : n === 1
-            ? 'One sperm has reached the shell and rests with its head against it, near the top, tail still beating. Others are still coming through the cloud.'
+            ? tr('One sperm has reached the shell and rests with its head against it, near the top, tail still beating. Others are still coming through the cloud.')
             : n === 2
-              ? 'Two sperm rest with their heads against the shell. A third is still coming through the cloud.'
-              : 'Three sperm rest with their heads against the shell, close together. How many do so at once in a woman is not known.';
+              ? tr('Two sperm rest with their heads against the shell. A third is still coming through the cloud.')
+              : tr('Three sperm rest with their heads against the shell, close together. How many do so at once in a woman is not known.');
         return where + ' ' + what;
       },
 

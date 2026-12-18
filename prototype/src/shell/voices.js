@@ -6,9 +6,18 @@
 
 import { voicesForScene } from '../data/voices.js';
 import { CRAYON_FONT } from '../draw/hand.js';
+import { LANG, breakPieces } from '../i18n/i18n.js';
+import { quoteView } from '../i18n/data.js';
 
-/** The words that are shown for a statement: the English gloss when the original is German. */
-export const shownText = (v) => (v.lang === 'de' ? v.gloss : v.text);
+/**
+ * How a statement is shown in the viewer's language (src/i18n/data.js, quoteView): the original when it is in that language,
+ * else a translation marked as one (`note`), with the original one step away. An invented voice is our own sentence,
+ * translated like any of our words, and never marked as a translation.
+ */
+export const voiceQuote = (v) => (v.invented ? { text: v.text, original: v.text, lang: LANG, note: null } : quoteView(v.text, v.lang, v.textTr, v.gloss));
+
+/** The words that are shown for a statement. */
+export const shownText = (v) => voiceQuote(v).text;
 
 /**
  * The scene's voices in the order the viewer steps through them. With a phase (a key the scene's voiceMoment returned)
@@ -34,15 +43,15 @@ function measurer() {
 export function wrapText(text, size, width, cut = 0, cutLines = 0) {
   const g = measurer();
   g.font = `${size}px ${CRAYON_FONT}`;
-  const words = text.split(/\s+/);
   const lines = [];
   let cur = '';
-  for (const w of words) {
-    const t = cur ? cur + ' ' + w : w;
-    if (g.measureText(t).width <= (lines.length < cutLines ? width - cut : width) || !cur) cur = t;
-    else { lines.push(cur); cur = w; }
+  // pieces keep their trailing space; Japanese and Chinese break between words found by Intl.Segmenter
+  for (const p of breakPieces(text)) {
+    const t = cur + p;
+    if (g.measureText(t.trimEnd()).width <= (lines.length < cutLines ? width - cut : width) || !cur.trim()) cur = t;
+    else { lines.push(cur.trimEnd()); cur = p.trimStart(); }
   }
-  if (cur) lines.push(cur);
+  if (cur.trim()) lines.push(cur.trimEnd());
   return lines;
 }
 

@@ -30,6 +30,8 @@
 //     giving-off here is our placing inside that hour; 2.5 h IVF / 3.4 h ICSI after sperm or injection, note 29 s6, is another clock)
 // Everything else drawn here is invented and listed in `invented`.
 
+import { tr, midSentence } from '../i18n/i18n.js';
+import { textWidth, wrapText } from '../draw/measure.js';
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss, makeRng } from '../draw/rng.js';
@@ -132,25 +134,25 @@ const fmtMin = (s) => Math.floor(s / 60);
 // ---- the scene -------------------------------------------------------------
 export default {
   id: 's6',
-  title: 'The touch, the joining, the first pulse, the closing',
-  blurb: 'Two cells touch and join; a slow wave crosses the egg; the next sperm is held back. A tail beats about 19 times a second; the egg pulses once in 10 to 35 minutes.',
+  title: tr('The touch, the joining, the first pulse, the closing'),
+  blurb: tr('Two cells touch and join; a slow wave crosses the egg; the next sperm is held back. A tail beats about 19 times a second; the egg pulses once in 10 to 35 minutes.'),
   built: true,
   stripRows: 0.9, // the row under the picture holds the lines about durations (README, "The regions")
-  hint: 'A tail beats in a blink; the egg pulses once in many minutes. Change the clock to see each.',
-  thresholdText: "The rest of the first day passes inside the egg. Watch it on the egg's hours?",
+  hint: tr('A tail beats in a blink; the egg pulses once in many minutes. Change the clock to see each.'),
+  thresholdText: tr("The rest of the first day passes inside the egg. Watch it on the egg's hours?"),
 
   clocks: [
-    { id: 'beat', label: "A tail's beat", rate: 0.1, sentence: 'One second here is a tenth of a second there. The tail beats about twice a second.' },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. One wave takes about two minutes.' },
-    { id: 'hours', label: 'The hours', rate: 120, sentence: 'One second here is two minutes there. A wave comes every few seconds.' },
+    { id: 'beat', label: tr("A tail's beat"), rate: 0.1, sentence: tr('One second here is a tenth of a second there. The tail beats about twice a second.') },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. One wave takes about two minutes.') },
+    { id: 'hours', label: tr('The hours'), rate: 120, sentence: tr('One second here is two minutes there. A wave comes every few seconds.') },
   ],
   defaultClock: 'real',
 
   rungs: [
-    { id: 'cloud', label: 'The egg and what is left of its cloud', x: 0, y: 0, span: 800, spanUm: null },
-    { id: 'egg', label: 'The egg and its shell', x: 0, y: 0, span: 235, spanUm: 235 },
-    { id: 'touch', label: 'Where they touch', x: HEAD_X, y: HEAD_Y, span: 34, spanUm: null },
-    { id: 'polar', label: 'The polar bodies and the spindle', x: eggGeometry().pb1Pos[0] * 0.93, y: eggGeometry().pb1Pos[1] * 0.93, span: 60, spanUm: null },
+    { id: 'cloud', label: tr('The egg and what is left of its cloud'), x: 0, y: 0, span: 800, spanUm: null },
+    { id: 'egg', label: tr('The egg and its shell'), x: 0, y: 0, span: 235, spanUm: 235 },
+    { id: 'touch', label: tr('Where they touch'), x: HEAD_X, y: HEAD_Y, span: 34, spanUm: null },
+    { id: 'polar', label: tr('The polar bodies and the spindle'), x: eggGeometry().pb1Pos[0] * 0.93, y: eggGeometry().pb1Pos[1] * 0.93, span: 60, spanUm: null },
   ],
   defaultRung: 1,
 
@@ -164,19 +166,19 @@ export default {
   hard: ['hard.con.struggle', 'hard.con.laboratory'],
 
   invented: [
-    'the width of the space under the shell (drawn 4 um; "a few um", unsourced), the first polar body (drawn 5 um across, no source) and where it sits; the look of the egg\'s grain and of the clustering of its small bodies toward the middle as the hour passes',
-    "the egg's tiny fingers: their number (about 140 round the edge), exact length within 1 to 3 um, spacing and lean (the lengths are from fixed human eggs; no bare patch is drawn, human eggs have none)",
-    'the granules under the egg\'s skin: their number (300 drawn; thousands in the egg), their clumping, and the order and look of their emptying (the 5 to 8 minutes is cited from reviews, not seen in a human egg)',
-    "the last division of the egg: the spindle's size (14 by 7 um) and the count of chromosome bars (9), the turn of the spindle, the giving-off of the second polar body and its size, and where in the hour it happens (the dish films put it near the time the tail is lost; the pace is ours)",
-    'the cells touching the shell and the cloud: their number (44 and 330), size, look and how far they have loosened (whether any of the cloud is left at the joining is not known); the fine threads through the shell and how much of them is left',
-    'the fibres of the shell: their number, place and the faint ochre tint of the shell over the hour (a stiffening is known only from a day or two later)',
-    'what the touch looks like (no human image exists) and how long it takes here (8 s; the sources say anywhere from a second to a quarter of an hour); the look of the membranes becoming one, drawn as a dotted line with no light, and the skin\'s line left open there',
-    "the head's path in (it is drawn sinking at an even pace over the 37 measured minutes) and what it looks like inside (white paper, outline only); that the outline swells over the next two hours, and how far; nothing is drawn turning",
-    "the first sperm's tail lying along the space (its slight waviness, and that it fades over its last three minutes in view, rather than ending suddenly); the tail is not drawn entering",
-    "the second sperm's place in the shell, its angle and the pace at which it slows to a stop; the look of the tail's blur; a third sperm waiting at the outer face of the shell, and where all three lie (the top of the egg, as the scenes before it draw them)",
-    "the calcium wave: its look and colour, its front, its speed, where each one starts (the first drawn at the upper right), the exact gaps between waves (drawn 10 to 35 minutes, slowing), and when the pulses stop (they fade across the 3rd to 6th hour); that the first wave begins as the touch ends",
-    "the corner clock's dial and its marks: the real-time schedule of the egg's waves is our choice within 10 to 35 minutes",
-    "the speed of 'The hours' (x120); the camera's three framings; all colours; the beginning of the scene 4 s before the touch",
+    tr('the width of the space under the shell (drawn 4 um; "a few um," unsourced), the first polar body (drawn 5 um across, no source) and where it sits; the look of the egg\'s grain and of the clustering of its small bodies toward the middle as the hour passes'),
+    tr("the egg's tiny fingers: their number (about 140 round the edge), exact length within 1 to 3 um, spacing and lean (the lengths are from fixed human eggs; no bare patch is drawn, human eggs have none)"),
+    tr('the granules under the egg\'s skin: their number (300 drawn; thousands in the egg), their clumping, and the order and look of their emptying (the 5 to 8 minutes is cited from reviews, not seen in a human egg)'),
+    tr("the last division of the egg: the spindle's size (14 by 7 um) and the count of chromosome bars (9), the turn of the spindle, the giving-off of the second polar body and its size, and where in the hour it happens (the dish films put it near the time the tail is lost; the pace is ours)"),
+    tr('the cells touching the shell and the cloud: their number (44 and 330), size, look and how far they have loosened (whether any of the cloud is left at the joining is not known); the fine threads through the shell and how much of them is left'),
+    tr('the fibers of the shell: their number, place and the faint ochre tint of the shell over the hour (a stiffening is known only from a day or two later)'),
+    tr('what the touch looks like (no human image exists) and how long it takes here (8 s; the sources say anywhere from a second to a quarter of an hour); the look of the membranes becoming one, drawn as a dotted line with no light, and the skin\'s line left open there'),
+    tr("the head's path in (it is drawn sinking at an even pace over the 37 measured minutes) and what it looks like inside (white paper, outline only); that the outline swells over the next two hours, and how far; nothing is drawn turning"),
+    tr("the first sperm's tail lying along the space (its slight waviness, and that it fades over its last three minutes in view, rather than ending suddenly); the tail is not drawn entering"),
+    tr("the second sperm's place in the shell, its angle and the pace at which it slows to a stop; the look of the tail's blur; a third sperm waiting at the outer face of the shell, and where all three lie (the top of the egg, as the scenes before it draw them)"),
+    tr("the calcium wave: its look and color, its front, its speed, where each one starts (the first drawn at the upper right), the exact gaps between waves (drawn 10 to 35 minutes, slowing), and when the pulses stop (they fade across the 3rd to 6th hour); that the first wave begins as the touch ends"),
+    tr("the corner clock's dial and its marks: the real-time schedule of the egg's waves is our choice within 10 to 35 minutes"),
+    tr("the speed of 'The hours' (x120); the camera's three framings; all colors; the beginning of the scene 4 s before the touch"),
   ],
 
   create(env) {
@@ -221,7 +223,19 @@ export default {
         const h = e.hand, v = e.view, sc = v.scale, T = this.T;
         const W = e.width, H = e.height;
         const wx = (sx) => v.x + (sx - v.cx) / sc, wy = (sy) => v.y + (sy - v.cy) / sc;
-        const sl = (t, sx, sy, o = {}) => h.label(t, wx(sx), wy(sy), { key: 'l6' + (o.k ?? t), ...o });
+        // words at a screen place; kept inside the free area where most of them are on the picture (width measured)
+        const sl = (t, sx, sy, o = {}) => {
+          const F = e.free, w = textWidth(t, o.size ?? 14), off = o.align === 'right' ? w : o.align === 'center' ? w / 2 : 0;
+          const l0 = sx - off, seen = Math.min(F.x1, l0 + w) - Math.max(F.x0, l0);
+          const l = seen < w / 2 || w > F.x1 - F.x0 - 8 ? l0 : Math.min(F.x1 - 4 - w, Math.max(F.x0 + 4, l0));
+          return h.label(t, wx(l + off), wy(sy), { key: 'l6' + (o.k ?? t), ...o });
+        };
+        // the same, broken into lines no wider than maxW (measured); returns the height the lines after the first take
+        const slw = (t, sx, sy, maxW, o) => {
+          const L = wrapText(t, maxW, o.size);
+          L.forEach((l, i) => sl(l, sx, sy + i * (o.size + 3), { ...o, k: o.k + (i || '') }));
+          return (L.length - 1) * (o.size + 3);
+        };
         const eggRung = v.span > 100 && v.span < 420;
         const near = v.span < 90;
 
@@ -348,7 +362,7 @@ export default {
             }
             h.wash(Lp.concat(Rp.reverse()), { key: 's2.blur', color: PALETTE.graphite, washAlpha: 0.13, layers: 2, edge: false });
           }
-          drawSperm(e, { x, y, angle: ang, phase, standing: 'animal', key: 's2', tag: eggRung && T > T_ARREST ? 'stopped, tail still beating' : undefined });
+          drawSperm(e, { x, y, angle: ang, phase, standing: 'animal', key: 's2', tag: eggRung && T > T_ARREST ? tr('stopped, tail still beating') : undefined });
         }
 
         // --- the third, still waiting at the outer face of the shell (invented; it is how S5 ended) ---
@@ -359,31 +373,44 @@ export default {
 
         // --- the head, inside: white paper label ---
         const hsx = v.cx + (hs.cx - v.x) * sc, hsy = v.cy + (hs.cy - v.y) * sc;
-        if (near && hs.q > 0.3) sl('the head, inside: nobody has seen this', hsx + 40, hsy + 4, { size: 12, align: 'left', alpha: ss(0.3, 0.6, hs.q), k: 'hin' });
+        if (near && hs.q > 0.3) sl(tr('the head, inside: nobody has seen this'), hsx + 40, hsy + 4, { size: 12, align: 'left', alpha: ss(0.3, 0.6, hs.q), k: 'hin' });
 
         // --- words on the picture: few ---
+        this.wvH = 0;
         if (eggRung) {
           // the first sperm is at the top of the egg: its words sit above the shell, the wave's words go below the egg
-          if (W >= 500) sl('the sperm that touches', hsx + 140, v.cy - ZR * sc + 30, { size: 12, align: 'left', alpha: 0.9, k: 'tch' });
-          if (waveNow || this.demo) sl('a calcium wave: invisible without a dye, so this look is ours', v.cx, v.cy + ZR * sc + 16, { size: 12, align: 'center', k: 'wv' });
+          if (W >= 500) {
+            // clear of the clock's words in the corner (measured): moved left towards the sperm where they would meet, else left out
+            const t = tr('the sperm that touches'), tw = textWidth(t, 12), ty = v.cy - ZR * sc + 30;
+            let tx = hsx + 140;
+            if (W >= 700) {
+              const cys = e.free.y0 + 38, ckL = W - 10 - Math.max(textWidth(tr('one wave every 10 to 35 minutes'), 11.5), textWidth(tr('the tail: about 19 beats a second'), 11.5)) - 10;
+              if (tx + tw > ckL && ty > cys + 30 + 22 - 14 && ty - 12 < cys + 30 + 38 + 4) tx = Math.max(hsx + 20, ckL - tw);
+              if (tx + tw > ckL && ty > cys + 30 + 22 - 14 && ty - 12 < cys + 30 + 38 + 4) tx = null;
+            }
+            if (tx != null) sl(t, tx, ty, { size: 12, align: 'left', alpha: 0.9, k: 'tch' });
+          }
+          if (waveNow || this.demo) this.wvH = slw(tr('a calcium wave: invisible without a dye, so this look is ours'), v.cx, v.cy + ZR * sc + 16, e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'wv' });
         }
-        if (near && merge > 0.1 && T > 0 && T < T_JOIN) sl('the membranes becoming one: our drawing, no light', hsx - 60, hsy + 30, { size: 12, align: 'right', alpha: merge, k: 'mrg' });
+        if (near && merge > 0.1 && T > 0 && T < T_JOIN) sl(tr('the membranes becoming one: our drawing, no light'), hsx - 60, hsy + 30, { size: 12, align: 'right', alpha: merge, k: 'mrg' });
 
         // --- what the clock does to the picture (only words) ---
-        if (eggRung && (waveNow || this.demo) && e.clock.rate <= 0.2 && !this.demo) sl('at this speed one wave takes about twenty minutes', v.cx, v.cy + ZR * sc + 34, { size: 12, align: 'center', k: 'slow' });
-        if (this.demo) sl(`one wave at its real speed: ${Math.floor(this.demo.tau)} of about ${WAVE_S} seconds. Time in the picture waits.`, v.cx, v.cy + ZR * sc + 34, { size: 12, align: 'center', k: 'demo' });
+        if (eggRung && (waveNow || this.demo) && e.clock.rate <= 0.2 && !this.demo) slw(tr('at this speed one wave takes about twenty minutes'), v.cx, v.cy + ZR * sc + 34 + (this.wvH ?? 0), e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'slow' });
+        if (this.demo) slw(tr('one wave at its real speed: {n} of about {total} seconds. Time in the picture waits.', { n: Math.floor(this.demo.tau), total: WAVE_S }), v.cx, v.cy + ZR * sc + 34 + (this.wvH ?? 0), e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'demo' });
 
         // --- the duration line, bottom: the dish's times, said once ---
         {
           let a = null, b = null;
-          if (T < T_TOUCH) a = 'the two cells touch';
-          else if (T < T_JOIN) { a = `the head goes in: minute ${fmtMin(T)} of about 37`; b = 'about 37 minutes after it first attaches, in human eggs in a dish'; }
-          else if (T < T_TAIL) { a = `the tail stays in view about twenty minutes more: minute ${fmtMin(T - T_JOIN)}`; b = 'then it can no longer be seen; whether it goes in, the films cannot tell'; }
-          else { a = 'the egg pulses on, a wave about every 10 to 35 minutes'; b = 'in human eggs in a dish; for hours'; }
+          if (T < T_TOUCH) a = tr('the two cells touch');
+          else if (T < T_JOIN) { a = tr('the head goes in: minute {n} of about 37', { n: fmtMin(T) }); b = tr('about 37 minutes after it first attaches, in human eggs in a dish'); }
+          else if (T < T_TAIL) { a = tr('the tail stays in view about twenty minutes more: minute {n}', { n: fmtMin(T - T_JOIN) }); b = tr('then it can no longer be seen; whether it goes in, the films cannot tell'); }
+          else { a = tr('the egg pulses on, a wave about every 10 to 35 minutes'); b = tr('in human eggs in a dish; for hours'); }
           const base = e.regions.strip.y0 + 14, wide = W > 900, dx = wide ? W - 18 : W / 2, al = wide ? 'right' : 'center';
-          sl(a, dx, base, { size: 13, align: al, k: 'dur1' });
-          if (b) sl(b, dx, base + 16, { size: 11, align: al, alpha: 0.85, k: 'dur2' });
-          sl('Nobody has seen any of this in a woman.', dx, base + 32, { size: 11, align: al, alpha: 0.7, k: 'dur3' });
+          const mw = W - 12; // a line wider than the screen is broken (measured)
+          let yy = base;
+          yy += slw(a, dx, yy, mw, { size: 13, align: al, k: 'dur1' });
+          if (b) yy += slw(b, dx, yy + 16, mw, { size: 11, align: al, alpha: 0.85, k: 'dur2' });
+          slw(tr('Nobody has seen any of this in a woman.'), dx, yy + 32, mw, { size: 11, align: al, alpha: 0.7, k: 'dur3' });
         }
 
         // --- the corner: the egg's clock, always in real time (under the top bar, big enough to read) ---
@@ -404,14 +431,14 @@ export default {
           h.stroke([[wx(cxs), wy(cys)], [wx(cxs + Math.cos(ha) * (rr - 5)), wy(cys + Math.sin(ha) * (rr - 5))]], { key: 'ck.hand', standing: 'dish', weight: 1.4, tag: false, smooth: false });
           if (m.on) h.blob(wx(cxs), wy(cys), 8 / sc, 8 / sc, { key: 'ck.on', standing: 'invented', wash: PALETTE.sage, washAlpha: 0.6, tag: false, n: 8 });
           if (wide) {
-            sl("the egg's clock, in real time", cxs - rr - 12, cys - 2, { size: 12, align: 'right', k: 'ck1' });
-            sl('one wave every 10 to 35 minutes', W - 10, cys + rr + 22, { size: 11.5, align: 'right', k: 'ck2' });
-            sl('the tail: about 19 beats a second', W - 10, cys + rr + 38, { size: 11.5, align: 'right', k: 'ck3' });
+            sl(tr("the egg's clock, in real time"), cxs - rr - 12, cys - 2, { size: 12, align: 'right', k: 'ck1' });
+            sl(tr('one wave every 10 to 35 minutes'), W - 10, cys + rr + 22, { size: 11.5, align: 'right', k: 'ck2' });
+            sl(tr('the tail: about 19 beats a second'), W - 10, cys + rr + 38, { size: 11.5, align: 'right', k: 'ck3' });
           } else {
             const lx = cxs + rr + 12;
-            sl("the egg's clock, in real time", lx, cys - 12, { size: 11.5, align: 'left', k: 'ck1' });
-            sl('one wave every 10 to 35 minutes', lx, cys + 4, { size: 11, align: 'left', k: 'ck2' });
-            sl('the tail: about 19 beats a second', lx, cys + 19, { size: 11, align: 'left', k: 'ck3' });
+            sl(tr("the egg's clock, in real time"), lx, cys - 12, { size: 11.5, align: 'left', k: 'ck1' });
+            sl(tr('one wave every 10 to 35 minutes'), lx, cys + 4, { size: 11, align: 'left', k: 'ck2' });
+            sl(tr('the tail: about 19 beats a second'), lx, cys + 19, { size: 11, align: 'left', k: 'ck3' });
           }
         }
       },
@@ -429,132 +456,132 @@ export default {
         const sc = v.scale, cxw = (sx) => v.x + (sx - v.cx) / sc, cyw = (sy) => v.y + (sy - v.cy) / sc;
         const out = [
           {
-            id: 'cloud', label: 'What is left of the cloud', standing: 'invented',
+            id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',
             shape: { type: 'ring', x: 0, y: 0, r0: ZR + 26, r1: 330 },
-            what: "The faint remains of the cloud of cells around the shell, loosened and thinned.",
-            setting: 'nobody has seen it in a woman',
-            how: 'Whether any of the cloud is still there at the joining is not known. In the dish films the cloud had been stripped an hour after the sperm were added, so they show a bare shell. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, number of cells drawn (330), density and look here are invented, and so is how faint it is; far out the cells are dotted.',
-            source: 'corpus note 29 §6, §11; corpus note 39 §6',
+            what: tr("The faint remains of the cloud of cells around the shell, loosened and thinned."),
+            setting: tr('nobody has seen it in a woman'),
+            how: tr('Whether any of the cloud is still there at the joining is not known. In the dish films the cloud had been stripped an hour after the sperm were added, so they show a bare shell. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, number of cells drawn (330), density and look here are invented, and so is how faint it is; far out the cells are dotted.'),
+            source: 'corpus note 29 §6, §11; corpus note 39 §6', // i18n-skip: citation
           },
           {
-            id: 'corona', label: 'The cells touching the shell (corona)', standing: 'animal', standingWords: 'Textbook drawing',
+            id: 'corona', label: tr('The cells touching the shell (corona)'), standing: 'animal', standingWords: tr('Textbook drawing'),
             shape: { type: 'ring', x: 0, y: 0, r0: ZR + 1, r1: ZR + 22 },
-            what: 'The innermost cells of the cloud, standing against the shell and loosening from it. Fine threads from them reach through the shell toward the egg.',
-            setting: 'textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman',
-            how: 'Textbooks name the innermost cells the corona radiata and show fine threads crossing the shell to the egg while it is in the follicle; whether the threads are still there after ovulation is not stated. Here the ring has lost a fifth of its cells and the rest have drifted a little outward, so the third sperm has room at the shell. The 44 cells, their size, shape and how far they have loosened are ours.',
-            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6',
+            what: tr('The innermost cells of the cloud, standing against the shell and loosening from it. Fine threads from them reach through the shell toward the egg.'),
+            setting: tr('textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman'),
+            how: tr('Textbooks name the innermost cells the corona radiata and show fine threads crossing the shell to the egg while it is in the follicle; whether the threads are still there after ovulation is not stated. Here the ring has lost a fifth of its cells and the rest have drifted a little outward, so the third sperm has room at the shell. The 44 cells, their size, shape and how far they have loosened are ours.'),
+            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6', // i18n-skip: citation
           },
           {
-            id: 'zona', label: 'The shell (zona pellucida)', standing: 'dish',
+            id: 'zona', label: tr('The shell (zona pellucida)'), standing: 'dish',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R + GAP - 1, r1: ZR + 4 },
-            what: 'The clear shell around the egg, with a faint grain of fibres across it. Over the hour it is tinted a little and its inner fibres are drawn firmer, to show that the closing changes it.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: the shell 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). The shell does change after the first sperm: a day or two later it is measurably stiffer (33 eggs, 24 women; modelled). The human shell does not visibly lift off the egg; no source gives a human measurement. Whether and how it looks different in the first hour is not known: the tint is ours. Scanning pictures of fixed shells show fine filaments and a spongy outer face; the fibres drawn are ours in number and place.',
-            source: 'corpus note 29 §4, §6; corpus note 39 §6; corpus note 12 §2.8',
+            what: tr('The clear shell around the egg, with a faint grain of fibers across it. Over the hour it is tinted a little and its inner fibers are drawn firmer, to show that the closing changes it.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('Measured in human eggs in a dish: the shell 19.5 ± 2.2 micrometers thick, range 11–25 (an abstract and a review table). The shell does change after the first sperm: a day or two later it is measurably stiffer (33 eggs, 24 women; modeled). The human shell does not visibly lift off the egg; no source gives a human measurement. Whether and how it looks different in the first hour is not known: the tint is ours. Scanning pictures of fixed shells show fine filaments and a spongy outer face; the fibers drawn are ours in number and place.'),
+            source: 'corpus note 29 §4, §6; corpus note 39 §6; corpus note 12 §2.8', // i18n-skip: citation
           },
           {
-            id: 'gap', label: 'The space under the shell', standing: 'invented',
+            id: 'gap', label: tr('The space under the shell'), standing: 'invented',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R + 0.5, r1: EGG_R + GAP },
-            what: 'The narrow space between the egg and its shell, where the sperm lies.',
-            setting: 'present in humans (textbook); width not known',
-            how: 'Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometres" is unsourced). Drawn 4 micrometres wide, our choice, and a little wider round the polar bodies. Its other name is the perivitelline space.',
-            source: 'corpus note 07 §2b; corpus note 12 §2.8',
+            what: tr('The narrow space between the egg and its shell, where the sperm lies.'),
+            setting: tr('present in humans (textbook); width not known'),
+            how: tr('Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometers" is unsourced). Drawn 4 micrometers wide, our choice, and a little wider round the polar bodies. Its other name is the perivitelline space.'),
+            source: 'corpus note 07 §2b; corpus note 12 §2.8', // i18n-skip: citation
           },
           {
-            id: 'egg', label: 'The egg', standing: 'dish',
+            id: 'egg', label: tr('The egg'), standing: 'dish',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 7, r1: EGG_R + 1 },
-            what: 'The egg, with its own membrane. Its line is open where the membranes are becoming one.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'About 106–112 micrometres across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). All times on this page are from human eggs in a dish; in a woman nobody has seen any of it.',
-            source: 'corpus note 29 §6',
+            what: tr('The egg, with its own membrane. Its line is open where the membranes are becoming one.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('About 106–112 micrometers across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). All times on this page are from human eggs in a dish; in a woman nobody has seen any of it.'),
+            source: 'corpus note 29 §6', // i18n-skip: citation
           },
           {
-            id: 'granules', label: 'The granules under the egg’s skin', standing: 'specimen',
+            id: 'granules', label: tr('The granules under the egg’s skin'), standing: 'specimen',
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R - 6, r1: EGG_R },
-            what: 'The closing: the tiny granules under the skin move up to it and empty into the space, and the shell changes. They go out in a wave from the place the sperm touches, over about eight minutes.',
-            setting: 'the granules: electron microscopy of fixed human eggs; the timing in humans: cited from reviews; how it looks: nobody has seen it',
-            how: 'Fixed human eggs hold thousands of granules about 0.3 micrometres across in a layer, or up to three, just under the skin. About 300 are drawn, larger than true size so that they show; their number and clumping are ours. The slow closing is said to take "within approximately 5 to 8 min of oocyte activation" in humans, quoted from reviews. In mice the egg’s membrane sheds its sperm receptor over about 40 minutes and the shell hardens over an hour or more; no human value for either. The order and look of the emptying, and the wave, are ours. The shell does not visibly lift off; not drawn.',
-            source: 'corpus note 39 §7; corpus note 29 §4; corpus note 19 §3d, §5; corpus note 12 §2.8',
+            what: tr('The closing: the tiny granules under the skin move up to it and empty into the space, and the shell changes. They go out in a wave from the place the sperm touches, over about eight minutes.'),
+            setting: tr('the granules: electron microscopy of fixed human eggs; the timing in humans: cited from reviews; how it looks: nobody has seen it'),
+            how: tr('Fixed human eggs hold thousands of granules about 0.3 micrometers across in a layer, or up to three, just under the skin. About 300 are drawn, larger than true size so that they show; their number and clumping are ours. The slow closing is said to take "within approximately 5 to 8 min of oocyte activation" in humans, quoted from reviews. In mice the egg’s membrane sheds its sperm receptor over about 40 minutes and the shell hardens over an hour or more; no human value for either. The order and look of the emptying, and the wave, are ours. The shell does not visibly lift off; not drawn.'),
+            source: 'corpus note 39 §7; corpus note 29 §4; corpus note 19 §3d, §5; corpus note 12 §2.8', // i18n-skip: citation
           },
           {
-            id: 'wave', label: 'The calcium wave', standing: 'invented', standingWords: 'Rhythm from a dish (cited); look made up',
+            id: 'wave', label: tr('The calcium wave'), standing: 'invented', standingWords: tr('Rhythm from a dish (cited); look made up'),
             shape: { type: 'circle', x: 0, y: 0, r: EGG_R - 7 },
-            what: 'A wave of calcium crossing the egg from the edge, higher in the middle, then again, for hours. It cannot be seen without a dye; this drawing is ours. Drag across the egg to watch one at its real speed.',
-            setting: 'human eggs in a dish, with sperm; look nobody has seen',
-            how: 'In human eggs in a dish one transient lasts about 120 seconds, up to 2.5 micromolar, and returns every 10–35 minutes (cited, from an abstract; 3 zona-intact and 7 zona-free eggs). Other sources say 10–30, 10–20, or 30–60 minutes. A wave starts from a point at the edge and then rises in the centre, the central peak higher. How long the pulses go on: 5–6 hours (a review) or 3–4 hours; not found in any text read. Its look, colour, speed, start points, exact gaps and the moment it stops are invented. A small twitch after each wave was measured only in eggs injected with a substance instead of sperm, and is too small to see: not drawn. The egg gives no light; there was never a flash.',
-            source: 'corpus note 29 §5, §12 item 5; corpus note 07 §4',
+            what: tr('A wave of calcium crossing the egg from the edge, higher in the middle, then again, for hours. It cannot be seen without a dye; this drawing is ours. Drag across the egg to watch one at its real speed.'),
+            setting: tr('human eggs in a dish, with sperm; look nobody has seen'),
+            how: tr('In human eggs in a dish one transient lasts about 120 seconds, up to 2.5 micromolar, and returns every 10–35 minutes (cited, from an abstract; 3 zona-intact and 7 zona-free eggs). Other sources say 10–30, 10–20, or 30–60 minutes. A wave starts from a point at the edge and then rises in the center, the central peak higher. How long the pulses go on: 5–6 hours (a review) or 3–4 hours; not found in any text read. Its look, color, speed, start points, exact gaps and the moment it stops are invented. A small twitch after each wave was measured only in eggs injected with a substance instead of sperm, and is too small to see: not drawn. The egg gives no light; there was never a flash.'),
+            source: 'corpus note 29 §5, §12 item 5; corpus note 07 §4', // i18n-skip: citation
           },
           {
-            id: 'villi', label: 'The egg’s skin and its tiny fingers', standing: 'specimen',
+            id: 'villi', label: tr('The egg’s skin and its tiny fingers'), standing: 'specimen',
             shape: { type: 'circle', x: Math.cos(TH) * R_m(TH), y: Math.sin(TH) * R_m(TH), r: 12 },
-            what: 'The egg’s skin is covered all over with tiny finger-like microvilli; the side of the sperm head meets it among them. Where the two skins are becoming one, the line is left open.',
-            setting: 'electron microscopy of fixed human eggs; the touch itself: nobody has seen it',
-            how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long, also over the place where the chromosomes lie; the bare patch that textbook drawings of other animals show is not found in human eggs. Textbooks say the head fuses with "the microvilli surrounding the egg". How many there are is not given; about 140 round the edge are drawn, ours in place and lean.',
-            source: 'corpus note 39 §6; corpus note 12 §2.8',
+            what: tr('The egg’s skin is covered all over with tiny finger-like microvilli; the side of the sperm head meets it among them. Where the two skins are becoming one, the line is left open.'),
+            setting: tr('electron microscopy of fixed human eggs; the touch itself: nobody has seen it'),
+            how: tr('In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long, also over the place where the chromosomes lie; the bare patch that textbook drawings of other animals show is not found in human eggs. Textbooks say the head fuses with "the microvilli surrounding the egg." How many there are is not given; about 140 round the edge are drawn, ours in place and lean.'),
+            source: 'corpus note 39 §6; corpus note 12 §2.8', // i18n-skip: citation
           },
           {
-            id: 'touch', label: 'The touch', standing: 'invented',
+            id: 'touch', label: tr('The touch'), standing: 'invented',
             shape: { type: 'circle', x: hs.cx, y: hs.cy, r: 5 },
-            what: 'The first sperm’s head meets the egg’s surface. The two outlines become one line; no light, nothing added.',
-            setting: 'nobody has seen it in a woman; no human image at this scale exists',
-            how: 'The side of the head, behind its cap, meets the egg (textbooks). How long the touch takes in a human is not known, anywhere from a second to a quarter of an hour; here it takes 8 seconds, our choice. In hamsters the head crosses the space in 1–2 seconds; in mice it takes about a quarter of an hour from entering the space to fusion. The sperm protein Izumo1 binds the egg protein Juno (mouse eggs; human proteins only in a plate test). No flash of light: that was refuted. Nothing rises to meet the head here: the small cone on the human egg is filmed only after the head is inside.',
-            source: 'corpus note 07 §2b, §4; corpus note 19 §3d, §5; corpus note 29 §4',
+            what: tr('The first sperm’s head meets the egg’s surface. The two outlines become one line; no light, nothing added.'),
+            setting: tr('nobody has seen it in a woman; no human image at this scale exists'),
+            how: tr('The side of the head, behind its cap, meets the egg (textbooks). How long the touch takes in a human is not known, anywhere from a second to a quarter of an hour; here it takes 8 seconds, our choice. In hamsters the head crosses the space in 1–2 seconds; in mice it takes about a quarter of an hour from entering the space to fusion. The sperm protein Izumo1 binds the egg protein Juno (mouse eggs; human proteins only in a plate test). No flash of light: that was refuted. Nothing rises to meet the head here: the small cone on the human egg is filmed only after the head is inside.'),
+            source: 'corpus note 07 §2b, §4; corpus note 19 §3d, §5; corpus note 29 §4', // i18n-skip: citation
           },
           {
-            id: 'tail1', label: 'The first sperm’s tail', standing: 'animal', standingWords: 'Textbook length; the twenty minutes from a dish',
+            id: 'tail1', label: tr('The first sperm’s tail'), standing: 'animal', standingWords: tr('Textbook length; the twenty minutes from a dish'),
             shape: { type: 'poly', pts: tailPoly },
-            what: 'The tail of the sperm that touches, lying in the space. It is not drawn going in.',
-            setting: 'human eggs in a dish; length textbook',
-            how: 'In human eggs in a dish the tail still appears to be present in the space for about 20 minutes after the head has joined, then disappears, at about the time the egg pushes out its second polar body (cited). Textbooks say head and tail both enter, or that the tail detaches and degenerates; light microscopy cannot tell. About 50 micrometres long (textbook). Its slight waviness and its fade are invented.',
-            source: 'corpus note 29 §4, §11; corpus note 12 §4',
+            what: tr('The tail of the sperm that touches, lying in the space. It is not drawn going in.'),
+            setting: tr('human eggs in a dish; length textbook'),
+            how: tr('In human eggs in a dish the tail still appears to be present in the space for about 20 minutes after the head has joined, then disappears, at about the time the egg pushes out its second polar body (cited). Textbooks say head and tail both enter, or that the tail detaches and degenerates; light microscopy cannot tell. About 50 micrometers long (textbook). Its slight waviness and its fade are invented.'),
+            source: 'corpus note 29 §4, §11; corpus note 12 §4', // i18n-skip: citation
           },
           {
-            id: 'head1', label: 'The first sperm’s head', standing: 'animal', standingWords: 'Textbook size; its way in has not been seen',
+            id: 'head1', label: tr('The first sperm’s head'), standing: 'animal', standingWords: tr('Textbook size; its way in has not been seen'),
             shape: { type: 'circle', x: hs.cx, y: hs.cy, r: 3 },
-            what: 'The head of the sperm that touches. Over the next 37 minutes the egg takes it in; the part inside is white paper.',
-            setting: 'human eggs in a dish: 37 minutes, 22 eggs',
-            how: 'Mean 37 minutes from first attaching to the head disappearing (10-second frames; 22 eggs); the same group later says about 40 (cited). The head is 4–5 micrometres long, 2–3 wide: textbook, no measured shapes. The membranes join; nothing is "penetrated". What the head does inside nobody has seen: a single uncited textbook line has a 180° turn; it is not drawn. How the merged membrane looks is ours.',
-            source: 'corpus note 29 §4; corpus note 12 §2.11, §2.12; corpus note 07 §4',
+            what: tr('The head of the sperm that touches. Over the next 37 minutes the egg takes it in; the part inside is white paper.'),
+            setting: tr('human eggs in a dish: 37 minutes, 22 eggs'),
+            how: tr('Mean 37 minutes from first attaching to the head disappearing (10-second frames; 22 eggs); the same group later says about 40 (cited). The head is 4–5 micrometers long, 2–3 wide: textbook, no measured shapes. The membranes join; nothing is "penetrated." What the head does inside nobody has seen: a single uncited textbook line has a 180° turn; it is not drawn. How the merged membrane looks is ours.'),
+            source: 'corpus note 29 §4; corpus note 12 §2.11, §2.12; corpus note 07 §4', // i18n-skip: citation
           },
           {
-            id: 'sperm2', label: 'The second sperm, stopped', standing: 'animal', standingWords: 'Stopped: seen in 3 human eggs in a dish; shape textbook',
+            id: 'sperm2', label: tr('The second sperm, stopped'), standing: 'animal', standingWords: tr('Stopped: seen in 3 human eggs in a dish; shape textbook'),
             shape: { type: 'poly', pts: s2poly },
-            what: 'A second sperm already in the shell. It stops within ten seconds of the first one touching, its tail still beating.',
-            setting: 'human eggs in a dish: 3 eggs',
-            how: 'Filmed in three human eggs (10-second frames): the next sperm in the shell stopped within one frame, its tail still beating. Why is not known. This is not the time the shell takes to change. The beat is drawn from the median 19 per second in a watery medium (human sperm in a dish): at a tenth of a second per second it can be followed, at real time or on the hours it is a blur, as it would be to the eye. Its place in the shell, angle and the way it slows are ours.',
-            source: 'corpus note 29 §4, §11; corpus note 29 §2',
+            what: tr('A second sperm already in the shell. It stops within ten seconds of the first one touching, its tail still beating.'),
+            setting: tr('human eggs in a dish: 3 eggs'),
+            how: tr('Filmed in three human eggs (10-second frames): the next sperm in the shell stopped within one frame, its tail still beating. Why is not known. This is not the time the shell takes to change. The beat is drawn from the median 19 per second in a watery medium (human sperm in a dish): at a tenth of a second per second it can be followed, at real time or on the hours it is a blur, as it would be to the eye. Its place in the shell, angle and the way it slows are ours.'),
+            source: 'corpus note 29 §4, §11; corpus note 29 §2', // i18n-skip: citation
           },
           {
-            id: 'sperm3', label: 'A third sperm, waiting', standing: 'animal', standingWords: 'Textbook shape; that it waits here is made up',
+            id: 'sperm3', label: tr('A third sperm, waiting'), standing: 'animal', standingWords: tr('Textbook shape; that it waits here is made up'),
             shape: { type: 'circle', x: Math.cos(TH3) * (ZR + 8), y: Math.sin(TH3) * (ZR + 8), r: 12 },
-            what: 'A third sperm, still at the outer face of the shell, as the last scene left it.',
-            setting: 'dish film: three sperm in one run; none counted in a woman',
-            how: 'In one human dish film the leading and the following sperm moved through the shell at a similar velocity (3 sperm). Whether a third is waiting at this moment, and where, is not known: its place is ours.',
-            source: 'corpus note 29 §3',
+            what: tr('A third sperm, still at the outer face of the shell, as the last scene left it.'),
+            setting: tr('dish film: three sperm in one run; none counted in a woman'),
+            how: tr('In one human dish film the leading and the following sperm moved through the shell at a similar velocity (3 sperm). Whether a third is waiting at this moment, and where, is not known: its place is ours.'),
+            source: 'corpus note 29 §3', // i18n-skip: citation
           },
           {
-            id: 'pb', label: 'The polar bodies', standing: 'invented',
+            id: 'pb', label: tr('The polar bodies'), standing: 'invented',
             shape: { type: 'circle', x: eggGeometry().pb1Pos[0], y: eggGeometry().pb1Pos[1], r: 8 },
-            what: 'A small cell the egg gave off before ovulation lies in the space under the shell. Later in the hour the egg gives off a second one beside it.',
-            setting: 'textbook; seen in living human eggs in a dish, but no size is given; timing of the second: human eggs in a dish (cited)',
-            how: 'The first polar body "lies between the zona pellucida and the cell membrane" (textbook). The dish films put the giving-off of the second at about the time the sperm’s tail is lost; in ordinary IVF it is seen about 2.5 hours after the sperm are added, after injection about 3.4. Sizes, shapes and places, and where in the hour it is drawn, are ours.',
-            source: 'corpus note 12 §2.8; corpus note 29 §4, §11; corpus note 20 §2b',
+            what: tr('A small cell the egg gave off before ovulation lies in the space under the shell. Later in the hour the egg gives off a second one beside it.'),
+            setting: tr('textbook; seen in living human eggs in a dish, but no size is given; timing of the second: human eggs in a dish (cited)'),
+            how: tr('The first polar body "lies between the zona pellucida and the cell membrane" (textbook). The dish films put the giving-off of the second at about the time the sperm’s tail is lost; in ordinary IVF it is seen about 2.5 hours after the sperm are added, after injection about 3.4. Sizes, shapes and places, and where in the hour it is drawn, are ours.'),
+            source: 'corpus note 12 §2.8; corpus note 29 §4, §11; corpus note 20 §2b', // i18n-skip: citation
           },
           {
-            id: 'spindle', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+            id: 'spindle', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),
             shape: { type: 'circle', x: SPINDLE_AT[0], y: SPINDLE_AT[1], r: 10 },
-            what: 'The egg’s last division. The chromosomes wait on a small barrel of fibres under the skin next to the first polar body; when the sperm joins, the barrel turns, one set is pushed out as the second polar body and the other stays.',
-            setting: 'textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish (cited)',
-            how: 'At ovulation the egg is stopped in the middle of its second division; the sperm sets it going again. Its size and the count of chromosome bars (9), the turn of the spindle and the pace are ours; the textbook drawing is not a human photograph.',
-            source: 'corpus note 12 §2.8, §2.11; corpus note 29 §4',
+            what: tr('The egg’s last division. The chromosomes wait on a small barrel of fibers under the skin next to the first polar body; when the sperm joins, the barrel turns, one set is pushed out as the second polar body and the other stays.'),
+            setting: tr('textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish (cited)'),
+            how: tr('At ovulation the egg is stopped in the middle of its second division; the sperm sets it going again. Its size and the count of chromosome bars (9), the turn of the spindle and the pace are ours; the textbook drawing is not a human photograph.'),
+            source: 'corpus note 12 §2.8, §2.11; corpus note 29 §4', // i18n-skip: citation
           },
           {
-            id: 'clock', label: 'The two clocks', standing: 'invented', standingWords: 'The reading is real; the dial and marks are ours',
+            id: 'clock', label: tr('The two clocks'), standing: 'invented', standingWords: tr('The reading is real; the dial and marks are ours'),
             shape: { type: 'rect', x0: cxw(e.width - 270), y0: cyw(e.free.y0), x1: cxw(e.width - 4), y1: cyw(e.free.y0 + 135) },
-            what: "The egg's own clock, always in real time, whatever the picture does. One turn is 35 minutes; the thick arc is 10 to 35. It lights while a wave would really be going on.",
-            setting: 'tail: human sperm in a dish; wave rhythm: human eggs in a dish (cited)',
-            how: 'The tail beats about 19 times a second (median, watery medium). The egg’s wave returns every 10–35 minutes (cited). The beat is about 11,000 to 40,000 times faster: that is our own arithmetic, not a measurement. No single speed shows both. The times at which the clock marks a wave are our schedule within 10–35 minutes.',
-            source: 'corpus note 29 §2, §5; the comparison is our own arithmetic',
+            what: tr("The egg's own clock, always in real time, whatever the picture does. One turn is 35 minutes; the thick arc is 10 to 35. It lights while a wave would really be going on."),
+            setting: tr('tail: human sperm in a dish; wave rhythm: human eggs in a dish (cited)'),
+            how: tr('The tail beats about 19 times a second (median, watery medium). The egg’s wave returns every 10–35 minutes (cited). The beat is about 11,000 to 40,000 times faster: that is our own arithmetic, not a measurement. No single speed shows both. The times at which the clock marks a wave are our schedule within 10–35 minutes.'),
+            source: 'corpus note 29 §2, §5; the comparison is our own arithmetic', // i18n-skip: citation
           },
         ];
         return out;
@@ -572,13 +599,13 @@ export default {
 
       describe(e) {
         const T = this.T;
-        const speed = e.clock.rate > 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : e.clock.rate < 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        const speed = e.clock.rate !== 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';
         let s;
-        if (this.demo) s = 'One calcium wave is crossing the egg at its real speed, about two minutes, drawn in our own colour because it cannot be seen without a dye. Time in the picture waits.';
-        else if (T < T_TOUCH) s = "One sperm lies in the narrow space under the egg's shell, side by side with the egg's surface and its tiny fingers; its outline and the egg's are becoming one dotted line. Another sperm, deeper in the shell, slows to a stop with its tail still beating. A small clock in the corner counts real time.";
-        else if (T < T_JOIN) s = "The sperm's head is being taken into the egg over about 37 minutes, as seen in human eggs in a dish. Its tail lies outside, in the space under the shell. A calcium wave, our drawing, crosses the egg now and then, and small granules under the egg's surface empty out. The part of the head inside is white paper: nobody has seen it.";
-        else if (T < T_TAIL) s = "The head is inside; the tail still lies in the space under the shell, and will fade from view over the next twenty minutes. The egg pulses with calcium waves at slow, uneven intervals. The corner clock keeps real time.";
-        else s = "The egg is closed to the others and keeps its slow pulse: a wave about every 10 to 35 minutes, fading over hours. The first sperm's tail is no longer in view. Nobody has seen any of this in a woman.";
+        if (this.demo) s = tr('One calcium wave is crossing the egg at its real speed, about two minutes, drawn in our own color because it cannot be seen without a dye. Time in the picture waits.');
+        else if (T < T_TOUCH) s = tr("One sperm lies in the narrow space under the egg's shell, side by side with the egg's surface and its tiny fingers; its outline and the egg's are becoming one dotted line. Another sperm, deeper in the shell, slows to a stop with its tail still beating. A small clock in the corner counts real time.");
+        else if (T < T_JOIN) s = tr("The sperm's head is being taken into the egg over about 37 minutes, as seen in human eggs in a dish. Its tail lies outside, in the space under the shell. A calcium wave, our drawing, crosses the egg now and then, and small granules under the egg's surface empty out. The part of the head inside is white paper: nobody has seen it.");
+        else if (T < T_TAIL) s = tr("The head is inside; the tail still lies in the space under the shell, and will fade from view over the next twenty minutes. The egg pulses with calcium waves at slow, uneven intervals. The corner clock keeps real time.");
+        else s = tr("The egg is closed to the others and keeps its slow pulse: a wave about every 10 to 35 minutes, fading over hours. The first sperm's tail is no longer in view. Nobody has seen any of this in a woman.");
         return s + speed;
       },
 
@@ -587,7 +614,7 @@ export default {
       },
 
       actions() {
-        return [{ id: 'wave', label: 'Show one wave', pressed: !!this.demo, disabled: this.T < T_TOUCH }];
+        return [{ id: 'wave', label: tr('Show one wave'), pressed: !!this.demo, disabled: this.T < T_TOUCH }];
       },
       onAction(id) {
         if (id !== 'wave' || this.T < T_TOUCH) return;

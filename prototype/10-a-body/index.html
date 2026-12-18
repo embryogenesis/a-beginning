@@ -16,26 +16,29 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <main id="arrival" class="screen" hidden>
+  <div class="lang-slot lang-corner"></div>
   <h1></h1>
   <p class="lede"></p>
   <p class="caption"></p>
-  <button class="btn big" id="begin" type="button">Begin</button>
+  <button class="btn big" id="begin" type="button" data-i18n>Begin</button>
   <p class="small"></p>
 </main>
 
 <div id="dialog" class="modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <div class="lang-slot lang-corner"></div>
     <h2 id="dlg-title"></h2>
     <div id="dlg-text"></div>
     <div class="row">
-      <button class="btn big" id="dlg-begin" type="button">Begin</button>
-      <button class="btn big" id="dlg-no" type="button">Not now</button>
+      <button class="btn big" id="dlg-begin" type="button" data-i18n>Begin</button>
+      <button class="btn big" id="dlg-no" type="button" data-i18n>Not now</button>
     </div>
   </div>
 </div>
 
 <div id="about" class="modal" hidden>
   <div class="sheet" id="about-box" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">
+    <div class="lang-slot lang-corner"></div>
     <h2 id="about-title"></h2>
     <div id="about-text"></div>
     <h3 id="about-contact"></h3>
@@ -48,6 +51,7 @@
 
 <section id="centre" hidden>
   <div class="centre-page" role="dialog" aria-modal="true" aria-labelledby="centre-title" id="centre-page" tabindex="0">
+    <div class="lang-slot lang-corner"></div>
     <h2 id="centre-title"></h2>
     <div id="centre-text"></div>
     <p id="centre-credit"></p>
@@ -60,23 +64,24 @@
   <header id="top">
     <div id="scene-title"><a id="home-link" href="./"></a><span id="scene-name"></span></div>
     <div id="tools">
-      <button class="link" id="t-words" type="button">In words</button>
-      <button class="link" id="t-legend" type="button">The hands</button>
-      <button class="link" id="t-stories" type="button">Stories</button>
-      <button class="link" id="t-hard" type="button">What can be hard here</button>
-      <button class="link layer" id="t-voices" type="button" aria-pressed="false">Voices</button>
-      <button class="link layer" id="t-forces" type="button" aria-pressed="false" hidden>Forces</button>
+      <button class="link" id="t-words" type="button" data-i18n>In words</button>
+      <button class="link" id="t-legend" type="button" data-i18n>The hands</button>
+      <button class="link" id="t-stories" type="button" data-i18n>Stories</button>
+      <button class="link" id="t-hard" type="button" data-i18n>What can be hard here</button>
+      <button class="link layer" id="t-voices" type="button" aria-pressed="false" data-i18n>Voices</button>
+      <button class="link layer" id="t-forces" type="button" aria-pressed="false" hidden data-i18n>Forces</button>
       <button class="link" id="t-centre" type="button" aria-expanded="false"></button>
+      <span class="lang-slot"></span>
     </div>
-    <nav id="ribbon" aria-label="Chapters and scenes of the journey"></nav>
+    <nav id="ribbon" aria-label="Chapters and scenes of the journey" data-i18n-attr="aria-label"></nav>
   </header>
   <main id="reflection" tabindex="-1" hidden></main>
   <div id="meta" hidden></div>
   <div id="strip-kbd" role="slider" tabindex="0" hidden></div>
   <p id="hint"></p>
   <p id="forces-line" hidden><span id="forces-text"></span><button class="vbtn" id="f-about" type="button"></button></p>
-  <div id="markers" aria-label="Things worth knowing"></div>
-  <section id="voices" aria-label="Voices: things people said or wrote about their beginnings, and sentences invented by us, marked" hidden>
+  <div id="markers" aria-label="Things worth knowing" data-i18n-attr="aria-label"></div>
+  <section id="voices" aria-label="Voices: things people said or wrote about their beginnings, and sentences invented by us, marked" hidden data-i18n-attr="aria-label">
     <button class="vclose" id="v-close" type="button">×</button>
     <div id="voice-text" role="button" tabindex="0"></div>
     <div id="voice-meta">
@@ -86,27 +91,27 @@
       <p id="voice-moment"></p>
     </div>
     <div class="vbtns">
-      <button class="vbtn" id="v-back" type="button" aria-label="Previous voice">‹</button>
-      <button class="vbtn" id="v-next" type="button">Another voice</button>
-      <button class="vbtn" id="v-all" type="button">All voices here</button>
-      <button class="vbtn" id="v-about" type="button">About these</button>
+      <button class="vbtn" id="v-back" type="button" aria-label="Previous voice" data-i18n-attr="aria-label">‹</button>
+      <button class="vbtn" id="v-next" type="button" data-i18n>Another voice</button>
+      <button class="vbtn" id="v-all" type="button" data-i18n>All voices here</button>
+      <button class="vbtn" id="v-about" type="button" data-i18n>About these</button>
     </div>
   </section>
   <aside id="panel" hidden tabindex="-1"></aside>
   <div id="threshold" hidden></div>
   <footer id="controls">
     <div class="grp zoom">
-      <button class="btn" id="b-back" type="button">Step back</button>
-      <button class="btn" id="b-closer" type="button">Go closer</button>
+      <button class="btn" id="b-back" type="button" data-i18n>Step back</button>
+      <button class="btn" id="b-closer" type="button" data-i18n>Go closer</button>
       <span id="rung-name"></span>
     </div>
-    <div class="grp actions" id="actions" role="group" aria-label="This scene" hidden></div>
+    <div class="grp actions" id="actions" role="group" aria-label="This scene" hidden data-i18n-attr="aria-label"></div>
     <div class="grp clock">
-      <div id="clock-btns" role="group" aria-label="The clock"></div>
+      <div id="clock-btns" role="group" aria-label="The clock" data-i18n-attr="aria-label"></div>
       <span id="clock-sentence"></span>
       <button class="link" id="about-link" type="button" aria-haspopup="dialog"></button>
     </div>
-    <button class="btn" id="b-pause" type="button" aria-pressed="false">Pause</button>
+    <button class="btn" id="b-pause" type="button" aria-pressed="false" data-i18n>Pause</button>
   </footer>
 </div>
 <script type="module" src="src/main.js"></script>

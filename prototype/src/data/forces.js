@@ -178,7 +178,7 @@ export const FORCES = [
     says: 'He reads short veins and arteries beside the trunk as holding back the skin at the spot where a limb bud begins, so the bud rises beside it.',
     attested: 'figure',
     words: ['Convergent arrows indicate location of hindered surface growth of ectoderm (placode region)'],
-    today: 'Present-day embryology explains the outgrowth of the limb bud by signalling from the skin. His mechanical reading is not tested.',
+    today: 'Present-day embryology explains the outgrowth of the limb bud by signaling from the skin. His mechanical reading is not tested.',
     source: `${B2}, ch. 12, his Fig. 12-4, extract line 881; corpus note 45 A39` },
 
   { id: 'force.A25.c10', arrow: 'A25', scene: 'c10', view: ['body'], range: [11, 13.9], unit: 'stage', ramp: 0.35, kind: 'RES',
@@ -193,7 +193,7 @@ export const FORCES = [
     says: 'He reads short veins and arteries beside the trunk as holding back the skin at the spot where a limb bud begins, so the bud rises beside it.',
     attested: 'figure',
     words: ['Convergent arrows indicate location of hindered surface growth of ectoderm (placode region)'],
-    today: 'Present-day embryology explains the outgrowth of the limb bud by signalling from the skin. His mechanical reading is not tested.',
+    today: 'Present-day embryology explains the outgrowth of the limb bud by signaling from the skin. His mechanical reading is not tested.',
     source: `${B2}, ch. 12, his Fig. 12-4, extract line 881; corpus note 45 A39` },
   { id: 'force.A28', arrow: 'A28', scene: 'c10', view: ['body'], range: [12, 14.9], unit: 'stage', ramp: 0.35, kind: 'BEND',
     name: 'The heart moves down the body',

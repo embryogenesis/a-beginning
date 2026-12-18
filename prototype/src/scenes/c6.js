@@ -50,6 +50,8 @@
 
 // Added from Grossinger 2000 via corpus note 41: story fact.6.named-after-a-mulberry (checked against the dish morula time and the size finding).
 
+import { tr, fmtNum, LANG, midSentence } from '../i18n/i18n.js';
+import { textWidth, wrapText } from '../draw/measure.js';
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
@@ -137,6 +139,9 @@ function stageOf(T) {
   return 'blastocyst';
 }
 
+// lower case for the English sentence that quotes a clock; other languages keep the clock's words as written (their capitals are not a sentence start)
+const lc = midSentence;
+
 // the numbers drawEarlyConceptus is driven by, at dish hour T (counts 5-7 and 9-16 are interpolated between the medians)
 function earlyParams(T) {
   if (T < T_C2) return { cells: 1 };
@@ -153,39 +158,39 @@ function earlyParams(T) {
 
 // words under the dish picture, by hour
 function dishWords(T) {
-  if (T < T_C2) return 'one cell: the egg';
-  if (T < T_C3) return '2 cells';
-  if (T < T_C4) return '3 cells, for about an hour';
-  if (T < T_C5) return '4 cells';
-  if (T < T_C8) return 'five to eight cells';
-  if (T < T_MOR) return 'more than 8 cells, pressing together';
-  if (T < T_CAV0) return 'the morula';
-  if (T < T_BLAST) return 'a cavity opens';
-  return 'the blastocyst';
+  if (T < T_C2) return tr('one cell: the egg');
+  if (T < T_C3) return tr('2 cells');
+  if (T < T_C4) return tr('3 cells, for about an hour');
+  if (T < T_C5) return tr('4 cells');
+  if (T < T_C8) return tr('five to eight cells');
+  if (T < T_MOR) return tr('more than 8 cells, pressing together');
+  if (T < T_CAV0) return tr('the morula');
+  if (T < T_BLAST) return tr('a cavity opens');
+  return tr('the blastocyst');
 }
 
 const SCENE = {
   id: 'c6',
   chapter: 6,
-  title: 'Down the tube',
-  blurb: 'cleavage, compaction, the cavity, arrival in the uterus (days 1 to 5)',
+  title: tr('Down the tube'),
+  blurb: tr('cleavage, compaction, the cavity, arrival in the uterus (days 1 to 5)'),
   built: true,
   stripRows: 1, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'Move through the days by dragging sideways. Hold anything to ask how we know.',
-  thresholdText: 'Next: the shell opens, and the child attaches to the wall of the uterus.',
+  hint: tr('Move through the days by dragging sideways. Hold anything to ask how we know.'),
+  thresholdText: tr('Next: the shell opens, and the child attaches to the wall of the uterus.'),
 
   clocks: [
-    { id: 'days', label: 'The days', rate: 1320, sentence: 'One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.' },
-    { id: 'slow', label: 'Slower', rate: 330, sentence: 'One second here is five and a half minutes there. A division takes a minute or two.' },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. Five days take five days.' },
+    { id: 'days', label: tr('The days'), rate: 1320, sentence: tr('One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.') },
+    { id: 'slow', label: tr('Slower'), rate: 330, sentence: tr('One second here is five and a half minutes there. A division takes a minute or two.') },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. Five days take five days.') },
   ],
   defaultClock: 'days',
 
   rungs: [
-    { id: 'both', label: 'The dish and the tube', x: 0, y: -30, span: 780, spanUm: null },
-    { id: 'dish', label: 'The cells in the dish', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
-    { id: 'inside', label: 'Inside the shell', x: 0, y: 0, follow: 1, get span() { return PORTRAIT() ? 270 : 190; }, get spanUm() { return this.span; } },
-    { id: 'tube', label: 'The egg in the tube', x: 0, y: 0, span: 300, follow: 1, spanUm: null },
+    { id: 'both', label: tr('The dish and the tube'), x: 0, y: -30, span: 780, spanUm: null },
+    { id: 'dish', label: tr('The cells in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
+    { id: 'inside', label: tr('Inside the shell'), x: 0, y: 0, follow: 1, get span() { return PORTRAIT() ? 270 : 190; }, get spanUm() { return this.span; } },
+    { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },
   ],
   defaultRung: 3, // S7 ended on the tube's two cells; open there, then draw back to show both
   opening: { rung: 'both', at: 3 },
@@ -201,20 +206,20 @@ const SCENE = {
   hard: hardIdsForChapter(6),
 
   invented: [
-    'the whole body half: the shape of the tube and the uterus, the walls, the little hairs and how they sway (the real beat is many times a second)',
-    "the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day after ovulation are the sources'",
-    'how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero',
-    'the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter',
-    'the number of cells drawn at each moment and how they lie in the section (spread evenly and cut into a mosaic); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)',
-    'how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula',
-    'the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved embryo of about four and a half days); how many cells are drawn in the outer wall (22) and the inner mass (8) in a section',
-    'living form: the preserved embryos are fixed (a morula of about 175 micrometres fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fresh figures, a narrow space under the shell, and a full, expanded blastocyst; the preserved ones give only proportions (inner mass about two fifths of the width, cell counts)',
-    'how far the shell thins as the blastocyst expands, and the hair-fine lines in it',
-    'the drop in the dish, the colours, the light, and the stays of the strip',
-    'the speeds of the clocks, and the moment the camera draws back',
-    'the egg in the tube and the uterus: the same staged cells drawn dotted and small, from imagination (nobody has seen it there), in a shell far larger than the tube would allow\n'.trim(),
-    'the lining of the uterus in the body half: the glands drawn as short straight tubes at an even spacing',
-    'the faint gel round the egg in the first hours (a hint of the cloud the last scene ended with; how long it stays is not known)',
+    tr('the whole body half: the shape of the tube and the uterus, the walls, the little hairs and how they sway (the real beat is many times a second)'),
+    tr("the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day after ovulation are the sources'"),
+    tr('how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero'),
+    tr('the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter'),
+    tr('the number of cells drawn at each moment and how they lie in the section (spread evenly and cut into a mosaic); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)'),
+    tr('how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula'),
+    tr('the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved embryo of about four and a half days); how many cells are drawn in the outer wall (22) and the inner mass (8) in a section'),
+    tr('living form: the preserved embryos are fixed (a morula of about 175 micrometers fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fresh figures, a narrow space under the shell, and a full, expanded blastocyst; the preserved ones give only proportions (inner mass about two fifths of the width, cell counts)'),
+    tr('how far the shell thins as the blastocyst expands, and the hair-fine lines in it'),
+    tr('the drop in the dish, the colors, the light, and where “An earlier stage” and “The next stage” stop on the strip'),
+    tr('the speeds of the clocks, and the moment the camera draws back'),
+    tr('the egg in the tube and the uterus: the same staged cells drawn dotted and small, from imagination (nobody has seen it there), in a shell far larger than the tube would allow'),
+    tr('the lining of the uterus in the body half: the glands drawn as short straight tubes at an even spacing'),
+    tr('the faint gel round the egg in the first hours (a hint of the cloud the last scene ended with; how long it stays is not known)'),
   ],
 
   create(env) {
@@ -292,8 +297,8 @@ const SCENE = {
           const bt = e.free.y1 + 104; // the two lines stand at the foot of the picture, just above the shell's strip row
           const [x1, y1] = W(v.cx, bt - (L.portrait ? 168 : 128));
           const [x2, y2] = W(v.cx, bt - (L.portrait ? 146 : 106));
-          h.label('A blastocyst, still inside its shell.', x1, y1, { key: 'end1', size: 15, align: 'center', alpha: endA });
-          h.label('In the dish, about five days. In a woman, in the uterus: nobody has seen it.', x2, y2, { key: 'end2', size: 13, align: 'center', alpha: endA });
+          h.label(tr('A blastocyst, still inside its shell.'), x1, y1, { key: 'end1', size: 15, align: 'center', alpha: endA });
+          h.label(tr('In the dish, about five days. In a woman, in the uterus: nobody has seen it.'), x2, y2, { key: 'end2', size: 13, align: 'center', alpha: endA });
         }
       },
 
@@ -388,22 +393,31 @@ const SCENE = {
         };
         const lab = (lines, a, c, o = {}) => {
           lines.forEach((t, i) => {
-            const [x, y] = P(L, a, c);
+            const [x0, y] = P(L, a, c), x = x0 + (o.dx ?? 0);
             const al = (o.alpha ?? 0.9) * fade(x, y);
             if (al < 0.02) return;
             h.label(t, x, y + (i ? inv(14) * i : 0), { key: 'lb' + (o.key ?? '') + i, size: o.size ?? 12, align: o.align ?? 'center', alpha: al, color: o.color });
           });
         };
         if (L.portrait) {
-          lab(['in the body, unseen:', 'the wide part, about 3 days'], -90, 125, { key: 'w' });
-          lab(['the narrow part:', 'about 8 hours'], 245, 100, { key: 'n' });
+          // the two pairs of lines side by side under the tube: where a longer language makes them meet, the left one moves left (as far as
+          // the free area allows), then the right one right (measured, in screen px)
+          const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];
+          const sx = (a, c) => v.cx + (P(L, a, c)[0] - v.x) * sc, ww = Math.max(...wl.map((t) => textWidth(t, 12))), nw = Math.max(...nl.map((t) => textWidth(t, 12)));
+          const xw = sx(-90, 125), xn = sx(245, 100);
+          let over = xw + ww / 2 - (xn - nw / 2), dw = 0, dn = 0;
+          if (over < 1) over = 0; // (lines a px into each other's row stand on different heights: as they were in English)
+          if (over > 0) { dw = Math.min(over, Math.max(0, xw - ww / 2 - (f.x0 + 4))); over -= dw; }
+          if (over > 0) dn = Math.min(over, Math.max(0, f.x1 - 4 - (xn + nw / 2)));
+          lab(wl, -90, 125, { key: 'w', dx: -dw / sc });
+          lab(nl, 245, 100, { key: 'n', dx: dn / sc });
         } else {
           const [bx, by] = P(L, 80, -225);
-          if (fade(bx, by) > 0.02) h.label('in the body: nobody has seen this', bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 * fade(bx, by) });
+          if (fade(bx, by) > 0.02) h.label(tr('in the body: nobody has seen this'), bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 * fade(bx, by) });
           // where the whole composition is fitted small (a narrow free area) the words over the dish and over the tube would meet: the second then starts at its place
-          lab(['the wide part: about 3 days'], -75, -140, { key: 'w', align: 405 * sc < 130 ? 'left' : 'center' });
-          lab(['the narrow part:', 'about 8 hours'], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows
-          lab(['the uterus'], 470, 95, { key: 'u' });
+          lab([tr('the wide part: about 3 days')], -75, -140, { key: 'w', align: 405 * sc < 130 ? 'left' : 'center' });
+          lab([tr('the narrow part:'), tr('about 8 hours')], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows
+          lab([tr('the uterus')], 470, 95, { key: 'u' });
         }
       },
 
@@ -418,16 +432,22 @@ const SCENE = {
         const labA = e.view.rungIndex === 0 || (L.portrait && !near) ? 0 : smoothstep(0.9, 1.3, sc);
         this.eo = drawEarlyConceptus(e, { x: dx, y: dy, key: 'dc', rot: 0.35, tag: L.portrait ? false : undefined, ...earlyParams(T), labels: { main: labA, fine: smoothstep(2.0, 2.4, sc) * labA, short: L.portrait } });
         if (L.portrait && near) return;
+        // the words of the dish: a line that would run past the free area is broken by measure, and the line under it moves down
+        const f = e.free, sxOf = (x) => e.view.cx + (x - e.view.x) * sc;
+        const fit = (t, size, room) => (textWidth(t, size) > room ? wrapText(t, Math.max(80, room), size) : [t]);
         if (L.portrait) {
-          const lx = dx + ZONA_R + inv(8);
-          h.label('what was filmed, in a dish', lx, dy - inv(10), { key: 'lab.dish', size: 12, align: 'left', alpha: 0.9 });
-          h.label(dishWords(T), lx, dy + inv(8), { key: 'lab.cells', size: 14, align: 'left', alpha: 0.95 });
-          h.label('the shell stays the same size', lx, dy + inv(24), { key: 'lab.same', size: 11, align: 'left', alpha: 0.7 });
+          const lx = dx + ZONA_R + inv(8), room = f.x1 - 4 - sxOf(lx);
+          const top = fit(tr('what was filmed, in a dish'), 12, room), cells = fit(dishWords(T), 14, room);
+          top.forEach((t, i) => h.label(t, lx, dy - inv(10) - inv(14) * (top.length - 1 - i), { key: 'lab.dish' + (i || ''), size: 12, align: 'left', alpha: 0.9 }));
+          cells.forEach((t, i) => h.label(t, lx, dy + inv(8) + inv(16) * i, { key: 'lab.cells' + (i || ''), size: 14, align: 'left', alpha: 0.95 }));
+          fit(tr('the shell stays the same size'), 11, room).forEach((t, i) => h.label(t, lx, dy + inv(24) + inv(16) * (cells.length - 1) + inv(13) * i, { key: 'lab.same' + (i || ''), size: 11, align: 'left', alpha: 0.7 }));
           return;
         }
-        h.label('what was filmed', dx, dy - ZONA_R - inv(18), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 });
-        h.label(dishWords(T), dx, dy + ZONA_R + inv(22), { key: 'lab.cells', size: 14, align: 'center', alpha: 0.95 });
-        if (e.view.rungIndex !== 2) h.label('the shell stays the same size', dx, dy + ZONA_R + inv(40), { key: 'lab.same', size: 11, align: 'center', alpha: 0.7 });
+        const room = 2 * Math.min(sxOf(dx) - f.x0, f.x1 - sxOf(dx)) + 8; // (+8: the English line stood a few px past the free area's edge, clear of the voices)
+        h.label(tr('what was filmed'), dx, dy - ZONA_R - inv(18), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 });
+        const cells = fit(dishWords(T), 14, room);
+        cells.forEach((t, i) => h.label(t, dx, dy + ZONA_R + inv(22) + inv(16) * i, { key: 'lab.cells' + (i || ''), size: 14, align: 'center', alpha: 0.95 }));
+        if (e.view.rungIndex !== 2) h.label(tr('the shell stays the same size'), dx, dy + ZONA_R + inv(40) + inv(16) * (cells.length - 1), { key: 'lab.same', size: 11, align: 'center', alpha: 0.7 });
       },
 
       stripY(e, L) {
@@ -443,15 +463,15 @@ const SCENE = {
           key: 'days', from: T_FROM, to: T_TO, value: T, step: 1,
           x0: e.width * (L.portrait ? 0.08 : 0.1), x1: e.width * (L.portrait ? 0.92 : 0.9), y: this.stripY(e, L),
           ticks: [
-            { at: T_C2, label: '2 cells', up: false },
-            { at: T_C4, label: '4 cells', up: true },
-            { at: T_C8, label: '8 cells', up: false },
-            { at: T_MOR, label: 'morula', up: true },
-            { at: T_CAV0, label: 'cavity', up: false },
-            { at: T_BLAST, label: 'blastocyst', up: true },
+            { at: T_C2, label: tr('2 cells'), up: false },
+            { at: T_C4, label: tr('4 cells'), up: true },
+            { at: T_C8, label: tr('8 cells'), up: false },
+            { at: T_MOR, label: tr('morula'), up: true },
+            { at: T_CAV0, label: tr('cavity'), up: false },
+            { at: T_BLAST, label: tr('blastocyst'), up: true },
           ],
-          unitLabel: 'hours after the injection, in a dish',
-          readout: `hours after the injection, in a dish: ${hrs}, about ${days} days`,
+          unitLabel: tr('hours after the injection, in a dish'),
+          readout: tr('hours after the injection, in a dish: {hrs}, about {days} days', { hrs, days: fmtNum(days) }),
           standing: 'dish', interactive: true,
           onChange: (x, phase) => {
             this.T = clamp(x, T_FROM, T_TO);
@@ -469,108 +489,108 @@ const SCENE = {
         const tubePts = ring2(L);
         // the tube
         out.push({
-          id: 'tube', label: 'The tube', standing: 'invented',
+          id: 'tube', label: tr('The tube'), standing: 'invented',
           shape: poly(tubePts),
-          what: 'The tube that carries the egg to the uterus. It carries it by the squeeze of its muscle and by the beating of the fine hairs that line it. The egg does not steer. An egg that was never joined by a sperm travels the same way in the same three to four days.',
-          setting: 'textbook; its picture here is ours',
-          how: 'Textbooks say the way "usually takes 3 to 4 days, whether or not fertilization occurs": about 72 hours in the wide part and about 8 in the narrow part. In a woman nobody has seen an egg or an embryo in the tube, so where it is, hour by hour, is drawn from imagination. The tube is 10 to 12 centimetres long in a woman (textbook); it is drawn far shorter here, and the egg far larger than it would be beside it, so that both can be seen.',
-          source: 'corpus note 13 §4, §5; corpus note 29 §7',
+          what: tr('The tube that carries the egg to the uterus. It carries it by the squeeze of its muscle and by the beating of the fine hairs that line it. The egg does not steer. An egg that was never joined by a sperm travels the same way in the same three to four days.'),
+          setting: tr('textbook; its picture here is ours'),
+          how: tr('Textbooks say the way "usually takes 3 to 4 days, whether or not fertilization occurs": about 72 hours in the wide part and about 8 in the narrow part. In a woman nobody has seen an egg or an embryo in the tube, so where it is, hour by hour, is drawn from imagination. The tube is 10 to 12 centimeters long in a woman (textbook); it is drawn far shorter here, and the egg far larger than it would be beside it, so that both can be seen.'),
+          source: 'corpus note 13 §4, §5; corpus note 29 §7', // i18n-skip
         });
         out.push({
-          id: 'hairs', label: 'The fine hairs', standing: 'invented',
+          id: 'hairs', label: tr('The fine hairs'), standing: 'invented',
           shape: { type: 'circle', x: P(L, -140, cl(-140) + hw(-140))[0], y: P(L, -140, cl(-140) + hw(-140))[1], r: 30 },
-          what: 'The tube is lined with fine hairs, cilia, that beat and move the fluid along. Here they sway slowly so that they can be seen.',
-          setting: 'pieces of human tube kept alive in the laboratory (2 + 2 samples)',
-          how: 'The beat has been filmed at 16 to 19 times a second, and measured by light at about 5.3 times a second: the two methods differ about threefold. How they carry an egg along in a living woman has not been seen. The swaying drawn here is far slower than the real beat and is ours.',
-          source: 'corpus note 29 §11, §13',
+          what: tr('The tube is lined with fine hairs, cilia, that beat and move the fluid along. Here they sway slowly so that they can be seen.'),
+          setting: tr('pieces of human tube kept alive in the laboratory (2 + 2 samples)'),
+          how: tr('The beat has been filmed at 16 to 19 times a second, and measured by light at about 5.3 times a second: the two methods differ about threefold. How they carry an egg along in a living woman has not been seen. The swaying drawn here is far slower than the real beat and is ours.'),
+          source: 'corpus note 29 §11, §13', // i18n-skip
         });
         // the uterus
         out.push({
-          id: 'uterus', label: 'The uterus', standing: 'invented',
+          id: 'uterus', label: tr('The uterus'), standing: 'invented',
           shape: poly(UTW.map(([a, c]) => P(L, a, c))),
-          what: 'The uterus, where the embryo arrives on the third or fourth day after ovulation, with probably 8 to 12 cells. One embryo found there, about three days old, had 12 cells.',
-          setting: 'preserved specimens and textbooks; the picture is ours',
-          how: 'O\'Rahilly and Müller 1987: arrival "during the third or fourth day after ovulation, when probably 8-12 cells are present"; textbooks say about 3 days (Moore) to about 4 days (Sadler). The 12-cell specimen is one of four embryos of these days kept from women after hysterectomy; they were preserved, and preserving shrinks them. No one has watched an embryo cross into the uterus.',
-          source: 'corpus note 18 §2d, §3; corpus note 13 §2',
+          what: tr('The uterus, where the embryo arrives on the third or fourth day after ovulation, with probably 8 to 12 cells. One embryo found there, about three days old, had 12 cells.'),
+          setting: tr('preserved specimens and textbooks; the picture is ours'),
+          how: tr('O\'Rahilly and Müller 1987: arrival "during the third or fourth day after ovulation, when probably 8-12 cells are present"; textbooks say about 3 days (Moore) to about 4 days (Sadler). The 12-cell specimen is one of four embryos of these days kept from women after hysterectomy; they were preserved, and preserving shrinks them. No one has watched an embryo cross into the uterus.'),
+          source: 'corpus note 18 §2d, §3; corpus note 13 §2', // i18n-skip
         });
         // the egg in the body
         out.push({
-          id: 'body-egg', label: 'The egg in the body', standing: 'unseen',
+          id: 'body-egg', label: tr('The egg in the body'), standing: 'unseen',
           shape: { type: 'circle', x: G.mx, y: G.my, r: 24 },
-          what: T < T_ARR ? 'The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.' : 'The embryo in the uterus, in its shell. Drawn dotted, with the cells of the dish picture: nobody has seen it.',
-          setting: 'nobody has seen this',
-          how: 'No living embryo has been seen in a woman\'s tube. Its look, its place and its pace down the tube are not known. One preserved embryo of two cells was found in a tube, thought to be one and a half to two and a half days after ovulation (fresh 178.5 micrometres across; shrunk to 122 by 88 when preserved). Its shell is drawn with the dish picture\'s size; the cells inside are drawn dotted as they are in the dish picture, from imagination.',
-          source: 'corpus note 18 §2d; corpus note 20 §9',
+          what: T < T_ARR ? tr('The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.') : tr('The embryo in the uterus, in its shell. Drawn dotted, with the cells of the dish picture: nobody has seen it.'),
+          setting: tr('nobody has seen this'),
+          how: tr('No living embryo has been seen in a woman\'s tube. Its look, its place and its pace down the tube are not known. One preserved embryo of two cells was found in a tube, thought to be one and a half to two and a half days after ovulation (fresh 178.5 micrometers across; shrunk to 122 by 88 when preserved). Its shell is drawn with the dish picture\'s size; the cells inside are drawn dotted as they are in the dish picture, from imagination.'),
+          source: 'corpus note 18 §2d; corpus note 20 §9', // i18n-skip
         });
         // the dish
         out.push({
-          id: 'dish', label: 'The dish', standing: 'invented',
+          id: 'dish', label: tr('The dish'), standing: 'invented',
           shape: { type: 'circle', x: G.dx, y: G.dy, r: 190 },
-          what: 'The dish these days were filmed in: a drop of culture medium in an incubator. These are the only living pictures of the first days.',
-          setting: 'laboratory films of human embryos (704 embryos; some were not used for treatment)',
-          how: 'Time-lapse films of embryos after sperm were injected into eggs, made in a laboratory. Every hour on the strip belongs to an embryo in an incubator; none of the times has been seen in a woman\'s tube. The colours, the light and the drop are drawn from imagination.',
-          source: 'corpus note 20 §2b, §9',
+          what: tr('The dish these days were filmed in: a drop of culture medium in an incubator. These are the only living pictures of the first days.'),
+          setting: tr('laboratory films of human embryos (704 embryos; some were not used for treatment)'),
+          how: tr('Time-lapse films of embryos after sperm were injected into eggs, made in a laboratory. Every hour on the strip belongs to an embryo in an incubator; none of the times has been seen in a woman\'s tube. The colors, the light and the drop are drawn from imagination.'),
+          source: 'corpus note 20 §2b, §9', // i18n-skip
         });
         out.push({
-          id: 'zona', label: 'The shell (zona)', standing: 'dish',
+          id: 'zona', label: tr('The shell (zona)'), standing: 'dish',
           shape: { type: 'ring', x: G.dx, y: G.dy, r0: ZONA_IN - 3, r1: ZONA_R + 4 },
-          what: 'The clear shell, a coat of sugary protein with fine fibres. The cells divide inside it and it stays whole: the whole child stays the size of the egg for the first five or six days, about 0.15 millimetres. Once the cavity swells, the shell is stretched thin.',
-          setting: 'human eggs and embryos in a dish',
-          how: 'Egg with its shell 135 to 180 micrometres across; the shell 19.5 micrometres thick on the mature egg (33 eggs), 15.2 on day 3 in one study (that thinning is contested). On living human eggs the shell is about 11 percent of the outer width, the middle of 66 outlines marked by hand on pictures of eggs during ripening and just after fertilisation; the picture uses that proportion (16 micrometres on 149). At day 5 a living blastocyst is about 155 to 158 micrometres (378, donor eggs). Preserved embryos are smaller, 30 to 50 percent, because preserving shrinks them. How far the shell thins as the blastocyst swells, and its fibres, are drawn from imagination.',
-          source: 'corpus note 29 §6, §9, §11, §13; corpus note 18 §3; Letort et al. 2022, CC BY 4.0, doi 10.5281/zenodo.7152850 (proportion only)',
+          what: tr('The clear shell, a coat of sugary protein with fine fibers. The cells divide inside it and it stays whole: the whole child stays the size of the egg for the first five or six days, about 0.15 millimeters. Once the cavity swells, the shell is stretched thin.'),
+          setting: tr('human eggs and embryos in a dish'),
+          how: tr('Egg with its shell 135 to 180 micrometers across; the shell 19.5 micrometers thick on the mature egg (33 eggs), 15.2 on day 3 in one study (that thinning is contested). On living human eggs the shell is about 11 percent of the outer width, the middle of 66 outlines marked by hand on pictures of eggs during ripening and just after fertilization; the picture uses that proportion (16 micrometers on 149). At day 5 a living blastocyst is about 155 to 158 micrometers (378, donor eggs). Preserved embryos are smaller, 30 to 50 percent, because preserving shrinks them. How far the shell thins as the blastocyst swells, and its fibers, are drawn from imagination.'),
+          source: 'corpus note 29 §6, §9, §11, §13; corpus note 18 §3; Letort et al. 2022, CC BY 4.0, doi 10.5281/zenodo.7152850 (proportion only)', // i18n-skip
         });
         const eo = this.eo;
         if (eo && eo.polar && eo.polar.length) {
           out.push({
-            id: 'polar', label: 'The polar bodies', standing: 'dish',
+            id: 'polar', label: tr('The polar bodies'), standing: 'dish',
             shape: { type: 'circle', x: eo.polar[0][0] * 0.5 + eo.polar[1][0] * 0.5, y: eo.polar[0][1] * 0.5 + eo.polar[1][1] * 0.5, r: 11 },
-            what: 'Two tiny cells that lie in the space between the cells and the shell. They are what is left over from the egg\'s two last divisions, around fertilisation, and they stay there through all these days.',
-            setting: 'preserved embryos (specimens of about 1.5 to 2.5 days, 4 days and 5 days, each with two); drawn as in a dish film',
-            how: 'The preserved two-cell embryo found in a tube, the one of four days and the one of five days all showed two polar bodies in the space under the shell. In fixed embryos the space under the shell is widened by the fixing; the living space is drawn narrow. Their size and exact place are drawn from imagination.',
-            source: 'corpus note 18 §2d, §3 stage 2',
+            what: tr('Two tiny cells that lie in the space between the cells and the shell. They are what is left over from the egg\'s two last divisions, around fertilization, and they stay there through all these days.'),
+            setting: tr('preserved embryos (specimens of about 1.5 to 2.5 days, 4 days and 5 days, each with two); drawn as in a dish film'),
+            how: tr('The preserved two-cell embryo found in a tube, the one of four days and the one of five days all showed two polar bodies in the space under the shell. In fixed embryos the space under the shell is widened by the fixing; the living space is drawn narrow. Their size and exact place are drawn from imagination.'),
+            source: 'corpus note 18 §2d, §3 stage 2', // i18n-skip
           });
         }
         out.push({
           id: 'cells', label: dishWords(T).replace(/^./, (c) => c.toUpperCase()), standing: 'dish',
           shape: { type: 'circle', x: G.dx, y: G.dy, r: ZONA_IN - 3 },
           what: cellsWhat(T),
-          setting: T < T_BLAST ? 'human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures' : 'human embryos in a dish, medians',
+          setting: T < T_BLAST ? tr('human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures') : tr('human embryos in a dish, medians'),
           how: cellsHow(T),
-          source: 'corpus note 20 §2b, §3b; corpus note 18 §2d, §3; corpus note 38 §10',
+          source: 'corpus note 20 §2b, §3b; corpus note 18 §2d, §3; corpus note 38 §10', // i18n-skip
         });
         if (T >= T_CAV0 && eo && eo.icm) {
           out.push({
-            id: 'icm', label: 'The inner cells', standing: 'dish',
+            id: 'icm', label: tr('The inner cells'), standing: 'dish',
             shape: { type: 'circle', x: eo.icm.c[0], y: eo.icm.c[1], r: eo.icm.r + 8 },
-            what: 'The inner cells, gathered at one pole against the wall. They will make the body, and also the yolk sac. The outer cells will make the placenta and the membranes. By every count the outer cells and the cells that become the periphery outnumber the body\'s own from the start.',
-            setting: 'human embryos in a dish (counts); two preserved embryos (the proportions)',
-            how: 'Counted after labelling the two groups in dish embryos: on day 5 about 58 cells, 38 outer and 20 inner (181 embryos cultured); on day 6, 40 outer and 42 inner. In the two preserved embryos of about 4 and 4.5 days only 5 of 58 and 8 of 107 cells were inner cells; the two methods disagree by a factor of about 4 and are not reconciled. The width of the mass (about two fifths of the whole) comes from the 107-cell specimen; the eight cells drawn in the section are ours.',
-            source: 'corpus note 38 §10; corpus note 18 §2d, §3 stage 3',
+            what: tr('The inner cells, gathered at one pole against the wall. They will make the body, and also the yolk sac. The outer cells will make the placenta and the membranes. By every count the outer cells and the cells that become the periphery outnumber the body\'s own from the start.'),
+            setting: tr('human embryos in a dish (counts); two preserved embryos (the proportions)'),
+            how: tr('Counted after labeling the two groups in dish embryos: on day 5 about 58 cells, 38 outer and 20 inner (181 embryos cultured); on day 6, 40 outer and 42 inner. In the two preserved embryos of about 4 and 4.5 days only 5 of 58 and 8 of 107 cells were inner cells; the two methods disagree by a factor of about 4 and are not reconciled. The width of the mass (about two fifths of the whole) comes from the 107-cell specimen; the eight cells drawn in the section are ours.'),
+            source: 'corpus note 38 §10; corpus note 18 §2d, §3 stage 3', // i18n-skip
           });
           out.push({
-            id: 'te', label: 'The outer cells', standing: 'dish',
+            id: 'te', label: tr('The outer cells'), standing: 'dish',
             shape: { type: 'ring', x: G.dx, y: G.dy, r0: ZONA_IN - 16, r1: ZONA_IN + 1 },
-            what: 'The outer cells, a single thin wall of flat cells with long flat nuclei, thicker over the inner mass and thin elsewhere. Their fluid pumping fills the cavity. They become the child\'s surround: the placenta and the membranes.',
-            setting: 'preserved embryos (cell counts and wall); human embryos in a dish (counts and timing)',
-            how: 'In the 107-cell preserved embryo of about 4 and a half days, 99 cells were outer cells, 69 of them on the wall away from the inner mass and 30 over it; the wall was 8 to 18 micrometres thick and had a pebbly look. The count of 22 cells drawn in the section is ours.',
-            source: 'corpus note 18 §2d, §3 stage 3; corpus note 13 §2',
+            what: tr('The outer cells, a single thin wall of flat cells with long flat nuclei, thicker over the inner mass and thin elsewhere. Their fluid pumping fills the cavity. They become the child\'s surround: the placenta and the membranes.'),
+            setting: tr('preserved embryos (cell counts and wall); human embryos in a dish (counts and timing)'),
+            how: tr('In the 107-cell preserved embryo of about 4 and a half days, 99 cells were outer cells, 69 of them on the wall away from the inner mass and 30 over it; the wall was 8 to 18 micrometers thick and had a pebbly look. The count of 22 cells drawn in the section is ours.'),
+            source: 'corpus note 18 §2d, §3 stage 3; corpus note 13 §2', // i18n-skip
           });
           out.push({
-            id: 'cavity', label: T < T_BLAST ? 'The cavity, forming' : 'The cavity', standing: 'dish',
+            id: 'cavity', label: T < T_BLAST ? tr('The cavity, forming') : tr('The cavity'), standing: 'dish',
             shape: { type: 'circle', x: eo.cavity.c[0], y: eo.cavity.c[1], r: eo.cavity.r },
-            what: T < T_BLAST ? 'The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.' : 'The cavity, full of fluid. It swells, stretches the shell thin, and later the child pushes out through it.',
-            setting: 'human embryos in a dish (times); preserved embryos (the first cavity); the way it forms is drawn from imagination',
-            how: 'Dish medians: the cavity starts at 101.7 hours (519 embryos), full at 110.3 (468), expanded at 113.3 (386). The first cavity seen under the microscope comes from "coalescing spaces" at about 32 cells; the 58-cell preserved embryo had it just forming, off to one side. The small spaces drawn, and their number, are ours.',
-            source: 'corpus note 20 §2b; corpus note 18 §3 stage 3; corpus note 38 §9',
+            what: T < T_BLAST ? tr('The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.') : tr('The cavity, full of fluid. It swells, stretches the shell thin, and later the child pushes out through it.'),
+            setting: tr('human embryos in a dish (times); preserved embryos (the first cavity); the way it forms is drawn from imagination'),
+            how: tr('Dish medians: the cavity starts at 101.7 hours (519 embryos), full at 110.3 (468), expanded at 113.3 (386). The first cavity seen under the microscope comes from "coalescing spaces" at about 32 cells; the 58-cell preserved embryo had it just forming, off to one side. The small spaces drawn, and their number, are ours.'),
+            source: 'corpus note 20 §2b; corpus note 18 §3 stage 3; corpus note 38 §9', // i18n-skip
           });
         }
         out.push({
-          id: 'clock', label: 'The days', standing: 'dish',
+          id: 'clock', label: tr('The days'), standing: 'dish',
           shape: stripRect(e, L, this, G),
-          what: 'The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press the arrow keys.',
-          setting: 'human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)',
-          how: 'Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3. Each has a wide spread, up to 30 to 40 hours at the blastocyst. These are hours of an embryo in an incubator; in the body none of them has been seen. Fixed specimens suggest cleavage there is "not much faster than one division per day".',
-          source: 'corpus note 20 §2b, §8, §9; corpus note 18 §3',
+          what: tr('The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press the arrow keys.'),
+          setting: tr('human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)'),
+          how: tr('Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3. Each has a wide spread, up to 30 to 40 hours at the blastocyst. These are hours of an embryo in an incubator; in the body none of them has been seen. Fixed specimens suggest cleavage there is "not much faster than one division per day."'),
+          source: 'corpus note 20 §2b, §8, §9; corpus note 18 §3', // i18n-skip
         });
         return out;
       },
@@ -625,15 +645,15 @@ const SCENE = {
       describe(e) {
         const G = this.G(e), T = G.T, r = e.view.rungIndex;
         let s;
-        if (T >= T_BLAST) s = 'In the dish film the cells have made a blastocyst: a thin wall of cells round a clear cavity, the inner cells gathered at one pole, all inside the same shell.';
-        else if (T >= T_CAV0) s = 'In the dish film a clear cavity is opening among the pressed-together cells, still inside the same shell.';
-        else if (T >= T_MOR) s = 'In the dish film the cells have pressed together into a morula, their outlines melting into one another. The shell is the same size.';
-        else if (T >= T_C8) s = 'In the dish film there are eight cells and they begin to flatten against one another. The shell is the same size.';
-        else if (T >= T_C4) s = 'In the dish film there are four cells. Each is smaller than the egg was; the shell is the same size.';
-        else s = 'In the dish film there are two cells in the shell, each half the egg. The shell is the same size.';
-        const b = T < T_AMP ? ' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.' : T < T_ARR ? ' The outline passes into the narrow part of the tube.' : ' The outline has come into the uterus; nobody has seen it.';
-        const ex = r === 1 ? ' You are close to the dish; a scale bar shows 50 micrometres.' : r === 2 ? ' You are inside the shell, with the cells large enough to see their nuclei.' : r === 3 ? ' You are close to the egg in the tube.' : '';
-        const sp = e.clock.rate > 1 && e.clock.id !== 'days' ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        if (T >= T_BLAST) s = tr('In the dish film the cells have made a blastocyst: a thin wall of cells round a clear cavity, the inner cells gathered at one pole, all inside the same shell.');
+        else if (T >= T_CAV0) s = tr('In the dish film a clear cavity is opening among the pressed-together cells, still inside the same shell.');
+        else if (T >= T_MOR) s = tr('In the dish film the cells have pressed together into a morula, their outlines melting into one another. The shell is the same size.');
+        else if (T >= T_C8) s = tr('In the dish film there are eight cells and they begin to flatten against one another. The shell is the same size.');
+        else if (T >= T_C4) s = tr('In the dish film there are four cells. Each is smaller than the egg was; the shell is the same size.');
+        else s = tr('In the dish film there are two cells in the shell, each half the egg. The shell is the same size.');
+        const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the narrow part of the tube.') : tr(' The outline has come into the uterus; nobody has seen it.');
+        const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' You are close to the egg in the tube.') : '';
+        const sp = e.clock.rate > 1 && e.clock.id !== 'days' ? ' ' + tr('The clock is set to {label}: {sentence}', { label: lc(e.clock.label), sentence: lc(e.clock.sentence) }) : '';
         return s + b + ex + sp;
       },
 
@@ -645,11 +665,11 @@ const SCENE = {
         return {
           wholeMm: [0.135, 0.18],
           wholeLabel: '0.135–0.18 mm',
-          setting: 'human eggs with their shell, and embryos, in a dish; the whole child stays about this size for days',
-          source: 'corpus note 29 §6, §9',
+          setting: tr('human eggs with their shell, and embryos, in a dish; the whole child stays about this size for days'),
+          source: 'corpus note 29 §6, §9', // i18n-skip
           standing: 'dish',
-          standingWords: 'Measured in human cells in a dish',
-          how: 'The egg with its shell measures 135 to 180 micrometres; a living blastocyst on day 5 about 155 to 158. Preserved embryos are 30 to 50 percent smaller.',
+          standingWords: tr('Measured in human cells in a dish'),
+          how: tr('The egg with its shell measures 135 to 180 micrometers; a living blastocyst on day 5 about 155 to 158. Preserved embryos are 30 to 50 percent smaller.'),
         };
       },
 
@@ -659,8 +679,8 @@ const SCENE = {
 
       actions() {
         return [
-          { id: 'earlier', label: 'An earlier stage', disabled: this.T <= T_FROM + 0.01 },
-          { id: 'later', label: 'The next stage', disabled: this.T >= T_TO - 0.01 },
+          { id: 'earlier', label: tr('An earlier stage'), disabled: this.T <= T_FROM + 0.01 },
+          { id: 'later', label: tr('The next stage'), disabled: this.T >= T_TO - 0.01 },
         ];
       },
       onAction(id) {
@@ -705,22 +725,22 @@ function stripRect(e, L, inst, G) {
 }
 
 function cellsWhat(T) {
-  if (T < T_C2) return 'The egg, one cell, inside its shell, with the two polar bodies beside it.';
-  if (T < T_C3) return 'Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an upper cell a little smaller; drawn so.';
-  if (T < T_C4) return 'Three cells: one of the two has divided before the other. In the films this lasts about an hour.';
-  if (T < T_C5) return 'Four cells. Each is smaller than the one before it: the whole stays the size of the egg.';
-  if (T < T_C8) return 'Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them.';
-  if (T < T_MOR) return 'Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of about three days, found in the uterus, had twelve cells: one large one in the middle and eleven smaller round it. The number of cells at each moment between the medians is drawn evenly; the arrangement is ours.';
-  if (T < T_CAV0) return 'The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.';
-  if (T < T_BLAST) return 'The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.';
-  return 'The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin.';
+  if (T < T_C2) return tr('The egg, one cell, inside its shell, with the two polar bodies beside it.');
+  if (T < T_C3) return tr('Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an upper cell a little smaller; drawn so.');
+  if (T < T_C4) return tr('Three cells: one of the two has divided before the other. In the films this lasts about an hour.');
+  if (T < T_C5) return tr('Four cells. Each is smaller than the one before it: the whole stays the size of the egg.');
+  if (T < T_C8) return tr('Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them.');
+  if (T < T_MOR) return tr('Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of about three days, found in the uterus, had twelve cells: one large one in the middle and eleven smaller round it. The number of cells at each moment between the medians is drawn evenly; the arrangement is ours.');
+  if (T < T_CAV0) return tr('The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.');
+  if (T < T_BLAST) return tr('The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.');
+  return tr('The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin.');
 }
 
 function cellsHow(T) {
-  if (T < T_C2) return 'Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).';
-  if (T < T_C4) return 'Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body, fixed specimens suggest cleavage is "not much faster than one division per day".';
-  if (T < T_C8) return 'Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.';
-  if (T < T_MOR) return 'Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 cell stage and takes 6 to 10 hours. 3D films of living human embryos at 8 to 16 cells exist; they were made in a dish. The 12-cell preserved embryo (fresh 173 micrometres across, about 120 after fixing, about 3 days) was found in the uterine cavity; the picture shows the living, fresh size.';
-  if (T < T_BLAST) return 'Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is ours.';
-  return 'Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386 embryos). Of blastocysts later frozen, 64 percent had formed on day 5 and 34 percent on day 6 (9,609 embryos). One film of a living human blastocyst in 3D exists, in a dish.';
+  if (T < T_C2) return tr('Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).');
+  if (T < T_C4) return tr('Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body, fixed specimens suggest cleavage is "not much faster than one division per day."');
+  if (T < T_C8) return tr('Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.');
+  if (T < T_MOR) return tr('Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 cell stage and takes 6 to 10 hours. 3D films of living human embryos at 8 to 16 cells exist; they were made in a dish. The 12-cell preserved embryo (fresh 173 micrometers across, about 120 after fixing, about 3 days) was found in the uterine cavity; the picture shows the living, fresh size.');
+  if (T < T_BLAST) return tr('Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is ours.');
+  return tr('Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386 embryos). Of blastocysts later frozen, 64 percent had formed on day 5 and 34 percent on day 6 (9,609 embryos). One film of a living human blastocyst in 3D exists, in a dish.');
 }

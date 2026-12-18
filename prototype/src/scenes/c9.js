@@ -42,6 +42,8 @@
 //                  paragraph; note 31 section 3d; fact.band.her-blood-comes-late
 // Clock: 14,400 world seconds per second = 4 hours per second; days 20 to 49 would pass in about 3 minutes.
 
+import { tr, fmtNum } from '../i18n/i18n.js';
+import { textWidth, wrapText, thinLabels } from '../draw/measure.js';
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { drawWholeChild } from './figures2.js';
@@ -57,6 +59,7 @@ const AX_TO = 52; // the line runs a little past the last day
 const STOPS = [21, 26, 28, 35, 42, 49];
 const U = 1000; // world units (micrometres) per millimetre
 
+const nGroup = (n) => fmtNum(n, { useGrouping: true });
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const interpLog = (an, x) => {
   if (x <= an[0][0]) return an[0][1];
@@ -69,16 +72,16 @@ const interpLog = (an, x) => {
 const SAC_ANCH = [[20, 0.15], [21, 0.375], [26, 0.855], [29, 1.85], [42, 19], [49, 26]];
 const INNER_ANCH = [[26, 0.15], [42, 3.5]];
 
-const FIXED_SOURCE = 'corpus note 31 §2a, from corpus note 18 §2d';
-const FIXED_WORDS = 'Measured on preserved specimens, which shrink in fixing';
+const FIXED_SOURCE = 'corpus note 31 §2a, from corpus note 18 §2d'; // i18n-skip: citation
+const FIXED_WORDS = tr('Measured on preserved specimens, which shrink in fixing');
 const FIXED = {
-  21: { whole: [0.3, 0.45], label: '0.3 to 0.45 mm', n: 2, po: 7, inner: [0.1, 0.2] },
-  26: { whole: [0.75, 0.96], label: '0.75 to 0.96 mm', n: 4, po: 12, inner: [0.1, 0.2] },
-  band: { whole: [1.0, 2.7], label: '1.0 to 2.7 mm', n: 5, po: '13 to 17' },
+  21: { whole: [0.3, 0.45], label: tr('0.3 to 0.45 mm'), n: 2, po: 7, inner: [0.1, 0.2] },
+  26: { whole: [0.75, 0.96], label: tr('0.75 to 0.96 mm'), n: 4, po: 12, inner: [0.1, 0.2] },
+  band: { whole: [1.0, 2.7], label: tr('1.0 to 2.7 mm'), n: 5, po: tr('13 to 17') },
 };
 const LIVING = {
-  6: { sac: 19.0, sacR: [14.0, 25.5], crl: 3.5, crlR: [2.3, 5.7], yolk: 3.7, yolkR: [3.1, 4.7], n: '20,272' },
-  7: { sac: 26.0, sacR: [16.5, 35.5], crl: 10.1, crlR: [5.3, 14.8], yolk: 4.3, yolkR: [3.5, 5.3], n: '2,969' },
+  6: { sac: 19.0, sacR: [14.0, 25.5], crl: 3.5, crlR: [2.3, 5.7], yolk: 3.7, yolkR: [3.1, 4.7], n: 20272 },
+  7: { sac: 26.0, sacR: [16.5, 35.5], crl: 10.1, crlR: [5.3, 14.8], yolk: 4.3, yolkR: [3.5, 5.3], n: 2969 },
 };
 
 /** What is drawn and what is known for a day of her count. */
@@ -106,8 +109,8 @@ function embryoAt(m) {
   return { x: Math.cos(away) * off, y: Math.sin(away) * off };
 }
 
-/** The yolk sac's place: the figure's rule (beside the embryo, outside the amnion), but kept 0.8 mm clear of the sac's wall: the human yolk sac floats free in the space of the
- *  outer sac and never touches it (corpus note 55, section A2: Burton 2025, Cindrova-Davies 2017). The figure's own rule put it against the wall at week 7. */
+// The yolk sac's place: the figure's rule (beside the embryo, outside the amnion), but kept 0.8 mm clear of the sac's wall: the human yolk sac floats free in the space of the
+// outer sac and never touches it (corpus note 55, section A2: Burton 2025, Cindrova-Davies 2017). The figure's own rule put it against the wall at week 7.
 function yolkAt(m) {
   const R = (m.sac * U) / 2, ar = (m.amn * U) / 2, yr = (m.yolk * U) / 2, E = embryoAt(m);
   const ya = -1.15 + Math.PI * 0.62, ux = Math.cos(ya), uy = Math.sin(ya);
@@ -117,17 +120,8 @@ function yolkAt(m) {
 }
 
 // ---- the band, one line of words -------------------------------------------
-const BAND_A = 'From about day 9 after ovulation, a little of her plasma seeps into the spaces of the child’s outer layer (preserved specimens).';
-const BAND_B = 'The early placenta lives on gland secretions and her plasma. Her blood flows freely among its branches only from about weeks 10 to 12 of her count (specimens, scans).';
-function wrapLines(text, W) {
-  const size = W < 600 ? 12.5 : 14;
-  const maxChars = Math.max(20, Math.floor(Math.min(W - 24, 760) / (size * 0.5)));
-  let cur = '', n = 0;
-  for (const wd of text.split(/\s+/)) {
-    if ((cur + ' ' + wd).trim().length > maxChars) { n++; cur = wd; } else cur = (cur + ' ' + wd).trim();
-  }
-  return Math.min(6, n + (cur ? 1 : 0));
-}
+const BAND_A = tr('From about day 9 after ovulation, a little of her plasma seeps into the spaces of the child’s outer layer (preserved specimens).');
+const BAND_B = tr('The early placenta lives on gland secretions and her plasma. Her blood flows freely among its branches only from about weeks 10 to 12 of her count (specimens, scans).');
 
 // ---- layout (CSS px) ---------------------------------------------------------
 function lay(env) {
@@ -149,23 +143,23 @@ const FONT = 12;
 export default {
   id: 'c9',
   chapter: 9,
-  title: 'Being found',
-  blurb: 'The child has been there for weeks before anyone knows. Her count and its count, side by side.',
+  title: tr('Being found'),
+  blurb: tr('The child has been there for weeks before anyone knows. Her count and its count, side by side.'),
   built: true,
   stripRows: 1.9, // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'Slide the day along her line, or let the days pass. Hold anything to ask how we know.',
-  thresholdText: 'From here the child is the same child, known about. The next chapter is the body taking shape.',
+  hint: tr('Slide the day along her line, or let the days pass. Hold anything to ask how we know.'),
+  thresholdText: tr('From here the child is the same child, known about. The next chapter is the body taking shape.'),
 
   clocks: [
-    { id: 'weeks', label: 'The weeks', rate: 14400, sentence: 'One second here is four hours there. The month from day 20 to day 49 would pass in about three minutes.' },
-    { id: 'days', label: 'The days', rate: 3600, sentence: 'One second here is one hour there. A day passes in about twenty-four seconds.' },
+    { id: 'weeks', label: tr('The weeks'), rate: 14400, sentence: tr('One second here is four hours there. The month from day 20 to day 49 would pass in about three minutes.') },
+    { id: 'days', label: tr('The days'), rate: 3600, sentence: tr('One second here is one hour there. A day passes in about twenty-four seconds.') },
   ],
   defaultClock: 'weeks',
 
   rungs: [
-    { id: 'whole', label: 'The whole child', x: 0, y: 0, span: 62000, follow: 1, spanUm: 62000 },
-    { id: 'few', label: 'A few millimetres', x: 0, y: 0, span: 8000, follow: 1, spanUm: 8000 },
-    { id: 'under', label: 'Under a millimetre', x: 0, y: 0, span: 1800, follow: 1, spanUm: 1800 },
+    { id: 'whole', label: tr('The whole child'), x: 0, y: 0, span: 62000, follow: 1, spanUm: 62000 },
+    { id: 'few', label: tr('A few millimeters'), x: 0, y: 0, span: 8000, follow: 1, spanUm: 8000 },
+    { id: 'under', label: tr('Under a millimeter'), x: 0, y: 0, span: 1800, follow: 1, spanUm: 1800 },
   ],
   defaultRung: 0,
 
@@ -177,13 +171,13 @@ export default {
   hard: hardIdsForChapter(9),
 
   invented: [
-    'the range the mark can stand on, days 20 to 49 of her count: from the earliest day the child’s signal can be read in urine to the end of the window in which a first heartbeat was seen',
-    'the two weeks between her count and the child’s: the usual count (a 28-day cycle, ovulation on day 14), which can be off by days for one woman',
-    'every size drawn between two measured days (dotted): the sac, the disc and the embryo are drawn at a size between their neighbours, with no number',
-    'the shapes: the sac as a circle, its fringe of villi (length and number), the amnion (its size and form), where the yolk sac lies (beside the embryo, outside the amnion and clear of the sac\'s wall, which it does not touch; the stalk\'s course), the cord (length, width, path), the flat disc, the curled silhouette of the embryo, the limb buds and the tail',
-    'the middle value of a week is drawn for every day of that week, so the sac changes only when a new week begins',
-    'colours, the washes, and the little bands on the lines (their height)',
-    'the speeds: four hours a second, or one hour a second; starting at day 42, where the last chapter ends; and the clock standing still once the mark has been touched',
+    tr('the range the mark can stand on, days 20 to 49 of her count: from the earliest day the child’s signal can be read in urine to the end of the window in which a first heartbeat was seen'),
+    tr('the two weeks between her count and the child’s: the usual count (a 28-day cycle, ovulation on day 14), which can be off by days for one woman'),
+    tr('every size drawn between two measured days (dotted): the sac, the disc and the embryo are drawn at a size between their neighbors, with no number'),
+    tr('the shapes: the sac as a circle, its fringe of villi (length and number), the amnion (its size and form), where the yolk sac lies (beside the embryo, outside the amnion and clear of the sac\'s wall, which it does not touch; the stalk\'s course), the cord (length, width, path), the flat disc, the curled silhouette of the embryo, the limb buds and the tail'),
+    tr('the middle value of a week is drawn for every day of that week, so the sac changes only when a new week begins'),
+    tr('colors, the washes, and the little bands on the lines (their height)'),
+    tr('the speeds: four hours a second, or one hour a second; starting at day 42, where the last chapter ends; and the clock standing still once the mark has been touched'),
   ],
 
   create(env) {
@@ -248,8 +242,9 @@ export default {
           const xm = A(D);
 
           // ---- under the child: what it is, in words ----
-          const cap = L.portrait ? [] : this.caption(m);
-          if ((m.sac * U) * e.view.scale < 36) cap.push('use "Go closer" to see it larger');
+          // (a line wider than the free area is broken by measure)
+          const cap = (L.portrait ? [] : this.caption(m)).flatMap((ln) => (textWidth(ln, FONT) > e.free.w - 16 ? wrapText(ln, e.free.w - 16, FONT) : [ln]));
+          if ((m.sac * U) * e.view.scale < 36) cap.push(tr('use "Go closer" to see it larger'));
           const R = ((m.sac * U) / 2) * e.view.scale;
           const [, sy0] = e.toScreen(0, 0);
           let cy = sy0 + R + 20;
@@ -277,10 +272,10 @@ export default {
           const sa = day >= 34 ? 1 : 0.5;
           band(34, 49, 'cl.scan', sa, 0.28, PALETTE.rose);
           h.stroke([[A(35), y - 10], [A(35), y + 10]], { key: 'cl.sac', standing: 'animal', alpha: sa, weight: 1.2, tag: false, smooth: false });
-          h.label('fertilised', A(SHIFT) - 5, y - 11, { key: 'cl.l0', size: 11, align: 'right', alpha: 0.75 });
-          h.label('signal in her urine', A((SHIFT + 6 + SHIFT + 12) / 2), y - 15, { key: 'cl.l1', size: 11, align: 'center', alpha: 0.8 });
-          h.label('seen on a scan', A(41.5), y - 15, { key: 'cl.l2', size: 11, align: 'center', alpha: 0.8 });
-          if (!L.portrait) h.label(`its count: about ${spanWords(Math.max(0, aMark))} from fertilisation`, L.x0, y + 24, { key: 'cl.read', size: FONT, alpha: 0.9 });
+          h.label(tr('fertilized'), A(SHIFT) - 5, y - 11, { key: 'cl.l0', size: 11, align: 'right', alpha: 0.75 });
+          h.label(tr('signal in her urine'), A((SHIFT + 6 + SHIFT + 12) / 2), y - 15, { key: 'cl.l1', size: 11, align: 'center', alpha: 0.8 });
+          h.label(tr('seen on a scan'), A(41.5), y - 15, { key: 'cl.l2', size: 11, align: 'center', alpha: 0.8 });
+          if (!L.portrait) h.label(tr('its count: about {span} from fertilization', { span: spanWords(Math.max(0, aMark)) }), L.x0, y + 24, { key: 'cl.read', size: FONT, alpha: 0.9 });
 
           // ---- the mark on both lines ----
           h.stroke([[xm, L.yM + 8], [xm, (L.yM + y) / 2], [xm, y - 7]], { key: 'link', standing: 'invented', weight: 0.9, tag: false, smooth: false });
@@ -289,12 +284,23 @@ export default {
 
         // ---- her line: the shared strip carries the mark ----
         const weeks = [];
-        for (let k = 1; k <= 7; k++) weeks.push({ at: 7 * k, label: k + ' wk', up: false });
+        for (let k = 1; k <= 7; k++) weeks.push({ at: 7 * k, label: tr('{n} wk', { n: k }), up: false });
+        // the words over her line: the first, centred on day 0, would run past the screen's left edge in a longer language; it is then
+        // written by us, moved in, and the next keeps a measured gap from it (else it is left out)
+        const ups = [{ at: 0, label: tr('last period'), up: true }, { at: 14, label: tr('ovulation'), up: true }, { at: 28, label: tr('period due'), up: true }];
+        const w0 = textWidth(ups[0].label, 11), xIn = Math.max(L.X(0), w0 / 2 + 4), moved = xIn > L.X(0) + 0.5, first = moved ? ups[0].label : null;
+        if (moved) {
+          ups.forEach((t) => (t.x = L.X(t.at)));
+          ups[0].x = xIn; ups[0].keep = true;
+          thinLabels(ups, 11, { gap: 6 });
+          ups[0].label = '';
+          e.screen(() => h.label(first, xIn, L.yM - 11, { key: 'her.first', size: 11, align: 'center', alpha: 0.75 }));
+        }
         e.strip({
           key: 'her', from: 0, to: AX_TO, until: AX_TO, max: D_MAX, value: D, step: 1,
           x0: L.x0, x1: L.x1, y: L.yM,
-          ticks: [{ at: 0, label: 'last period', up: true }, { at: 14, label: 'ovulation', up: true }, { at: 28, label: 'period due', up: true }, ...weeks],
-          readout: L.portrait ? undefined : `her count: ${spanWords(day)} (day ${day}) from her last period`,
+          ticks: [...ups, ...weeks],
+          readout: L.portrait ? undefined : tr('her count: {span} (day {day}) from her last period', { span: spanWords(day), day }),
           standing: 'woman',
           onChange: (v, phase) => {
             this.setDay(v);
@@ -305,12 +311,12 @@ export default {
 
       caption(m) {
         if (m.kind === 'living') {
-          return [`about ${m.lv.sac} mm across the sac, the middle of ${m.lv.n} scans`, `week ${m.day >= 49 ? 7 : 6} of her count; only the size is measured, the shape is drawn`];
+          return [tr('about {sac} mm across the sac, the middle of {n} scans', { sac: fmtNum(m.lv.sac), n: nGroup(m.lv.n) }), tr('week {wk} of her count; only the size is measured, the shape is drawn', { wk: m.day >= 49 ? 7 : 6 })];
         }
         if (m.kind === 'fixed') {
-          return [`${m.fx.label} across, on preserved specimens`, `${m.fx.po} days after ovulation (usual count)`];
+          return [tr('{size} across, on preserved specimens', { size: m.fx.label }), tr('{po} days after ovulation (usual count)', { po: m.fx.po })];
         }
-        return ['between two measured days: the size is drawn, not measured'];
+        return [tr('between two measured days: the size is drawn, not measured')];
       },
 
       // ------------------------------------------------------------ cards
@@ -326,54 +332,54 @@ export default {
 
         // her line and what sits on it
         out.push({
-          id: 'her-line', label: 'Her count', standing: 'animal', standingWords: 'A way of counting, not a measurement',
+          id: 'her-line', label: tr('Her count'), standing: 'animal', standingWords: tr('A way of counting, not a measurement'),
           shape: rect(L.x0 - 8, L.yM - 16, L.x1 + 8, L.yM + 16),
-          what: 'Her count. Pregnancy is counted in days and weeks from the first day of the last period, a date she can know, not from the day the egg was fertilised, which nobody sees. The mark is the day of finding out; it can stand on any day from 20 to 49 here. Nothing is measured about who notices, who is told, or how it is received.',
-          setting: 'a way of counting; the cycle lengths are from phone-app users',
-          how: 'In 612,613 cycles of 124,648 app users (mostly in Sweden, Britain and the United States, aged 18 to 45) the cycle averaged 29.3 days, give or take 5.2, and 13 % lasted exactly 28 days. In another study, of home ovulation-test users trying to conceive, 28 days was typed in for 23 % of cycles; the real figure was 12 %. Under 1 % had the same length four cycles running, and 52 % varied by five days or more.',
-          source: 'corpus note 37 §2',
+          what: tr('Her count. Pregnancy is counted in days and weeks from the first day of the last period, a date she can know, not from the day the egg was fertilized, which nobody sees. The mark is the day of finding out; it can stand on any day from 20 to 49 here. Nothing is measured about who notices, who is told, or how it is received.'),
+          setting: tr('a way of counting; the cycle lengths are from phone-app users'),
+          how: tr('In 612,613 cycles of 124,648 app users (mostly in Sweden, Britain and the United States, aged 18 to 45) the cycle averaged 29.3 days, give or take 5.2, and 13% lasted exactly 28 days. In another study, of home ovulation-test users trying to conceive, 28 days was typed in for 23% of cycles; the real figure was 12%. Under 1% had the same length four cycles running, and 52% varied by five days or more.'),
+          source: 'corpus note 37 §2', // i18n-skip: citation
         });
         out.push({
-          id: 'ovulation', label: 'Ovulation, as counted', standing: 'woman',
+          id: 'ovulation', label: tr('Ovulation, as counted'), standing: 'woman',
           shape: rect(A(12.4), L.yM - 22, A(17.6), L.yM + 14),
-          what: 'The day the egg is released, counted here as day 14, the usual count. In cycles of exactly 28 days it fell on day 15 in 27 of every 100, on day 16 in 21 and on day 14 in 20, spread over ten days. So the child can be days older or younger than the count says.',
-          setting: 'living women, home ovulation tests, trying to conceive (27,210 ovulations)',
-          how: 'Ovulation was taken as the day after the urine hormone surge on a home test, in women in the United States and Britain. The shaded stretch is days 14 to 16 only.',
-          source: 'corpus note 37 §2',
+          what: tr('The day the egg is released, counted here as day 14, the usual count. In cycles of exactly 28 days it fell on day 15 in 27 of every 100, on day 16 in 21 and on day 14 in 20, spread over ten days. So the child can be days older or younger than the count says.'),
+          setting: tr('living women, home ovulation tests, trying to conceive (27,210 ovulations)'),
+          how: tr('Ovulation was taken as the day after the urine hormone surge on a home test, in women in the United States and Britain. The shaded stretch is days 14 to 16 only.'),
+          source: 'corpus note 37 §2', // i18n-skip: citation
         });
         out.push({
-          id: 'period-due', label: 'The period that does not come', standing: 'animal', standingWords: 'A textbook value, without a stated basis',
+          id: 'period-due', label: tr('The period that does not come'), standing: 'animal', standingWords: tr('A textbook value, without a stated basis'),
           shape: rect(A(28) - 24, L.yM - 22, A(28) + 24, L.yM + 14),
-          what: 'Where the next period would start in a cycle of 28 days: day 28 of her count, day 14 of the child’s. Some bleeding around the time the child settles into the lining can be taken for a period.',
-          setting: 'textbook, no study given',
-          how: 'Textbooks give the missed period as the first sign and put a test at the end of the child’s second week. They say tests are usually not done until the period is a week late.',
-          source: 'corpus note 13 §4',
+          what: tr('Where the next period would start in a cycle of 28 days: day 28 of her count, day 14 of the child’s. Some bleeding around the time the child settles into the lining can be taken for a period.'),
+          setting: tr('textbook, no study given'),
+          how: tr('Textbooks give the missed period as the first sign and put a test at the end of the child’s second week. They say tests are usually not done until the period is a week late.'),
+          source: 'corpus note 13 §4', // i18n-skip: citation
         });
 
         // the child's line
         out.push({
-          id: 'child-line', label: 'Its own count', standing: 'animal', standingWords: 'A way of counting, two weeks behind hers',
+          id: 'child-line', label: tr('Its own count'), standing: 'animal', standingWords: tr('A way of counting, two weeks behind hers'),
           shape: rect(A(SHIFT) - 6, L.yC - 22, L.x1 + 8, L.yC + 32),
-          what: 'The child’s own count, from the day of fertilisation. On the usual count it runs two weeks behind hers, so week 6 of her count is a child four weeks old. The two weeks assume ovulation on day 14; for one woman they can be off by days.',
-          setting: 'a way of counting',
-          how: 'Embryology counts from fertilisation. Pregnancy, scans and due dates count from the last period. The rule between them is two weeks, for a cycle of 28 days.',
-          source: 'corpus note 07 §4',
+          what: tr('The child’s own count, from the day of fertilization. On the usual count it runs two weeks behind hers, so week 6 of her count is a child four weeks old. The two weeks assume ovulation on day 14; for one woman they can be off by days.'),
+          setting: tr('a way of counting'),
+          how: tr('Embryology counts from fertilization. Pregnancy, scans and due dates count from the last period. The rule between them is two weeks, for a cycle of 28 days.'),
+          source: 'corpus note 07 §4', // i18n-skip: citation
         });
         out.push({
-          id: 'signal', label: 'Its signal in her urine', standing: 'woman',
+          id: 'signal', label: tr('Its signal in her urine'), standing: 'woman',
           shape: rect(A(SHIFT + 6) - 3, L.yC - 22, A(SHIFT + 12) + 3, L.yC + 12),
-          what: 'A hormone, hCG, made by the child’s outer layer once it has settled into the lining. It reaches her blood and her urine, and it is what a test reads. In 141 pregnancies that lasted at least six weeks it was first found in her urine 6 to 12 days after ovulation, on days 8 to 10 in 84 %. The darker stretch is days 8 to 10.',
-          setting: 'living women, daily urine samples',
-          how: 'In 155 pregnancies followed with daily urine samples, the hormone could be found in half by day 25 of her cycle and in 80 % by day 28. This is the child’s own signal.',
-          source: 'corpus note 26 §2c, §3b',
+          what: tr('A hormone, hCG, made by the child’s outer layer once it has settled into the lining. It reaches her blood and her urine, and it is what a test reads. In 141 pregnancies that lasted at least six weeks it was first found in her urine 6 to 12 days after ovulation, on days 8 to 10 in 84%. The darker stretch is days 8 to 10.'),
+          setting: tr('living women, daily urine samples'),
+          how: tr('In 155 pregnancies followed with daily urine samples, the hormone could be found in half by day 25 of her cycle and in 80% by day 28. This is the child’s own signal.'),
+          source: 'corpus note 26 §2c, §3b', // i18n-skip: citation
         });
         out.push({
-          id: 'scan', label: 'What a scan can show', standing: 'woman',
+          id: 'scan', label: tr('What a scan can show'), standing: 'woman',
           shape: rect(A(34) - 3, L.yC - 22, A(49) + 3, L.yC + 12),
-          what: 'A scan through the vagina can show the sac from about the fifth week of her count (day 35), and the first flicker of the heart somewhere between day 34 and day 49 (20 to 35 days after fertilisation).',
-          setting: 'living women, vaginal scans, mostly pregnancies dated from IVF',
-          how: 'Eight studies from the 1990s give the window. In one series of 426 examinations no heartbeat was seen before day 34 (none in 65), two of 13 on day 35, 16 of 19 on day 36, and all by day 37 (read from an abstract only). The first beat is not a four-chambered heart; it has been described as a tube.',
-          source: 'corpus note 29 §10; corpus note 13 §4',
+          what: tr('A scan through the vagina can show the sac from about the fifth week of her count (day 35), and the first flicker of the heart somewhere between day 34 and day 49 (20 to 35 days after fertilization).'),
+          setting: tr('living women, vaginal scans, mostly pregnancies dated from IVF'),
+          how: tr('Eight studies from the 1990s give the window. In one series of 426 examinations no heartbeat was seen before day 34 (none in 65), two of 13 on day 35, 16 of 19 on day 36, and all by day 37 (read from an abstract only). The first beat is not a four-chambered heart; it has been described as a tube.'),
+          source: 'corpus note 29 §10; corpus note 13 §4', // i18n-skip: citation
         });
 
         // the child
@@ -382,89 +388,89 @@ export default {
         if (m.kind === 'living') {
           const lv = m.lv, wk = day >= 49 ? 7 : 6;
           out.push({
-            id: 'sac', label: 'The whole child: the sac', standing: 'woman',
+            id: 'sac', label: tr('The whole child: the sac'), standing: 'woman',
             shape: { type: 'circle', x: 0, y: 0, r: R * 1.06 },
-            what: `The outer shell of the child, the sac, with the fringe of tiny branches (villi) on it. It grows from the fertilised egg, as the embryo inside does. It measures ${lv.sac} mm across in the middle of the pregnancies scanned this week (nine in ten between ${lv.sacR[0]} and ${lv.sacR[1]} mm).`,
-            setting: `living women, scans through the vagina, week ${wk} of her count`,
-            how: `${lv.n} pregnancies dated from the day of embryo transfer in IVF, and all ended in a birth at term. The sac is measured across its inner edge, which is its cavity; the villi and the shell's thickness are not in the number.`,
-            source: 'corpus note 31 §3a',
+            what: tr('The outer shell of the child, the sac, with the fringe of tiny branches (villi) on it. It grows from the fertilized egg, as the embryo inside does. It measures {sac} mm across in the middle of the pregnancies scanned this week (nine in ten between {lo} and {hi} mm).', { sac: fmtNum(lv.sac), lo: fmtNum(lv.sacR[0]), hi: fmtNum(lv.sacR[1]) }),
+            setting: tr('living women, scans through the vagina, week {wk} of her count', { wk }),
+            how: tr('{n} pregnancies dated from the day of embryo transfer in IVF, and all ended in a birth at term. The sac is measured across its inner edge, which is its cavity; the villi and the shell\'s thickness are not in the number.', { n: nGroup(lv.n) }),
+            source: 'corpus note 31 §3a', // i18n-skip: citation
           });
           out.push({
-            id: 'villi', label: 'The fringe of villi', standing: 'invented',
+            id: 'villi', label: tr('The fringe of villi'), standing: 'invented',
             shape: { type: 'ring', x: 0, y: 0, r0: R * 1.0, r1: R * 1.14 },
-            what: 'The fringe of tiny branches on the outside of the sac. At this age they cover the whole sac; later only the part that becomes the placenta keeps them. How many there are and how long they are is drawn from imagination.',
-            setting: 'drawn; the arrangement comes from specimens and scans',
-            how: 'Textbooks and specimens describe villi all round the sac in the first weeks and a thickened disc of them, the future placenta, from about weeks 8 to 10.',
-            source: 'corpus note 31 §3d',
+            what: tr('The fringe of tiny branches on the outside of the sac. At this age they cover the whole sac; later only the part that becomes the placenta keeps them. How many there are and how long they are is drawn from imagination.'),
+            setting: tr('drawn; the arrangement comes from specimens and scans'),
+            how: tr('Textbooks and specimens describe villi all round the sac in the first weeks and a thickened disc of them, the future placenta, from about weeks 8 to 10.'),
+            source: 'corpus note 31 §3d', // i18n-skip: citation
           });
           const ar = (m.amn * U) / 2;
           out.push({
-            id: 'amnion', label: 'The amnion', standing: 'invented',
+            id: 'amnion', label: tr('The amnion'), standing: 'invented',
             shape: { type: 'circle', x: emb.x, y: emb.y, r: ar },
-            what: 'The thin bag round the embryo, with fluid in it. Its size is not held for this week, so it is drawn dotted.',
-            setting: 'drawn from imagination',
-            how: 'No measured size of the amnion at this age is held. Only the sac, the embryo’s length and the yolk sac are measured.',
-            source: 'corpus note 31 §3c',
+            what: tr('The thin bag round the embryo, with fluid in it. Its size is not held for this week, so it is drawn dotted.'),
+            setting: tr('drawn from imagination'),
+            how: tr('No measured size of the amnion at this age is held. Only the sac, the embryo’s length and the yolk sac are measured.'),
+            source: 'corpus note 31 §3c', // i18n-skip: citation
           });
           out.push({
-            id: 'embryo', label: 'The embryo', standing: 'woman',
+            id: 'embryo', label: tr('The embryo'), standing: 'woman',
             shape: { type: 'circle', x: emb.x, y: emb.y, r: Math.max((lv.crl * U) * 0.5, 1) },
-            what: `The embryo, curled, with the first buds of limbs and a short tail. Only its length is measured, ${lv.crl} mm from crown to rump in the middle of this week (nine in ten between ${lv.crlR[0]} and ${lv.crlR[1]} mm). The shape is drawn from imagination.`,
-            setting: `living women, scans, week ${wk} of her count`,
-            how: `The same ${lv.n} pregnancies. Crown to rump is measured on the scan; limb buds and a tail at this age are what textbooks say of an embryo of four to five weeks since fertilisation.`,
-            source: 'corpus note 31 §3a; corpus note 13 §2',
+            what: tr('The embryo, curled, with the first buds of limbs and a short tail. Only its length is measured, {crl} mm from crown to rump in the middle of this week (nine in ten between {lo} and {hi} mm). The shape is drawn from imagination.', { crl: fmtNum(lv.crl), lo: fmtNum(lv.crlR[0]), hi: fmtNum(lv.crlR[1]) }),
+            setting: tr('living women, scans, week {wk} of her count', { wk }),
+            how: tr('The same {n} pregnancies. Crown to rump is measured on the scan; limb buds and a tail at this age are what textbooks say of an embryo of four to five weeks since fertilization.', { n: nGroup(lv.n) }),
+            source: 'corpus note 31 §3a; corpus note 13 §2', // i18n-skip: citation
           });
           const Yk = yolkAt(m), yr = Yk.r;
           out.push({
-            id: 'yolk', label: 'The yolk sac', standing: 'woman',
+            id: 'yolk', label: tr('The yolk sac'), standing: 'woman',
             shape: { type: 'circle', x: Yk.x, y: Yk.y, r: yr },
-            what: `A small round bag on a stalk beside the embryo, outside its amnion. It measures ${lv.yolk} mm across in the middle of this week (nine in ten between ${lv.yolkR[0]} and ${lv.yolkR[1]} mm). What it does in a person is not settled; one proposal is that with the early villi it supplies the child before the placenta works.`,
-            setting: `living women, scans, week ${wk} of her count`,
-            how: 'Measured at the middle of the bag’s wall. Other studies give slightly different sizes because the callipers sit at the inner or outer wall.',
-            source: 'corpus note 31 §3a, §3b',
+            what: tr('A small round bag on a stalk beside the embryo, outside its amnion. It measures {yolk} mm across in the middle of this week (nine in ten between {lo} and {hi} mm). What it does in a person is not settled; one proposal is that with the early villi it supplies the child before the placenta works.', { yolk: fmtNum(lv.yolk), lo: fmtNum(lv.yolkR[0]), hi: fmtNum(lv.yolkR[1]) }),
+            setting: tr('living women, scans, week {wk} of her count', { wk }),
+            how: tr('Measured at the middle of the bag’s wall. Other studies give slightly different sizes because the callipers sit at the inner or outer wall.'),
+            source: 'corpus note 31 §3a, §3b', // i18n-skip: citation
           });
           out.push({
-            id: 'cord', label: 'The cord, first form', standing: 'invented',
+            id: 'cord', label: tr('The cord, first form'), standing: 'invented',
             shape: { type: 'circle', x: emb.x * 0.5 + Math.cos(-1.15) * R * 0.5, y: emb.y * 0.5 + Math.sin(-1.15) * R * 0.5, r: R * 0.35 },
-            what: 'A short stalk from the embryo to the wall of its sac, where the placenta will form. It is part of the child and it is the beginning of the cord. Its length, width and path are drawn from imagination.',
-            setting: 'drawn from imagination',
-            how: 'No length or width of the stalk for this week is held in the sources used. The cord is measured only later, at birth.',
-            source: 'corpus note 31 §6',
+            what: tr('A short stalk from the embryo to the wall of its sac, where the placenta will form. It is part of the child and it is the beginning of the cord. Its length, width and path are drawn from imagination.'),
+            setting: tr('drawn from imagination'),
+            how: tr('No length or width of the stalk for this week is held in the sources used. The cord is measured only later, at birth.'),
+            source: 'corpus note 31 §6', // i18n-skip: citation
           });
         } else {
           const fx = m.fx;
           const sacWhat = fx
-            ? `The whole child at this age: a ball of its outer layer, with cavities inside and a flat disc in the middle. It measures ${fx.label} across, in ${fx.n} specimens, ${fx.po} days after ovulation on the usual count (day ${day} of her count).`
-            : 'The whole child between two days for which a size was measured. Its size here is drawn between the neighbouring measured sizes, so it is dotted and has no number.';
+            ? tr('The whole child at this age: a ball of its outer layer, with cavities inside and a flat disc in the middle. It measures {size} across, in {n} specimens, {po} days after ovulation on the usual count (day {day} of her count).', { size: fx.label, n: fx.n, po: fx.po, day })
+            : tr('The whole child between two days for which a size was measured. Its size here is drawn between the neighboring measured sizes, so it is dotted and has no number.');
           out.push({
-            id: 'sac', label: 'The whole child', standing: m.standing, standingWords: fx ? FIXED_WORDS : undefined,
+            id: 'sac', label: tr('The whole child'), standing: m.standing, standingWords: fx ? FIXED_WORDS : undefined,
             shape: { type: 'circle', x: 0, y: 0, r: Math.max(R * 1.1, 1) },
             what: sacWhat,
-            setting: fx ? `preserved specimens, ${fx.po} days after ovulation` : 'drawn between measured sizes',
+            setting: fx ? tr('preserved specimens, {po} days after ovulation', { po: fx.po }) : tr('drawn between measured sizes'),
             how: fx
-              ? 'Embryos removed from the womb and preserved, one specimen to a row in the old collections (Hertig and Rock). Preserved tissue shrinks and can bend, and the ages are the collectors’ estimates. A size alive is not known for these days.'
-              : 'The specimens of days 7, 12 and 13 to 17 after ovulation, and the scans of week 6, are the measured points; this day lies between two of them.',
-            source: fx ? FIXED_SOURCE : 'corpus note 31 §2a, §3a',
+              ? tr('Embryos removed from the womb and preserved, one specimen to a row in the old collections (Hertig and Rock). Preserved tissue shrinks and can bend, and the ages are the collectors’ estimates. A size alive is not known for these days.')
+              : tr('The specimens of days 7, 12 and 13 to 17 after ovulation, and the scans of week 6, are the measured points; this day lies between two of them.'),
+            source: fx ? FIXED_SOURCE : 'corpus note 31 §2a, §3a', // i18n-skip: citation
           });
           if (m.emb) {
             out.push({
-              id: 'embryo', label: 'The embryo, drawn between sizes', standing: 'invented',
+              id: 'embryo', label: tr('The embryo, drawn between sizes'), standing: 'invented',
               shape: { type: 'circle', x: emb.x, y: emb.y, r: Math.max(m.emb * U * 0.5, 1) },
-              what: 'The embryo, curled. Its length is drawn between the sizes measured on either side of this day, so it has no number here.',
-              setting: 'drawn from imagination',
-              how: 'The disc of days 7 to 12 and the embryo of week 6 are measured; between them the length is drawn, not measured.',
-              source: 'corpus note 18 §3k',
+              what: tr('The embryo, curled. Its length is drawn between the sizes measured on either side of this day, so it has no number here.'),
+              setting: tr('drawn from imagination'),
+              how: tr('The disc of days 7 to 12 and the embryo of week 6 are measured; between them the length is drawn, not measured.'),
+              source: 'corpus note 18 §3k', // i18n-skip: citation
             });
           } else if (m.disc > 0) {
             out.push({
-              id: 'disc', label: 'The disc', standing: m.discStanding, standingWords: m.discStanding === 'specimen' ? FIXED_WORDS : undefined,
+              id: 'disc', label: tr('The disc'), standing: m.discStanding, standingWords: m.discStanding === 'specimen' ? FIXED_WORDS : undefined,
               shape: { type: 'circle', x: 0, y: 0, r: Math.max(m.disc * U * 0.5, 1) },
               what: m.discStanding === 'specimen'
-                ? 'The disc, flat, in the middle of the child. It measures 0.1 to 0.2 mm across. It is what becomes the embryo; everything round it is the outer layer, the cavities and the bags.'
-                : 'The flat disc in the middle of the child. Its size is drawn between the measured ones, so it has no number.',
-              setting: m.discStanding === 'specimen' ? 'preserved specimens' : 'drawn between measured sizes',
-              how: m.discStanding === 'specimen' ? 'Preserved specimens of days 7 to 12 after ovulation; the disc is 0.1 to 0.2 mm across and the shape is drawn flat.' : 'The disc of days 7 to 12 is measured; later its size is not held for these days.',
-              source: m.discStanding === 'specimen' ? FIXED_SOURCE : 'corpus note 18 §3k',
+                ? tr('The disc, flat, in the middle of the child. It measures 0.1 to 0.2 mm across. It is what becomes the embryo; everything round it is the outer layer, the cavities and the bags.')
+                : tr('The flat disc in the middle of the child. Its size is drawn between the measured ones, so it has no number.'),
+              setting: m.discStanding === 'specimen' ? tr('preserved specimens') : tr('drawn between measured sizes'),
+              how: m.discStanding === 'specimen' ? tr('Preserved specimens of days 7 to 12 after ovulation; the disc is 0.1 to 0.2 mm across and the shape is drawn flat.') : tr('The disc of days 7 to 12 is measured; later its size is not held for these days.'),
+              source: m.discStanding === 'specimen' ? FIXED_SOURCE : 'corpus note 18 §3k', // i18n-skip: citation
             });
           }
         }
@@ -485,17 +491,17 @@ export default {
         const r = e.view.rungIndex;
         let s;
         if (d < 28) {
-          s = 'Two counts, one above the other. Her line runs from the first day of her last period; the child’s line starts two weeks later, at fertilisation. At this day her period is not yet due, and the child is a few days to two weeks old and smaller than a millimetre or about a millimetre across.';
+          s = tr('Two counts, one above the other. Her line runs from the first day of her last period; the child’s line starts two weeks later, at fertilization. At this day her period is not yet due, and the child is a few days to two weeks old and smaller than a millimeter or about a millimeter across.');
         } else if (d < 34) {
-          s = 'Her period is due about now, and the child is about two weeks old. Its own signal, the hormone a test reads, could be found in the urine of four in five of the pregnancies followed in one study. The child is still only a few millimetres or less, drawn between the specimens that were measured.';
+          s = tr('Her period is due about now, and the child is about two weeks old. Its own signal, the hormone a test reads, could be found in the urine of four in five of the pregnancies followed in one study. The child is still only a few millimeters or less, drawn between the specimens that were measured.');
         } else if (d < 42) {
-          s = 'A scan can begin to show the sac, and the first flicker of the heart can be seen from about day 34. The child is about three weeks old since fertilisation, drawn here between the specimens and the scans, because no size is held for these days.';
+          s = tr('A scan can begin to show the sac, and the first flicker of the heart can be seen from about day 34. The child is about three weeks old since fertilization, drawn here between the specimens and the scans, because no size is held for these days.');
         } else {
-          s = 'The child of the last chapter, curled in its sac with a short cord, a yolk sac beside it and a fringe of villi. On the scan the sac is measured across, and so is the embryo. The child is about four weeks old since fertilisation, in her sixth or seventh week.';
+          s = tr('The child of the last chapter, curled in its sac with a short cord, a yolk sac beside it and a fringe of villi. On the scan the sac is measured across, and so is the embryo. The child is about four weeks old since fertilization, in her sixth or seventh week.');
         }
-        const z = r === 1 ? ' You are close: the picture is about eight millimetres across.' : r === 2 ? ' You are very close: the picture is under two millimetres across.' : '';
-        const sp = e.clock.id === 'days' ? ' The clock is set to the days: one second is one hour.' : '';
-        return s + z + sp + (this.running ? '' : ' The mark stays where you put it.');
+        const z = r === 1 ? tr('You are close: the picture is about eight millimeters across.') : r === 2 ? tr('You are very close: the picture is under two millimeters across.') : '';
+        const sp = e.clock.id === 'days' ? tr('The clock is set to the days: one second is one hour.') : '';
+        return [s, z, sp, this.running ? '' : tr('The mark stays where you put it.')].filter(Boolean).join(' ');
       },
 
       done() { return this.reached; },
@@ -509,18 +515,18 @@ export default {
         if (m.kind === 'living') {
           const lv = m.lv, wk = m.day >= 49 ? 7 : 6;
           return {
-            wholeMm: lv.sacR, wholeLabel: `about ${lv.sac} mm across the sac (nine in ten: ${lv.sacR[0]} to ${lv.sacR[1]} mm)`,
-            innerMm: lv.crlR, innerLabel: `${lv.crl} mm crown to rump (${lv.crlR[0]} to ${lv.crlR[1]})`, innerName: 'the embryo',
-            setting: `living women, scans, week ${wk} of her count; ${lv.n} pregnancies dated from IVF`,
-            source: 'corpus note 31 §3a', standing: 'woman',
+            wholeMm: lv.sacR, wholeLabel: tr('about {sac} mm across the sac (nine in ten: {lo} to {hi} mm)', { sac: fmtNum(lv.sac), lo: fmtNum(lv.sacR[0]), hi: fmtNum(lv.sacR[1]) }),
+            innerMm: lv.crlR, innerLabel: tr('{crl} mm crown to rump ({lo} to {hi})', { crl: fmtNum(lv.crl), lo: fmtNum(lv.crlR[0]), hi: fmtNum(lv.crlR[1]) }), innerName: tr('the embryo'),
+            setting: tr('living women, scans, week {wk} of her count; {n} pregnancies dated from IVF', { wk, n: nGroup(lv.n) }),
+            source: 'corpus note 31 §3a', standing: 'woman', // i18n-skip: citation
           };
         }
         if (m.kind === 'fixed') {
           const fx = m.fx;
           return {
             wholeMm: fx.whole, wholeLabel: fx.label,
-            ...(fx.inner ? { innerMm: fx.inner, innerLabel: '0.1 to 0.2 mm', innerName: 'the disc inside' } : {}),
-            setting: `preserved specimens, ${fx.po} days after ovulation (usual count)`,
+            ...(fx.inner ? { innerMm: fx.inner, innerLabel: tr('0.1 to 0.2 mm'), innerName: tr('the disc inside') } : {}),
+            setting: tr('preserved specimens, {po} days after ovulation (usual count)', { po: fx.po }),
             source: FIXED_SOURCE, standing: 'specimen', standingWords: FIXED_WORDS,
           };
         }
@@ -535,9 +541,9 @@ export default {
       // ------------------------------------------------------------ actions and drag
       actions() {
         return [
-          { id: 'earlier', label: 'Earlier day', disabled: this.D <= STOPS[0] - 0.5 },
-          { id: 'later', label: 'Later day', disabled: this.D >= D_MAX - 0.5 },
-          { id: 'run', label: 'Let the days pass', pressed: this.running, disabled: this.D >= D_MAX - 0.5 },
+          { id: 'earlier', label: tr('Earlier day'), disabled: this.D <= STOPS[0] - 0.5 },
+          { id: 'later', label: tr('Later day'), disabled: this.D >= D_MAX - 0.5 },
+          { id: 'run', label: tr('Let the days pass'), pressed: this.running, disabled: this.D >= D_MAX - 0.5 },
         ];
       },
       onAction(id) {

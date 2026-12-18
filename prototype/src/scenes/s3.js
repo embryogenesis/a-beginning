@@ -48,6 +48,8 @@ import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
 import { EGG_R, CLOUD_R } from './figures.js';
+import { tr, trn, fmtNum, LANG, midSentence } from '../i18n/i18n.js';
+import { textWidth } from '../draw/measure.js';
 import { drawEggComplex, ZONA_OUTER_R, ZONA_INNER_R, GAP, PB1_ANGLE, PB2_ANGLE, eggGeometry } from './figures-egg.js';
 import {
   T_OPEN, T_OUT, T_GRIP, T_IN, T_HELD, H, T_STRIP_MAX, STAGE_WORDS, stageOf, phase, cl, OV, ovaryX, STIGMA, FOLL, ovarySurface, follicleShapes,
@@ -277,19 +279,19 @@ const EGG_SKIN_AT = PB1_ANGLE; // the closer rung looks at the skin where the po
 // ---- the scene -----------------------------------------------------------
 const SCENE = {
   id: 's3',
-  title: "The egg's own way",
-  blurb: 'The egg leaves the ovary, is taken up by the fringes of the tube and comes to wait in its wide part.',
+  title: tr("The egg's own way"),
+  blurb: tr('The egg leaves the ovary, is taken up by the fringes of the tube and comes to wait in its wide part.'),
   built: true,
-  hint: 'Drag through the water to stir it. Hold anything to ask how we know.',
-  thresholdText: 'A few sperm reach the cloud. Watch them arrive?',
+  hint: tr('Drag through the water to stir it. Hold anything to ask how we know.'),
+  thresholdText: tr('A few sperm reach the cloud. Watch them arrive?'),
   stripRows: 1,
   // the first frame is this ovary, follicle and fringed end close up (chapter 2 ended on the body with them); the camera follows the egg and tightens as it comes to rest, to the framing chapter 4 opens on
 
   // the id 'real' is the scene's default clock (the address and the acts name it); its words are "The way in"
   clocks: [
-    { id: 'real', label: 'The way in', rate: 12, sentence: 'One second here is twelve seconds there. The release, the pick-up and the way into the wide part take under a minute; the times drawn are ours.' },
-    { id: 'life', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. The opening of the follicle and the sweep of the fringes can be followed; a lap of the loop takes a few minutes.' },
-    { id: 'hours', label: 'The hours', rate: 1200, sentence: 'One second here is twenty minutes there: a day of waiting passes in about a minute. The loop is drawn no faster than at "The way in".' },
+    { id: 'real', label: tr('The way in'), rate: 12, sentence: tr('One second here is twelve seconds there. The release, the pick-up and the way into the wide part take under a minute; the times drawn are ours.') },
+    { id: 'life', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The opening of the follicle and the sweep of the fringes can be followed; a lap of the loop takes a few minutes.') },
+    { id: 'hours', label: tr('The hours'), rate: 1200, sentence: tr('One second here is twenty minutes there: a day of waiting passes in about a minute. The loop is drawn no faster than at "The way in."') },
   ],
   defaultClock: 'real',
 
@@ -297,11 +299,11 @@ const SCENE = {
   // spanUm: real size of that span, ONLY where the docs measured it (null = no scale bar).
   // The first rung is fitted to the screen every frame (updateRungs): the whole way, ovary to the narrow part.
   rungs: [
-    { id: 'way', label: 'The whole way', x: -150, y: -150, span: 12500, spanUm: null },
-    { id: 'ovary', label: "The egg's way", x: -5700, y: -450, span: 4600, follow: 0.5, spanUm: null },
-    { id: 'cloud', label: 'The cloud', x: 0, y: 0, span: 1500, follow: 1, spanUm: null },
-    { id: 'egg', label: 'The egg and its shell', x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
-    { id: 'skin', label: "The egg's skin", x: 0, y: 0, span: 70, follow: 1, spanUm: 70 },
+    { id: 'way', label: tr('The whole way'), x: -150, y: -150, span: 12500, spanUm: null },
+    { id: 'ovary', label: tr("The egg's way"), x: -5700, y: -450, span: 4600, follow: 0.5, spanUm: null },
+    { id: 'cloud', label: tr('The cloud'), x: 0, y: 0, span: 1500, follow: 1, spanUm: null },
+    { id: 'egg', label: tr('The egg and its shell'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },
+    { id: 'skin', label: tr("The egg's skin"), x: 0, y: 0, span: 70, follow: 1, spanUm: 70 },
   ],
   defaultRung: 1,
 
@@ -316,22 +318,22 @@ const SCENE = {
   hard: ['hard.pre.unwished', 'hard.pre.ancestral-trauma', 'hard.pre.previous-loss', 'hard.pre.leaving', 'hard.pre.egg-fall', 'hard.con.gelatin'],
 
   invented: [
-    "the time each stretch takes on the page: the opening of the follicle and the release (about 2.5 minutes), the pick-up (2.5 minutes), the way through the funnel into the wide part (4 minutes), and that the egg then comes to rest; no source times any of these in a woman (the one timed passage, from a mouse, is 139 seconds from the fringe to the lower wide part)",
-    "the egg's way: the line from the opening in the ovary through the fringes, along the middle of the tube to the place where it waits, how it slows on the way (a speed set between the mouse's loop speed and a faster entry), the to-and-fro of its passage (15 seconds, after the mouse's swing of 10-20 seconds), and where in the wide part it waits",
-    'the sweep of the fringes over the ovary: how far, how fast (36 seconds a sweep) and which way; their swelling and its pulse (one beat a second); the hairs that hold the cloud and where they hold it',
-    "the follicle on the page: its size (a part of it, about 3 mm wide; the books give 2 to 2.5 cm), its swollen and its sunk look, the blister, the opening in the stigma, how wide it draws apart, and that the follicle sinks as the egg leaves",
-    'the fluid that leaves with the egg and the sticky strands between the cloud, the opening and the fringes: their look, their spread and how long they last',
-    "the egg's lap in a woman: whether it circles at all, its direction, its centre and its slow sway",
-    "the cloud's size (radius drawn 210 um), density, number of cells drawn (330) and look of its cells and gel; the 44 cells of the innermost ring (their size, shape and number)",
-    "the tube's inside: width (drawn narrower than a real tube), the height, number, branching and spacing of the folds, the thickness and direction of the muscle layers, and their drawn shapes; the funnel's width; where the wide part gives way to the narrow one",
-    'the lining cells: their size, how many of each kind, and the beat of the hair-like cilia (speed and wave)',
-    'the ovary on the page: its size, the small follicles; the number, length and curl of the fringes and the width of the opening of the tube',
-    'the fluid in the tube: the specks, and that they have no net direction',
-    "the movement of the cloud's cells (a slow shift) and where the egg sits in the cloud",
-    'the egg: the width of the space under the shell (4 um), the size and place of the first polar body and of the spindle, the number and layout of the finest fibres, fingers and granules, the grain of the cytoplasm',
-    'the clocks: "The way in" (x12) and "The hours" (x1200), the loop drawn no faster than x12 on every clock; the strip, which stretches the first minutes and squeezes the hours so that both can be seen',
-    'colour of egg, cloud, wall, fluid, ovary; camera path; the five rungs\' framing',
-    'the time after which the threshold appears (the egg has reached the wide part)',
+    tr("the time each stretch takes on the page: the opening of the follicle and the release (about 2.5 minutes), the pick-up (2.5 minutes), the way through the funnel into the wide part (4 minutes), and that the egg then comes to rest; no source times any of these in a woman (the one timed passage, from a mouse, is 139 seconds from the fringe to the lower wide part)"),
+    tr("the egg's way: the line from the opening in the ovary through the fringes, along the middle of the tube to the place where it waits, how it slows on the way (a speed set between the mouse's loop speed and a faster entry), the to-and-fro of its passage (15 seconds, after the mouse's swing of 10-20 seconds), and where in the wide part it waits"),
+    tr('the sweep of the fringes over the ovary: how far, how fast (36 seconds a sweep) and which way; their swelling and its pulse (one beat a second); the hairs that hold the cloud and where they hold it'),
+    tr("the follicle on the page: its size (a part of it, about 3 mm wide; the books give 2 to 2.5 cm), its swollen and its sunk look, the blister, the opening in the stigma, how wide it draws apart, and that the follicle sinks as the egg leaves"),
+    tr('the fluid that leaves with the egg and the sticky strands between the cloud, the opening and the fringes: their look, their spread and how long they last'),
+    tr("the egg's lap in a woman: whether it circles at all, its direction, its center and its slow sway"),
+    tr("the cloud's size (radius drawn 210 um), density, number of cells drawn (330) and look of its cells and gel; the 44 cells of the innermost ring (their size, shape and number)"),
+    tr("the tube's inside: width (drawn narrower than a real tube), the height, number, branching and spacing of the folds, the thickness and direction of the muscle layers, and their drawn shapes; the funnel's width; where the wide part gives way to the narrow one"),
+    tr('the lining cells: their size, how many of each kind, and the beat of the hair-like cilia (speed and wave)'),
+    tr('the ovary on the page: its size, the small follicles; the number, length and curl of the fringes and the width of the opening of the tube'),
+    tr('the fluid in the tube: the specks, and that they have no net direction'),
+    tr("the movement of the cloud's cells (a slow shift) and where the egg sits in the cloud"),
+    tr('the egg: the width of the space under the shell (4 um), the size and place of the first polar body and of the spindle, the number and layout of the finest fibers, fingers and granules, the grain of the cytoplasm'),
+    tr('the clocks: "The way in" (x12) and "The hours" (x1200), the loop drawn no faster than x12 on every clock; the strip, which stretches the first minutes and squeezes the hours so that both can be seen'),
+    tr('color of egg, cloud, wall, fluid, ovary; camera path; the five rungs\' framing'),
+    tr('the time after which the threshold appears (the egg has reached the wide part)'),
   ],
 
   create(env) {
@@ -489,8 +491,8 @@ const SCENE = {
         // --- a few words, only where they help ---
         const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, ...o, key: 'lab' + t });
         const midness = smoothstep(500, 1100, span) * (1 - smoothstep(2500, 4000, span));
-        lab('the cloud — size not known', kx, ky + CLOUD_R * 1.4 + 18, e.frontPage ? 0 : midness, { size: 13, align: 'center' });
-        lab('the egg', ex, ey - ZONA_OUTER_R - 14 * k1, nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });
+        lab(tr('the cloud — size not known'), kx, ky + CLOUD_R * 1.4 + 18, e.frontPage ? 0 : midness, { size: 13, align: 'center' });
+        lab(tr('the egg'), ex, ey - ZONA_OUTER_R - 14 * k1, nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });
         this.wayLabels(e, ex, ey, lab, T, stage);
         if (nearness > 0.05) this.nearLabels(e, ex, ey, nearness, skinness, k1);
         g.restore();
@@ -505,16 +507,16 @@ const SCENE = {
           key: 'way', from: 0, to: 1, value: uOfT(T), step: 0.004,
           x0: F.x0 + 56, x1: F.x1 - 56,
           ticks: [
-            { at: 0, label: 'release', up: false },
-            { at: uOfT(T_OUT), label: 'picked up', up: true },
-            { at: uOfT(T_IN), label: narrow ? 'funnel' : 'through the funnel', up: false },
-            { at: uOfT(T_HELD), label: narrow ? 'held' : 'held in the wide part', up: true },
-            { at: uOfT(12 * H), label: narrow ? '12 h' : '12 hours', up: false },
-            { at: uOfT(24 * H), label: narrow ? '24 h' : '24 hours', up: true },
-            { at: uOfT(T_STRIP_MAX), label: '3 days', up: false },
+            { at: 0, label: tr('release'), up: false },
+            { at: uOfT(T_OUT), label: tr('picked up'), up: true },
+            { at: uOfT(T_IN), label: narrow ? tr('funnel') : tr('through the funnel'), up: false },
+            { at: uOfT(T_HELD), label: narrow ? tr('held') : tr('held in the wide part'), up: true },
+            { at: uOfT(12 * H), label: narrow ? tr('12 h') : tr('12 hours'), up: false },
+            { at: uOfT(24 * H), label: narrow ? tr('24 h') : tr('24 hours'), up: true },
+            { at: uOfT(T_STRIP_MAX), label: tr('3 days'), up: false },
           ],
-          unitLabel: 'time since the follicle opened',
-          readout: T < T_OPEN ? `${STAGE_WORDS[0]}: the follicle is still closed` : `${STAGE_WORDS[stage]}: ${words(T)}${narrow ? '' : ' after the follicle began to open'}`,
+          unitLabel: tr('time since the follicle opened'),
+          readout: T < T_OPEN ? tr('{stage}: the follicle is still closed', { stage: STAGE_WORDS[0] }) : narrow ? tr('{stage}: {time}', { stage: STAGE_WORDS[stage], time: words(T) }) : tr('{stage}: {time} after the follicle began to open', { stage: STAGE_WORDS[stage], time: words(T) }),
           standing: 'invented', interactive: true,
           onChange: (u, phase) => {
             this.t = Math.max(0, Math.min(T_STRIP_MAX, tOfU(u)));
@@ -818,9 +820,9 @@ const SCENE = {
         if (wide < 0.05 && mid < 0.05) return;
         const portrait = F.w < 520;
         const fit = (text, wx, wy, a, o = {}) => {
-          // keep the whole text inside the free area (screen px; the width is estimated)
+          // keep the whole text inside the free area (screen px; the width measured)
           if (a < 0.05) return;
-          const size = o.size ?? 13, w = text.length * size * 0.47;
+          const size = o.size ?? 13, w = textWidth(text, size);
           const [sx, sy] = e.toScreen(wx, wy);
           if (sx < F.x0 - 30 || sx > F.x1 + 30 || sy < F.y0 - 10 || sy > F.y1 + 10) return; // its place is off the picture
           const cx = Math.min(F.x1 - 6 - w / 2, Math.max(F.x0 + 6 + w / 2, sx));
@@ -828,29 +830,29 @@ const SCENE = {
           lab(text, x2, y2, a, { size, align: 'center', ...o });
         };
         const k1 = 1 / Math.max(e.view.scale, 1e-3);
-        fit('the egg', ex, ey + 24 * k1, wide, { size: 13 });
+        fit(tr('the egg'), ex, ey + 24 * k1, wide, { size: 13 });
         if (portrait) {
-          fit('the ovary', -10500, -2700, wide, { size: 13 });
-          fit('the wide part', 1200, -2700, wide, { size: 13 });
-          fit('where it waits', 0, 2500, wide, { size: 12 });
-          fit('the narrow part', 8300, 2500, wide, { size: 12 });
+          fit(tr('the ovary'), -10500, -2700, wide, { size: 13 });
+          fit(tr('the wide part'), 1200, -2700, wide, { size: 13 });
+          fit(tr('where it waits'), 0, 2500, wide, { size: 12 });
+          fit(tr('the narrow part'), 8300, 2500, wide, { size: 12 });
         } else {
-          fit('the ovary', -10500, -2700, wide, { size: 14 });
-          fit('the follicle', FOLL.cx, FOLL.cy + 1900, wide, { size: 12 });
-          fit('the fringed end', -5700, -2750, wide, { size: 12 });
-          fit('the funnel', -4300, 1900, wide, { size: 12 });
-          fit('the wide part (ampulla)', 1200, -2500, wide, { size: 14 });
-          fit('where it waits', 0, 1800, wide, { size: 12 });
-          fit('the narrow part (isthmus)', 8300, 2100, wide, { size: 12 });
-          fit('its way: drawn by us', -1900, 1500, wide * 0.8, { size: 11 });
+          fit(tr('the ovary'), -10500, -2700, wide, { size: 14 });
+          fit(tr('the follicle'), FOLL.cx, FOLL.cy + 1900, wide, { size: 12 });
+          fit(tr('the fringed end'), -5700, -2750, wide, { size: 12 });
+          fit(tr('the funnel'), -4300, 1900, wide, { size: 12 });
+          fit(tr('the wide part (ampulla)'), 1200, -2500, wide, { size: 14 });
+          fit(tr('where it waits'), 0, 1800, wide, { size: 12 });
+          fit(tr('the narrow part (isthmus)'), 8300, 2100, wide, { size: 12 });
+          fit(tr('its way: drawn by us'), -1900, 1500, wide * 0.8, { size: 11 });
         }
         // nearer: the ovary and the fringes
-        fit('the ovary', -8800, -2500, mid, { size: 14 });
-        fit(T < 120 ? 'the follicle, a part of it' : 'the follicle it left', FOLL.cx, FOLL.cy + 1750, mid, { size: 12 });
-        fit('the stigma', STIGMA[0] + 80, OV.cy - 850, mid, { size: 12 });
-        fit('the fringes of the tube', -5300, -2300, mid, { size: 12 });
-        fit('the funnel', -3800, 1700, mid, { size: 12 });
-        fit(portrait ? 'the wide part' : 'the wide part, the ampulla', -1000, -1900, mid, { size: 13 });
+        fit(tr('the ovary'), -8800, -2500, mid, { size: 14 });
+        fit(T < 120 ? tr('the follicle, a part of it') : tr('the follicle it left'), FOLL.cx, FOLL.cy + 1750, mid, { size: 12 });
+        fit(tr('the stigma'), STIGMA[0] + 80, OV.cy - 850, mid, { size: 12 });
+        fit(tr('the fringes of the tube'), -5300, -2300, mid, { size: 12 });
+        fit(tr('the funnel'), -3800, 1700, mid, { size: 12 });
+        fit(portrait ? tr('the wide part') : tr('the wide part, the ampulla'), -1000, -1900, mid, { size: 13 });
       },
 
       // labels of the structures of the egg, near rungs; screen-size offsets so they never crowd the picture
@@ -862,7 +864,7 @@ const SCENE = {
         const eggRung = nearness * (1 - skinness);
         const F0 = e.free;
         const fit = (text, wx, wy, a, o = {}) => {
-          const size = o.size ?? 12, w = text.length * size * 0.47, al = o.align ?? 'left';
+          const size = o.size ?? 12, w = textWidth(text, size), al = o.align ?? 'left';
           const [sx, sy] = e.toScreen(wx, wy);
           let l = al === 'right' ? sx - w : al === 'center' ? sx - w / 2 : sx;
           l = Math.min(F0.x1 - 6 - w, Math.max(F0.x0 + 6, l));
@@ -872,13 +874,13 @@ const SCENE = {
           return [l, sy];
         };
         if (eggRung > 0.05) {
-          fit('the shell (zona)', ex - ZONA_OUTER_R - 12 * k1, ey + 6 * k1, eggRung, { size: 12, align: 'right' });
-          lab('the egg', ex, ey + 4 * k1, eggRung, { size: 13, align: 'center' });
+          fit(tr('the shell (zona)'), ex - ZONA_OUTER_R - 12 * k1, ey + 6 * k1, eggRung, { size: 12, align: 'right' });
+          lab(tr('the egg'), ex, ey + 4 * k1, eggRung, { size: 13, align: 'center' });
           const pa = PB1_ANGLE, p0 = P(pa, ZONA_INNER_R - 1), p1 = P(pa, ZONA_OUTER_R + 62);
-          fit('first polar body', p1[0], p1[1], eggRung, { size: 11, align: 'right' });
+          fit(tr('first polar body'), p1[0], p1[1], eggRung, { size: 11, align: 'right' });
           leader([p1[0] + 3 * k1, p1[1] - 4 * k1], p0, eggRung);
           const cr = P(-0.75, ZONA_OUTER_R + 17), c1 = [cr[0] + 36 * k1, cr[1] - 22 * k1];
-          fit('cells touching the shell (corona)', c1[0], c1[1], eggRung, { size: 11, align: 'left' });
+          fit(tr('cells touching the shell (corona)'), c1[0], c1[1], eggRung, { size: 11, align: 'left' });
           leader([c1[0] - 3 * k1, c1[1] + 3 * k1], cr, eggRung);
         }
         if (skinness > 0.05) {
@@ -889,13 +891,13 @@ const SCENE = {
           const onScreen = (w) => { const q = e.toScreen(w[0], w[1]); return q[0] > F.x0 + 4 && q[0] < F.x1 - 4 && q[1] > F.y0 + 4 && q[1] < F.y1 - 4; };
           // labels sit at the height of their anchors in two columns (no leader crosses another), spaced 26 px apart
           const list = [
-            ['the spindle, holding the chromosomes', P(A, EGG_R - 7.5), 'r'],
-            ['granules under the skin', P(A + 0.5, EGG_R - 3), 'r'],
-            ['the skin, with its tiny fingers (microvilli)', P(A + 0.34, EGG_R + 1.5), 'r'],
-            ['the space under the shell', P(A + 0.62, EGG_R + 2.2), 'r'],
-            ['the shell, with its fibres', P(A + 0.95, ZONA_INNER_R + 10), 'r'],
-            ['first polar body', P(A, (EGG_R + ZONA_INNER_R) / 2 + 0.3), 'l'],
-            ['a cell of the corona', P(A - 0.42, ZONA_OUTER_R + 10), 'l'],
+            [tr('the spindle, holding the chromosomes'), P(A, EGG_R - 7.5), 'r'],
+            [tr('granules under the skin'), P(A + 0.5, EGG_R - 3), 'r'],
+            [tr('the skin, with its tiny fingers (microvilli)'), P(A + 0.34, EGG_R + 1.5), 'r'],
+            [tr('the space under the shell'), P(A + 0.62, EGG_R + 2.2), 'r'],
+            [tr('the shell, with its fibers'), P(A + 0.95, ZONA_INNER_R + 10), 'r'],
+            [tr('first polar body'), P(A, (EGG_R + ZONA_INNER_R) / 2 + 0.3), 'l'],
+            [tr('a cell of the corona'), P(A - 0.42, ZONA_OUTER_R + 10), 'l'],
           ];
           for (const side of ['r', 'l']) {
             const items = list.filter((q) => q[2] === side && onScreen(q[1])).map((q) => ({ q, sy: e.toScreen(q[1][0], q[1][1])[1] })).sort((p1, p2) => p1.sy - p2.sy);
@@ -967,204 +969,204 @@ const SCENE = {
         const liningPaths = TUBE.folds.map((f) => f.dl.filter((_, i) => i % 5 === 0).map((d) => d.p)).concat([TUBE.edges.up.filter((_, i) => i % 2 === 0), TUBE.edges.lo.filter((_, i) => i % 2 === 0)]);
         return [
           {
-            id: 'ovary', label: 'The ovary', standing: 'specimen',
+            id: 'ovary', label: tr('The ovary'), standing: 'specimen',
             shape: { type: 'poly', polys: [S0.poly] },
-            what: 'The surface of the ovary, cut open, on the side where the egg left.',
-            setting: 'preserved human ovaries as described in textbooks; no measurement in this picture',
-            how: 'Textbooks call the ovary almond-shaped and dull grey; none gives its size. Its size on the page, the small follicles near the surface and the grain of the tissue are ours. Nothing here is traced from a photograph.',
-            source: 'corpus note 12 §2.7',
+            what: tr('The surface of the ovary, cut open, on the side where the egg left.'),
+            setting: tr('preserved human ovaries as described in textbooks; no measurement in this picture'),
+            how: tr('Textbooks call the ovary almond-shaped and dull gray; none gives its size. Its size on the page, the small follicles near the surface and the grain of the tissue are ours. Nothing here is traced from a photograph.'),
+            source: 'corpus note 12 §2.7', // i18n-skip
           },
           {
-            id: 'tube', label: "The tube's wall", standing: 'invented',
+            id: 'tube', label: tr("The tube's wall"), standing: 'invented',
             shape: { type: 'poly', polys: [TUBE.upperWall, TUBE.lowerWall] },
-            what: "The wall of the tube. This view is a resting place; not a moment in the story.",
-            setting: 'nothing here is measured',
-            how: "Nothing of the inside of a woman's tube has been drawn from measurement: the width, the height, number and layout of the folds, the wall and its movement are invented. Textbooks give the whole tube as 10–12 cm long and about 1 cm across; here it is drawn narrower so that the egg can be seen with it.",
-            source: 'corpus note 12 §2.6',
+            what: tr("The wall of the tube. This view is a resting place; not a moment in the story."),
+            setting: tr('nothing here is measured'),
+            how: tr("Nothing of the inside of a woman's tube has been drawn from measurement: the width, the height, number and layout of the folds, the wall and its movement are invented. Textbooks give the whole tube as 10–12 cm long and about 1 cm across; here it is drawn narrower so that the egg can be seen with it."),
+            source: 'corpus note 12 §2.6', // i18n-skip
           },
           {
-            id: 'muscle', label: 'The muscle coat', standing: 'specimen',
+            id: 'muscle', label: tr('The muscle coat'), standing: 'specimen',
             shape: { type: 'poly', polys: [TUBE.muscleUp, TUBE.muscleLo] },
-            what: 'The layers of smooth muscle in the tube wall. Waves of squeeze run along them and shuffle what is inside.',
-            setting: 'preserved human tubes, as described in textbooks; contractions around ovulation described, not filmed here',
-            how: 'Textbooks say layers of smooth muscle run throughout the tube and make it contract in waves; around ovulation the contractions divide the tube into short compartments that churn the egg and sperm over a day or two. In a living mouse the cloud was swung to and fro every 10 to 20 seconds by these squeezes, and it made no forward progress without the beating hairs; whether it is so in a woman nobody knows. How many layers, in which direction and how thick is not given in what we read; the layers drawn are ours.',
-            source: 'corpus note 12 §2.6; corpus note 25',
+            what: tr('The layers of smooth muscle in the tube wall. Waves of squeeze run along them and shuffle what is inside.'),
+            setting: tr('preserved human tubes, as described in textbooks; contractions around ovulation described, not filmed here'),
+            how: tr('Textbooks say layers of smooth muscle run throughout the tube and make it contract in waves; around ovulation the contractions divide the tube into short compartments that churn the egg and sperm over a day or two. In a living mouse the cloud was swung to and fro every 10 to 20 seconds by these squeezes, and it made no forward progress without the beating hairs; whether it is so in a woman nobody knows. How many layers, in which direction and how thick is not given in what we read; the layers drawn are ours.'),
+            source: 'corpus note 12 §2.6; corpus note 25', // i18n-skip
           },
           {
-            id: 'follicle', label: stage === 0 && P.collapse < 0.5 ? 'The follicle, about to let go' : 'The follicle it left', standing: 'specimen',
+            id: 'follicle', label: stage === 0 && P.collapse < 0.5 ? tr('The follicle, about to let go') : tr('The follicle it left'), standing: 'specimen',
             shape: { type: 'poly', polys: [F0.theca] },
-            what: 'The follicle that holds the egg: a bag of fluid with a wall in layers, bulging at the surface of the ovary. When the egg has left, it sinks and folds.',
-            setting: 'preserved human ovaries as described in textbooks; one living woman seen at an operation (cited)',
-            how: 'Textbooks describe the follicle just before ovulation as pink, swollen and bulging like a blister; its width is given as almost 2 cm (Carlson), 25 mm or more (Sadler) or up to 2.5 cm (Moore). Only a part of it is drawn here, and much smaller, about 3 mm wide. The wall is drawn in its layers (cells that line the fluid inside, a vessel-rich layer, a tougher layer outside). That it sinks and folds once the egg has gone, and how fast, is ours.',
-            source: 'corpus note 12 §2.7',
+            what: tr('The follicle that holds the egg: a bag of fluid with a wall in layers, bulging at the surface of the ovary. When the egg has left, it sinks and folds.'),
+            setting: tr('preserved human ovaries as described in textbooks; one living woman seen at an operation (cited)'),
+            how: tr('Textbooks describe the follicle just before ovulation as pink, swollen and bulging like a blister; its width is given as almost 2 cm (Carlson), 25 mm or more (Sadler) or up to 2.5 cm (Moore). Only a part of it is drawn here, and much smaller, about 3 mm wide. The wall is drawn in its layers (cells that line the fluid inside, a vessel-rich layer, a tougher layer outside). That it sinks and folds once the egg has gone, and how fast, is ours.'),
+            source: 'corpus note 12 §2.7', // i18n-skip
           },
           {
-            id: 'stigma', label: 'The stigma', standing: 'specimen',
+            id: 'stigma', label: tr('The stigma'), standing: 'specimen',
             shape: { type: 'circle', x: S0.sx + 20, y: STIGMA[1], r: 150 + 120 * P.gape },
-            what: 'The small spot at the top of the bulge where the follicle opens.',
-            setting: 'preserved human ovaries as described in textbooks',
-            how: 'Textbooks call it a spot without blood vessels, and a nipple-shaped protrusion. No source we read gives its size or says how wide it opens; the size and the lips drawn apart here are ours.',
-            source: 'corpus note 12 §2.7',
+            what: tr('The small spot at the top of the bulge where the follicle opens.'),
+            setting: tr('preserved human ovaries as described in textbooks'),
+            how: tr('Textbooks call it a spot without blood vessels, and a nipple-shaped protrusion. No source we read gives its size or says how wide it opens; the size and the lips drawn apart here are ours.'),
+            source: 'corpus note 12 §2.7', // i18n-skip
           },
           {
-            id: 'fimbriae', label: 'The fringed end of the tube', standing: 'specimen',
+            id: 'fimbriae', label: tr('The fringed end of the tube'), standing: 'specimen',
             shape: { type: 'poly', polys: TUBE.fim.map((f) => f.poly) },
-            what: 'The finger-like fringes at the open end of the tube, lying against the ovary, and the opening between them.',
-            setting: 'preserved human tubes as described in textbooks; seen once in a living woman at an operation (cited)',
-            how: 'The tube ends in a funnel with finger-like fringes; the fringed end lies close against the ovary and partly covers it. In the one living woman seen, swollen fringes pulsing with the heartbeat swept the sticky cloud slowly off the ovary. The number and length of the fringes, how far and how fast they sweep here, and the short strokes along their edge (hairs, drawn larger than true size) are ours.',
-            source: 'corpus note 12 §2.6, §2.7; corpus note 39 §0 item 5',
+            what: tr('The finger-like fringes at the open end of the tube, lying against the ovary, and the opening between them.'),
+            setting: tr('preserved human tubes as described in textbooks; seen once in a living woman at an operation (cited)'),
+            how: tr('The tube ends in a funnel with finger-like fringes; the fringed end lies close against the ovary and partly covers it. In the one living woman seen, swollen fringes pulsing with the heartbeat swept the sticky cloud slowly off the ovary. The number and length of the fringes, how far and how fast they sweep here, and the short strokes along their edge (hairs, drawn larger than true size) are ours.'),
+            source: 'corpus note 12 §2.6, §2.7; corpus note 39 §0 item 5', // i18n-skip
           },
           ...(stage === 0 ? [{
-            id: 'release', label: 'The egg leaving the follicle', standing: 'animal', standingWords: 'Textbooks; not filmed in a woman',
+            id: 'release', label: tr('The egg leaving the follicle'), standing: 'animal', standingWords: tr('Textbooks; not filmed in a woman'),
             shape: { type: 'circle', x: S0.sx - 300, y: OV.cy, r: 720 },
-            what: 'The egg and its cloud leaving the follicle with some of its fluid, pushed slowly out through the stigma onto the surface of the ovary.',
-            setting: 'textbook descriptions; nobody has filmed the opening of a follicle in a woman',
-            how: 'The follicle opens without a burst: textbooks say its rupture "is not explosive" and that the egg with its cloud is "slowly extruded onto the surface of the ovary"; within minutes the cloud comes away. The egg and some of the cloud float free in the fluid shortly before, and the fluid pushes them out. How many minutes it takes, how much fluid comes, and the look of the fluid and of the sticky strands are not known; the pace and the look drawn here are ours.',
-            source: 'corpus note 12 §2.7, §3 row 7',
+            what: tr('The egg and its cloud leaving the follicle with some of its fluid, pushed slowly out through the stigma onto the surface of the ovary.'),
+            setting: tr('textbook descriptions; nobody has filmed the opening of a follicle in a woman'),
+            how: tr('The follicle opens without a burst: textbooks say its rupture "is not explosive" and that the egg with its cloud is "slowly extruded onto the surface of the ovary"; within minutes the cloud comes away. The egg and some of the cloud float free in the fluid shortly before, and the fluid pushes them out. How many minutes it takes, how much fluid comes, and the look of the fluid and of the sticky strands are not known; the pace and the look drawn here are ours.'),
+            source: 'corpus note 12 §2.7, §3 row 7', // i18n-skip
           }] : []),
           ...(stage === 1 ? [{
-            id: 'pickup', label: 'The pick-up by the fringes', standing: 'woman', standingWords: 'Seen once, in one woman',
+            id: 'pickup', label: tr('The pick-up by the fringes'), standing: 'woman', standingWords: tr('Seen once, in one woman'),
             shape: { type: 'circle', x: kx, y: ky, r: CLOUD_R * 1.5 },
-            what: 'The fringes sweep over the ovary and take the sticky cloud up with their beating hairs, towards the opening of the tube.',
-            setting: 'one living woman at an operation (abstract only); the mechanism from hamsters, in a dish',
-            how: 'In the one woman watched, the fringes were swollen and pulsed with her heartbeat; they swept the cloud slowly off the ovary and the beating hairs carried it in. No time was given. In hamsters the cloud has to stick to the tips of the hairs: the hairs alone cannot move something so big, and the cloud glides over the funnel at 50 to 60 micrometres a second until it reaches the opening. How long it takes in a woman is not known; the sweep, its pace and the strands drawn here are ours.',
-            source: 'corpus note 39 §0 item 5; corpus note 56; corpus note 12 §2.7',
+            what: tr('The fringes sweep over the ovary and take the sticky cloud up with their beating hairs, toward the opening of the tube.'),
+            setting: tr('one living woman at an operation (abstract only); the mechanism from hamsters, in a dish'),
+            how: tr('In the one woman watched, the fringes were swollen and pulsed with her heartbeat; they swept the cloud slowly off the ovary and the beating hairs carried it in. No time was given. In hamsters the cloud has to stick to the tips of the hairs: the hairs alone cannot move something so big, and the cloud glides over the funnel at 50 to 60 micrometers a second until it reaches the opening. How long it takes in a woman is not known; the sweep, its pace and the strands drawn here are ours.'),
+            source: 'corpus note 39 §0 item 5; corpus note 56; corpus note 12 §2.7', // i18n-skip
           }] : []),
           {
-            id: 'funnel', label: 'The funnel and its opening', standing: 'specimen',
+            id: 'funnel', label: tr('The funnel and its opening'), standing: 'specimen',
             shape: { type: 'circle', x: -4350, y: cl(-4350)[1], r: 900 },
-            what: 'The mouth of the tube: a funnel that narrows from the fringes into the wide part. The cloud goes in here.',
-            setting: 'preserved human tubes as described in textbooks',
-            how: 'Textbooks name the funnel (infundibulum) with its finger-like fringes, then the wide part. Its width and length are not given; they are ours. What carries the cloud through it in a woman has not been seen: in a mouse the beating hairs did, with the muscle waves only shuffling it to and fro.',
-            source: 'corpus note 12 §2.6; corpus note 22 §2c',
+            what: tr('The mouth of the tube: a funnel that narrows from the fringes into the wide part. The cloud goes in here.'),
+            setting: tr('preserved human tubes as described in textbooks'),
+            how: tr('Textbooks name the funnel (infundibulum) with its finger-like fringes, then the wide part. Its width and length are not given; they are ours. What carries the cloud through it in a woman has not been seen: in a mouse the beating hairs did, with the muscle waves only shuffling it to and fro.'),
+            source: 'corpus note 12 §2.6; corpus note 22 §2c', // i18n-skip
           },
           {
-            id: 'way', label: 'The way the egg takes', standing: 'invented',
+            id: 'way', label: tr('The way the egg takes'), standing: 'invented',
             shape: { type: 'paths', paths: [TRACK], r: 150 },
-            what: 'The line drawn from the ovary, through the fringes and the funnel, along the wide part to where the egg waits, and on to the narrow part.',
-            setting: 'nothing here is measured; the order of the places is from textbooks',
-            how: 'Textbooks give the order: from the ovary into the funnel, through the wide part, where the egg is met, and later on into the narrow part and the womb. The line, its slowing down, and the minutes given to each stretch are ours: nobody has timed the egg\'s way in a woman. In a mouse one egg took 139 seconds (34 to 222) from the fringe to the lower wide part; one textbook says 25 minutes for a woman and gives no source.',
-            source: 'corpus note 12 §2.6, §3 row 8; corpus note 22 §2c',
+            what: tr('The line drawn from the ovary, through the fringes and the funnel, along the wide part to where the egg waits, and on to the narrow part.'),
+            setting: tr('nothing here is measured; the order of the places is from textbooks'),
+            how: tr('Textbooks give the order: from the ovary into the funnel, through the wide part, where the egg is met, and later on into the narrow part and the womb. The line, its slowing down, and the minutes given to each stretch are ours: nobody has timed the egg\'s way in a woman. In a mouse one egg took 139 seconds (34 to 222) from the fringe to the lower wide part; one textbook says 25 minutes for a woman and gives no source.'),
+            source: 'corpus note 12 §2.6, §3 row 8; corpus note 22 §2c', // i18n-skip
           },
           {
-            id: 'ampulla', label: 'The wide part (ampulla)', standing: 'specimen',
+            id: 'ampulla', label: tr('The wide part (ampulla)'), standing: 'specimen',
             shape: { type: 'rect', x0: -3300, x1: 5600, y0: -1900, y1: 1900 },
-            what: 'The widest and longest part of the tube. The egg waits here, and the sperm meet it in its outer part.',
-            setting: 'preserved human tubes as described in textbooks; eggs recovered from women at operations (abstract only)',
-            how: 'Textbooks: the widest and longest part, with the most folds, where the egg is met (the outer third). Eggs that were not fertilised and were recovered from 23 women stayed about 72 hours in the wide part and reached the womb about 80 hours after release. In mice the cloud is held in the wide part behind a narrowing that opens over hours. Where exactly in the wide part a woman\'s egg waits is not known; the place drawn is ours.',
-            source: 'corpus note 12 §2.6; corpus note 29 §7; corpus note 22 §2a',
+            what: tr('The widest and longest part of the tube. The egg waits here, and the sperm meet it in its outer part.'),
+            setting: tr('preserved human tubes as described in textbooks; eggs recovered from women at operations (abstract only)'),
+            how: tr('Textbooks: the widest and longest part, with the most folds, where the egg is met (the outer third). Eggs that were not fertilized and were recovered from 23 women stayed about 72 hours in the wide part and reached the womb about 80 hours after release. In mice the cloud is held in the wide part behind a narrowing that opens over hours. Where exactly in the wide part a woman\'s egg waits is not known; the place drawn is ours.'),
+            source: 'corpus note 12 §2.6; corpus note 29 §7; corpus note 22 §2a', // i18n-skip
           },
           {
-            id: 'junction', label: 'Where the wide part gives way to the narrow part', standing: 'invented',
+            id: 'junction', label: tr('Where the wide part gives way to the narrow part'), standing: 'invented',
             shape: { type: 'rect', x0: JUNCTION_X - 700, x1: 9100, y0: -1700, y1: 1700 },
-            what: 'Further on, the tube narrows into its narrow part (the isthmus). The egg is not here yet.',
-            setting: 'textbooks; in mice the cloud and the early embryos are held back at a narrowing',
-            how: 'Textbooks: the wide part, then the narrow part, then the stretch through the wall of the womb. The folds of the lining are fewer and simpler toward the womb. The narrow part is mostly drawn faint, and where exactly the one gives way to the other is ours. In mice the cloud is held at a narrowing for hours; nothing like it has been seen in a woman.',
-            source: 'corpus note 12 §2.6; corpus note 22 §2a',
+            what: tr('Further on, the tube narrows into its narrow part (the isthmus). The egg is not here yet.'),
+            setting: tr('textbooks; in mice the cloud and the early embryos are held back at a narrowing'),
+            how: tr('Textbooks: the wide part, then the narrow part, then the stretch through the wall of the womb. The folds of the lining are fewer and simpler toward the womb. The narrow part is mostly drawn faint, and where exactly the one gives way to the other is ours. In mice the cloud is held at a narrowing for hours; nothing like it has been seen in a woman.'),
+            source: 'corpus note 12 §2.6; corpus note 22 §2a', // i18n-skip
           },
           {
-            id: 'fluid', label: 'The fluid, and the specks in it', standing: 'invented',
+            id: 'fluid', label: tr('The fluid, and the specks in it'), standing: 'invented',
             shape: { type: 'circle', x: cx, y: cy, r: 800 },
-            what: 'The fluid in the tube, and the specks drifting in it.',
-            setting: 'no measurement in a woman',
-            how: 'Which way the fluid runs in a woman is not known. In the one living mouse tube filmed with ink it ran towards the ovary while the cloud moved against it. The specks here drift without a clear direction on purpose, and you can stir them.',
-            source: 'corpus note 22 §3, §5c',
+            what: tr('The fluid in the tube, and the specks drifting in it.'),
+            setting: tr('no measurement in a woman'),
+            how: tr('Which way the fluid runs in a woman is not known. In the one living mouse tube filmed with ink it ran toward the ovary while the cloud moved against it. The specks here drift without a clear direction on purpose, and you can stir them.'),
+            source: 'corpus note 22 §3, §5c', // i18n-skip
           },
           {
-            id: 'folds', label: 'The folds of the ampulla', standing: 'specimen',
+            id: 'folds', label: tr('The folds of the ampulla'), standing: 'specimen',
             shape: { type: 'poly', polys: foldPolys },
-            what: 'The branching folds of the lining in the widest part of the tube. They turn the space into a maze of narrow channels.',
-            setting: 'preserved human tubes as described in textbooks',
-            how: 'Textbooks: a high density of prominent folds in the upper ampulla, getting simpler toward the womb, subdividing the space into fine channels that connect. Fold height, number, branching and spacing are not given anywhere we read; the ones drawn are ours.',
-            source: 'corpus note 12 §2.6, §5 item 4',
+            what: tr('The branching folds of the lining in the widest part of the tube. They turn the space into a maze of narrow channels.'),
+            setting: tr('preserved human tubes as described in textbooks'),
+            how: tr('Textbooks: a high density of prominent folds in the upper ampulla, getting simpler toward the womb, subdividing the space into fine channels that connect. Fold height, number, branching and spacing are not given anywhere we read; the ones drawn are ours.'),
+            source: 'corpus note 12 §2.6, §5 item 4', // i18n-skip
           },
           {
-            id: 'lining', label: 'The cells that line the tube', standing: 'specimen',
+            id: 'lining', label: tr('The cells that line the tube'), standing: 'specimen',
             shape: { type: 'paths', paths: liningPaths, r: 34 },
-            what: 'The two kinds of cell in the lining: tall cells with hair-like cilia, and cells that make fluid.',
-            setting: 'preserved human tubes as described in textbooks; the cilia beating is not filmed in a woman',
-            how: 'Textbooks: the lining holds ciliated cells, which help carry the egg, and secretory cells, which make a fluid; ciliated cells are commoner at the ovary end and secretory ones toward the womb, and the cells are tallest around ovulation. In pieces of human tube kept in a dish the hairs beat 16 to 19 times a second by one method and about 5 by another; the beat in a living woman has not been measured. The size and number of the cells and the speed and direction of the hairs drawn are ours, and they beat slowly on purpose.',
-            source: 'corpus note 12 §2.6; corpus note 22; corpus note 29 §8',
+            what: tr('The two kinds of cell in the lining: tall cells with hair-like cilia, and cells that make fluid.'),
+            setting: tr('preserved human tubes as described in textbooks; the cilia beating is not filmed in a woman'),
+            how: tr('Textbooks: the lining holds ciliated cells, which help carry the egg, and secretory cells, which make a fluid; ciliated cells are commoner at the ovary end and secretory ones toward the womb, and the cells are tallest around ovulation. In pieces of human tube kept in a dish the hairs beat 16 to 19 times a second by one method and about 5 by another; the beat in a living woman has not been measured. The size and number of the cells and the speed and direction of the hairs drawn are ours, and they beat slowly on purpose.'),
+            source: 'corpus note 12 §2.6; corpus note 22; corpus note 29 §8', // i18n-skip
           },
           {
-            id: 'lap', label: 'The loop the cloud is carried round', standing: 'animal', standingWords: 'Seen in living mice',
+            id: 'lap', label: tr('The loop the cloud is carried round'), standing: 'animal', standingWords: tr('Seen in living mice'),
             shape: { type: 'ring', x: cx, y: cy, r0: LAP_R - 26, r1: LAP_R + 26 },
-            what: 'The path of the cloud round the upper part of the tube.',
-            setting: 'living mice, naturally ovulated, no sperm present',
-            how: 'In living mice the cloud circles on fixed paths, a lap every few minutes (speed about 13.8 micrometres a second, range 7.0–18.4; a lap of 1.7–2.5 mm by our arithmetic). In a woman nobody has seen what it does. The direction reported: none; the direction drawn here is invented. Another mouse study saw a single cloud pass to the site of fertilisation in about two minutes.',
-            source: 'corpus note 22 §2a, §3',
+            what: tr('The path of the cloud round the upper part of the tube.'),
+            setting: tr('living mice, naturally ovulated, no sperm present'),
+            how: tr('In living mice the cloud circles on fixed paths, a lap every few minutes (speed about 13.8 micrometers a second, range 7.0–18.4; a lap of 1.7–2.5 mm by our arithmetic). In a woman nobody has seen what it does. The direction reported: none; the direction drawn here is invented. Another mouse study saw a single cloud pass to the site of fertilization in about two minutes.'),
+            source: 'corpus note 22 §2a, §3', // i18n-skip
           },
           {
-            id: 'cloud', label: 'The cloud of cells', standing: 'invented',
+            id: 'cloud', label: tr('The cloud of cells'), standing: 'invented',
             shape: { type: 'circle', x: kx, y: ky, r: CLOUD_R * 1.1 },
-            what: 'The cloud of cumulus cells the egg is released in, held in a sticky gel.',
-            setting: 'no measurement in a woman; a cell count from IVF retrieval',
-            how: 'How large the cloud is in a woman is not known. The two figures in print differ tenfold — about 3 mm or 0.3–0.5 mm — and neither is a measurement. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, density and look here are invented, so its edge is drawn soft, without a rim, and no scale is shown. The cells have their nuclei drawn; far out they are dotted because nothing about them is known.',
-            source: 'corpus note 29 §6, §11; corpus note 39 §6',
+            what: tr('The cloud of cumulus cells the egg is released in, held in a sticky gel.'),
+            setting: tr('no measurement in a woman; a cell count from IVF retrieval'),
+            how: tr('How large the cloud is in a woman is not known. The two figures in print differ tenfold — about 3 mm or 0.3–0.5 mm — and neither is a measurement. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, density and look here are invented, so its edge is drawn soft, without a rim, and no scale is shown. The cells have their nuclei drawn; far out they are dotted because nothing about them is known.'),
+            source: 'corpus note 29 §6, §11; corpus note 39 §6', // i18n-skip
           },
           {
-            id: 'corona', label: 'The cells touching the shell (corona)', standing: 'animal', standingWords: 'Textbook drawing',
+            id: 'corona', label: tr('The cells touching the shell (corona)'), standing: 'animal', standingWords: tr('Textbook drawing'),
             shape: { type: 'ring', x: ex, y: ey, r0: ZONA_OUTER_R + 1, r1: ZONA_OUTER_R + 20 },
-            what: 'The innermost ring of cloud cells, standing against the shell like the petals of a flower. Fine threads from them reach through the shell to the egg.',
-            setting: 'textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman',
-            how: 'Textbooks name the innermost cells the corona radiata and show their fine threads crossing the shell to the egg’s skin while it is in the follicle; whether the threads are still there after ovulation is not stated. How thick the corona is, in micrometres, is not given in what we read. The ring of 44 cells, their size and their shape are ours.',
-            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6',
+            what: tr('The innermost ring of cloud cells, standing against the shell like the petals of a flower. Fine threads from them reach through the shell to the egg.'),
+            setting: tr('textbook drawing; a scanning-electron picture of a fixed rat follicle and a light-microscope picture of a human egg with its corona; not seen in a woman'),
+            how: tr('Textbooks name the innermost cells the corona radiata and show their fine threads crossing the shell to the egg’s skin while it is in the follicle; whether the threads are still there after ovulation is not stated. How thick the corona is, in micrometers, is not given in what we read. The ring of 44 cells, their size and their shape are ours.'),
+            source: 'corpus note 12 §2.7, §5 item 6; corpus note 39 §6', // i18n-skip
           },
           {
-            id: 'zona', label: 'The shell (zona pellucida)', standing: 'dish',
+            id: 'zona', label: tr('The shell (zona pellucida)'), standing: 'dish',
             shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 4, r1: ZONA_OUTER_R + 4 },
-            what: 'The clear shell around the egg, drawn with its two faces and a faint grain of fibres running across it.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: the egg with its shell is 135–180 micrometres across (33 eggs, 24 women); the shell itself 19.5 ± 2.2 micrometres thick, range 11–25 (an abstract and a review table). In polarised light it shows three layers, about 9.8, 3.7 and 6.1 micrometres from inside out (cited). Textbooks call it translucent, and one early atlas calls it radially striated; scanning pictures of fixed shells show fine filaments and a spongy outer face. The fibres drawn are ours in number and place.',
-            source: 'corpus note 29 §6; corpus note 39 §6; corpus note 12 §2.9',
+            what: tr('The clear shell around the egg, drawn with its two faces and a faint grain of fibers running across it.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('Measured in human eggs in a dish: the egg with its shell is 135–180 micrometers across (33 eggs, 24 women); the shell itself 19.5 ± 2.2 micrometers thick, range 11–25 (an abstract and a review table). In polarized light it shows three layers, about 9.8, 3.7 and 6.1 micrometers from inside out (cited). Textbooks call it translucent, and one early atlas calls it radially striated; scanning pictures of fixed shells show fine filaments and a spongy outer face. The fibers drawn are ours in number and place.'),
+            source: 'corpus note 29 §6; corpus note 39 §6; corpus note 12 §2.9', // i18n-skip
           },
           {
-            id: 'egg', label: 'The egg', standing: 'dish',
+            id: 'egg', label: tr('The egg'), standing: 'dish',
             shape: { type: 'circle', x: ex, y: ey, r: EGG_R },
-            what: 'The egg itself (its cytoplasm), inside its shell, with a faint grain.',
-            setting: 'human eggs in a dish (ICSI)',
-            how: 'Measured in human eggs in a dish: about 106–112 micrometres across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). The consensus description: uniform, translucent cytoplasm free of inclusion. The grain drawn is ours. Nothing is drawn turning: no spin of the egg on its own axis has been seen in any living tube.',
-            source: 'corpus note 29 §6; corpus note 20 §3c',
+            what: tr('The egg itself (its cytoplasm), inside its shell, with a faint grain.'),
+            setting: tr('human eggs in a dish (ICSI)'),
+            how: tr('Measured in human eggs in a dish: about 106–112 micrometers across (112 falling to 106 over 17–20 hours after ICSI; 50 eggs; abstract only). The consensus description: uniform, translucent cytoplasm free of inclusion. The grain drawn is ours. Nothing is drawn turning: no spin of the egg on its own axis has been seen in any living tube.'),
+            source: 'corpus note 29 §6; corpus note 20 §3c', // i18n-skip
           },
           {
-            id: 'space', label: 'The space under the shell', standing: 'invented',
+            id: 'space', label: tr('The space under the shell'), standing: 'invented',
             shape: { type: 'ring', x: ex, y: ey, r0: EGG_R + 1.2, r1: ZONA_INNER_R - 0.3 },
-            what: 'The narrow clear gap between the egg’s skin and the shell.',
-            setting: 'textbook; its width is not given in any source we read',
-            how: 'At ovulation the space is there and distinct (textbook). How wide it is, in micrometres, is nowhere stated; 4 micrometres is drawn so that the skin and the shell can be told apart.',
-            source: 'corpus note 12 §2.8; corpus note 07 §2b',
+            what: tr('The narrow clear gap between the egg’s skin and the shell.'),
+            setting: tr('textbook; its width is not given in any source we read'),
+            how: tr('At ovulation the space is there and distinct (textbook). How wide it is, in micrometers, is nowhere stated; 4 micrometers is drawn so that the skin and the shell can be told apart.'),
+            source: 'corpus note 12 §2.8; corpus note 07 §2b', // i18n-skip
           },
           {
-            id: 'villi', label: "The egg's skin and its fine fingers", standing: 'specimen',
+            id: 'villi', label: tr("The egg's skin and its fine fingers"), standing: 'specimen',
             shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 0.5, r1: EGG_R + 3.2 },
-            what: 'The egg’s own skin (the oolemma), covered all over with tiny finger-like folds (microvilli).',
-            setting: 'electron microscopy of fixed human eggs',
-            how: 'In fixed human eggs the skin is evenly covered with fingers 1–3 micrometres long, also over the place where the chromosomes lie; the bare patch over the spindle that textbook drawings of other animals show is not found in human eggs. How many there are is not given; about 140 round the edge are drawn, ours in place and lean.',
-            source: 'corpus note 39 §6; corpus note 12 §2.8',
+            what: tr('The egg’s own skin (the oolemma), covered all over with tiny finger-like folds (microvilli).'),
+            setting: tr('electron microscopy of fixed human eggs'),
+            how: tr('In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long, also over the place where the chromosomes lie; the bare patch over the spindle that textbook drawings of other animals show is not found in human eggs. How many there are is not given; about 140 round the edge are drawn, ours in place and lean.'),
+            source: 'corpus note 39 §6; corpus note 12 §2.8', // i18n-skip
           },
           {
-            id: 'granules', label: 'The granules under the skin', standing: 'specimen',
+            id: 'granules', label: tr('The granules under the skin'), standing: 'specimen',
             shape: { type: 'ring', x: ex, y: ey, r0: EGG_R - 5.8, r1: EGG_R - 0.4 },
-            what: 'A layer of tiny granules just under the skin. After a sperm joins, they empty into the space under the shell.',
-            setting: 'electron microscopy of fixed human eggs',
-            how: 'Fixed human eggs hold thousands of granules about 0.3 micrometres across, in a layer or up to three layers just under the skin. Here they are drawn larger than true size so that they can be seen, and about 300 of them; the number and the clumping are ours.',
-            source: 'corpus note 39 §7; corpus note 12 §2.8',
+            what: tr('A layer of tiny granules just under the skin. After a sperm joins, they empty into the space under the shell.'),
+            setting: tr('electron microscopy of fixed human eggs'),
+            how: tr('Fixed human eggs hold thousands of granules about 0.3 micrometers across, in a layer or up to three layers just under the skin. Here they are drawn larger than true size so that they can be seen, and about 300 of them; the number and the clumping are ours.'),
+            source: 'corpus note 39 §7; corpus note 12 §2.8', // i18n-skip
           },
           {
-            id: 'pb1', label: 'The first polar body', standing: 'invented',
+            id: 'pb1', label: tr('The first polar body'), standing: 'invented',
             shape: { type: 'circle', x: px1, y: py1, r: 7 },
-            what: 'A tiny cell the egg gave off when it divided before ovulation. It lies in the space under the shell.',
-            setting: 'textbook; seen in living human eggs in a dish, but no size is given',
-            how: 'The first polar body “lies between the zona pellucida and the cell membrane”, in the space under the shell (textbook). It took almost none of the egg’s cytoplasm. Its size is given nowhere we read; the size, the flattening and the place are ours.',
-            source: 'corpus note 12 §2.8',
+            what: tr('A tiny cell the egg gave off when it divided before ovulation. It lies in the space under the shell.'),
+            setting: tr('textbook; seen in living human eggs in a dish, but no size is given'),
+            how: tr('The first polar body “lies between the zona pellucida and the cell membrane,” in the space under the shell (textbook). It took almost none of the egg’s cytoplasm. Its size is given nowhere we read; the size, the flattening and the place are ours.'),
+            source: 'corpus note 12 §2.8', // i18n-skip
           },
           {
-            id: 'spindle', label: 'The spindle with the chromosomes', standing: 'animal', standingWords: 'Textbook drawing',
+            id: 'spindle', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),
             shape: { type: 'circle', x: sx, y: sy, r: 9 },
-            what: 'The egg is waiting half way through its last division: its chromosomes sit on a small barrel of fibres near the skin, close to the polar body.',
-            setting: 'textbook drawing and fluorescence picture of an egg at this stage; the way it moves to the edge is from mice',
-            how: 'At ovulation the egg is stopped in the middle of its second division (metaphase II); the spindle lies off-centre, near the skin, and no nucleus is to be seen. It is carried there by threads of the egg’s skeleton (mouse). Its size and the count of chromosome bars drawn (9) are ours, and the textbook drawing is not a human photograph.',
-            source: 'corpus note 12 §2.8',
+            what: tr('The egg is waiting half way through its last division: its chromosomes sit on a small barrel of fibers near the skin, close to the polar body.'),
+            setting: tr('textbook drawing and fluorescence picture of an egg at this stage; the way it moves to the edge is from mice'),
+            how: tr('At ovulation the egg is stopped in the middle of its second division (metaphase II); the spindle lies off-center, near the skin, and no nucleus is to be seen. It is carried there by threads of the egg’s skeleton (mouse). Its size and the count of chromosome bars drawn (9) are ours, and the textbook drawing is not a human photograph.'),
+            source: 'corpus note 12 §2.8', // i18n-skip
           },
         ];
       },
@@ -1182,19 +1184,20 @@ const SCENE = {
       describe(e) {
         const r = e.view.rungIndex, T = this.t, st = stageOf(T);
         const rate = e.clock.rate;
-        const speed = rate > 1 ? ` The clock is set to ${e.clock.label.toLowerCase()}: ${e.clock.sentence.toLowerCase()}` : '';
+        const lc = midSentence;
+        const speed = rate > 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: lc(e.clock.label), sentence: lc(e.clock.sentence) }) : '';
         const stage = [
-          'The follicle, a bag of fluid with a pink wall, bulges at the surface of the ovary; at its tip the small spot, the stigma, draws open and the egg in its cloud is pushed slowly out with some of the fluid. It is not an explosion. The follicle sinks as it empties.',
-          'The fringed end of the tube lies on the ovary and its finger-like fringes sweep over the surface. The sticky cloud, with the egg inside, is held by their beating hairs and taken towards the opening of the funnel. In one woman this was seen once; the pace here is drawn by us.',
-          'The cloud has gone into the funnel and is carried along the middle of the wide tube, slowing as it goes, with a slow to-and-fro as the wall squeezes. Nobody has seen this in a woman; the way is drawn by us.',
-          'The cloud has come to the place where it waits in the wide part and is carried round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman. An egg that is not fertilised stays in this part of the tube for about three days.',
+          tr('The follicle, a bag of fluid with a pink wall, bulges at the surface of the ovary; at its tip the small spot, the stigma, draws open and the egg in its cloud is pushed slowly out with some of the fluid. It is not an explosion. The follicle sinks as it empties.'),
+          tr('The fringed end of the tube lies on the ovary and its finger-like fringes sweep over the surface. The sticky cloud, with the egg inside, is held by their beating hairs and taken toward the opening of the funnel. In one woman this was seen once; the pace here is drawn by us.'),
+          tr('The cloud has gone into the funnel and is carried along the middle of the wide tube, slowing as it goes, with a slow to-and-fro as the wall squeezes. Nobody has seen this in a woman; the way is drawn by us.'),
+          tr('The cloud has come to the place where it waits in the wide part and is carried round a loop in pencil, slowly. The egg is not swimming; it is being carried. That loop has been seen in living mice, and nobody has seen it in a woman. An egg that is not fertilized stays in this part of the tube for about three days.'),
         ][st];
         const base = [
-          `The whole way: on the left the ovary with its follicle and the fringed end of the tube lying against it; to the right the funnel, the wide tube with its folds, and at the far right where it narrows. A faint line is the way the egg takes, drawn by us, and a ring marks where the egg is now. ${stage} The strip below marks release, pick-up, the way through the funnel, the wait, and 12 hours, 24 hours and three days.`,
-          `The ovary, the follicle and the fringed end of the tube, with the egg and its cloud. ${stage}`,
-          `The egg in its soft cloud of small cells, followed as it goes. ${stage} Specks drift in the fluid without a clear direction. You can drag through the water to stir it.`,
-          "The egg, measured in human eggs in a dish: its body about 106 to 112 micrometres across, inside a clear shell, the zona, about 20 micrometres thick, with a faint grain of fibres. A ring of cloud cells stands against the shell like petals. A tiny polar body lies in the space under the shell. A scale bar shows 50 micrometres, and the view is being carried along with the egg.",
-          "The egg's skin, close up: the clear shell with its faint fibres, the narrow space under it with the first polar body in it, the skin covered with tiny finger-like folds, a layer of granules just beneath it and, near the polar body, the spindle on which the egg's chromosomes wait. Ring of cloud cells at the top of the picture.",
+          tr('The whole way: on the left the ovary with its follicle and the fringed end of the tube lying against it; to the right the funnel, the wide tube with its folds, and at the far right where it narrows. A faint line is the way the egg takes, drawn by us, and a ring marks where the egg is now. {stage} The strip below marks release, pick-up, the way through the funnel, the wait, and 12 hours, 24 hours and three days.', { stage }),
+          tr('The ovary, the follicle and the fringed end of the tube, with the egg and its cloud. {stage}', { stage }),
+          tr('The egg in its soft cloud of small cells, followed as it goes. {stage} Specks drift in the fluid without a clear direction. You can drag through the water to stir it.', { stage }),
+          tr("The egg, measured in human eggs in a dish: its body about 106 to 112 micrometers across, inside a clear shell, the zona, about 20 micrometers thick, with a faint grain of fibers. A ring of cloud cells stands against the shell like petals. A tiny polar body lies in the space under the shell. A scale bar shows 50 micrometers, and the view is being carried along with the egg."),
+          tr("The egg's skin, close up: the clear shell with its faint fibers, the narrow space under it with the first polar body in it, the skin covered with tiny finger-like folds, a layer of granules just beneath it and, near the polar body, the spindle on which the egg's chromosomes wait. Ring of cloud cells at the top of the picture."),
         ][r];
         return base + speed;
       },

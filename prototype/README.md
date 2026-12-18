@@ -10,7 +10,7 @@ and whether a procedural drawing can carry how well each thing is known.
 Scope of this build (and the layer of voices, on by default on wide screens, off on phones): the whole journey as a frame (chapters 0–13 in a ribbon, two clocks for age,
 the whole child's size, the band "what comes through the cord", a shared time strip, the data of
 every chapter) and all sixteen scenes of the passage: `c0`, `s1` … `s7` (the first chapter's seven scenes, which
-are chapters 1–5 of the journey) and `c6` … `c13`. Flat drawing throughout, English only, the course drawn
+are chapters 1–5 of the journey) and `c6` … `c13`. Flat drawing throughout, eleven languages (see "Languages"), the course drawn
 being one ideal course only.
 
 ## Run it
@@ -22,6 +22,51 @@ The app has **no dependencies and no build step**: plain ES modules, one
 canvas, a little HTML. `package.json` exists only for the headless browser
 that `tools/shot.mjs` uses. Nothing is loaded from the network — no fonts,
 no libraries, no analytics.
+
+## Languages
+
+The interface speaks English (the source) and ten more languages: German, Spanish, French, Italian, Portuguese (Brazil),
+Dutch, Polish, Russian, Japanese, Chinese (simplified). One global choice, never side by side (decision 11).
+
+Our own English is American (color, labor, center, fertilization, 60%, commas and periods inside quotation marks). Quoted
+words keep their authors' spelling, British or not. A new English string follows the same rule; its id is the text, so a
+later spelling fix renames the key in every language (tools/i18n/<lang>/*.json).
+
+- **Which language opens.** `?lang=de` in the address, else the viewer's last choice on this device (localStorage
+  `a-beginning.lang`), else the browser's preferred languages, else English. A picker (the language names in their own
+  language) sits on every screen: the arrival, the dialog before the journey, the top bar, the centring page, the About box.
+  Choosing one writes `?lang=` into the address (so a link carries the language) and reloads the page at the same chapter,
+  moment and layers, without the dialog again.
+- **How the words are found.** `src/i18n/i18n.js`: the message id is the English text itself. `tr('A few arrive')`,
+  `tr('{n} have reached the shell', { n })`, `trn(n, '{n} day', '{n} days')` (plural forms by `Intl.PluralRules`),
+  `trx('chapter', 'Before')` (the same English in another sense), `fmtNum(x)` (decimal comma and the like),
+  `midSentence(label)` (a label inside a sentence: English lowers it, German keeps its nouns), `breakPieces(text)` (where
+  a line may break; Japanese and Chinese by `Intl.Segmenter`). `src/main.js` loads the catalog before any other module, so
+  `tr()` works while a module is evaluated. Static words in `index.html` carry `data-i18n` / `data-i18n-attr`.
+- **The data.** `src/i18n/data-fields.js` lists the fields of `src/data/*.js` a viewer reads; `src/i18n/data.js` puts
+  their translations in place at load. Our own words are replaced. A quotation keeps its original and gets its translation
+  beside it (`<field>Tr`); `quoteView()` shows it in the viewer's language, marked "translated from …", with the original
+  one step away (the cards, Reflection, the forces' "His words"). A quotation in the viewer's own language is shown as it
+  is (a German voice in the German interface). Sources and citations are not translated.
+- **Writing new words.** Wrap every word a viewer reads in `tr()` with literal English (never a variable, except data
+  fields; a deliberate exception carries `// i18n-ok`); no English glued from pieces (one message with `{placeholders}`);
+  never compare displayed text in logic. `node tools/i18n.mjs untranslated <file>` lists literals that look unwrapped
+  (it skips single lower-case words: check labels by hand).
+- **Translations.** `tools/i18n/<lang>/*.json` (`{"English": "translation"}`), the terms and tone of each language in
+  `tools/i18n/glossary/<lang>.md`. `node tools/i18n.mjs extract` (all English messages, by group, into
+  `tools/i18n/messages.json`), `check [lang]` (missing, stale, broken placeholders or plural forms), `todo <lang> <group>`
+  (what is left, with context), `build` (writes `src/i18n/<lang>/*.js`, which the page loads; `build-static.mjs` runs it).
+  A message without a translation shows in English. A change to an English sentence makes its translations stale: `check`
+  lists them, and they must be redone. `check --nums` lists translations whose digits differ from the English: a pointer
+  for a second look (a figure dropped), not a rule ("3 億" for 300 million, "jaren negentig" for the 1990s are right).
+- **Words on the canvas.** Translations run longer (German, French) or have no spaces (Japanese, Chinese), so a scene
+  never sizes or breaks text by counting characters: `src/draw/measure.js` (`textWidth`, `wrapText`, `joinLines`,
+  `thinLabels`) measures in the font the words are drawn in. `wrapText` keeps the old character limit for English, so
+  English breaks where it was laid out to. Labels near an edge, and tick words that would touch, give way by measure.
+  The top bar folds by measure too (`fitTop()` in `src/shell/app.js`: chapter names, then the compact chapter switch,
+  then the tool labels).
+- **Checking a language.** The walk in any language, pictures kept out of `shots/`:
+  `SHOTS_DIR=/tmp/walk-fr node tools/shot.mjs --url "?x=1&lang=fr" --size 390x844 --script tools/acts/walk.mjs --out /tmp/walk-fr/end.png`.
 
 ## Rules every file here follows
 
@@ -641,4 +686,4 @@ Known to be weak:
 - c8: the heart's first tissue and the germ cells on the yolk sac are a few pixels across at the first rung; they read at "The body inside its sac". c10: the gut's small coil reads as speckle at the whole-child rung.
 - The crayon handwriting uses a handwriting face the system has (Bradley Hand, Segoe Print, Chalkboard SE ... then `cursive`); no font is loaded.
 
-Not built: sound, scanned hand marks, session mode, German, the alternatives to the course drawn, the layers of other lineages.
+Not built: sound, scanned hand marks, session mode, the alternatives to the course drawn, the layers of other lineages.

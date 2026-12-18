@@ -61,9 +61,11 @@
 // first breath was not added: the corpus does not confirm it.
 
 import { grab, put } from './state.js';
+import { tr, trn, fmtNum } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, rngFor } from '../draw/rng.js';
 import { crayonTextCanvas, CRAYON_FONT } from '../draw/hand.js';
+import { textWidth, thinLabels } from '../draw/measure.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { drawBody, bodyGeometry, drawCord, cordVia, drawPlacentaDisc, POSES, blendPose } from './body.js';
 
@@ -80,7 +82,7 @@ function crayonWords(e, key, text, size) {
   if (!c) {
     if (CRAYON_MEMO.size > 40) CRAYON_MEMO.clear();
     const m = document.createElement('canvas').getContext('2d');
-    m.font = `${size}px ${CRAYON_FONT}`;
+    m.font = `${size}px ${CRAYON_FONT}`; // i18n-skip: font
     const o = { size, lh: size * 1.25, w: Math.ceil(m.measureText(text).width) + 6, h: Math.ceil(size * 1.5), dpr, color: PALETTE.layer };
     c = { cv: crayonTextCanvas(rngFor(e.seed, 'c13', key), [text], o), w: o.w, h: o.h };
     CRAYON_MEMO.set(k, c);
@@ -164,47 +166,47 @@ const HEAD = [[-95, -5], [-90, -58], [-62, -100], [-20, -120], [28, -116], [66, 
 
 // ---- what the child does, as the hour passes ---------------------------------
 function stageWords(T) {
-  if (T < E.breath) return 'the first seconds';
-  if (T < E.cry) return 'the first breath';
-  if (T < E.cryEnd) return 'crying';
-  if (T < E.eyes) return 'resting';
-  if (T < E.active) return 'eyes open';
-  if (T < E.look) return 'active';
-  if (T < E.root) return 'looks at the breast';
-  if (T < E.crawl) return 'rooting, hand to mouth, resting between';
-  if (T < E.lick) return 'crawling';
-  if (T < E.suckle) return 'at the breast, licking and touching';
-  if (T < E.sleep) return 'some begin to suckle';
-  return 'asleep';
+  if (T < E.breath) return tr('the first seconds');
+  if (T < E.cry) return tr('the first breath');
+  if (T < E.cryEnd) return tr('crying');
+  if (T < E.eyes) return tr('resting');
+  if (T < E.active) return tr('eyes open');
+  if (T < E.look) return tr('active');
+  if (T < E.root) return tr('looks at the breast');
+  if (T < E.crawl) return tr('rooting, hand to mouth, resting between');
+  if (T < E.lick) return tr('crawling');
+  if (T < E.suckle) return tr('at the breast, licking and touching');
+  if (T < E.sleep) return tr('some begin to suckle');
+  return tr('asleep');
 }
 const mins = (T) => {
-  if (T < 120) return `${Math.round(T)} second${Math.round(T) === 1 ? '' : 's'}`;
+  if (T < 120) return trn(Math.round(T), '{n} second', '{n} seconds');
   const m = Math.round(T / 60);
-  return `${m} minutes`;
+  return trn(m, '{n} minute', '{n} minutes');
 };
 
 const SCENE = {
   id: 'c13',
   chapter: 13,
-  title: 'Arrival',
-  blurb: 'the first breath, the cord, the placenta, skin to skin, the first hour',
+  title: tr('Arrival'),
+  blurb: tr('the first breath, the cord, the placenta, skin to skin, the first hour'),
   built: true,
   last: true,
   stripRows: (w) => (w < 600 ? 1.25 : 1), // rows the shell keeps under the picture for this scene's time strip (README, "The regions")
-  hint: 'Let the hour pass, or move along it with the line below. Hold anything to ask.',
-  thresholdText: 'The child is asleep on her chest. The journey rests here.',
+  hint: tr('Let the hour pass, or move along it with the line below. Hold anything to ask.'),
+  thresholdText: tr('The child is asleep on her chest. The journey rests here.'),
 
   clocks: [
-    { id: 'minutes', label: 'The minutes', rate: 6, sentence: 'One second here is six seconds there. The first two minutes pass in twenty seconds, the hour and a half in fifteen minutes.' },
-    { id: 'hour', label: 'The hour', rate: 15, sentence: 'One second here is fifteen seconds there. The hour and a half passes in six minutes.' },
-    { id: 'real', label: 'As it happens', rate: 1, sentence: 'One second here is one second there. The first breath comes after fourteen seconds, as a median.' },
+    { id: 'minutes', label: tr('The minutes'), rate: 6, sentence: tr('One second here is six seconds there. The first two minutes pass in twenty seconds, the hour and a half in fifteen minutes.') },
+    { id: 'hour', label: tr('The hour'), rate: 15, sentence: tr('One second here is fifteen seconds there. The hour and a half passes in six minutes.') },
+    { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The first breath comes after fourteen seconds, as a median.') },
   ],
   defaultClock: 'minutes',
 
   rungs: [
-    { id: 'both', label: 'Mother and child', x: 40, y: 20, span: 1120, spanUm: null },
-    { id: 'child', label: 'The child', x: -90, y: -60, span: 600, spanUm: null },
-    { id: 'cord', label: 'The cord and the placenta', x: 200, y: 160, span: 900, spanUm: null },
+    { id: 'both', label: tr('Mother and child'), x: 40, y: 20, span: 1120, spanUm: null },
+    { id: 'child', label: tr('The child'), x: -90, y: -60, span: 600, spanUm: null },
+    { id: 'cord', label: tr('The cord and the placenta'), x: 200, y: 160, span: 900, spanUm: null },
   ],
   defaultRung: 0,
 
@@ -221,16 +223,16 @@ const SCENE = {
   hard: hardIdsForChapter(13),
 
   invented: [
-    'every shape: her body, head, arm and hand, how she lies, the child, its limbs and how it lies, the cord and its coils, the placenta, its vessels and its membranes (no measured shape of any of them is held)',
-    'how the child moves: the swell of the first breath, the small movements, the way it crawls and where it goes, how long the crawl lasts (only the minute each thing first appears is measured), and the slow breathing',
-    'the arcs of the cry, and that they stop at two minutes (the median at which crying stopped in 28 babies)',
-    'the beat along the cord, which is slower than the real one, and the small drifting dots after it stops',
-    'the way the placenta comes away and out, and the minutes in which it does so (only when it is born is measured)',
-    'which of the two timings for the placenta is drawn: 15 minutes, the median with physiological management; the 4 to 6 minutes of active management is in its card',
-    'the colour of everything, and the placenta cooling slowly after it is born',
-    'the two scales of the line below, which join at two minutes',
-    'the speeds: six times, fifteen times, as it happens',
-    'where the cord leaves the page and the white place where the placenta lies before it is born',
+    tr('every shape: her body, head, arm and hand, how she lies, the child, its limbs and how it lies, the cord and its coils, the placenta, its vessels and its membranes (no measured shape of any of them is held)'),
+    tr('how the child moves: the swell of the first breath, the small movements, the way it crawls and where it goes, how long the crawl lasts (only the minute each thing first appears is measured), and the slow breathing'),
+    tr('the arcs of the cry, and that they stop at two minutes (the median at which crying stopped in 28 babies)'),
+    tr('the beat along the cord, which is slower than the real one, and the small drifting dots after it stops'),
+    tr('the way the placenta comes away and out, and the minutes in which it does so (only when it is born is measured)'),
+    tr('which of the two timings for the placenta is drawn: 15 minutes, the median with physiological management; the 4 to 6 minutes of active management is in its card'),
+    tr('the color of everything, and the placenta cooling slowly after it is born'),
+    tr('the two scales of the line below, which join at two minutes'),
+    tr('the speeds: six times, fifteen times, as it happens'),
+    tr('where the cord leaves the page and the white place where the placenta lies before it is born'),
   ],
 
   create(env) {
@@ -411,7 +413,7 @@ const SCENE = {
         if (inA > 0.02) {
           h.blob(P_IN[0], P_IN[1], PL_R * 0.95, PL_R * 0.95 * 0.55, { key: 'pin', standing: 'unseen', irregular: 0.03, n: 16, tag: false, alpha: inA });
           if (v.span < 1500) {
-            h.label('the placenta, still inside her', P_IN[0], P_IN[1] + PL_R * 0.52 + inv(40), { key: 'lab.pin1', size: 12, align: 'center', alpha: inA * 0.95, color: '#6f675c' });
+            h.label(tr('the placenta, still inside her'), P_IN[0], P_IN[1] + PL_R * 0.52 + inv(40), { key: 'lab.pin1', size: 12, align: 'center', alpha: inA * 0.95, color: '#6f675c' });
           }
         }
         // ---- the placenta and its membranes, once they are out in the open, on the bed
@@ -419,7 +421,7 @@ const SCENE = {
         if (pa > 0.02) {
           h.wash(circPts(G.pc[0], G.pc[1] + 14, PL_R * 1.55, 14).map(([x, y]) => [x, G.pc[1] + 10 + (y - G.pc[1]) * 0.4]), { key: 'cloth', color: PALETTE.mist, washAlpha: 0.18 * pa, layers: 2, edge: false });
           drawPlacentaDisc(e, { x: G.pc[0], y: G.pc[1], r: PL_R, tilt: G.tilt, rot: G.rot, key: 'pla', cool: sm(E.placeBorn, 3600, T), alpha: pa, sheet: 1 });
-          if (v.span < 1500) h.label(T >= E.placeBorn + 20 ? 'the placenta, born' : 'the placenta', G.pc[0], G.pc[1] + PL_R * G.tilt * 1.5 + inv(24), { key: 'lab.pl', size: 13, align: 'center', alpha: pa });
+          if (v.span < 1500) h.label(T >= E.placeBorn + 20 ? tr('the placenta, born') : tr('the placenta'), G.pc[0], G.pc[1] + PL_R * G.tilt * 1.5 + inv(24), { key: 'lab.pl', size: 13, align: 'center', alpha: pa });
         }
 
         // ---- the cord: from the child's belly over her belly and her lap; beyond her body white paper while the placenta is inside
@@ -491,24 +493,32 @@ const SCENE = {
         const f = e.free;
         const tk = (at, label, up) => ({ at: toU(at), label, up });
         const ticks = narrow ? [
-          tk(E.breath, 'breath, cry', true), tk(E.pulse, '', true), tk(120, '', true),
-          tk(E.eyes, '', true), tk(E.active, '', false), tk(E.placeBorn, 'placenta', true), tk(E.crawl, 'crawls', false),
-          tk(E.suckle, '', false), tk(E.sleep, 'sleeps', true),
+          tk(E.breath, tr('breath, cry'), true), tk(E.pulse, '', true), tk(120, '', true),
+          tk(E.eyes, '', true), tk(E.active, '', false), tk(E.placeBorn, tr('placenta'), true), tk(E.crawl, tr('crawls'), false),
+          tk(E.suckle, '', false), tk(E.sleep, tr('sleeps'), true),
         ] : [
-          tk(E.breath, 'first breath', true), tk(E.cry, 'first cry', false), tk(E.pulse, 'pulse stops by hand', true),
-          tk(120, '', false), tk(E.eyes, 'eyes open', true), tk(E.active, 'active', false), tk(E.placeBorn, 'placenta', true),
-          tk(E.crawl, 'crawls', false), tk(E.lick, 'at the breast', true), tk(E.suckle, 'suckles', false), tk(E.sleep, 'sleeps', true),
+          tk(E.breath, tr('first breath'), true), tk(E.cry, tr('first cry'), false), tk(E.pulse, tr('pulse stops by hand'), true),
+          tk(120, '', false), tk(E.eyes, tr('eyes open'), true), tk(E.active, tr('active'), false), tk(E.placeBorn, tr('placenta'), true),
+          tk(E.crawl, tr('crawls'), false), tk(E.lick, tr('at the breast'), true), tk(E.suckle, tr('suckles'), false), tk(E.sleep, tr('sleeps'), true),
         ];
-        const x0 = e.regions.strip.x0 + (portrait ? 24 : 40), x1 = e.regions.strip.x1 - (portrait ? 24 : 40);
+        const R = e.regions.strip, x0 = R.x0 + (portrait ? 24 : 40), x1 = R.x1 - (portrait ? 24 : 40);
+        // the words over and under the ticks keep 6 px apart and stay on the screen (measured); one that would not is left out.
+        // Under the line (wide) the two scales' names stand in the same row: they stay, the ticks' words give way to them
+        const xOf = (u) => x0 + ((x1 - x0) * u) / U_MAX, xj = xOf(30);
+        const units = narrow ? [] : [{ x: (x0 + xj) / 2, label: tr('seconds'), keep: true }, { x: (xj + x1) / 2, label: tr('minutes'), keep: true }];
+        for (const up of [true, false]) {
+          const row = ticks.filter((t) => !!t.up === up).map((t) => ({ t, x: xOf(t.at), label: t.label })).concat(up ? [] : units).sort((a, b) => a.x - b.x);
+          thinLabels(row, 11, { left: R.x0 - 4 }).forEach((u) => { if (u.t) u.t.label = u.label && u.x + textWidth(u.label, 11) / 2 <= R.x1 - 2 ? u.label : ''; });
+        }
         return { portrait, narrow, ticks, x0, x1, y: e.regions.strip.line, T };
       },
 
       drawClock(g, e, G) {
         const S = this.clockSpec(e), T = G.T;
-        const readout = `${mins(T)} after the birth, ${stageWords(T)}`;
+        const readout = tr('{time} after the birth, {stage}', { time: mins(T), stage: stageWords(T) });
         const L = e.strip({
           key: 'hour', from: 0, to: U_MAX, value: toU(T), step: 1, x0: S.x0, x1: S.x1, y: S.y,
-          ticks: S.ticks, unitLabel: 'after the birth', readout, standing: 'woman',
+          ticks: S.ticks, unitLabel: tr('after the birth'), readout, standing: 'woman',
           onChange: (u, phase) => {
             this.T = Math.max(0, Math.min(T_MAX, fromU(u)));
             this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
@@ -520,12 +530,28 @@ const SCENE = {
           const h = e.hand, xj = L.xOf(30);
           h.stroke([[xj - 3, L.y + 7], [xj + 1, L.y - 7]], { key: 'brk1', standing: 'woman', weight: 1, tag: false, smooth: false });
           h.stroke([[xj + 3, L.y + 7], [xj + 7, L.y - 7]], { key: 'brk2', standing: 'woman', weight: 1, tag: false, smooth: false });
-          h.label('seconds', (L.x0 + xj) / 2, L.y + (S.narrow ? 34 : 20), { key: 'u1', size: 11, align: 'center', alpha: 0.7 });
-          h.label('minutes', (xj + L.x1) / 2, L.y + (S.narrow ? 34 : 20), { key: 'u2', size: 11, align: 'center', alpha: 0.7 });
+          h.label(tr('seconds'), (L.x0 + xj) / 2, L.y + (S.narrow ? 34 : 20), { key: 'u1', size: 11, align: 'center', alpha: 0.7 });
+          h.label(tr('minutes'), (xj + L.x1) / 2, L.y + (S.narrow ? 34 : 20), { key: 'u2', size: 11, align: 'center', alpha: 0.7 });
           // the school's fourth step goes on through the hour (a crayon line and its words, theirs)
           h.stroke([[L.x0, L.y - 27], [L.x1, L.y - 26]], { key: 'st4', standing: 'lineage', weight: 0.22, alpha: 0.5, tag: false, smooth: false });
-          const w = crayonWords(e, 'st4', S.narrow ? 'the school’s step 4 goes on' : 'the school’s step 4 of four goes on through the hour', S.narrow ? 12 : 13);
-          c.save(); c.globalAlpha = 0.95; c.drawImage(w.cv, L.x1 - w.w, L.y - 27 - w.h - (S.narrow ? 22 : 2), w.w, w.h); c.restore();
+          // (the long words where they keep clear of the readout and of the placenta's name on the bed, else the short ones; on a phone,
+          // raised over the readout, at the right end, else at the left)
+          const near = [[L.x0, L.y - 44, L.x0 + textWidth(readout, 12), L.y - 28]], sc = Math.max(e.view.scale, 1e-3);
+          if (G.seen > 0.02 && e.view.span < 1500) {
+            const t = T >= E.placeBorn + 20 ? tr('the placenta, born') : tr('the placenta'), p = e.toScreen(G.pc[0], G.pc[1] + PL_R * G.tilt * 1.5 + 24 / sc), lw = textWidth(t, 13);
+            near.push([p[0] - lw / 2 - 4, p[1] - 13, p[0] + lw / 2 + 4, p[1] + 4]);
+          }
+          const short = tr('the school’s step 4 goes on');
+          const forms = S.narrow ? [[short, 12, 'right'], [short, 12, 'left']] : [[tr('the school’s step 4 of four goes on through the hour'), 13, 'right'], [short, 13, 'right']];
+          let pick = null;
+          for (const [text, size, side] of forms) {
+            const w = crayonWords(e, 'st4', text, size), x = side === 'left' ? L.x0 : L.x1 - w.w, yT = L.y - 27 - w.h - (S.narrow ? 22 : 2);
+            const r = [x - 6, yT, x + w.w + 6, yT + w.h], clear = !near.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+            if (!pick || clear) pick = { w, x, yT, clear };
+            if (clear) break;
+          }
+          const w = pick.w;
+          c.save(); c.globalAlpha = 0.95; c.drawImage(w.cv, pick.x, pick.yT, w.w, w.h); c.restore();
         });
       },
 
@@ -537,123 +563,123 @@ const SCENE = {
         for (let u = -60; u <= 650; u += 60) torso.push(W2(u, fv(u)));
         for (let u = 650; u >= -60; u -= 60) torso.push(W2(u, tabU(BACKL, u)));
         out.push({
-          id: 'mother', label: 'Her body', standing: 'invented',
+          id: 'mother', label: tr('Her body'), standing: 'invented',
           shape: { type: 'poly', polys: [torso] },
-          what: 'The mother, half sitting up, seen from the side, with her child lying on her bare chest. Drawn plain, in a faint line: her face is a profile with no features.',
-          setting: 'nothing here is measured; our drawing',
-          how: 'How she sits, where her hands are and how she holds the child are drawn from imagination; no source gives a posture. What the sources give is that the babies in the Swedish film study lay naked on their mothers\' chests after spontaneous term births, and what they did there, minute by minute.',
-          source: 'corpus note 28 §5',
+          what: tr('The mother, half sitting up, seen from the side, with her child lying on her bare chest. Drawn plain, in a faint line: her face is a profile with no features.'),
+          setting: tr('nothing here is measured; our drawing'),
+          how: tr('How she sits, where her hands are and how she holds the child are drawn from imagination; no source gives a posture. What the sources give is that the babies in the Swedish film study lay naked on their mothers\' chests after spontaneous term births, and what they did there, minute by minute.'),
+          source: 'corpus note 28 §5', // i18n-skip: citation
         });
         const bp = W2(172, 120);
         out.push({
-          id: 'breast', label: 'Her breast', standing: 'invented',
+          id: 'breast', label: tr('Her breast'), standing: 'invented',
           shape: { type: 'circle', x: bp[0], y: bp[1], r: 80 },
-          what: 'Her breast, drawn only as the line of her front. The child looks at it from about minute 15, licks and touches it from about 43.',
-          setting: 'timings: 28 babies on video; the drawing: ours',
-          how: 'In the Swedish film study of 28 newborns on their mothers, the first look at the breast came at a median of 15 minutes (25 babies; range 0 to 53), the first look at her face at 15.5 (24). Licking and touching the areola began at a median of 43 minutes (18 babies) and lasted a mean of 14 minutes. Size and place are drawn from imagination.',
-          source: 'corpus note 28 §5c, §5d',
+          what: tr('Her breast, drawn only as the line of her front. The child looks at it from about minute 15, licks and touches it from about 43.'),
+          setting: tr('timings: 28 babies on video; the drawing: ours'),
+          how: tr('In the Swedish film study of 28 newborns on their mothers, the first look at the breast came at a median of 15 minutes (25 babies; range 0 to 53), the first look at her face at 15.5 (24). Licking and touching the areola began at a median of 43 minutes (18 babies) and lasted a mean of 14 minutes. Size and place are drawn from imagination.'),
+          source: 'corpus note 28 §5c, §5d', // i18n-skip: citation
         });
         out.push({
-          id: 'arms', label: 'Her arm and hand', standing: 'invented',
+          id: 'arms', label: tr('Her arm and hand'), standing: 'invented',
           shape: { type: 'poly', polys: G.arms.map((a) => ribbon(a.pts, a.w)) },
-          what: T < 150 ? 'Her arm, reaching down towards the child.' : 'Her arm and hand, resting on the child\'s back.',
-          setting: 'nothing here is measured; our drawing',
-          how: 'The sources describe the babies, not the mothers\' hands. Where they lie, and that they follow the child up the chest, is drawn from imagination. Her other arm is not drawn: it lies on the far side.',
-          source: 'corpus note 28 §5',
+          what: T < 150 ? tr('Her arm, reaching down toward the child.') : tr('Her arm and hand, resting on the child\'s back.'),
+          setting: tr('nothing here is measured; our drawing'),
+          how: tr('The sources describe the babies, not the mothers\' hands. Where they lie, and that they follow the child up the chest, is drawn from imagination. Her other arm is not drawn: it lies on the far side.'),
+          source: 'corpus note 28 §5', // i18n-skip: citation
         });
         // the child
         const cw = this.childCard(T);
         out.push({
-          id: 'child', label: 'The child', standing: 'invented',
+          id: 'child', label: tr('The child'), standing: 'invented',
           shape: { type: 'poly', polys: [G.B.trunk, G.B.head, G.B.polys.legN, G.B.polys.armN, G.B.polys.legF, G.B.polys.armF] },
           ...cw,
         });
         // the cord
         const beating = T < E.pulse, flowing = T >= E.pulse && T < E.flowEnd;
         out.push({
-          id: 'cord', label: beating ? 'The cord, beating' : flowing ? 'The cord, the pulse gone' : 'The cord, still',
+          id: 'cord', label: beating ? tr('The cord, beating') : flowing ? tr('The cord, the pulse gone') : tr('The cord, still'),
           standing: 'invented',
           shape: { type: 'poly', polys: [ribbon(G.cordA.map((p) => [p[0], p[1]]), () => 14), ...(G.seen > 0.3 ? [ribbon(G.cordB.map((p) => [p[0], p[1]]), () => 12)] : [])] },
           what: beating
-            ? 'The cord still joins the child to the placenta, and still beats. Blood goes to the placenta by two arteries and comes back by one vein.'
+            ? tr('The cord still joins the child to the placenta, and still beats. Blood goes to the placenta by two arteries and comes back by one vein.')
             : flowing
-              ? 'The cord no longer beats under the fingers. Where blood still moved on ultrasound, it moved for a few minutes more; here a few dots drift.'
-              : 'The cord, still. Its vessels have narrowed and stopped. It still joins the child to the placenta, which is not yet born or has just been.',
-          setting: 'the beat: felt by hand in 345 births; the flow: ultrasound in 30; the drawing: ours',
-          how: 'The pulse felt by hand stopped at a median of 68 seconds (range 10 to 403; 345 births). On ultrasound, blood still moved for a median of about 4½ to 5 minutes where it flowed at all (30 births, abstract only); the transfer to the baby is usually complete by 2 minutes (26 babies weighed, abstract only). The two ways of watching do not match. The vessels narrow and stop; the reversals of the first breath are inside the baby, not in the cord. At 40 weeks the median length is 57.5 to 62 cm (797,096 cords in Norway), coiled about one turn every five centimetres. In one trial the cord was cut at a median of 45 seconds in one group and 180 in the other (54 births); nothing of the kind is drawn here. The beat drawn is slower than the real one (a median of 175 a minute at 61 seconds), the dots and the coils are ours.',
-          source: 'corpus note 31 §8a, §6c; corpus note 32 §4, §2e; corpus note 23 §3; corpus note 28 §7b',
+              ? tr('The cord no longer beats under the fingers. Where blood still moved on ultrasound, it moved for a few minutes more; here a few dots drift.')
+              : 'The cord, still. Its vessels have narrowed and stopped. It still joins the child to the placenta, which is not yet born or has just been.', // i18n-skip: citation
+          setting: tr('the beat: felt by hand in 345 births; the flow: ultrasound in 30; the drawing: ours'),
+          how: tr('The pulse felt by hand stopped at a median of 68 seconds (range 10 to 403; 345 births). On ultrasound, blood still moved for a median of about 4½ to 5 minutes where it flowed at all (30 births, abstract only); the transfer to the baby is usually complete by 2 minutes (26 babies weighed, abstract only). The two ways of watching do not match. The vessels narrow and stop; the reversals of the first breath are inside the baby, not in the cord. At 40 weeks the median length is 57.5 to 62 cm (797,096 cords in Norway), coiled about one turn every five centimeters. In one trial the cord was cut at a median of 45 seconds in one group and 180 in the other (54 births); nothing of the kind is drawn here. The beat drawn is slower than the real one (a median of 175 a minute at 61 seconds), the dots and the coils are ours.'),
+          source: 'corpus note 31 §8a, §6c; corpus note 32 §4, §2e; corpus note 23 §3; corpus note 28 §7b', // i18n-skip: citation
         });
         // the placenta
         const inside = G.seen < 0.5;
         out.push({
-          id: 'placenta', label: inside ? 'Where the placenta lies' : 'The placenta',
+          id: 'placenta', label: inside ? tr('Where the placenta lies') : tr('The placenta'),
           standing: inside ? 'unseen' : 'invented',
           shape: { type: 'circle', x: G.pc[0], y: G.pc[1], r: PL_R * 1.2 },
           what: inside
-            ? 'The placenta, still inside her, joined to the child by the cord. Nobody has seen it here: the only image of one leaving is two MRI frames of a single birth.'
+            ? tr('The placenta, still inside her, joined to the child by the cord. Nobody has seen it here: the only image of one leaving is two MRI frames of a single birth.')
             : T < E.placeBorn + 60
-              ? 'The placenta, born. It grew from the same fertilised egg as the child, and its work is done: the child breathes, and the cord\'s vessels have narrowed and stopped. In this piece it counts as part of the child.'
-              : 'The placenta, born and lying beside her, its work done. It grew from the same fertilised egg as the child and counts here as part of the child. Its colour cools slowly in the drawing.',
-          setting: 'timing: women; weight: a national registry; the drawing: ours',
-          how: 'Placenta and membranes were born at a median of 4 to 6 minutes with active or unselected management (12,979 and 7,121 births, abstracts) and of 15 minutes with physiological management (one trial of 1,695, abstract; just under half of that group achieved it); this picture shows the 15. Right after the child is born, the mother\'s blood flow at the placenta\'s site stops (62 births on ultrasound, abstract). As born it weighs a median of 650 to 700 g at 38 to 42 weeks, untrimmed, with its cord and membranes (611,418 births in Denmark, weighed wet). The textbook 400 to 600 g is a trimmed range: a series of 210 trimmed placentas had a median of 520 g. It is 15 to 25 cm across. The shape, the vessels and the way it comes away are ours: no measured picture of the delivered placenta is used. That the placenta, membranes and cord are the child\'s own body, which ends its work at birth, is the reading of the anatomist Jaap van der Wal.',
-          source: 'corpus note 31 §4a, §8b, §8c, §8d, §12; corpus note 28 §2c',
+              ? tr('The placenta, born. It grew from the same fertilized egg as the child, and its work is done: the child breathes, and the cord\'s vessels have narrowed and stopped. In this piece it counts as part of the child.')
+              : tr('The placenta, born and lying beside her, its work done. It grew from the same fertilized egg as the child and counts here as part of the child. Its color cools slowly in the drawing.'),
+          setting: tr('timing: women; weight: a national registry; the drawing: ours'),
+          how: tr('Placenta and membranes were born at a median of 4 to 6 minutes with active or unselected management (12,979 and 7,121 births, abstracts) and of 15 minutes with physiological management (one trial of 1,695, abstract; just under half of that group achieved it); this picture shows the 15. Right after the child is born, the mother\'s blood flow at the placenta\'s site stops (62 births on ultrasound, abstract). As born it weighs a median of 650 to 700 g at 38 to 42 weeks, untrimmed, with its cord and membranes (611,418 births in Denmark, weighed wet). The textbook 400 to 600 g is a trimmed range: a series of 210 trimmed placentas had a median of 520 g. It is 15 to 25 cm across. The shape, the vessels and the way it comes away are ours: no measured picture of the delivered placenta is used. That the placenta, membranes and cord are the child\'s own body, which ends its work at birth, is the reading of the anatomist Jaap van der Wal.'),
+          source: 'corpus note 31 §4a, §8b, §8c, §8d, §12; corpus note 28 §2c', // i18n-skip: citation
         });
         if (G.seen > 0.3) {
           const mem = circPts(G.pc[0] + 20, G.pc[1] + 30, PL_R * 1.5, 14).map(([x, y]) => [x, G.pc[1] + 20 + (y - G.pc[1] - 20) * 0.55]);
           out.push({
-            id: 'membranes', label: 'The membranes', standing: 'invented',
+            id: 'membranes', label: tr('The membranes'), standing: 'invented',
             shape: { type: 'poly', pts: mem },
-            what: 'The membranes: the thin sac that held the child and the waters, born with the placenta. They hang from its rim.',
-            setting: 'thickness: cited, one source; the drawing: ours',
-            how: 'At term the amnion is about 44 micrometres thick and the chorion about 188 (cited). They grew from the same fertilised egg as the child, and are weighed with the placenta in the registry figure. Their shape here is a guess.',
-            source: 'corpus note 31 §8d, §10',
+            what: tr('The membranes: the thin sac that held the child and the waters, born with the placenta. They hang from its rim.'),
+            setting: tr('thickness: cited, one source; the drawing: ours'),
+            how: tr('At term the amnion is about 44 micrometers thick and the chorion about 188 (cited). They grew from the same fertilized egg as the child, and are weighed with the placenta in the registry figure. Their shape here is a guess.'),
+            source: 'corpus note 31 §8d, §10', // i18n-skip: citation
           });
         }
         // the strip
         const S = this.clockSpec(e);
         const tl = [[S.x0 - 12, S.y - 46], [S.x1 + 12, S.y + 44]].map(([sx, sy]) => [v.x + (sx - v.cx) / v.scale, v.y + (sy - v.cy) / v.scale]);
         out.push({
-          id: 'clock', label: 'The first hour and a half', standing: 'woman',
+          id: 'clock', label: tr('The first hour and a half'), standing: 'woman',
           shape: { type: 'rect', x0: tl[0][0], y0: tl[0][1], x1: tl[1][0], y1: tl[1][1] },
-          what: 'The time after the birth, on two scales: the first two minutes in seconds, then the rest in minutes. The marks are the minutes at which things were first seen.',
-          setting: 'first breath and cry: 496 births timed by stopwatch; the cord: 345; the rest: 28 babies on video',
-          how: 'First breath at a median of 14 seconds after a vaginal birth and the first cry at 28 (496 newborns in two referral hospitals, many preterm or by caesarean). In 28 term babies on video in Sweden, crying stopped at a median of 2 minutes. Then, as medians of the first time each was seen: eyes open 3.5 minutes, active 8, rooting 17, hand to mouth 18, crawling 36 (21 of 28 crawled), licking and touching the areola 43 (18), suckling 62 (15 of 28), asleep 70 (all 28). The placenta: 4 to 6 minutes (active management) or 15 (physiological management). Each is a median of those who showed it; babies differ by many minutes. The film study is of undisturbed term births; no timings are held for the first hour after a caesarean.',
-          source: 'corpus note 32 §9; corpus note 28 §5c, §5d; corpus note 31 §8b',
+          what: tr('The time after the birth, on two scales: the first two minutes in seconds, then the rest in minutes. The marks are the minutes at which things were first seen.'),
+          setting: tr('first breath and cry: 496 births timed by stopwatch; the cord: 345; the rest: 28 babies on video'),
+          how: tr('First breath at a median of 14 seconds after a vaginal birth and the first cry at 28 (496 newborns in two referral hospitals, many preterm or by cesarean). In 28 term babies on video in Sweden, crying stopped at a median of 2 minutes. Then, as medians of the first time each was seen: eyes open 3.5 minutes, active 8, rooting 17, hand to mouth 18, crawling 36 (21 of 28 crawled), licking and touching the areola 43 (18), suckling 62 (15 of 28), asleep 70 (all 28). The placenta: 4 to 6 minutes (active management) or 15 (physiological management). Each is a median of those who showed it; babies differ by many minutes. The film study is of undisturbed term births; no timings are held for the first hour after a cesarean.'),
+          source: 'corpus note 32 §9; corpus note 28 §5c, §5d; corpus note 31 §8b', // i18n-skip: citation
         });
         // the school's fourth step, carried over the strip (a crayon line and its words)
-        const wd = crayonWords(e, 'st4', S.narrow ? 'the school’s step 4 goes on' : 'the school’s step 4 of four goes on through the hour', S.narrow ? 12 : 13);
+        const wd = crayonWords(e, 'st4', S.narrow ? tr('the school’s step 4 goes on') : tr('the school’s step 4 of four goes on through the hour'), S.narrow ? 12 : 13);
         const t4 = [[S.x1 - wd.w, S.y - 27 - wd.h - (S.narrow ? 24 : 4)], [S.x1, S.y - (S.narrow ? 44 : 22)]].map(([sx, sy]) => [v.x + (sx - v.cx) / v.scale, v.y + (sy - v.cy) / v.scale]);
         out.push({
-          id: 'school-step-4', label: 'The school’s fourth step', standing: 'lineage', standingWords: 'A school’s division of birth into four steps, shown as theirs',
+          id: 'school-step-4', label: tr('The school’s fourth step'), standing: 'lineage', standingWords: tr('A school’s division of birth into four steps, shown as theirs'),
           shape: { type: 'rect', x0: t4[0][0], y0: t4[0][1], x1: t4[1][0], y1: t4[1][1] },
-          what: 'The fourth of the school’s four steps goes on through this hour: the cord stops beating, the placenta is born, and the child and its mother meet. The school counts the birth of the head, seen in the last chapter, as its start.',
-          setting: 'a teaching division; the medians on the line are measured, the school’s step is a naming',
-          how: 'A division of birth into four stages by William Emerson and Franklyn Sills, further worked out by Ray Castellino; obstetrics divides by the opening of the cervix and names the head’s movements. Its fourth stage begins with the head’s birth and runs on past the placenta into bonding: until the family goes home (Zamurut, after Emerson) or through the early months (Sills). Obstetrics counts the placenta’s birth as the third stage and the hours after as recovery.',
-          source: 'corpus note 44',
+          what: tr('The fourth of the school’s four steps goes on through this hour: the cord stops beating, the placenta is born, and the child and its mother meet. The school counts the birth of the head, seen in the last chapter, as its start.'),
+          setting: tr('a teaching division; the medians on the line are measured, the school’s step is a naming'),
+          how: tr('A division of birth into four stages by William Emerson and Franklyn Sills, further worked out by Ray Castellino; obstetrics divides by the opening of the cervix and names the head’s movements. Its fourth stage begins with the head’s birth and runs on past the placenta into bonding: until the family goes home (Zamurut, after Emerson) or through the early months (Sills). Obstetrics counts the placenta’s birth as the third stage and the hours after as recovery.'),
+          source: 'corpus note 44', // i18n-skip: citation
         });
         return out;
       },
 
       childCard(T) {
-        const common = 'Medians of the first time each was seen among the babies who did it, in 28 term babies laid on their mothers after spontaneous births (video, Stockholm): crying stopped at 2 minutes, eyes open at 3.5, active at 8, looking at the breast at 15, rooting at 17, hand to mouth at 18, crawling at 36 (21 of 28 crawled), licking and touching the areola at 43, suckling at 62 (15 of 28 suckled during the recording), asleep at 70. The babies\' movements, how they lie and how they look are drawn from imagination; the face is only a closed eye and a small mouth, with no expression.';
+        const common = tr('Medians of the first time each was seen among the babies who did it, in 28 term babies laid on their mothers after spontaneous births (video, Stockholm): crying stopped at 2 minutes, eyes open at 3.5, active at 8, looking at the breast at 15, rooting at 17, hand to mouth at 18, crawling at 36 (21 of 28 crawled), licking and touching the areola at 43, suckling at 62 (15 of 28 suckled during the recording), asleep at 70. The babies\' movements, how they lie and how they look are drawn from imagination; the face is only a closed eye and a small mouth, with no expression.');
         let what;
-        if (T < E.breath) what = 'The child, just born, lying on her chest, still joined to the placenta by the cord. It has not yet drawn its first breath.';
-        else if (T < E.cry) what = 'The first breath. The lungs, until now full of fluid, take in air; the chest swells.';
-        else if (T < E.cryEnd) what = 'The child cries. In the film study the crying lasted a median of 2 minutes.';
-        else if (T < E.eyes) what = 'The child rests after crying, on her chest.';
-        else if (T < E.active) what = 'The child\'s eyes are open. It lies on her chest, quiet.';
-        else if (T < E.look) what = 'The child is active: small movements of arms, legs and head.';
-        else if (T < E.root) what = 'The child looks at the breast. It looks at her face later.';
-        else if (T < E.crawl) what = 'The child turns its head, mouths, brings a hand to its mouth, and rests between.';
-        else if (T < E.lick) what = 'The child crawls up her chest, pushing with its legs, towards the breast.';
-        else if (T < E.suckle) what = 'The child is at the breast, licking and touching it.';
-        else if (T < E.sleep) what = 'The child is at the breast; some begin to suckle now, about half within the recording.';
-        else what = 'The child is asleep on her chest, her arms around it.';
+        if (T < E.breath) what = tr('The child, just born, lying on her chest, still joined to the placenta by the cord. It has not yet drawn its first breath.');
+        else if (T < E.cry) what = tr('The first breath. The lungs, until now full of fluid, take in air; the chest swells.');
+        else if (T < E.cryEnd) what = tr('The child cries. In the film study the crying lasted a median of 2 minutes.');
+        else if (T < E.eyes) what = tr('The child rests after crying, on her chest.');
+        else if (T < E.active) what = tr('The child\'s eyes are open. It lies on her chest, quiet.');
+        else if (T < E.look) what = tr('The child is active: small movements of arms, legs and head.');
+        else if (T < E.root) what = tr('The child looks at the breast. It looks at her face later.');
+        else if (T < E.crawl) what = tr('The child turns its head, mouths, brings a hand to its mouth, and rests between.');
+        else if (T < E.lick) what = tr('The child crawls up her chest, pushing with its legs, toward the breast.');
+        else if (T < E.suckle) what = tr('The child is at the breast, licking and touching it.');
+        else if (T < E.sleep) what = tr('The child is at the breast; some begin to suckle now, about half within the recording.');
+        else what = tr('The child is asleep on her chest, her arms around it.');
         return {
           what,
-          setting: 'timings: 28 term babies on video, in Sweden, and 496 births timed in two hospitals; the drawing: ours',
-          how: `${T >= E.breath && T < E.cryEnd ? 'The first breath came at a median of 14 seconds after a vaginal birth and the first cry at 28 (19 and 31.5 after a caesarean; 496 newborns in two referral hospitals, many preterm: a high-risk group). In the video study crying began at once and stopped at a median of 2 minutes (28 babies). In the first breath the chest draws in about 38 mL against a pressure of about -52 cmH2O, and some 35 mL of lung fluid is squeezed out in a vaginal birth; those magnitudes are contested between studies (cited from summaries). ' : ''}${common}`,
-          source: 'corpus note 28 §5c, §5d; corpus note 32 §9; corpus note 07 §2f',
+          setting: tr('timings: 28 term babies on video, in Sweden, and 496 births timed in two hospitals; the drawing: ours'),
+          how: (T >= E.breath && T < E.cryEnd ? tr('The first breath came at a median of 14 seconds after a vaginal birth and the first cry at 28 (19 and 31.5 after a cesarean; 496 newborns in two referral hospitals, many preterm: a high-risk group). In the video study crying began at once and stopped at a median of 2 minutes (28 babies). In the first breath the chest draws in about 38 mL against a pressure of about -52 cmH2O, and some 35 mL of lung fluid is squeezed out in a vaginal birth; those magnitudes are contested between studies (cited from summaries).') + ' ' : '') + common,
+          source: 'corpus note 28 §5c, §5d; corpus note 32 §9; corpus note 07 §2f', // i18n-skip: citation
         };
       },
 
@@ -673,23 +699,23 @@ const SCENE = {
       describe(e) {
         const T = this.T;
         let s;
-        if (T < E.breath) s = 'A child has just been born and lies on its mother\'s bare chest, seen from the side, drawn plainly, with no expressions. A cord still joins it to the placenta inside her, which is a white outline: nobody has seen it there. The cord beats.';
-        else if (T < E.cryEnd) s = 'The child has breathed for the first time and is crying; small arcs leave its head. The cord beats at first, then stops beating under the fingers. Her arms come down onto its back.';
-        else if (T < E.placeBorn) s = 'The child rests on her chest, then opens its eyes and begins to move. The cord is still, and the placenta is still inside her.';
-        else if (T < E.crawl) s = 'The placenta has been born and lies beside her with its membranes, the cord running to it. The child looks at the breast, turns its head, mouths and brings a hand to its mouth, and rests between.';
-        else if (T < E.lick) s = 'The child crawls up her chest towards the breast, pushing with its legs. Her hands follow it. The placenta lies quietly beside her.';
-        else if (T < E.sleep) s = 'The child is at the breast, licking and touching it; some babies begin to suckle. Her arms are around it. The placenta lies beside her, its colour cooling.';
-        else s = 'The child is asleep on her chest, her arms around it, the cord running to the placenta beside her. The hour and a half has come to rest.';
-        const sp = e.clock.rate > 1 ? '' : ' The clock is set to the real pace.';
-        return s + ' The line below counts the time after the birth; move along it to see the picture at another moment.' + sp;
+        if (T < E.breath) s = tr('A child has just been born and lies on its mother\'s bare chest, seen from the side, drawn plainly, with no expressions. A cord still joins it to the placenta inside her, which is a white outline: nobody has seen it there. The cord beats.');
+        else if (T < E.cryEnd) s = tr('The child has breathed for the first time and is crying; small arcs leave its head. The cord beats at first, then stops beating under the fingers. Her arms come down onto its back.');
+        else if (T < E.placeBorn) s = tr('The child rests on her chest, then opens its eyes and begins to move. The cord is still, and the placenta is still inside her.');
+        else if (T < E.crawl) s = tr('The placenta has been born and lies beside her with its membranes, the cord running to it. The child looks at the breast, turns its head, mouths and brings a hand to its mouth, and rests between.');
+        else if (T < E.lick) s = tr('The child crawls up her chest toward the breast, pushing with its legs. Her hands follow it. The placenta lies quietly beside her.');
+        else if (T < E.sleep) s = tr('The child is at the breast, licking and touching it; some babies begin to suckle. Her arms are around it. The placenta lies beside her, its color cooling.');
+        else s = tr('The child is asleep on her chest, her arms around it, the cord running to the placenta beside her. The hour and a half has come to rest.');
+        const sp = e.clock.rate > 1 ? '' : ' ' + tr('The clock is set to the real pace.');
+        return s + ' ' + tr('The line below counts the time after the birth; move along it to see the picture at another moment.') + sp;
       },
 
       done() { return this.reached; },
 
       actions() {
         return [
-          { id: 'earlier', label: 'Earlier', disabled: this.T <= 0.5 },
-          { id: 'later', label: 'Later', disabled: this.T >= T_MAX - 0.5 },
+          { id: 'earlier', label: tr('Earlier'), disabled: this.T <= 0.5 },
+          { id: 'later', label: tr('Later'), disabled: this.T >= T_MAX - 0.5 },
         ];
       },
       onAction(id) {
@@ -718,22 +744,22 @@ const SCENE = {
       size(e) {
         return {
           wholeMm: [575, 620],
-          wholeLabel: 'about 50 cm of child, a cord of 58 to 62 cm and a placenta 15 to 25 cm across',
+          wholeLabel: tr('about 50 cm of child, a cord of 58 to 62 cm and a placenta 15 to 25 cm across'),
           innerMm: [490, 500],
-          innerName: 'the newborn\'s body',
-          setting: 'living newborns at term; the cord measured after birth (797,096 in a national registry)',
-          source: 'corpus note 23 §3; corpus note 27 §7; corpus note 31 §10',
+          innerName: tr('the newborn\'s body'),
+          setting: tr('living newborns at term; the cord measured after birth (797,096 in a national registry)'),
+          source: 'corpus note 23 §3; corpus note 27 §7; corpus note 31 §10', // i18n-skip: citation
           standing: 'woman',
-          how: 'The cord\'s median at 40 weeks is 57.5 to 62 cm; the newborn\'s length is the international growth standard\'s 49.4 cm at term; the placenta is 15 to 25 cm across, textbook. There is no single length for the whole.',
+          how: tr('The cord\'s median at 40 weeks is 57.5 to 62 cm; the newborn\'s length is the international growth standard\'s 49.4 cm at term; the placenta is 15 to 25 cm across, textbook. There is no single length for the whole.'),
         };
       },
 
       band() {
         const T = this.T;
-        if (T < E.breath) return { text: 'Blood still comes to the child by the cord\'s vein and goes back by its two arteries.', standing: 'animal' };
-        if (T < E.pulse) return { text: 'The child breathes. Blood still moves in the cord, and a hand on it feels the pulse until a median of 68 seconds.', standing: 'woman' };
-        if (T < E.flowEnd) return { text: 'The hand no longer feels a pulse. On ultrasound blood still moved in the cord for a median of about 4½ to 5 minutes.', standing: 'woman' };
-        return { text: 'Nothing comes through the cord now. Its vessels have narrowed and stopped.', standing: 'animal' };
+        if (T < E.breath) return { text: tr('Blood still comes to the child by the cord\'s vein and goes back by its two arteries.'), standing: 'animal' };
+        if (T < E.pulse) return { text: tr('The child breathes. Blood still moves in the cord, and a hand on it feels the pulse until a median of 68 seconds.'), standing: 'woman' };
+        if (T < E.flowEnd) return { text: tr('The hand no longer feels a pulse. On ultrasound blood still moved in the cord for a median of about 4½ to 5 minutes.'), standing: 'woman' };
+        return { text: tr('Nothing comes through the cord now. Its vessels have narrowed and stopped.'), standing: 'animal' };
       },
     };
   },

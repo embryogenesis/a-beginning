@@ -24,13 +24,13 @@ export const REFLECTION = {
  "title": "Reflection",
  "intro": [
   "This is a place to look back. For each stage of the journey it gathers what schools of prenatal and birth psychology say can come back later in life when what happened at that stage was overwhelming and was never met: ways of relating and of behaving, patterns held in the body, recurring struggles, and sentences people say about themselves.",
-  "A beginning is held by more than one person. Franklyn Sills, after Frank Lake, calls the time from conception to about nine months after birth the “womb of spirit”, a holding that begins before birth. It includes the mother, and also her own support: the father or partner, friends, family, the society and culture she lives in, and the times. The child senses all of it. When that wider holding breaks down, the mother cannot pass on what she is not given, and hurts are handed on through generations.",
-  "What a beginning needs is plain: safety, warmth, being seen and accepted, being fed, being answered when it calls. A mother can give this when she herself is held; it need only be “good enough”. Holding her is the task of everyone around her. We are all responsible."
+  "A beginning is held by more than one person. Franklyn Sills, after Frank Lake, calls the time from conception to about nine months after birth the “womb of spirit,” a holding that begins before birth. It includes the mother, and also her own support: the father or partner, friends, family, the society and culture she lives in, and the times. The child senses all of it. When that wider holding breaks down, the mother cannot pass on what she is not given, and hurts are handed on through generations.",
+  "What a beginning needs is plain: safety, warmth, being seen and accepted, being fed, being answered when it calls. A mother can give this when she herself is held; it need only be “good enough.” Holding her is the task of everyone around her. We are all responsible."
  ],
  "howToRead": [
   "The same pattern can come from many roads: from later childhood, from a whole life, from nothing that can be named. Finding oneself in a line does not show that something happened, or that it happened this way.",
   "Many people with such a beginning show none of these patterns.",
-  "These lists are for recognising, not for concluding. They are not a diagnosis, and nothing here is medical or psychological advice.",
+  "These lists are for recognizing, not for concluding. They are not a diagnosis, and nothing here is medical or psychological advice.",
   "If something here stirs strong feelings, that is a reason to pause, to look up from the screen, and to speak with someone."
  ],
  "needs": [
@@ -77,7 +77,7 @@ export const REFLECTION = {
    "note49": "S44"
   },
   {
-   "text": "To know “I am” and “I deserve to be”, a child needs to be recognised and accepted without conditions; Lake says this comes first through the mother’s loving gaze.",
+   "text": "To know “I am” and “I deserve to be,” a child needs to be recognized and accepted without conditions; Lake says this comes first through the mother’s loving gaze.",
    "who": "Sills, reporting Lake",
    "quote": "In mother’s loving gaze, the little one knows that “he is” and “deserves to be,” and discovers the nature of his own being",
    "source": "Sills, Being and Becoming, ch. 9 “The Womb of Spirit and the Empathic Holding Field”, section “The Empathic Holding Field and the Development of Being”",
@@ -200,7 +200,7 @@ export const REFLECTION = {
    "lead": "The schools speak of a time before the body, of the parents’ history, and of losses in the family before this child. What they say here belongs to spiritual and family readings more than to anything that can be observed.",
    "items": [
     {
-     "text": "A longing for a lost home, so that life can seem grey and without meaning; Emerson calls it “divine homesickness”.",
+     "text": "A longing for a lost home, so that life can seem gray and without meaning; Emerson calls it “divine homesickness.”",
      "kind": "struggle",
      "who": "Emerson",
      "quote": "When divine homesickness remains unconscious and unresolved, life may seem gray and lacking in meaning",
@@ -222,7 +222,7 @@ export const REFLECTION = {
      "note48": "H02"
     },
     {
-     "text": "Feelings of separation, aloneness, loss and longing that go back, Castellino says, to how the person left what came before life, “the other side”.",
+     "text": "Feelings of separation, aloneness, loss and longing that go back, Castellino says, to how the person left what came before life, “the other side.”",
      "kind": "struggle",
      "who": "Castellino",
      "quote": "The way the primary consciousness leaves the other side sets up the primary existential dilemma of separation, aloneness, loss and longing",
@@ -233,7 +233,7 @@ export const REFLECTION = {
      "note48": "H03"
     },
     {
-     "text": "A sense of having been tricked into life, or promised a different one; Emerson’s word, through Menzam-Sills, is “divine betrayal”.",
+     "text": "A sense of having been tricked into life, or promised a different one; Emerson’s word, through Menzam-Sills, is “divine betrayal.”",
      "kind": "struggle",
      "who": "Menzam-Sills, after Emerson",
      "quote": "Here the little one feels betrayed or tricked into entering life. There may be a sense of having been promised a different kind of life.",
@@ -244,7 +244,7 @@ export const REFLECTION = {
      "note48": "H04"
     },
     {
-     "text": "After a loss before this child, a grief that seems to have no source of one’s own. The schools call such a pregnancy a “haunted womb”.",
+     "text": "After a loss before this child, a grief that seems to have no source of one’s own. The schools call such a pregnancy a “haunted womb.”",
      "kind": "struggle",
      "who": "Emerson; Menzam-Sills",
      "quote": "It is as if they become the grief that they marinate in.",
@@ -266,7 +266,7 @@ export const REFLECTION = {
      "note51": "R01"
     },
     {
-     "text": "Where this is met, the authors speak of a grateful sense of being “meant to be”.",
+     "text": "Where this is met, the authors speak of a grateful sense of being “meant to be.”",
      "kind": "resource",
      "who": "Linn and Emerson",
      "quote": "the foundation for healing in our lives (and in our deaths) is a grateful awareness that “I am meant to be.”",
@@ -297,7 +297,7 @@ export const REFLECTION = {
    "lead": "Some schools hold that the parents’ relationship at the time of conception, loving or strained, sets a first tone. They take this from what adults say about their own conception.",
    "items": [
     {
-     "text": "Sentences people say about the circumstances of their conception, which Evertz collects as signs of a “procreative trauma”.",
+     "text": "Sentences people say about the circumstances of their conception, which Evertz collects as signs of a “procreative trauma.”",
      "kind": "sentence",
      "who": "Evertz",
      "quote": "“I was not a love child. My parents were unhappy with each other.” “If I had been asked, I would have said no.” “I only came about by chance.”",
@@ -341,7 +341,7 @@ export const REFLECTION = {
      "note48": "H10"
     },
     {
-     "text": "Where shame weighed on the parents’ sexuality, shame and guilt are said to colour the memory of conception.",
+     "text": "Where shame weighed on the parents’ sexuality, shame and guilt are said to color the memory of conception.",
      "kind": "struggle",
      "who": "Emerson",
      "quote": "If the parents’ sexual relationship includes sexual shame, the child’s memory of conception is infused with shame and guilt.",
@@ -521,7 +521,7 @@ export const REFLECTION = {
      "note48": "H21"
     },
     {
-     "text": "Terry holds that much handling at the earliest stages can make it harder to settle into the body; he calls this “embodiment trauma”.",
+     "text": "Terry holds that much handling at the earliest stages can make it harder to settle into the body; he calls this “embodiment trauma.”",
      "kind": "body",
      "who": "Terry",
      "quote": "Increased numbers of interventions lead to increased levels of \"embodiment trauma.\"",
@@ -583,7 +583,7 @@ export const REFLECTION = {
      "note48": "H25"
     },
     {
-     "text": "Open space itself feeling unsafe. Lake linked it to the first days before implantation, which he thought could be felt as “great space”, and to that space felt as hostile.",
+     "text": "Open space itself feeling unsafe. Lake linked it to the first days before implantation, which he thought could be felt as “great space,” and to that space felt as hostile.",
      "kind": "struggle",
      "who": "Sills, after Lake",
      "quote": "Lake notes that early prenatal life, especially before implantation, may be experienced as ‘great space.’",
@@ -626,7 +626,7 @@ export const REFLECTION = {
      "note48": "H26"
     },
     {
-     "text": "A hunger that is never satisfied, said in words like “I can never get enough”. Terry calls its root “core starvation” before hatching.",
+     "text": "A hunger that is never satisfied, said in words like “I can never get enough.” Terry calls its root “core starvation” before hatching.",
      "kind": "sentence",
      "who": "Terry",
      "quote": "\"No matter how much I eat, I can never get enough.\"",
@@ -943,7 +943,7 @@ export const REFLECTION = {
    "chapter": 11,
    "step": null,
    "title": "The womb",
-   "lead": "For the months in the womb the schools speak of what reaches the child through the mother and the cord: her moods, her worries, her ease. Lake, Terry and Menzam-Sills call this “umbilical affect”, the feeling that comes by the cord.",
+   "lead": "For the months in the womb the schools speak of what reaches the child through the mother and the cord: her moods, her worries, her ease. Lake, Terry and Menzam-Sills call this “umbilical affect,” the feeling that comes by the cord.",
    "items": [
     {
      "text": "Taking on other people’s feelings without noticing; difficulty setting boundaries; a pull to look after others, as a child may try to soothe a troubled mother.",
@@ -1145,7 +1145,7 @@ export const REFLECTION = {
      "note50": "T18"
     },
     {
-     "text": "A woman in hospital with a threatened pregnancy gets thorough medical care but little or no time for her fear and guilt. Clinics owe her that time too.",
+     "text": "A woman in the hospital with a threatened pregnancy gets thorough medical care but little or no time for her fear and guilt. Clinics owe her that time too.",
      "who": "Saltuari in Harms (ed.)",
      "quote": "dass im Rahmen eines stationären Aufenthaltes eine umfangreiche medizinische Versorgung gewährleistet ist, aber wenig bis gar keine Zeit zur Verfügung steht, sich um die psychische und seelische Verfassung der Patientinnen zu kümmern.",
      "quoteLang": "de",
@@ -1163,7 +1163,7 @@ export const REFLECTION = {
      "note50": "T57"
     },
     {
-     "text": "A pregnant woman should not be pressed into sex. One patient’s mother told Kafkalides that her husband insisted on sex while she was pregnant, and that it upset her greatly. In his sessions the son felt welcome in the womb “except for the painful moments of my mother’s sexual activity”.",
+     "text": "A pregnant woman should not be pressed into sex. One patient’s mother told Kafkalides that her husband insisted on sex while she was pregnant, and that it upset her greatly. In his sessions the son felt welcome in the womb “except for the painful moments of my mother’s sexual activity.”",
      "who": "Kafkalides (a patient, and his mother’s report)",
      "quote": "Except for the painful moments of my mother’s sexual activity, I felt welcome within her womb.",
      "quoteLang": "en",
@@ -1225,7 +1225,7 @@ export const REFLECTION = {
      "note48": "H58"
     },
     {
-     "text": "After a survived attempt to end the pregnancy, living “provisionally”, as if life would not last: Hildegard thought it would be over at 20, then at 30, then at 40.",
+     "text": "After a survived attempt to end the pregnancy, living “provisionally,” as if life would not last: Hildegard thought it would be over at 20, then at 30, then at 40.",
      "kind": "struggle",
      "who": "Hoppe (a case)",
      "quote": "Jetzt im Nachhinein gesehen war mein ganzes Leben geprägt davon, dass ich immer ›provisorisch‹ lebte, als ob mein Leben nicht mehr lange dauern würde. Ich habe immer gedacht, dass mein Leben mit 20, dann mit 30 Jahren vorbei sein würde, dann mit 40 …",
@@ -1274,8 +1274,8 @@ export const REFLECTION = {
    "id": "s-12-onset",
    "chapter": 12,
    "step": null,
-   "title": "When labour begins; induction",
-   "lead": "Several schools hold that the child takes part in starting labour, and read later questions of timing into a start that was set from outside.",
+   "title": "When labor begins; induction",
+   "lead": "Several schools hold that the child takes part in starting labor, and read later questions of timing into a start that was set from outside.",
    "items": [
     {
      "text": "After an induced birth: difficulty knowing one’s own timing, rushing, finding it hard to slow down and rest, talking without pause.",
@@ -1322,8 +1322,8 @@ export const REFLECTION = {
      "note50": "T51"
     },
     {
-     "text": "Nothing should be done to a woman in labour without telling her what and why, and without her say. In 1983 Assel was given a drip to speed labour without explanation and pressed on the belly without warning; when she protested she was told: “It is not you who decides what must be done here, but us!”",
-     "who": "Assel, of her own birth, in Ruppert 2014",
+     "text": "Nothing should be done to a woman in labor without telling her what and why, and without her say. In 1983 Assel was given a drip to speed labor without explanation and pressed on the belly without warning; when she protested she was told: “It is not you who decides what must be done here, but us!”",
+     "who": "Assel, of a birth she gave, in Ruppert 2014",
      "quote": "»Nicht Sie haben hier zu entscheiden, was gemacht werden muss, sondern wir!«",
      "quoteLang": "de",
      "quoteGloss": "“It is not you who decides what has to be done here, but us!”",
@@ -1337,7 +1337,7 @@ export const REFLECTION = {
    "chapter": 12,
    "step": 1,
    "title": "Entering the pelvis",
-   "lead": "Emerson, Sills and Castellino read this as a time of pressure while the way is not yet open. Grof called it “no exit”.",
+   "lead": "Emerson, Sills and Castellino read this as a time of pressure while the way is not yet open. Grof called it “no exit.”",
    "items": [
     {
      "text": "A feeling of not getting anywhere; life feels heavy; not having the energy to push through.",
@@ -1351,7 +1351,7 @@ export const REFLECTION = {
      "note48": "H63"
     },
     {
-     "text": "Sentences Renggli hears from adults: “I’m stuck”, “there is no way out, no light at the end of the tunnel”, “it’s all taking endlessly long”.",
+     "text": "Sentences Renggli hears from adults: “I’m stuck,” “there is no way out, no light at the end of the tunnel,” “it’s all taking endlessly long.”",
      "kind": "sentence",
      "who": "Renggli",
      "quote": "„ich stecke fest“, „hier gibt es keinen Ausweg, kein Licht am Ende des Tunnels“, „das dauert ja alles endlos lang“",
@@ -1362,7 +1362,7 @@ export const REFLECTION = {
      "note48": "H64"
     },
     {
-     "text": "A sense of being stuck, hopeless, with no way out. Grof links such states to the second of his four “matrices”, stages of birth as relived in his sessions.",
+     "text": "A sense of being stuck, hopeless, with no way out. Grof links such states to the second of his four “matrices,” stages of birth as relived in his sessions.",
      "kind": "struggle",
      "who": "Grof",
      "quote": "the sense of being stuck, hopelessness with feelings of no exit",
@@ -1441,7 +1441,7 @@ export const REFLECTION = {
    ],
    "needs": [
     {
-     "text": "In labour a child needs its mother still in contact. When stress cuts her off, Harms says, babies later show they felt utterly alone. Keeping the mother supported keeps the child accompanied.",
+     "text": "In labor a child needs its mother still in contact. When stress cuts her off, Harms says, babies later show they felt utterly alone. Keeping the mother supported keeps the child accompanied.",
      "who": "Harms",
      "quote": "Geht die psychosomatische Abstimmung zwischen Mutter und Ungeborenem stressbedingt verloren, zeigen uns die Babys in den nachfolgenden Therapien, dass sie sich in diesen Momenten in den Geburten »mutterseelenallein« fühlten.",
      "quoteLang": "de",
@@ -1505,7 +1505,7 @@ export const REFLECTION = {
    ],
    "needs": [
     {
-     "text": "A woman in labour should not suddenly lose the people who hold her. Harms names the end of the midwife’s shift and the partner’s collapse among what breaks the bond in birth.",
+     "text": "A woman in labor should not suddenly lose the people who hold her. Harms names the end of the midwife’s shift and the partner’s collapse among what breaks the bond in birth.",
      "who": "Harms",
      "quote": "Plötzliches Verschwinden und Wegfall wichtiger Bindungspersonen für die Mutter (Schichtende der unterstützenden Hebamme; emotionaler Kollaps der Partnerin oder des Partners oder Ähnliches)",
      "quoteLang": "de",
@@ -1610,10 +1610,10 @@ export const REFLECTION = {
      "note48": "H78"
     },
     {
-     "text": "Winnicott held that the common difficult birth is largely undone by good care afterwards.",
+     "text": "Winnicott held that the common difficult birth is largely undone by good care afterward.",
      "kind": "resource",
      "who": "Winnicott",
-     "quote": "the one being comm.on, and largely annulled as to its effects by subsequent good management",
+     "quote": "the one being common, and largely annulled as to its effects by subsequent good management",
      "quoteLang": "en",
      "quoteGloss": "",
      "source": "D. W. Winnicott, \"Birth Memories, Birth Trauma, and Anxiety\" (1949), in Through Paediatrics to Psycho-Analysis (1958), p. 190",
@@ -1644,7 +1644,7 @@ export const REFLECTION = {
    "id": "s-12-anaesthesia",
    "chapter": 12,
    "step": null,
-   "title": "Pain relief and anaesthesia",
+   "title": "Pain relief and anesthesia",
    "lead": "The schools hold that medicine given to the mother also reaches the child, and read later patterns of numbness and of shock at sudden change into it.",
    "items": [
     {
@@ -1670,7 +1670,7 @@ export const REFLECTION = {
      "note48": "H81"
     },
     {
-     "text": "People who describe themselves as feeling “dazed” or “in a fog”.",
+     "text": "People who describe themselves as feeling “dazed” or “in a fog.”",
      "kind": "sentence",
      "who": "Emerson",
      "quote": "Such people will describe themselves as feeling “dazed” or “in a fog.”",
@@ -1692,7 +1692,7 @@ export const REFLECTION = {
      "note48": "H83"
     },
     {
-     "text": "Trying hard at first, then giving up and feeling hopeless: “What’s the use of trying?” Janov traces it to heavy anaesthesia that ended a struggle.",
+     "text": "Trying hard at first, then giving up and feeling hopeless: “What’s the use of trying?” Janov traces it to heavy anesthesia that ended a struggle.",
      "kind": "sentence",
      "who": "Janov",
      "quote": "",
@@ -1703,7 +1703,7 @@ export const REFLECTION = {
      "note48": "H84"
     },
     {
-     "text": "After pethidine in labour, babies are said to feel cut off from their mothers and alone, their own awareness dulled.",
+     "text": "After pethidine in labor, babies are said to feel cut off from their mothers and alone, their own awareness dulled.",
      "kind": "relating",
      "who": "Appleton in Harms (ed.), after Emerson",
      "quote": "Durch das Penthidin fühlen sich Babys von ihren Müttern getrennt und alleine.",
@@ -1806,22 +1806,22 @@ export const REFLECTION = {
    "id": "s-12-caesarean",
    "chapter": 12,
    "step": null,
-   "title": "Caesarean",
-   "lead": "A caesarean often saves a life. The schools distinguish one planned before labour from one made after labour had begun, and read different patterns into each.",
+   "title": "Cesarean",
+   "lead": "A cesarean often saves a life. The schools distinguish one planned before labor from one made after labor had begun, and read different patterns into each.",
    "items": [
     {
-     "text": "After a caesarean during labour: expecting or needing to be rescued, and feeling interrupted when trying to express or finish something.",
+     "text": "After a cesarean during labor: expecting or needing to be rescued, and feeling interrupted when trying to express or finish something.",
      "kind": "relating",
      "who": "Menzam-Sills",
      "quote": "If born by emergency C-section, babies may tend to expect or need to be rescued.",
      "quoteLang": "en",
      "quoteGloss": "",
      "source": "Cherionna Menzam-Sills, The Prenatal Shadow (Park Street Press, 2025), ch. 4",
-     "research": "About one baby in five worldwide is born by caesarean; these babies have fewer stress hormones at birth and somewhat different gut bacteria in the first months; later effects are unproven.",
+     "research": "About one baby in five worldwide is born by cesarean; these babies have fewer stress hormones at birth and somewhat different gut bacteria in the first months; later effects are unproven.",
      "note48": "H90"
     },
     {
-     "text": "After a caesarean planned before labour: being out of touch with one’s own timing.",
+     "text": "After a cesarean planned before labor: being out of touch with one’s own timing.",
      "kind": "behaviour",
      "who": "Menzam-Sills",
      "quote": "With a planned C-section, they have usually missed the chance to initiate labor when it is the right time for them. They tend to be disconnected from their own timing throughout life.",
@@ -1865,7 +1865,7 @@ export const REFLECTION = {
      "note48": "H94"
     },
     {
-     "text": "Babies born by caesarean are said often to startle strongly at any sudden change of position, such as being lifted from the changing table.",
+     "text": "Babies born by cesarean are said often to startle strongly at any sudden change of position, such as being lifted from the changing table.",
      "kind": "behaviour",
      "who": "Harms",
      "quote": "Auch in der späteren Säuglingszeit reicht bei diesen Kindern häufig eine plötzliche Lageveränderung, wie das Hochnehmen vom Wickeltisch, um einen starken Schreckreflex und eine enorme Aufregung in diesen Babys auszulösen.",
@@ -1876,7 +1876,7 @@ export const REFLECTION = {
      "note50": "T21"
     },
     {
-     "text": "Renggli: every intervention, from caesarean to suction cup, can save a life; and nothing is beyond healing.",
+     "text": "Renggli: every intervention, from cesarean to suction cup, can save a life; and nothing is beyond healing.",
      "kind": "resource",
      "who": "Renggli",
      "quote": "All die Eingriffe, die wir kennen, vom Kaiserschnitt bis zur Saugglocke, können lebenserhaltend sein. Sie sind ein Segen für Mutter und Baby. Zweitens ist nichts unheilbar.",
@@ -1889,7 +1889,7 @@ export const REFLECTION = {
    ],
    "needs": [
     {
-     "text": "When an emergency caesarean is announced, a mother needs more than matter-of-fact words: someone beside her. Petra read the danger in running nurses and grave faces and felt utterly alone.",
+     "text": "When an emergency cesarean is announced, a mother needs more than matter-of-fact words: someone beside her. Petra read the danger in running nurses and grave faces and felt utterly alone.",
      "who": "Harms",
      "quote": "Sie sagten es sehr sachlich, aber ich sah an den hektisch herum rennenden Schwestern und dem ernsten Gesichtern der Ärzte, dass es nicht gut um ihn stand.",
      "quoteLang": "de",
@@ -1898,7 +1898,7 @@ export const REFLECTION = {
      "note50": "T13"
     },
     {
-     "text": "After an emergency caesarean, mother and baby need to be together as soon as possible. One mother waited a whole day to hold her son, afraid he would die.",
+     "text": "After an emergency cesarean, mother and baby need to be together as soon as possible. One mother waited a whole day to hold her son, afraid he would die.",
      "who": "Harms",
      "quote": "Einen ganzen Tag habe es gedauert, bis sie ihren Sohn das erste Mal in den Armen hielt.",
      "quoteLang": "de",
@@ -1907,7 +1907,7 @@ export const REFLECTION = {
      "note50": "T12"
     },
     {
-     "text": "After a caesarean a mother needs rest and care. Sophia was told the next day to get up and look after her baby alone, fainted, and had no support in hospital.",
+     "text": "After a cesarean a mother needs rest and care. Sophia was told the next day to get up and look after her baby alone, fainted, and had no support in the hospital.",
      "who": "Diederichs, Mathea & Weiffen in Harms (ed.)",
      "quote": "Sie wurde nur einen Tag später aufgefordert aufzustehen und endlich die selbstständige Pflege ihres Kindes zu übernehmen.",
      "quoteLang": "de",
@@ -1916,7 +1916,7 @@ export const REFLECTION = {
      "note50": "T51"
     },
     {
-     "text": "A woman who has lived through sexual violence can be thrown back into it by labour; those attending her need to know, to explain each step and to respect her limits. One woman, a breathing mask pressed onto her face, relived a rape and woke after an emergency caesarean to a son who seemed to her “a being from a foreign star”.",
+     "text": "A woman who has lived through sexual violence can be thrown back into it by labor; those attending her need to know, to explain each step and to respect her limits. One woman, a breathing mask pressed onto her face, relived a rape and woke after an emergency cesarean to a son who seemed to her “a being from a foreign star.”",
      "who": "Assel, after Schönfeld, in Ruppert 2014",
      "quote": "Um mich zu beruhigen, wurde mir eine Atemmaske aufs Gesicht gedrückt. Da war ich dann vollends im Flashback.",
      "quoteLang": "de",
@@ -1934,7 +1934,7 @@ export const REFLECTION = {
    "lead": "For these the holdings offer only Janov’s readings, drawn from his own patients.",
    "items": [
     {
-     "text": "A pattern of struggling and then collapsing, which Janov calls “struggle-fail” and traces to a birth blocked by the cord round the neck or by heavy anaesthesia.",
+     "text": "A pattern of struggling and then collapsing, which Janov calls “struggle-fail” and traces to a birth blocked by the cord round the neck or by heavy anesthesia.",
      "kind": "behaviour",
      "who": "Janov",
      "quote": "",
@@ -2010,7 +2010,7 @@ export const REFLECTION = {
      "note48": "H101"
     },
     {
-     "text": "Long-lasting tiredness and exhaustion, which Sills traces in many adults to a birth in which the first lighting-up of life, his “ignition”, was dampened.",
+     "text": "Long-lasting tiredness and exhaustion, which Sills traces in many adults to a birth in which the first lighting-up of life, his “ignition,” was dampened.",
      "kind": "body",
      "who": "Sills",
      "quote": "I have found many adults with chronic fatigue and exhaustion whose etiology traces back to ignition issues",
@@ -2054,7 +2054,7 @@ export const REFLECTION = {
      "note49": "S28"
     },
     {
-     "text": "A baby whose crying is always stopped with feeding, rocking or a dummy may stop crying altogether. Harms reads this quiet as protest given up, not contentment.",
+     "text": "A baby whose crying is always stopped with feeding, rocking or a pacifier may stop crying altogether. Harms reads this quiet as protest given up, not contentment.",
      "kind": "behaviour",
      "who": "Harms",
      "quote": "Der Protest des Kindes verhallt ungehört und die Folge ist, dass es verstummt und still wird.",
@@ -2334,7 +2334,7 @@ export const REFLECTION = {
      "note48": "H110"
     },
     {
-     "text": "“Life statements” Sills hears: “I never get what I need”, “life is a struggle”, “the closer I get to someone, the more space I need”.",
+     "text": "“Life statements” Sills hears: “I never get what I need,” “life is a struggle,” “the closer I get to someone, the more space I need.”",
      "kind": "sentence",
      "who": "Sills",
      "quote": "",
@@ -2378,7 +2378,7 @@ export const REFLECTION = {
      "note49": "S32"
     },
     {
-     "text": "At twenty-one Sills broke down and sank into a state that made no sense yet felt familiar. Years later he recognised in it what Lake traced to very early trauma.",
+     "text": "At twenty-one Sills broke down and sank into a state that made no sense yet felt familiar. Years later he recognized in it what Lake traced to very early trauma.",
      "kind": "struggle",
      "who": "Sills, of himself",
      "quote": "it was both terrifying and stupefying to find myself sinking into an abyss that made no sense, yet felt eminently familiar.",
@@ -2440,7 +2440,7 @@ export const REFLECTION = {
   "Sills does not read a life off its beginning. What fails early, he writes, does not break a person’s being; it hides it. A new holding of acceptance and love, in therapy or between people, can still reach it, at any time in life.",
   "Thomas Harms, who has worked with crying babies and their parents for more than thirty years, writes that all of us know something of not being welcome, of the overwhelming pain of a birth, or of being alone in the sterile rooms of a newborn ward. What fails a beginning, he says, is not a private matter: it is a widespread social deafness to what unborn and newborn children need.",
   "A hard beginning is one part of a life, not a verdict on it. Most of what is listed here was described by a small number of practitioners from their own clients, and none of it has been tested as cause and effect.",
-  "Franklyn Sills ends his own list of birth patterns with a sentence that holds for all of them: “all of this are possibilities. It doesn't have to come out this way”.",
+  "Franklyn Sills ends his own list of birth patterns with a sentence that holds for all of them: “all of this are possibilities. It doesn't have to come out this way.”",
   "Ray Castellino, near the end of his teaching, speaking of conversations between parents and their grown children: “It's never too late.”"
  ],
  "sources": [

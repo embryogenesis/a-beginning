@@ -100,6 +100,7 @@
 // place and shape of the lacunae, cells of the epiblast and hypoblast, mesoblast web, villi and cysts; the shape of
 // the conceptus between specimens; where the connecting stalk sits; the plug; the decidual cells, vessels and glands.
 
+import { tr } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
 import { ZONA_R } from './figures.js';
@@ -494,18 +495,18 @@ function drawEarlyLabels(env, o, out, c) {
   const T = (long, short) => (sh ? short : long);
   const items = [];
   const rA = (a, r) => [x + Math.cos(a) * r, y + Math.sin(a) * r];
-  items.push({ t: T('the shell (zona)', 'shell'), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });
+  items.push({ t: T(tr('the shell (zona)'), tr('shell')), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });
   if (c.cavity <= 0) {
-    if (c.n >= 2) items.push({ t: T('a cell', 'a cell'), p: out.cells[0].c, a: main });
-    else items.push({ t: T('the egg: one cell', 'the egg'), p: [x + 6, y - 14], a: main });
-    if (out.polar.length) items.push({ t: T('polar bodies', 'polar bodies'), p: out.polar[0], a: fine });
-    if (out.nuclei.length) items.push({ t: T('a nucleus', 'nucleus'), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });
-    if (c.n >= 8) items.push({ t: T('an inner cell', 'inner cell'), p: out.cells[out.cells.length - 1].c, a: fine });
+    if (c.n >= 2) items.push({ t: T(tr('a cell'), tr('a cell')), p: out.cells[0].c, a: main });
+    else items.push({ t: T(tr('the egg: one cell'), tr('the egg')), p: [x + 6, y - 14], a: main });
+    if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });
+    if (out.nuclei.length) items.push({ t: T(tr('a nucleus'), tr('nucleus')), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });
+    if (c.n >= 8) items.push({ t: T(tr('an inner cell'), tr('inner cell')), p: out.cells[out.cells.length - 1].c, a: fine });
   } else {
-    if (out.te.length) items.push({ t: T('outer cells (the future placenta)', 'outer cells'), p: out.te[Math.round(out.te.length * 0.3)], a: main });
-    if (out.icm) items.push({ t: T('inner cell mass (the future body)', 'inner cells'), p: out.icm.c, a: main });
-    items.push({ t: T(c.cavity < 0.95 ? 'the cavity, forming' : 'the cavity (fluid)', 'cavity'), p: out.cavity.c, a: main });
-    if (out.polar.length) items.push({ t: T('polar bodies', 'polar bodies'), p: out.polar[0], a: fine });
+    if (out.te.length) items.push({ t: T(tr('outer cells (the future placenta)'), tr('outer cells')), p: out.te[Math.round(out.te.length * 0.3)], a: main });
+    if (out.icm) items.push({ t: T(tr('inner cell mass (the future body)'), tr('inner cells')), p: out.icm.c, a: main });
+    items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });
+    if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });
   }
   const rows = { '-1': 0, 1: 0 };
   g.save();

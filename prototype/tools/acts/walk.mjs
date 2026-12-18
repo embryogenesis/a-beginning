@@ -109,7 +109,7 @@ export default async (page, shot) => {
       await page.click('#markers .marker');
       assert(await page.isVisible('#panel .elist .btn'), `${id}: the marker opens a list`);
       await page.click('#panel .elist .btn');
-      assert((await page.textContent('#panel h2')).length > 3, `${id}: a story opened`);
+      assert((await page.textContent('#panel h2')).trim().length > 0, `${id}: a story opened`); // not > 3: a title in Japanese or Chinese can be two characters
       await page.keyboard.press('Escape');
     } else console.log(`${id}: no story marker yet`);
 
