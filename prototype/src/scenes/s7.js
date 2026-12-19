@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// S7 - The first day, and rest (sheet beats 13-14; storyboard S7 and 4d).
+// S7 - The first day, and rest (sheet beats 13-14).
 //
 // Two pictures side by side, both real, in different places:
 //   what was FILMED  - a human egg in a dish, drawn in the `dish` hand

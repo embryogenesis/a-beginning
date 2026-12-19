@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-or-later",
-  "description": "First prototype of A Beginning. The app itself has no dependencies; the packages here are only for looking at it without a person at the screen.",
+  "description": "A Beginning: Journey to Here. The app itself has no dependencies; the packages here are only for looking at it without a person at the screen.",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "shot": "node tools/shot.mjs",

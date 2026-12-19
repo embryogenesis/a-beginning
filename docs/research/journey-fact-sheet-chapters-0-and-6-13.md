@@ -2,6 +2,13 @@
 
 # Journey fact sheet — chapter 0 and chapters 6–13
 
+> **Research record.** Written before the scenes were built and kept because
+> the scene code cites it as a source. Its numbers and note locators stand.
+> Some documents it names (`datasets-added`, `play-precedents`,
+> `mined-…`, `IDEAS.md`, `INFORMATION-NEEDS.md` and other planning papers)
+> were removed before release and survive only in the repository history;
+> what was decided from them is in [`../DECISIONS.md`](../DECISIONS.md).
+
 The lighter companion to [`first-chapter-scene-sheet.md`](first-chapter-scene-sheet.md)
 (chapters 1–5). It condenses what the reading notes hold for the rest of the
 journey in [`../TIMELINE.md`](../TIMELINE.md) — Before; Down the tube;

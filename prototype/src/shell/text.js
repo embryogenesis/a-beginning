@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The words of the shell. The dialog before the journey is adapted from
-// docs/SAFETY-AND-ETHICS.md §3 (first draft there). 
+// The words of the shell. The dialog before the journey follows the rules in
+// docs/SAFETY-AND-ETHICS.md §3.
 
 import { tr, langName } from '../i18n/i18n.js';
 

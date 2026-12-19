@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // S6 - The touch, the joining, the first pulse, the closing
-// (sheet beat 9 second half, beats 10, 11, 12; storyboard S6, 4b, 4c).
+// (sheet beat 9 second half, beats 10, 11, 12).
 //
 // The point: two tempi meet. A tail beats about 19 times a second; the egg's
 // calcium wave comes once every 10-35 minutes. No one speed shows both: on

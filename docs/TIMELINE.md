@@ -43,15 +43,11 @@ and has to show uncertainty where a source does not state its convention.
 
 ## The journey in chapters
 
-These are the project's own stations (decision 13), not Terry's twelve. The
-journey ends with the first hour (decision 6). Chapters 2–5, with chapter 1 as
-a skippable prelude, are built first (decision 9).
+These are the project's own stations, not Terry's twelve. The journey ends
+with the first hour. Screen times are indicative; they give a guided passage of
+roughly an hour and a quarter, and nobody is expected to take it in one sitting.
 
-Screen times are a first proposal to make the proportions discussable. They
-give a guided passage of roughly an hour and a quarter; nobody is expected to
-take it in one sitting.
-
-| # | chapter | real time | real size | proposed screen time | data to draw from |
+| # | chapter | real time | real size | screen time | data to draw from |
 | --- | --- | --- | --- | --- | --- |
 | 0 | **Before** — the egg formed in the mother when she was in *her* mother; the sperm ripening over ten weeks; the parents | decades / 64–74 days (the textbooks disagree; corpus note 12 §2.1) | — | 3 min | literature only |
 | 1 | **The meeting of the parents** — intercourse, ejaculation | minutes | centimetres | 2 min | MRI study of coitus (Schultz 1999); anatomy atlases |
@@ -66,8 +62,8 @@ take it in one sitting.
 | 10 | **Becoming a body** — limbs, face, the growth gestures | weeks 5–8 | embryo 5–30 mm; whole child: chorionic sac P50 26 → 46.5 mm at weeks 7–10 from the last period (living, IVF-dated; note 31 §3a; weeks 5–8 after fertilisation ≈ 7–10 from the last period by the +2 rule, mine) | 6 min | Carnegie stages 13–23: the best-covered span |
 | 11 | **In the womb** — movement, touch, the twin, hearing, the mother's voice, growth, crowding | weeks 9–38 | 5–36 cm crown–rump; whole child at term: placenta ≈ 200 mm in greatest extent and ≈ 1,000 cm³ in the living woman (MRI), cord 57.5–62 cm, the sac lining the uterus (corpus note 31 §4c, §10) | 10 min | fetal MRI atlases; 46 in-utero CT abdomens |
 | 12 | **Birth** — onset, opening, descent and turning, emergence | first labour: from 2–2.5 cm to full opening a median 8.4 h from admission (95th percentile 20 h); second stage median 0.6 h without, 1.1 h with epidural (corpus note 24 §2c–d) | pelvis | 8 min | literature; eight second-stage MRI births, snapshots only (notes 24 §6d, 28 §2) |
-| 13 | **Arrival** — first breath, the cord, the placenta, skin to skin, finding the breast, the first hour | after vaginal birth first breath median 14 s, first cry 28 s (note 32 §9); placenta born median 4–6 min, or 15 min with physiological management (note 31 §8b); the sequence on the mother's chest runs to sleep at a median 70 min (note 28 §5c) | placenta as born: untrimmed P50 650–700 g at 38–42 weeks (note 31 §4a) | 6 min | literature; no open film of the first hour (`research/datasets-added-2026-11-29.md` §5) |
-| — | *After* — the crying baby, being carried, the first year as the womb's continuation: outside the journey by decision 6; referred to from the register | | | | |
+| 13 | **Arrival** — first breath, the cord, the placenta, skin to skin, finding the breast, the first hour | after vaginal birth first breath median 14 s, first cry 28 s (note 32 §9); placenta born median 4–6 min, or 15 min with physiological management (note 31 §8b); the sequence on the mother's chest runs to sleep at a median 70 min (note 28 §5c) | placenta as born: untrimmed P50 650–700 g at 38–42 weeks (note 31 §4a) | 6 min | literature; no open film of the first hour |
+| — | *After* — the crying baby, being carried, the first year as the womb's continuation: outside the journey; referred to from the register | | | | |
 
 The band **what comes through the cord** runs under chapters 8–13. Its
 dates (corpus note 31 §3d, §4, §12 item 1; abstracts only where marked):
@@ -85,7 +81,7 @@ surface from 0.86 to 11.3 m² and its capillaries from 12.8 to 325 km
 
 ### The child's periphery, stage by stage
 
-Part of the child (`DECISIONS.md`, 2026-11-30). Corpus note 31 §10–§11.
+Part of the child (see `DECISIONS.md`). Corpus note 31 §10–§11.
 
 - **Days 7–17 after ovulation** (fixed specimens): the whole child grows from
   0.3–0.45 to 1.0–2.7 mm while the disc is 0.1–0.4 mm. The primary yolk
@@ -136,7 +132,7 @@ From corpus note 32 (§10 gathers them); weeks from the last period.
 ### What reaches the child from outside
 
 From corpus note 34 (§11 has the table; weeks from the last period).
-Decision of 2026-11-30: the womb is "not a drum" but not isolated either.
+The womb is "not a drum" but not isolated either.
 
 - **Sound and voices**: single responses from weeks 16–19, most fetuses by
   24–28; the mother's voice arrives about 5 dB louder than outside voices
@@ -157,73 +153,41 @@ Decision of 2026-11-30: the womb is "not a drum" but not isolated either.
   there and feels addressed. Never shown as a deficit where it did not
   happen.
 
-## The opening, re-thought from the findings
+## Rules for the opening
 
-The brief asks for a drawn penis in a vagina releasing its sperm, then the
-journey, the dance around the egg, the egg's rotation before a sperm enters,
-and the zona opening. What the sources support, in order:
+Intercourse is drawn in sagittal section from the one MRI study of coitus; the
+parents' state belongs in the register there (`con.intercourse`,
+`pre.ancestral`). The figures for the sperm's way and the meeting are in
+`research/first-chapter-scene-sheet.md` §5, each with its source. Where the
+older picture and the sources differ:
 
-1. **Intercourse**, sagittal, drawn. The one MRI study of coitus gives the
-   actual shapes: the penis bent like a boomerang, the uterus rising, the
-   anterior fornix filled. Sexual arousal of both partners is part of the
-   anatomy. This is also the first place where the *parents'* state belongs in
-   the register (`con.intercourse`, `pre.ancestral`).
-2. **The gel, then release.** Semen sets and liquefies over 15–30 minutes.
-3. **Being carried.** Waves of the uterus move the sperm to the tube within a
-   minute — toward the side where the egg is. About one in a hundred passes the
-   cervix. This is the surprise of the journey and the place to retire the
-   race.
-4. **Ripening.** Hours in the tube during which a sperm becomes able to
-   fertilise — and only a few per cent are ready at any moment. Here is the
-   real "waiting", and it belongs to the sperm.
-5. **The egg in its cloud, circling.** Seen from far enough to show the tube
-   moving it: a slow lap every few minutes. If the piece wants the egg turning
-   before a sperm arrives, this is the version with observation behind it —
-   labelled as seen in living mice, and as the mother's doing.
-6. **Arrival of a few.** Swimming against the current, toward warmth and the
-   cloud's scent. Tens, not thousands.
-7. **Through the cloud and to the zona.** Several heads bind.
-8. **Through the zona** — an oblique slit, minutes long, driven by the tail.
-   This is what "the zona opens" is. Nothing opens by itself; it is crossed.
-9. **The space between, and the touch.** Seconds. The egg's surface rises to
-   meet the head.
-10. **Joining.** Two membranes become one; the tail comes in too.
-11. **The first pulse.** A wave across the whole egg; then again, and again,
-    for hours. Zinc leaves in a burst.
-12. **The closing.** The zona changes within minutes; the membrane itself over
-    about forty.
-13. **Two pronuclei** drawing together over fifteen hours; they do not merge —
-    their envelopes dissolve and the chromosomes meet on the first spindle.
-14. **The first division**, at about twenty-six hours, taking fourteen minutes.
-
-**Corrections to the fourteen steps, 2026-11-30** (from
-`research/first-chapter-scene-sheet.md` §5, which gives every figure with its
-source; the steps above are left as first written):
-
-- Step 3: "within a minute" is the first picture of *particles* placed in the
-  vagina, not a transit time of sperm; "toward the side where the egg is" was
-  shown for particles, and the one count of sperm in women's tubes found no
-  difference in totals between the sides; "one in a hundred" passing the
-  cervix rests on a single uncited textbook.
-- Step 8: no human figure for the crossing; one filmed human sperm took at
-  least about half an hour in the zona; the leading sperm touched the egg on
-  average 96 minutes after the sperm were added (dish).
-- Step 9: "the egg's surface rises to meet the head" is Blechschmidt's and
-  van der Wal's reading. In human dish films the cone on the egg appears
-  after the head is inside. It moves to the register.
-- Step 10: the head is taken in over about 37 minutes; the tail stays visible
+- Being carried: "within a minute" is the first picture of *particles* placed
+  in the vagina, not a transit time of sperm; "toward the side where the egg
+  is" was shown for particles, and the one count of sperm in women's tubes
+  found no difference in totals between the sides; "one in a hundred" passing
+  the cervix rests on a single uncited textbook.
+- Through the zona: no human figure for the crossing; one filmed human sperm
+  took at least about half an hour in the zona; the leading sperm touched the
+  egg on average 96 minutes after the sperm were added (dish). Nothing opens
+  by itself; it is crossed.
+- The touch: "the egg's surface rises to meet the head" is Blechschmidt's and
+  van der Wal's reading. In human dish films the cone on the egg appears after
+  the head is inside. It goes in the register.
+- Joining: the head is taken in over about 37 minutes; the tail stays visible
   outside for about 20 minutes more, and whether it enters cannot be decided
   from the films.
-- Step 12: the minutes and the "about forty" are mouse values. The one human
-  observation is a second sperm halted in the zona within ten seconds of the
-  first attaching (three eggs, dish).
-- Step 13: the pronuclei are visible for about seventeen hours.
-
-Where the "dance" goes: the dish version — a bare egg spun by its sperm — can
-be shown as *what was filmed*, under its own heading, because it is the image
-people carry and because it is beautiful. It should not be the body's version.
-Van der Wal's reading of the meeting as mutual, undecided, a held breath,
-belongs in the register with his own hedges.
+- The closing: the minutes and the "about forty" are mouse values. The one
+  human observation is a second sperm halted in the zona within ten seconds of
+  the first attaching (three eggs, dish).
+- Pronuclei: visible for about seventeen hours; they do not merge, their
+  envelopes dissolve and the chromosomes meet on the first spindle.
+- The egg circling in its cloud is shown as seen in living mice, and as the
+  mother's doing.
+- The "dance": the dish version, a bare egg spun by its sperm, can be shown as
+  *what was filmed*, under its own heading, because it is the image people
+  carry. It is not the body's version. Van der Wal's reading of the meeting as
+  mutual, undecided, a held breath, belongs in the register with his own
+  hedges.
 
 ## Highlighted moments
 
@@ -254,15 +218,14 @@ or `claimed`).
 | emergence (`birth.emergence`) | head, shoulders, body | finishing; being seen | completion with a witness; being received |
 | interventions (`birth.interventions`, layer) | induction, anaesthesia, forceps, vacuum, caesarean | timing, power, rescue | "may have saved a life"; telling the baby; slow contact |
 | cord and breath (`post.cord`) | first breath at a median 14 s after vaginal birth, 19 s after caesarean; first cry 28 and 31.5 s (corpus note 32 §9). The cord finishes in two ways that do not match: the pulse felt by hand stops at a median 68 s (range 10–403 s, n = 345), while blood still moves on Doppler for a median of about 4½–5 min where it flows at all (n = 30, abstract only); the transfer to the baby is usually complete by 2 min (abstract only) (note 32 §4; note 31 §8a). Clamping at a median 45 s vs 180 s in the one trial read (note 28 §7b) | abrupt endings | waiting for the cord |
-| the placenta born (`post.placenta`) | the maternal flow at the site stops right after the child is born (abstract only); placenta and membranes born at a median 4–6 min with active or unselected management, 15 min with physiological management (abstracts); untrimmed P50 650–700 g at 38–42 weeks — the end of the child's periphery (corpus note 31 §4a, §8b–d; `DECISIONS.md` 2026-11-30) | the end of the peripheral body (van der Wal's reading, adopted by the project; note 03) | — |
+| the placenta born (`post.placenta`) | the maternal flow at the site stops right after the child is born (abstract only); placenta and membranes born at a median 4–6 min with active or unselected management, 15 min with physiological management (abstracts); untrimmed P50 650–700 g at 38–42 weeks — the end of the child's periphery (corpus note 31 §4a, §8b–d; `DECISIONS.md`) | the end of the peripheral body (van der Wal's reading, adopted by the project; note 03) | — |
 | finding the breast (`post.self-attachment`) | the newborn's own crawl: crawling seen in 21 of 28; 15 of 28 began suckling within the recording, at a median 62 min (corpus note 28 §5c–d) | can I get to what I need | the undisturbed first hour |
 | separation (`post.separation`) | nursery, incubator, adoption | the glass wall | skin to skin; repair years later |
 | the crying baby (`post.crying`, proposed) | — | — | being held while crying; the parent's own tears |
 
-### The calculated date is a middle, not an appointment (factoid, 2026-11-30)
+### The calculated date is a middle, not an appointment
 
-Placed at `birth.onset`, beside "being allowed one's own time". Raised by the
-project owner; researched the same day in corpus note 30, which carries every
+Placed at `birth.onset`, beside "being allowed one's own time". Researched in corpus note 30, which carries every
 figure with its source and the German wording. Sentences the sources support:
 
 1. The due date is a calculation: 280 days from the first day of the last
@@ -286,7 +249,7 @@ figure with its source and the German wording. Sentences the sources support:
    as the weeks pass. The piece states the spread and the gradient and passes
    no verdict on any birth ("may have saved a life", `SAFETY-AND-ETHICS.md` §4).
 
-What the reading corrected in the first draft: no source read says Naegele
+Caution: no source read says Naegele
 assumed a 28-day cycle with ovulation on day 14 (that offset is a modern
 convention; the rule's history is `contested`). "Not under- or
 over-developed" holds only as "not necessarily". "On its own time" cannot be
@@ -328,7 +291,7 @@ the collective unconscious. They are shown as his reading, beside the picture.
 | fourth, "Separation from the Mother" / "Death-Rebirth Experience" | `birth.emergence` and the first hour | sudden space and light; release; loss of the continuous womb | being received — it "depends to a great degree on the quality of mothering" |
 
 On screen each band is a stretch of the timeline that can be switched on.
-By the decision of 2026-12-03 the imagery Grof reports is included, the
+The imagery Grof reports is included, the
 violent material of the third matrix too, named as what adults reported in
 his sessions and in his words (corpus note 05), not as what the child lives
 through. His links from each matrix to adult character stay out
@@ -338,60 +301,13 @@ with the mother's side of the same hours, and with the readings that differ
 (Janov, Adzema, Winnicott, Rank). In the caesarean and induction paths the
 bands are not shown as stations that were missed.
 
-## Proposed changes to the moment list
+### Histories that are not the undisturbed course
 
-**Further changes, applied 2026-11-30.** The fifteen corrections to this
-file and sixteen to `MOMENTS.md` listed in
-`research/journey-fact-sheet-chapters-0-and-6-13.md` §5 were each checked
-at the note they cite and applied where the note holds them, with the
-note's own value where it differs; corpus notes 31 (the periphery), 32
-(rhythms) and 33 (laboratory conception) were applied the same way. Applied
-here: the chapter table (sperm formation, sizes of the whole child, labour
-and first-hour times, data sources), the heartbeat in "Three difficulties",
-the band's dates, the two subsections on the periphery and the rhythms, and
-the rows `imp.hatching`, `imp.implantation`, `emb.heart`, `fet.umbilical`,
-`fet.senses`, `birth.stage2`, `post.cord`, `post.placenta` (new) and
-`post.self-attachment`. Applied in `MOMENTS.md`: the conventions stated per
-row, the implantation steps, the first-hour stages and the new moments. What
-was changed from the sheet's wording, and what was not applied, is in
-`research/timeline-moments-update-2026-11-30.md`.
-
-From the notes; to be applied to `MOMENTS.md` when the list is next revised.
-
-- **Add** `tube.fall`, `imp.exploration`, `con.assisted` (IVF, ICSI; the
-  laboratory steps are now in corpus note 33 §12), `birth.complications`,
-  `post.reception`, `post.premature`, `post.crying`, `post.carried`.
-  (`post.placenta` is merged.)
-- **Add sub-moments of `post.self-attachment`** from the nine stages
-  (`MOMENTS.md`, that row), and a **first-hour path after medicated labour
-  and after caesarean**: after caesarean no stage timings are measured in
-  the studies read; after pethidine or meperidine in labour some babies
-  still find the breast by themselves, others take longer (corpus note 28
-  §9 item 4, §12).
-- **Add overlays**, not points: the three *ignitions* (conception, heart,
-  birth) of the biodynamic lineage; Castellino's triad
-  conception–implantation–discovery. (Grof's four matrices are entered: see
-  above; the first spans the pregnancy, not the birth chapter.)
-- **Make `fet.umbilical` a band** across the whole pregnancy.
-- **Treat `emb.discovery` as undated**: it is the parents' event.
-- **Rename `con.encounter`** so that it does not presuppose the dance.
-- **Split `con.fusion`**: touch / joining / first pulse / closing.
-
-## Paths through the same timeline
-
-A person arrives with their own history. The same timeline should offer
-routes that do not present someone else's sequence as what they "missed".
-By the decisions of 2026-11-30 and 2026-12-03 the pictures and models show
-the undisturbed course only — conception in the body, birth without
-intervention, a first hour without separation. The histories below are
-named in words at the stage where they belong, beside that picture; they
-are not drawn as separate routes:
-
-- born by caesarean — planned, or after labour had begun;
-- conceived by IVF or ICSI (chapters 1–4 happened in a dish; the dish scenes
-  are then literally theirs);
-- born early; time in an incubator;
-- a twin, or the survivor of one;
-- adopted;
-- not wanted, or nearly not born;
-- and the parent's side of each.
+The pictures and models show the undisturbed course only: conception in the
+body, birth without intervention, a first hour without separation. Other
+histories are named in words at the stage where they belong, beside that
+picture, and are not drawn as separate routes: born by caesarean (planned, or
+after labour had begun); conceived by IVF or ICSI (chapters 1-4 happened in a
+dish); born early, time in an incubator; a twin, or the survivor of one;
+adopted; not wanted, or nearly not born; and the parent's side of each. None is
+presented as what someone "missed".

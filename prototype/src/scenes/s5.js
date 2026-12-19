@@ -8,8 +8,7 @@
 // A page corner at the bottom right turns to the other picture, "what was
 // filmed": a bare egg in a dish with several sperm stuck in its shell, the
 // egg turning, the floor of the dish drawn so the cause shows. The two pages
-// lie side by side, "both real, in different places" (DECISIONS.md, "Which
-// proposals of the review hold"; storyboard S5 and 4c). The body's page is
+// lie side by side, "both real, in different places" (DECISIONS.md §3). The body's page is
 // white paper in the `unseen` hand: our drawing stands on it and is ours.
 // Nothing of the dish (crowd, turning) leaks into the body's page.
 //

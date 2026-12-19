@@ -13,7 +13,7 @@ the main line — and **what a lineage says of it**, in that author's words,
 for the author's layer. Standing words are the notes' own: `measured`,
 `inferred`, `reported` (clinical or session report), `claimed`, `contested`,
 `refuted`; figures also carry "cited" or "abstract only" where the note does.
-Inclusion follows the owner's decisions of 2026-12-03 (`DECISIONS.md`); the
+Inclusion follows `DECISIONS.md`; the
 opening dialog carries the one warning (`SAFETY-AND-ETHICS.md` §3). Nothing
 here says what a child feels; it says who reports what.
 
@@ -1413,7 +1413,7 @@ Moments `post.separation`, `post.self-attachment`. Event.
 #### `hard.post.clock-feeding` — feeding by the clock; crying left alone
 
 Moments `post.separation`, `post.crying` (proposed). Event (historical
-routine), outside the journey after the first hour (decision 6).
+routine), outside the journey after the first hour.
 
 - **What it is.** Four-hourly feeding in the clinic nursery; babies left to
   cry. No figure held in the medical notes; Renggli's historical figures
@@ -1841,7 +1841,7 @@ kept out.
 
 ### Kept out — causal claims about adult traits and illness
 
-Reason, for all: `SAFETY-AND-ETHICS.md` §5 and `DECISIONS.md` 2026-12-03 —
+Reason, for all: `SAFETY-AND-ETHICS.md` §5 and `DECISIONS.md` —
 no claim that a prenatal or birth event causes an adult trait or illness;
 none of these is supported by outcome data in the notes, several are
 `refuted` or offensive. Listed so that they are recognised, not shown.
@@ -1967,34 +1967,26 @@ Grof's own "what helps".
 
 ## 5. Gaps
 
-**For the obstetric reading of corpus note 35** — named by the field, but
-without a physical description or a frequency in the notes:
+Entries a future editor could add or complete. The notes name these but hold
+no physical description or frequency for them:
 
-- conception in rape or violence (frequency); conception under alcohol or
-  drugs;
-- substances in pregnancy: prevalence and effect sizes (only qualitative
-  statements held);
-- abortion attempts survived; thoughts of abortion (no figures, by
-  `SAFETY-AND-ETHICS.md` §4 none are planned for display);
-- the vanishing twin: no measured frequency (the "1 in 8 begin as twins"
-  and "as many as 50 per cent" are cited by Piontelli, unchecked);
-- threatened miscarriage and bleeding; pre-eclampsia; high-risk pregnancy,
-  bed rest, hospital stay; ectopic pregnancy;
-- amniocentesis and chorionic villus sampling as procedures ("not read in a
-  primary study", note 34); external cephalic version;
-- induction methods (membrane sweep, prostaglandin, oxytocin, amniotomy):
-  no method figures;
-- very fast labour; breech rate (only Assel's "about 5 %" second-hand);
-  cord prolapse; fetal distress; shoulder dystocia; electronic fetal
-  monitoring use; episiotomy rate; forceps and vacuum separately (only a
-  combined 12 % in one US cohort); general anaesthesia at caesarean;
+- conception in rape or violence and under alcohol or drugs (frequency);
+  substances in pregnancy (prevalence and effect sizes);
+- abortion attempts survived and thoughts of abortion (no figures; none are
+  planned for display, `SAFETY-AND-ETHICS.md` §4);
+- the vanishing twin (no measured frequency; "1 in 8 begin as twins" and "as
+  many as 50 per cent" are cited by Piontelli, unchecked);
+- threatened miscarriage, pre-eclampsia, high-risk pregnancy, bed rest,
+  ectopic pregnancy; amniocentesis and chorionic villus sampling (not read in
+  a primary study, note 34); external cephalic version;
+- induction methods; very fast labour; breech rate; cord prolapse; fetal
+  distress; shoulder dystocia; monitoring use; episiotomy rate; forceps and
+  vacuum separately; general anaesthesia at caesarean;
 - the first hour after caesarean and after general anaesthesia (no timings);
-- resuscitation; suctioning, eye drops, vitamin K, washing, weighing, Apgar
-  as routines — physical description and frequency;
-- prematurity beyond labels and one registry share; incubator, NICU stay,
-  kangaroo care (the best-supported resource has no figure in notes 21–34);
-- adoption at birth; circumcision and surgery in infancy (named only in a
-  list).
+- resuscitation and routine reception (suctioning, eye drops, vitamin K,
+  washing, weighing, Apgar); prematurity beyond labels and one registry share;
+  incubator, NICU stay, kangaroo care; adoption at birth; circumcision and
+  surgery in infancy.
 
 **Lineage claims quoted or named here whose source the notes could not
 check:**

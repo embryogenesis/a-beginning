@@ -1,104 +1,104 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# A Beginning: Journey to Here — first prototype
+# A Beginning: Journey to Here — developer guide
 
-A first thing to look at and play with, started 2026-12-04 when the owner
-lifted the no-code rule. It is a prototype: everything in it may be thrown
-away. What it is meant to find out is whether the journey can be *played*
-and whether a procedural drawing can carry how well each thing is known.
+The code of the journey: a drawn, playable passage from conception to the first hour after birth. This file is the guide
+for changing it. The short rules for agents are in `../AGENTS.md`; the editorial and content reference is in `../docs/`
+(`VISION`, `DECISIONS`, `SAFETY-AND-ETHICS`, `TIMELINE`, `CORRECTIONS`, `DIFFICULT-EXPERIENCES`, `LITERATURE-REVIEW`, and
+`research/` for the two fact sheets the code cites). Reading notes cited as "corpus note NN §X" live in the corpus,
+`prenatal-psychology-corpus/notes/`, a sibling of the repository (`$CORPUS_DIR` overrides).
 
-Scope of this build (and the layer of voices, on by default on wide screens, off on phones): the whole journey as a frame (chapters 0–13 in a ribbon, two clocks for age,
-the whole child's size, the band "what comes through the cord", a shared time strip, the data of
-every chapter) and all sixteen scenes of the passage: `c0`, `s1` … `s7` (the first chapter's seven scenes, which
-are chapters 1–5 of the journey) and `c6` … `c13`. Flat drawing throughout, eleven languages (see "Languages"), the course drawn
-being one ideal course only.
+Scope: the whole journey as a frame (chapters 0–13 in a ribbon, two clocks for age, the whole child's size, the band "what
+comes through the cord", a shared time strip, the data of every chapter), sixteen scenes (`c0`, `s1` … `s7`, `c6` … `c13`),
+the page "Reflection", flat drawing throughout, eleven languages, one ideal course only.
 
 ## Run it
 
     node tools/serve.mjs          # then open http://localhost:8137/ (or a chapter: http://localhost:8137/3-the-egg/)
     node tools/shot.mjs --url "?scene=s3&t=20&still=1&nodialog=1" --out shots/s3.png
 
-The app has **no dependencies and no build step**: plain ES modules, one
-canvas, a little HTML. `package.json` exists only for the headless browser
-that `tools/shot.mjs` uses. Nothing is loaded from the network — no fonts,
-no libraries, no analytics.
+The app has **no dependencies and no build step**: plain ES modules, one canvas, a little HTML. `package.json` exists
+only for the headless browser that `tools/shot.mjs` uses. Nothing is loaded from the network: no fonts, no libraries, no
+analytics.
 
-The everyday commands (Node 20.11 or later; the headless browser is Playwright's, a
-`.browsers/chrome-headless-shell-*` folder, or `$CHROME_PATH`):
+Node 20.11 or later. The headless browser is Playwright's, a `.browsers/chrome-headless-shell-*` folder, or `$CHROME_PATH`;
+it does not start inside a sandbox.
 
-    npm run check                 # offline: chapter pages fresh, translations complete, text lint, built catalogs fresh
-    npm run check:corpus          # the voices, Reflection and Grossinger quotes against the corpus notes (../prenatal-psychology-corpus or $CORPUS_DIR)
+    npm run check                 # offline: chapter pages fresh, translations complete (strict), text lint, built catalogs fresh
+    npm run check:corpus          # the voices, Reflection and Grossinger quotes against the corpus notes (needs the corpus)
     npm run golden -- --out DIR [--compare BASE] [--only c6,s3] [--perf]
+    npm run golden:memo           # the label memo against direct drawing
     npm run walk                  # the whole passage, one picture per scene; npm run walk:phone at 390x844
     npm run acts [-- --all]       # the kept probe scripts in tools/acts
     npm run build                 # the deployable copy in dist/
 
-Before a refactor, make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture.
-Golden pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the
-label memo on its own: every scene and rung drawn with kept label pictures, then directly, the two canvases compared (a few
-levels at glyph edges are expected; a label drawn lighter, moved or resized fails).
+Before a refactor make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture. Golden
+pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the label
+memo on its own: every scene and rung drawn with kept label pictures, then directly, the two canvases compared (a few levels
+at glyph edges are expected; a label drawn lighter, moved or resized fails).
+
+Act scripts run only through `tools/shot.mjs --script` (or `npm run acts`); running `node tools/acts/walk.mjs` directly
+does nothing and exits 0. Use shot.mjs's exit code.
 
 ## Languages
 
 The interface speaks English (the source) and ten more languages: German, Spanish, French, Italian, Portuguese (Brazil),
-Dutch, Polish, Russian, Japanese, Chinese (simplified). One global choice, never side by side (decision 11).
+Dutch, Polish, Russian, Japanese, Chinese (simplified). One global choice, never side by side (`../docs/DECISIONS.md`).
 
-Our own English is American (color, labor, center, fertilization, 60%, commas and periods inside quotation marks). Quoted
-words keep their authors' spelling, British or not. A new English string follows the same rule; its id is the text, so a
-later spelling fix renames the key in every language (tools/i18n/<lang>/*.json).
+Our own English in the app is American (color, labor, center, fertilization, 60%, commas and periods inside quotation
+marks). Quoted words keep their authors' spelling. A new English string follows the same rule; its id is the text, so a
+later spelling fix renames the key in every language (`tools/i18n/<lang>/*.json`). This file and the other documents use
+British spelling.
 
 - **Which language opens.** `?lang=de` in the address, else the viewer's last choice on this device (localStorage
   `a-beginning.lang`), else the browser's preferred languages, else English. A picker (the language names in their own
-  language) sits on every screen: the arrival, the dialog before the journey, the top bar, the centring page, the About box.
-  Choosing one writes `?lang=` into the address (so a link carries the language) and reloads the page at the same chapter,
+  language) sits on every screen. Choosing one writes `?lang=` into the address and reloads the page at the same chapter,
   moment and layers, without the dialog again.
 - **How the words are found.** `src/i18n/i18n.js`: the message id is the English text itself. `tr('A few arrive')`,
   `tr('{n} have reached the shell', { n })`, `trn(n, '{n} day', '{n} days')` (plural forms by `Intl.PluralRules`),
-  `trx('chapter', 'Before')` (the same English in another sense), `fmtNum(x)` (decimal comma and the like),
-  `midSentence(label)` (a label inside a sentence: English lowers it, German keeps its nouns), `breakPieces(text)` (where
-  a line may break; Japanese and Chinese by `Intl.Segmenter`). `src/main.js` loads the catalog before any other module, so
-  `tr()` works while a module is evaluated. Static words in `index.html` carry `data-i18n` / `data-i18n-attr`.
-- **The data.** `src/i18n/data-fields.js` lists the fields of `src/data/*.js` a viewer reads; `src/i18n/data.js` puts
-  their translations in place at load. Our own words are replaced. A quotation keeps its original and gets its translation
-  beside it (`<field>Tr`); `quoteView()` shows it in the viewer's language, marked "translated from …", with the original
-  one step away (the cards, Reflection, the forces' "His words"). A quotation in the viewer's own language is shown as it
-  is (a German voice in the German interface). Sources and citations are not translated.
+  `trx('chapter', 'Before')` (the same English in another sense), `fmtNum(x)`, `midSentence(label)` (a label inside a
+  sentence: English lowers it, German keeps its nouns), `breakPieces(text)` (where a line may break; Japanese and Chinese by
+  `Intl.Segmenter`). `src/main.js` loads the catalog before any other module, so `tr()` works while a module is evaluated.
+  Static words in `index.html` carry `data-i18n` / `data-i18n-attr`.
+- **The data.** `src/i18n/data-fields.js` lists the fields of `src/data/*.js` a viewer reads; `src/i18n/data.js` puts their
+  translations in place at load. Our own words are replaced. A quotation keeps its original and gets its translation beside
+  it (`<field>Tr`); `quoteView()` shows it in the viewer's language, marked "translated from …", with the original one step
+  away (the cards, Reflection, the forces' "His words"). A quotation already in the viewer's language is shown as it is.
+  Sources and citations are not translated.
 - **Writing new words.** Wrap every word a viewer reads in `tr()` with literal English (never a variable, except data
   fields; a deliberate exception carries `// i18n-ok`); no English glued from pieces (one message with `{placeholders}`);
-  never compare displayed text in logic. `node tools/i18n.mjs untranslated <file>` lists literals that look unwrapped
-  (it skips single lower-case words: check labels by hand).
+  never compare displayed text in logic. `node tools/i18n.mjs untranslated <file>` lists literals that look unwrapped (it
+  skips single lower-case words: check labels by hand).
 - **Translations.** `tools/i18n/<lang>/*.json` (`{"English": "translation"}`), the terms and tone of each language in
   `tools/i18n/glossary/<lang>.md`. `node tools/i18n.mjs extract` (all English messages, by group, into
-  `tools/i18n/messages.json`), `check [lang]` (missing, stale, broken placeholders or plural forms), `todo <lang> <group>`
-  (what is left, with context), `build` (writes `src/i18n/<lang>/*.js`, which the page loads; `build-static.mjs` runs it).
-  A message without a translation shows in English. A change to an English sentence makes its translations stale: `check`
-  lists them, and they must be redone. `check --nums` lists translations whose digits differ from the English: a pointer
-  for a second look (a figure dropped), not a rule ("3 億" for 300 million, "jaren negentig" for the 1990s are right).
-- **Words on the canvas.** Translations run longer (German, French) or have no spaces (Japanese, Chinese), so a scene
-  never sizes or breaks text by counting characters: `src/draw/measure.js` (`textWidth`, `wrapText`, `joinLines`,
-  `thinLabels`) measures in the font the words are drawn in. `wrapText` keeps the old character limit for English, so
-  English breaks where it was laid out to. Labels near an edge, and tick words that would touch, give way by measure.
-  The top bar folds by measure too (`fitTop()` in `src/shell/app.js`: chapter names, then the compact chapter switch,
-  then the tool labels).
-- **Adding a language.** A code in `src/i18n/locales.js`, the JSON files and a glossary under `tools/i18n/<lang>/`,
-  `check`, `build`. Every language so far runs left to right: `loadLang` sets `dir="ltr"`. A right-to-left language needs
-  `dir` per locale, the canvas text path (labels are drawn glyph by glyph) and the CSS checked; none of that is built.
+  `tools/i18n/messages.json`), `check [lang] [--strict] [--nums] [--stale]` (missing, stale, broken placeholders or plural
+  forms), `todo <lang> <group>` (what is left, with context), `build [--check]` (writes `src/i18n/<lang>/*.js`, which the
+  page loads; `build-static.mjs` runs it). A message without a translation shows in English. A change to an English sentence
+  makes its translations stale: `check` lists them and they must be redone. `check --nums` lists translations whose digits
+  differ from the English: a pointer for a second look, not a rule ("3 億" for 300 million, "jaren negentig" for the 1990s are
+  right).
+- **Words on the canvas.** Translations run longer (German, French) or have no spaces (Japanese, Chinese), so a scene never
+  sizes or breaks text by counting characters: `src/draw/measure.js` (`textWidth`, `wrapText`, `joinLines`, `thinLabels`)
+  measures in the font the words are drawn in. `wrapText` keeps the character limit for English, so English breaks where it
+  was laid out to. Labels near an edge, and tick words that would touch, give way by measure. The top bar folds by measure too
+  (`fitTop()` in `src/shell/app.js`, from `src/shell/topfit.js`: chapter names, then the compact chapter switch, then the
+  tool labels).
+- **Adding a language.** A code in `src/i18n/locales.js`, the JSON files and a glossary under `tools/i18n/<lang>/`, `check`,
+  `build`. Every language so far runs left to right: `loadLang` sets `dir="ltr"`. A right-to-left language needs `dir` per
+  locale, the canvas text path (labels are drawn glyph by glyph) and the CSS checked; none of that is built.
 - **Checking a language.** The walk in any language, pictures kept out of `shots/`:
-  `SHOTS_DIR=/tmp/walk-fr node tools/shot.mjs --url "?x=1&lang=fr" --size 390x844 --script tools/acts/walk.mjs --out /tmp/walk-fr/end.png`.
+  `SHOTS_DIR=$TMPDIR/walk-fr node tools/shot.mjs --url "?x=1&lang=fr" --size 390x844 --script tools/acts/walk.mjs --out $TMPDIR/walk-fr/end.png`.
 
 ## Rules every file here follows
 
-These come from `../docs/DECISIONS.md` and `../docs/SAFETY-AND-ETHICS.md`;
-read those when in doubt.
+These come from `../docs/DECISIONS.md` and `../docs/SAFETY-AND-ETHICS.md`; read those when in doubt.
 
-1. **Never invent a figure.** Every number, duration, size or count shown
-   on screen is copied from the docs (`../docs/FACTOIDS.md`,
-   `../docs/TIMELINE.md`, `../docs/research/first-chapter-scene-sheet.md`)
-   with its setting (woman / dish / mouse) and its source. If the docs do
-   not have it, it is not shown as a fact.
-2. **What we made up is marked as made up.** Tempo, path, colour, how many
-   are drawn: each scene lists these in its `invented` array, and they are
-   drawn in the "invented" hand (dotted pencil).
+1. **Never invent a figure.** Every number, duration, size or count shown on screen is copied from the docs
+   (`../docs/TIMELINE.md`, `../docs/research/first-chapter-scene-sheet.md`,
+   `../docs/research/journey-fact-sheet-chapters-0-and-6-13.md`, the factoids in `src/data/factoids.js`) with its setting
+   (woman / dish / mouse) and its source. If the docs do not have it, it is not shown as a fact.
+2. **What we made up is marked as made up.** Tempo, path, colour, how many are drawn: each scene lists these in its
+   `invented` array, and they are drawn in the "invented" hand (dotted pencil).
 3. **Standing is carried by the line.** Seven hands, in `src/draw/hand.js`:
 
    | standing id | meaning | drawn as |
@@ -109,33 +109,47 @@ read those when in doubt.
    | `specimen` | measured on preserved specimens (which shrink in fixing) | the same pencil, with *preserved specimens* written beside it |
    | `invented` | our tempo, path, colour, number | dotted pencil |
    | `unseen` | nobody has seen it | white paper, thin outline, the words *nobody has seen this* |
-   | `lineage` | a school's reading, or words people said or wrote about their beginnings, and sentences invented by us, marked (the layer of voices is on by default on wide screens and off on phones; the viewer's switch decides) | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
+   | `lineage` | a school's reading, or words people said or wrote about their beginnings, and sentences invented by us, marked | crayon in a second hand and its own colour (ultramarine), never touching the biology drawing |
 
    Nothing drawn claims more than the weakest thing it shows.
-4. **The pictures show the ideal course; hard things are named in words,
-   never drawn.** Loss, risk figures, interventions and difficult
-   experiences appear as text at the stage where they belong, without
-   asking again. The pictured course is never called "normal" or "right".
-5. **One warning, once**, in the dialog before the journey. After that no
-   consent questions. Going on from one scene to the next is still the
-   viewer's own act.
-6. **The child includes its periphery** (cloud, zona; later sac, placenta,
-   cord). Sizes and zooms are of the whole child.
-7. **Interactivity is the point**, but only at the moments that matter. A
-   tap only points and leaves a ring. A hold asks "how do we know?".
-8. Pause stops everything and nothing resumes by itself. Reduced motion is
-   respected. Every scene can say in words what it is showing.
-9. No sound in this build. No accounts, no storage beyond this device.
+4. **The pictures show the ideal course; hard things are named in words, never drawn.** Loss, risk figures, interventions
+   and difficult experiences appear as text at the stage where they belong, without asking again. The pictured course is
+   never called "normal" or "right".
+5. **One warning, once**, in the dialog before the journey. After that no consent questions. Going on from one scene to
+   the next is the viewer's own act.
+6. **The child includes its periphery** (cloud, zona; later sac, placenta, membranes, cord). Sizes and zooms are of the
+   whole child, never of the fetus alone.
+7. **Interactivity is the point**, but only at the moments that matter. A tap only points and leaves a ring. A hold asks
+   "how do we know?".
+8. Pause stops everything and nothing resumes by itself. Reduced motion is respected. Every scene can say in words what it
+   is showing.
+9. No sound. No accounts, no storage beyond this device.
+10. **Quotations are verbatim and checked.** Every quotation in `src/data/` (voices, Reflection, forces, Grossinger stories)
+    occurs in its corpus note character for character; where the app deliberately differs from a note (scan errors,
+    misprinted quote marks) the difference and its reason are in `tools/lib/corrections.mjs`. Never edit a quotation, and
+    never present a sentence of ours as one. Checks: `npm run check:corpus`.
+11. **Material from Grossinger, *Embryogenesis* (2000; corpus note 41)** is marked by what it is. What is checked goes in as
+    biology. Textbook retellings carry the words "textbooks describe … not checked against a primary source". His own
+    readings are stories marked as his, with his name, quoted verbatim (`node tools/verify-grossinger-quotes.mjs` checks the
+    quotations against the note). A story that retires a common story says in "how we know" that the common story is still
+    found in books as recent as 2000.
 
 ## Checking by eye
 
-The earlier prototypes passed every machine check and showed nothing. So
-the check here is a picture: `tools/shot.mjs` loads the real page in a
-headless browser, can act on it, saves a PNG and fails on any console
-error. Any scene state must be reachable from the address bar
-(the query form `?scene=…&t=…&clock=…&rung=…&still=1&nodialog=1&seed=…`, or a
-chapter path with an anchor, see "The address bar") so that a frame can be
-reproduced exactly.
+Machine checks pass on pictures that show nothing, so the check here is a picture: `tools/shot.mjs` loads the real page in
+a headless browser, can act on it, saves a PNG and fails on any console error. Any scene state must be reachable from the
+address bar (the query form `?scene=…&t=…&clock=…&rung=…&still=1&nodialog=1&seed=…`, or a chapter path with an anchor, see
+"The address bar") so that a frame can be reproduced exactly.
+
+The walk and the contact sheet:
+
+    node tools/shot.mjs --url "?x=1" --script tools/acts/walk.mjs --out shots/walk-end.png                   # desktop, 16 pictures
+    node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/walk.mjs --out shots/walk-phone-end.png
+    node tools/contact.mjs --png      # shots/contact.html (and contact.png): the sixteen desktop pictures in order
+
+The walk goes arrival, dialog, then every scene: one hold-card, one story (the marker and its list), "In words", the scene's
+play once, one picture at a telling moment (`shots/walk-<id>.png`, `walk-phone-<id>.png`), "Go on". `WALK_ONLY=c8,c9` limits
+it to some scenes.
 
 ## What is where
 
@@ -147,39 +161,46 @@ reproduced exactly.
                          three hashes kept apart on purpose (hashSin, hashSin2, hash01), polygons (ellipsePoly, polyCentroid, chaikin,
                          pointInPoly), mixHex, Catmull-Rom (catmullPoint, catmull)
     src/draw/measure.js  text width and line breaks in the font the words are drawn in (memoized)
-    src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar, the About box), ui.js (panels,
-                         markers, the journey ribbon, the voices' card and lists), view.js (rungs), params.js (the query form),
+    src/draw/forces.js   the arrows and lines of the layer of forces
+    src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar, the About box),
+                         ui.js (panels, markers, the journey ribbon, the voices' card and lists), view.js (rungs), params.js (the query form),
                          address.js (the pretty form: chapter path and anchor; the page /reflection/), address-bar.js (writing the address:
                          one `write(url, push)`), draw.js (the renderer: draws a frame only when something changed), topfit.js (the top bar's
-                         folding by measure), modals.js (the shared sheet behind the centring page and About), reflection.js (the page "Reflection"), text.js (dialog, About, the words of the voices layer), strip.js (the shared time strip),
+                         folding by measure), modals.js (the shared sheet behind the centring page and About), reflection.js (the page
+                         "Reflection"), text.js (dialog, About, the words of the voices layer), strip.js (the shared time strip),
                          meta.js (age words, size words and strip, the band), voices.js (order and fit of the voices)
-    0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with <base href="../"> (generated; keep them in the tree)
-    tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
-                         gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked),
-                         gen-reflection.mjs and verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against corpus notes 48 to 51)
-    src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put for state()/restore(); the clock hold
-                         after a drag or key: holdFor, holdKey, clockFree, holdReset; the `reached` latch: latchReached, reachedBit,
-                         reachedFrom; fitRung and spanFor), stir.js (the stirred fluid and its flecks, s3 and s4), labels.js (keeping a
-                         word on the picture: mostlyOn, inside), c0.js, s1.js .. s7.js, c6.js .. c13.js (the scenes; the two longest in
-                         parts that keep the scene's id: c11-geo.js and c11-cards.js; c12-geom.js, c12-plan.js, c12-panels.js, c12-cards.js), the figure modules (table below), hands.js and figuresheet.js (dev test sheets)
-    src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
-                         hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
-                         voices.js (the 313 voices: 99 regression statements of note 40 and 214 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
-                         reflection.js (the chapter "Reflection": 27 sections, 146 lines and 62 lines on what a beginning needs; generated; see its section),
+    0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with
+                         <base href="../"> (generated; keep them in the tree)
+    src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put for state()/restore();
+                         the clock hold after a drag or key: holdFor, holdKey, clockFree, holdReset; the `reached` latch: latchReached,
+                         reachedBit, reachedFrom; fitRung and spanFor), stir.js (the stirred fluid and its flecks, s3 and s4), labels.js
+                         (keeping a word on the picture: mostlyOn, inside), c0.js, s1.js .. s7.js, c6.js .. c13.js (the scenes; the two
+                         longest in parts that keep the scene's id: c11-geo.js and c11-cards.js; c12-geom.js, c12-plan.js, c12-panels.js,
+                         c12-cards.js), the figure modules (table below), hands.js and figuresheet.js (the test sheets)
+    src/data/            forces.js (the layer of forces: the arrows of corpus note 45 and four marks of note 47), factoids.js (chapters 0-13,
+                         the band, "across the whole journey"; factoidsForChapter), hard.js (every stage of the difficult-experiences
+                         catalogue; hardForChapter), voices.js (generated; voicesForScene, voicesForChapter), reflection.js (generated),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
-    tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
-                         run it also with --size 390x844), keys (keyboard only, also the centring sheet), fps and forces-fps
-                         (frame rates), hash (determinism probe), voices (the layer, scene by scene), permalink (the pretty
-                         addresses: Back, anchor edits, every scene saved, reloaded and compared), free (the picture's area with
-                         and without the layer), about, reflection, forces, c0-walk / c0-live, and the probes the scene comments
-                         name (c10-stages, c10-zoom, c12-fit, c12-prof, s4-hold). An act may start with
-                         `// @act url=... size=WxH secs=N`; shot.mjs then needs no --url or --size. One-off probes are not kept:
-                         write one in $TMPDIR, run it with shot.mjs --script, and keep it only if a comment or this file cites it.
-    tools/lib/           site.mjs (what every tool shares: the root, the local server, the browser, console errors, the act header),
-                         corrections.mjs (where the app deliberately differs from a corpus note: scan errors and misprinted quote marks, each with
-                         its reason; the verify-* tools apply it and compare everything else to the character)
-    tools/ (more)        run-acts.mjs (npm run acts), build-static.mjs, i18n.mjs, gen-favicon.mjs, verify-grossinger-quotes.mjs, c6-zona-ratio.py
-                         (the zona measurement chapter 6 cites), and the Python tracers and measurers the figure files cite
+    src/i18n/            i18n.js, locales.js, data.js, data-fields.js, picker.js, and the built catalogs <lang>/*.js (generated by tools/i18n.mjs build)
+    tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene; also with --size 390x844),
+                         keys (keyboard only, also the centring sheet), fps and forces-fps (frame rates), hash (determinism probe), voices
+                         (the layer, scene by scene), permalink (the pretty addresses: Back, anchor edits, every scene saved, reloaded and
+                         compared), free (the picture's area with and without the layer), about, reflection, forces, c0-walk / c0-live, and
+                         the probes the scene comments name (c10-stages, c10-zoom, c12-fit, c12-prof, s4-hold). An act may start with
+                         `// @act url=... size=WxH secs=N`; shot.mjs then needs no --url or --size. One-off probes are not kept: write one in
+                         $TMPDIR, run it with shot.mjs --script, and keep it only if a comment or this file cites it.
+    tools/lib/           site.mjs (what every tool shares: the root, the corpus path, the local server, the browser, console errors, the act
+                         header), corrections.mjs (where the app deliberately differs from a corpus note, each with its reason; the verify-*
+                         tools apply it and compare everything else to the character)
+    tools/data/          reflection.json (the compiled text of the page "Reflection")
+    tools/i18n/          the translations <lang>/*.json, glossary/<lang>.md, messages.json
+    tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale),
+                         lint-text.mjs, contact.mjs (the contact sheet of the walk), run-acts.mjs (npm run acts), build-static.mjs,
+                         i18n.mjs, gen-favicon.mjs, gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and
+                         46, and the check that it is verbatim and that every invented voice is marked), gen-reflection.mjs and
+                         verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against
+                         corpus notes 48 to 52), verify-grossinger-quotes.mjs, c6-zona-ratio.py (the zona measurement chapter 6 cites), and
+                         the Python tracers and measurers the figure files cite (c10-montage, measure-*, trace-*)
     tools/golden.mjs     regression pictures: every scene at three rungs, frozen, wide and phone, English and German;
                          --compare <dir> lists the pictures that changed (a refactor must change none); --perf times each scene
 
@@ -208,16 +229,17 @@ name; owned ones are `figures-<chapter noun>[-<part>].js`. Pure helpers live in 
 | figures-womb.js | c11 | c11 |
 | figures-birth.js | c12 | c12, figures-parents, figures-womb |
 
-Scene ids: `c0`, `s1` … `s7`, `c6` … `c13` (the journey in this order), `hands`, `figures`. The page "Reflection" is not a scene (see its section below); `reflection` is accepted by `?scene=` and `goScene`.
+Scene ids: `c0`, `s1` … `s7`, `c6` … `c13` (the journey in this order), `hands`, `figures`. The page "Reflection" is not a
+scene (see its section); `reflection` is accepted by `?scene=` and `goScene`.
 
 ### The address bar
 
 Two forms. The page picks one when it opens.
 
-**Pretty form** (opened at `/`, or at a chapter path without `scene=`): the path is the chapter, `/<n>-<slug>/`, the slug being the
-chapter's `slug` in `CHAPTERS` (`0-before 1-parents 2-carried 3-the-egg 4-meeting 5-first-day 6-the-tube 7-hatching 8-first-form
-9-found 10-a-body 11-womb 12-birth 13-arrival`); the root `/` is the arrival screen. What the viewer set by hand is the anchor, `key=value`
-pairs joined by `&`, defaults left out, so an untouched chapter is just `/3-the-egg/`:
+**Pretty form** (opened at `/`, or at a chapter path without `scene=`): the path is the chapter, `/<n>-<slug>/`, the slug
+being the chapter's `slug` in `CHAPTERS` (`0-before 1-parents 2-carried 3-the-egg 4-meeting 5-first-day 6-the-tube 7-hatching
+8-first-form 9-found 10-a-body 11-womb 12-birth 13-arrival`); the root `/` is the arrival screen. What the viewer set by hand
+is the anchor, `key=value` pairs joined by `&`, defaults left out, so an untouched chapter is just `/3-the-egg/`:
 
     /4-meeting/#part=2&t=41&clock=hours&zoom=1&voices=1
 
@@ -228,39 +250,54 @@ pairs joined by `&`, defaults left out, so an untouched chapter is just `/3-the-
 | `clock` | clock id; left out when it is the scene's default |
 | `zoom` | rung index; left out when it is the default (written even then once a scene's own opening glide has run, so that the link does not glide again) |
 | `voices` | `1` / `0` = the layer of voices is on / off. Written only once the viewer has set it (in both states); without it the screen's default holds |
+| `forces` | the same for the layer of forces |
 | `age` | `ga` = the age shown "since the last period" (left out for "since conception") |
-| anything else | the scene's own state (below), written only once the viewer has changed something by hand in this scene (the clock, the zoom, the strip, a drag, an action) |
+| anything else | the scene's own state (see "Scene state in the address"), written only once the viewer has changed something by hand in this scene (the clock, the zoom, the strip, a drag, an action) |
 
-Behaviour: entering a scene by hand (ribbon, "Go on", Begin) does `history.pushState`, so Back and Forward move between chapters
-(`popstate`); a change within the scene replaces the entry with `history.replaceState` (at once on pause, on the end of a drag or scrub,
-on a clock, zoom, layer or action; otherwise about once a second while running). Editing the anchor by hand, or following a link that
-differs only in the anchor (`hashchange`), applies it without a reload. Opening a permalink shows the dialog "Before you begin" once
-(unless `nodialog=1`), then the chapter in the linked state, paused. The query is kept as it is (`?nodialog=1`, `?seed=7` …); `scene t clock
-rung layer voice card panel` are not carried over. Every address the app writes is absolute and built from the root it found when it loaded
-(`document.baseURI`), so the app works under any sub-path (`/womb/3-the-egg/`).
+Behaviour: entering a scene by hand (ribbon, "Go on", Begin) does `history.pushState`, so Back and Forward move between
+chapters (`popstate`); a change within the scene replaces the entry with `history.replaceState` (at once on pause, on the end
+of a drag or scrub, on a clock, zoom, layer or action; otherwise about once a second while running). Editing the anchor by
+hand, or following a link that differs only in the anchor (`hashchange`), applies it without a reload. Opening a permalink
+shows the dialog "Before you begin" once (unless `nodialog=1`), then the chapter in the linked state, paused. The query is
+kept as it is (`?nodialog=1`, `?seed=7` …); `scene t clock rung layer voice card panel` are not carried over. Every address
+the app writes is absolute and built from the root it found when it loaded (`document.baseURI`), so the app works under any
+sub-path (`/womb/3-the-egg/`).
 
-**Query form** (opened with `?scene=`; every tool depends on it, so it never changes and the page never rewrites the address to the pretty form;
-if both are present the query wins): `?scene=s3&t=20&clock=hours&rung=1&still=1&nodialog=1&seed=7&reduced=1&card=egg&panel=hard&layer=voices&voice=2`.
-`card` is an element id of the scene or a factoid id (`card=voice` opens the voice on show); `panel` is `words | legend | hard | stories | centre`
-(with the layer on also `voices` = "All voices here" and `note` = what the voices are). `layer=voices` / `layer=none` turn the layer of voices on / off (without it the screen's default holds; the switch in the top bar writes it here, in both states); `voice` is a voice id or a number from 1 in the scene's order. The developer flags `still`,
-`nodialog`, `seed`, `reduced`, `card`, `panel`, `redraw=always` (draw every frame, to compare against the on-demand drawing) and `nomemo=1` (labels drawn directly, not from the label memo) exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`;
-c12: `c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures (rungs: sperm, egg and cloud,
-days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
+**Query form** (opened with `?scene=`; every tool depends on it, so it never changes and the page never rewrites the address
+to the pretty form; if both are present the query wins):
+`?scene=s3&t=20&clock=hours&rung=1&still=1&nodialog=1&seed=7&reduced=1&card=egg&panel=hard&layer=voices&voice=2`.
+`card` is an element id of the scene or a factoid id (`card=voice` opens the voice on show); `panel` is
+`words | legend | hard | stories | centre` (with the layer on also `voices` = "All voices here" and `note` = what the voices
+are). `layer=voices` / `layer=none` turn the layer of voices on / off (without it the screen's default holds); `forces=1` /
+`forces=0` the layer of forces; `voice` is a voice id or a number from 1 in the scene's order. The developer flags `still`,
+`nodialog`, `seed`, `reduced`, `card`, `panel`, `redraw=always` (draw every frame, to compare against the on-demand drawing),
+`nomemo=1` (labels drawn directly, not from the label memo) and `memo=1` (keep label pictures even when frozen; used by
+`golden --memo`) exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`; c12:
+`c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures
+(rungs: sperm, egg and cloud, days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
 
-**A deployable copy.** `node tools/build-static.mjs [out-dir]` writes the site as plain files (default `dist/`, not kept in the tree): `index.html`, the chapter directories, `reflection/`, and the scripts and stylesheet in one folder named after a hash of their contents (`assets-<hash>/`; nothing inside it is renamed or rewritten). The pages point at that folder, so it can be cached for good and a browser never mixes scripts of two versions; `_headers` and `.htaccess` carry the two cache rules (the hashed folder immutable for a year, everything else revalidated; `_headers` assumes the site sits at the web root). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs any check against the copy.
+**A deployable copy.** `node tools/build-static.mjs [out-dir]` writes the site as plain files (default `dist/`, not kept in
+the tree): `index.html`, the chapter directories, `reflection/`, and the scripts and stylesheet in one folder named after a
+hash of their contents (`assets-<hash>/`; nothing inside it is renamed or rewritten). The pages point at that folder, so it
+can be cached for good and a browser never mixes scripts of two versions; `_headers` and `.htaccess` carry the two cache
+rules (the hashed folder immutable for a year, everything else revalidated; `_headers` assumes the site sits at the web
+root). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs any check against
+the copy.
 
-**Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and `reflection/index.html`: `index.html` with `<base href="../">` and a
-comment saying it is generated; `node tools/gen-pages.mjs --check` exits 1 when one is missing or stale (run it after editing `index.html` or the
-chapter list). Nothing else is needed on a plain static host; the host should redirect `/3-the-egg` to `/3-the-egg/`, as `tools/serve.mjs` does.
-`tools/serve.mjs` and `tools/shot.mjs` serve the directories and answer 404 for anything that is not a file.
+**Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and
+`reflection/index.html`: `index.html` with `<base href="../">` and a comment saying it is generated;
+`node tools/gen-pages.mjs --check` exits 1 when one is missing or stale (run it after editing `index.html` or the chapter
+list). Nothing else is needed on a plain static host; the host should redirect `/3-the-egg` to `/3-the-egg/`, as
+`tools/serve.mjs` does. `tools/serve.mjs` and `tools/shot.mjs` serve the directories and answer 404 for anything that is
+not a file.
 
 ## Writing a scene
 
-One file per scene, `src/scenes/sN.js` or `cN.js`, plus the figure module it owns. Take the shared pieces instead of
-copying them: maths from `src/draw/geom.js`; for a scene with a time strip, the clock hold and the `reached` latch from
-`state.js` (`holdFor`, `clockFree`, `holdReset`, `latchReached`, `reachedBit`). Changing a shared file (`index.js`,
-`src/shell/*`, `src/draw/*`, `src/data/*`) is a change for every chapter: run the golden check against a baseline.
-Read `src/scenes/s3.js` first: it is the reference scene.
+One file per scene, `src/scenes/sN.js` or `cN.js`, plus the figure module it owns. Take the shared pieces instead of copying
+them: maths from `src/draw/geom.js`; for a scene with a time strip, the clock hold and the `reached` latch from `state.js`
+(`holdFor`, `clockFree`, `holdReset`, `latchReached`, `reachedBit`). Changing a shared file (`index.js`, `src/shell/*`,
+`src/draw/*`, `src/data/*`) is a change for every chapter: run the golden check against a baseline. Read `src/scenes/s3.js`
+first: it is the reference scene.
 
 A scene file default-exports a **scene object**: plain data plus `create(env)`.
 
@@ -300,394 +337,444 @@ A scene file default-exports a **scene object**: plain data plus `create(env)`.
           //           onHold({x, y, sx, sy, scale}, env) -> true to consume the hold (no card)
           //           actions(env) -> [{id, label, pressed?, disabled?}] and onAction(id, env): ordinary buttons in the control bar
           //           voiceMoment(env) -> string | null: for the layer of voices, which part of the scene the picture is at
+          //           forces(env) -> [...]: for the layer of forces (see its section)
           //           state() -> {key: number} and restore(obj, env): what the viewer set by hand, for the address (see below)
         };
       },
     };
 
-**`env`** (one object, updated every frame; do not keep copies):
-`width, height, dpr`; `t` seconds since the scene began (wall, pauses excluded);
-`clock {id,label,rate,sentence}`; `seed`; `rng` (a seeded generator for `create`:
-`rng()`, `rng.range(a,b)`, `rng.int(n)`, `rng.gauss()`); `boil` (integer, changes about every
-1.2 s, 0 under reduced motion / `still=1`); `breath` (0..1, period 4.5 s); `reduced`, `still`,
-`paused`; `view {x, y, span, scale, cx, cy, rungIndex, settled}` (`scale` = CSS px per world unit,
-already smoothed between rungs; `cx, cy` = screen position of the view centre); `palette`; `hand`;
-`free {x0, y0, x1, y1, w, h, cx, cy}` (the area guaranteed clear for the picture, CSS px: see "The regions"; never read
-the DOM or CSS variables), `regions` (the rest of the screen, see below) and `insets {top, bottom, left, right}` (only
-the two bars: the header's foot and the controls' top); `toWorld(sx, sy)`, `toScreen(x, y)`; `screen((g, free) => {...})` runs a
+**`env`** (one object, updated every frame; do not keep copies): `width, height, dpr`; `t` seconds since the scene began
+(wall, pauses excluded); `clock {id,label,rate,sentence}`; `seed`; `rng` (a seeded generator for `create`: `rng()`,
+`rng.range(a,b)`, `rng.int(n)`, `rng.gauss()`); `boil` (integer, changes about every 1.2 s, 0 under reduced motion /
+`still=1`); `breath` (0..1, period 4.5 s); `reduced`, `still`, `paused`; `view {x, y, span, scale, cx, cy, rungIndex, settled}`
+(`scale` = CSS px per world unit, already smoothed between rungs; `cx, cy` = screen position of the view centre); `palette`;
+`hand`; `free {x0, y0, x1, y1, w, h, cx, cy}` (the area guaranteed clear for the picture, CSS px: see "The regions"; never
+read the DOM or CSS variables), `regions` (the rest of the screen) and `insets {top, bottom, left, right}` (only the two
+bars: the header's foot and the controls' top); `toWorld(sx, sy)`, `toScreen(x, y)`; `screen((g, free) => {...})` runs a
 block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit in the free area.
 
-**The regions** (the shell lays the screen out once; scenes keep to it)
+### The regions
 
-- `env.free` is the picture's own area: it already leaves out the header, one row for the hint and the age line, the
-  age and size column (open, on a wide screen), and the bottom stack. `env.view.scale` and `rung.span` count across the
-  shorter side of `free`; the camera centres on it. A scene that fits its own camera (`updateRungs(env)`, called by the
-  shell before each frame and after each seek) fits to `free`, never to the window.
-- The bottom stack, from the controls up, each in its own row: the controls; the "Go on" box (only once the scene is
-  done); the band line (scenes that have `band()`; the row is as tall as the longest text so far); the scene's own time
-  strip (the scene says how many 74 px rows it needs with `stripRows: n`, a number or `(width, height) => n`).
-  `env.regions.strip` = `{x0, x1, y0, y1, line}` (`line` is where `env.strip` puts its line by default),
-  `.band`, `.goOn`, `.controls`, `.top`, `.row` (the hint row), `.meta` (the age and size block, or null) are in CSS px.
-  The free area glides when a row appears (the "Go on" box); under reduced motion and in seeks it jumps.
-- `env.regions.voices` is the margin of the layer of voices, or null when the layer is off: `{x0, x1, y0, y1, mode}`. With the layer on
-  the shell takes it out of `env.free`: a column at the left on a screen 1000 px wide or more (`mode: 'col'`, 220-268 px, the free area
-  starts 26 px after it) or a row above the strip's row on a phone or a narrow window (`mode: 'row'`, as tall as the voice needs, at most 114 px
-  on a phone; the free area ends above it). A scene needs to do nothing: it fits to `env.free` as always. It never draws there.
-- The control bar: Pause is at the right end of it (the last control in the Tab order; on a phone at the right end of the first row).
-  While paused nothing moves by itself (clocks, ambient motion, the boil, the voices), but the viewer's own hand still works: dragging
-  the strip, the arrow, Home, End and Page keys on it, a drag on the picture, a scene's action buttons (Earlier / Later ...), Go closer
-  and Step back. After such a change the shell runs one step of no time (`update(0, env)`), so a scene must apply strip and drag
-  changes either in `onChange` / `onDrag` / `onAction` or in an `update` that works with dt = 0, and must not read the pause itself.
-- Top right: the age (one line, or the size if there is no age). It opens to both counts, the switch and the size
-  strip; open by default on a wide screen, where the picture keeps out of the column; one line on a phone, where
-  opening it covers the picture only while open.
-- The one quiet marker at the left edge appears when a story or finding becomes available and opens a short list of the
-  ones available in this scene. No counts, no badges. "Stories" in the header lists all that have come up.
+The shell lays the screen out once; scenes keep to it.
+
+- `env.free` is the picture's own area: it already leaves out the header, one row for the hint and the age line, the age
+  and size column (open, on a wide screen), and the bottom stack. `env.view.scale` and `rung.span` count across the shorter
+  side of `free`; the camera centres on it. A scene that fits its own camera (`updateRungs(env)`, called by the shell before
+  each frame and after each seek) fits to `free`, never to the window.
+- The bottom stack, from the controls up, each in its own row: the controls; the "Go on" box (only once the scene is done);
+  the band line (scenes that have `band()`; the row is as tall as the longest text so far); the scene's own time strip (the
+  scene says how many 74 px rows it needs with `stripRows: n`, a number or `(width, height) => n`). `env.regions.strip` =
+  `{x0, x1, y0, y1, line}` (`line` is where `env.strip` puts its line by default), `.band`, `.goOn`, `.controls`, `.top`,
+  `.row` (the hint row), `.meta` (the age and size block, or null) are in CSS px. The free area glides when a row appears
+  (the "Go on" box); under reduced motion and in seeks it jumps.
+- `env.regions.voices` is the margin of the layer of voices, or null when the layer is off: `{x0, x1, y0, y1, mode}`. With
+  the layer on the shell takes it out of `env.free`: a column at the left on a screen 1000 px wide or more (`mode: 'col'`,
+  220-268 px, the free area starts 26 px after it) or a row above the strip's row on a phone or a narrow window (`mode: 'row'`,
+  as tall as the voice needs, at most 114 px on a phone; the free area ends above it). A scene needs to do nothing: it fits to
+  `env.free` as always. It never draws there.
+- The control bar: Pause is at the right end of it (the last control in the Tab order; on a phone at the right end of the
+  first row). While paused nothing moves by itself (clocks, ambient motion, the boil, the voices), but the viewer's own hand
+  still works: dragging the strip, the arrow, Home, End and Page keys on it, a drag on the picture, a scene's action buttons
+  (Earlier / Later ...), Go closer and Step back. After such a change the shell runs one step of no time (`update(0, env)`),
+  so a scene must apply strip and drag changes either in `onChange` / `onDrag` / `onAction` or in an `update` that works with
+  dt = 0, and must not read the pause itself.
+- Top right: the age (one line, or the size if there is no age). It opens to both counts, the switch and the size strip; open
+  by default on a wide screen, where the picture keeps out of the column; one line on a phone, where opening it covers the
+  picture only while open.
+- The one quiet marker at the left edge appears when a story or finding becomes available and opens a short list of the ones
+  available in this scene. No counts, no badges. "Stories" in the header lists all that have come up.
 - A scene with `updateRungs(env)` has its camera settled after `?t=` seeks, so `still=1` pictures are right.
 
 **Actions and the opening**
 
-- `actions(env)` is asked about four times a second and after each press; the shell makes one button per entry in the
-  control bar (keyboard- and touch-operable; `pressed` sets `aria-pressed`; `disabled` greys it) and calls
-  `onAction(id, env)`. Use it for plays that must not depend on a hold or a drag (S5 "Turn the page" and "Another
-  crossing", S6 "Show one wave", S7 "Earlier/Later in the day"). Drags and holds keep working beside them.
-- `opening: {rung, at}` on the scene object: the scene opens on `defaultRung` (the framing the previous scene ended
-  on) and after `at` seconds the camera goes to `rung` by itself, unless the viewer has already moved it (S4, S5, S7).
-- `hint` is one short line (about 80 characters). It leaves after 8 s or at the first touch (under reduced motion it
-  waits for the first touch or Resume).
+- `actions(env)` is asked about four times a second and after each press; the shell makes one button per entry in the control
+  bar (keyboard- and touch-operable; `pressed` sets `aria-pressed`; `disabled` greys it) and calls `onAction(id, env)`. Use it
+  for plays that must not depend on a hold or a drag (S5 "Turn the page" and "Another crossing", S6 "Show one wave", S7
+  "Earlier/Later in the day"). Drags and holds keep working beside them.
+- `opening: {rung, at}` on the scene object: the scene opens on `defaultRung` (the framing the previous scene ended on) and
+  after `at` seconds the camera goes to `rung` by itself, unless the viewer has already moved it (S4, S5, S7).
+- `hint` is one short line (about 80 characters). It leaves after 8 s or at the first touch (under reduced motion it waits
+  for the first touch or Resume).
 - Each factoid belongs to one scene. Once opened anywhere it does not announce itself again.
-- Seek (`?t=`, `simulate()` in the console handle) takes whole 1/30 s steps and then the exact remainder, so the scene
-  time is the asked one at any clock rate; the scale bar's fade is decided at once. Same URL, same pixels
-  (check with `tools/acts/hash.mjs`; before this, the bar's fade made two loads of the same URL differ).
+- Seek (`?t=`, `simulate()` in `src/shell/app.js`) takes whole 1/30 s steps and then the exact remainder, so the scene time is
+  the asked one at any clock rate; the scale bar's fade is decided at once. Same URL, same pixels (check with
+  `tools/acts/hash.mjs`).
 
 **The journey: chapters, age, size, band, the strip** (all optional; the shell does the drawing and the words)
 
-- *Chapters.* The journey has chapters 0–13 (`CHAPTERS` in `src/scenes/index.js`: number, short name on the
-  ribbon, title, scene ids). Chapters 1–5 are the first chapter's seven scenes (1 = s1, 2 = s2, 3 = s3,
-  4 = s4 and s5, 5 = s6 and s7). The passage runs c0 → s1 … s7 → c6 … c13; "Go on" follows it. A scene may carry
-  `chapter: n` (the registry fills it in for the old ones). Chapters with several scenes show them as a second
-  row of chips under the ribbon; on a phone the ribbon is a compact form (previous, current chapter with an
+- *Chapters.* The journey has chapters 0–13 (`CHAPTERS` in `src/scenes/index.js`: number, short name on the ribbon, title,
+  scene ids). Chapters 1–5 are the first chapter's seven scenes (1 = s1, 2 = s2, 3 = s3, 4 = s4 and s5, 5 = s6 and s7). The
+  passage runs c0 → s1 … s7 → c6 … c13; "Go on" follows it. A scene carries `chapter: n`. Chapters with several scenes show
+  them as a second row of chips under the ribbon; on a phone the ribbon is a compact form (previous, current chapter with an
   openable list, next). A new chapter needs only its own file.
-- *Data of the chapter.* `factoidsForChapter(n)` (its own, the band's for chapters 8–13, and the "across the whole
-  journey" ones that reach it), `ownFactoidsForChapter(n)`, `bandFactoids()` from `src/data/factoids.js`;
-  `hardForChapter(n)` and `hardIdsForChapter(n)` from `src/data/hard.js`. A scene lists the ids it uses
-  (`factoids: [{id, at}]`, `hard: hardIdsForChapter(12)`); the hard panel groups a long list under its stage headings
-  (`stage`), shows `what` first and, apart from it, `reading` (what a school of prenatal psychology says, with
-  whose reading it is; `lineage: true` marks an entry that is wholly a reading). Never show a `reading` as a fact
-  about the child.
-- *Age: two clocks.* `age(env) -> {days} | {weeks}`, optional `uncertain: true`. Always **since fertilisation**
-  (embryology counts so; pregnancy and clinics count from the last period, two weeks more: a 28-day cycle with
-  ovulation on day 14, which can be off by days for one woman). The shell shows it quietly at the top right in
-  plain words with a switch "since conception" / "since the last period" and writes "about" when `uncertain` is
-  set (use it where the source does not say which zero it uses, or counts from ovulation). From chapter 6 on
-  every scene should give one. A source's own convention is never silently moved: put the source's figure in the
-  card and let `age` carry the conversion.
+- *Data of the chapter.* `factoidsForChapter(n)` (its own, the band's for chapters 8–13, and the "across the whole journey"
+  ones that reach it), `ownFactoidsForChapter(n)`, `bandFactoids()` from `src/data/factoids.js`; `hardForChapter(n)` and
+  `hardIdsForChapter(n)` from `src/data/hard.js`. A scene lists the ids it uses (`factoids: [{id, at}]`,
+  `hard: hardIdsForChapter(12)`); the hard panel groups a long list under its stage headings (`stage`), shows `what` first
+  and, apart from it, `reading` (what a school of prenatal psychology says, with whose reading it is; `lineage: true` marks
+  an entry that is wholly a reading). Never show a `reading` as a fact about the child.
+- *Age: two clocks.* `age(env) -> {days} | {weeks}`, optional `uncertain: true`. Always **since fertilisation** (embryology
+  counts so; pregnancy and clinics count from the last period, two weeks more: a 28-day cycle with ovulation on day 14, which
+  can be off by days for one woman). The shell shows it quietly at the top right in plain words with a switch "since
+  conception" / "since the last period" and writes "about" when `uncertain` is set (use it where the source does not say
+  which zero it uses, or counts from ovulation). From chapter 6 on every scene should give one. A source's own convention is
+  never silently moved: put the source's figure in the card and let `age` carry the conversion.
 - *The whole child's size.* `size(env) -> {wholeMm, innerMm?, wholeLabel?, innerLabel?, innerName?, setting, source,
-  standing?, standingWords?, how?}`. Millimetres; `wholeMm` and `innerMm` may be a number or `[low, high]`.
-  Sizes are of the whole child (placenta, sac, membranes and cord included); `innerMm` is the embryo or fetus
-  (`innerName` names it, e.g. "the disc inside"). The shell prints a line of words ("The whole child: …"), the setting
-  beside it, and a small true-proportion log strip from 0.1 mm to 1 m with a filled mark (whole) and a ring (inner);
-  a click opens its card (setting, source). Give only measured values, with their setting; if you give nothing,
-  nothing is shown. `standing` (default `woman`) sets the hand of the mark: use `specimen` for
-  preserved specimens (the hand writes the words itself).
-- *The band "what comes through the cord"* (chapters 8–13). `band(env) -> {text, standing}`: one line of words about
-  what reaches the child now, under a stroke in the hand of its standing, at the bottom of the free area. Dates in
-  the chapter table's band paragraph: plasma and gland secretions first; the mother's blood among the villi
-  only from about weeks 10–12 from the last period. Return `null` when there is nothing to say.
-- *The time strip.* `env.strip({from, to, value, ticks: [{at, label, up}], unitLabel, readout?, standing?,
-  onChange(v, phase), x0?, x1?, y?, until?, max?, step?, alpha?, interactive?, key?})`, called in `draw`. A line with
-  labelled ticks and a mark, drawn in screen pixels in the hand of `standing` (default `dish`); `value` is where the
-  mark stands; `until` stops the drawn line early; `x0, x1, y` place it (CSS px; default: along the bottom of the free
-  area), `readout` replaces the words `"<unitLabel>: <value>"`. A drag that starts on the strip moves the mark
-  (`onChange(value, 'start' | 'move' | 'end')`) before it can reach your `onDrag`; one invisible slider over
-  it takes the arrow keys (`'key'`, `step` per press, Shift ×5, PageUp/PageDown ×10, Home/End) and tells screen
-  readers the value. Nothing moves unless the scene does it in `onChange`; hold still while it is moved (S7 sets its
-  `dragAt`). It returns `{x0, x1, y, xOf(value)}`. S7's hours of the first day use it; days 1–5, weeks 9–38 and the
-  hours of labour should too.
-- *Shared figures, second set* (`src/scenes/figures2.js`, read-only; see the comments at its top for the hands and
-  the locators): `drawConceptus(env, {x, y, stage, key, tag, rot, hatch, hatchAngle})` with `stage` one of
-  `CONCEPTUS_STAGES` (egg, cells2, cells4, cells8, morula, blastocyst, hatching) in micrometres, the shell and
-  cells in the `dish` hand and the cavity and inner cell mass dotted; `drawWholeChild(env, {x, y, unit, sacMm,
-  amnionMm, embryoMm, yolkMm, placentaMm, placentaThickMm, cordMm, villi, placentaAngle, curl, headFrac, limbs, …})`
-  (sizes in millimetres, `unit` world units per mm, a part with no size is not drawn, outlines dotted unless the
-  scene passes `standing`); `drawFetusSide(env, {x, y, length, headFrac, curl, limbs, angle, flip, eye, tail,
-  standing})`, a flat side-view silhouette, invented in shape; it returns the places where a cord or stalk
-  attaches. The sheet `?scene=figures` has them (rungs "Days 1 to 6", "The whole child", "Side view").
+  standing?, standingWords?, how?}`. Millimetres; `wholeMm` and `innerMm` may be a number or `[low, high]`. Sizes are of the
+  whole child (placenta, sac, membranes and cord included); `innerMm` is the embryo or fetus (`innerName` names it, e.g. "the
+  disc inside"). The shell prints a line of words ("The whole child: …"), the setting beside it, and a small true-proportion
+  log strip from 0.1 mm to 1 m with a filled mark (whole) and a ring (inner); a click opens its card (setting, source). Give
+  only measured values, with their setting; if you give nothing, nothing is shown. `standing` (default `woman`) sets the hand
+  of the mark: use `specimen` for preserved specimens (the hand writes the words itself).
+- *The band "what comes through the cord"* (chapters 8–13). `band(env) -> {text, standing}`: one line of words about what
+  reaches the child now, under a stroke in the hand of its standing, at the bottom of the free area. Dates are in the chapter
+  table's band paragraph: plasma and gland secretions first; the mother's blood among the villi only from about weeks 10–12
+  from the last period. Return `null` when there is nothing to say.
+- *The time strip.* `env.strip({from, to, value, ticks: [{at, label, up}], unitLabel, readout?, standing?, onChange(v, phase),
+  x0?, x1?, y?, until?, max?, step?, alpha?, interactive?, key?})`, called in `draw`. A line with labelled ticks and a mark,
+  drawn in screen pixels in the hand of `standing` (default `dish`); `value` is where the mark stands; `until` stops the drawn
+  line early; `x0, x1, y` place it (CSS px; default: along the bottom of the free area), `readout` replaces the words
+  `"<unitLabel>: <value>"`. A drag that starts on the strip moves the mark (`onChange(value, 'start' | 'move' | 'end')`)
+  before it can reach your `onDrag`; one invisible slider over it takes the arrow keys (`'key'`, `step` per press, Shift ×5,
+  PageUp/PageDown ×10, Home/End) and tells screen readers the value. Nothing moves unless the scene does it in `onChange`;
+  hold still while it is moved (S7 sets its `dragAt`). It returns `{x0, x1, y, xOf(value)}`.
+- *Shared figures, second set* (`src/scenes/figures2.js`, read-only; see the comments at its top for the hands and the
+  locators): `drawConceptus(env, {x, y, stage, key, tag, rot, hatch, hatchAngle})` with `stage` one of `CONCEPTUS_STAGES`
+  (egg, cells2, cells4, cells8, morula, blastocyst, hatching) in micrometres, the shell and cells in the `dish` hand and the
+  cavity and inner cell mass dotted; `drawWholeChild(env, {x, y, unit, sacMm, amnionMm, embryoMm, yolkMm, placentaMm,
+  placentaThickMm, cordMm, villi, placentaAngle, curl, headFrac, limbs, …})` (sizes in millimetres, `unit` world units per
+  mm, a part with no size is not drawn, outlines dotted unless the scene passes `standing`); `drawFetusSide(env, {x, y,
+  length, headFrac, curl, limbs, angle, flip, eye, tail, standing})`, a flat side-view silhouette, invented in shape; it
+  returns the places where a cord or stalk attaches. The sheet `?scene=figures` has them (rungs "Days 1 to 6", "The whole
+  child", "Side view").
 
-**The layer of voices** (on by default on wide screens, off on phones; `src/data/voices.js`, `src/shell/voices.js`)
+### The layer of voices
 
-What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds 99 statements
-said in regression sessions (verbatim, with locators); corpus note 46 adds 214 (182 verbatim, 32 invented): constellation work, primal
-therapy and breathwork, dreams, small children's words as their parents or practitioners reported them (speaker `second-hand`),
-artists' and authors' own accounts, practitioners telling of their own births. Per chapter, old / new verbatim / new invented:
-0: 6/10/4 · 1: 3/1/1 · 2: 7/4/0 · 3: 4/1/1 · 4: 4/2/3 · 5: 4/5/2 · 6: 3/3/2 · 7: 4/7/4 · 8: 1/3/0 · 9: 4/13/4 · 10: 2/1/0 · 11: 22/28/4 ·
-12: 28/30/2 · 13: 7/23/5. Never evidence of what a child goes through; the layer says so in its own note, and every statement is marked
-with who says it. It is the "lineage" standing: crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, never drawn
-into the picture.
+On by default on wide screens, off on phones; `src/data/voices.js`, `src/shell/voices.js`.
 
-- *Data.* `VOICES`, one object per statement: `id` (`voice.<chapter>.<n>`; the 99 of note 40 keep theirs, in order, and those of note 46
-  continue the numbering per chapter: ids are used in addresses), `chapter` (0-13), `scenes` (scene ids; chapter 4 is s4/s5, 5 is
-  s6, s7 has none), `moment` (plain words, shown under the voice), `phase` (the key a scene's `voiceMoment` can return), `text`
-  (verbatim, original language; for an invented voice our sentence, in English), `lang`, `gloss` (the note's English gloss, verbatim; the
-  margin shows the gloss with "translated from German" and the card has the original), `speaker` (`client` | `author-self` | `paraphrase` |
-  `second-hand` | `invented`) and `speakerWords` (the words shown: "a client, in regression", "a two-year-old boy, as his mother told it",
-  "Invented by us, after a therapist's account of a client" ...), `notRegression` (dreams, children's statements, autobiographies, talks),
-  `setting`, `assignedBy` (who placed it at this stage), `quality` (the note-writer's own label; not shown), `who`, `source`. An invented voice
-  also has `invented: true`, `basis` (the narrated passage it rests on, verbatim, in `basisLang`, `en` | `de`; no English gloss of a German basis is held).
-  Helpers: `voicesForScene(id)`, `voicesForChapter(n)`, `VOICE_BY_ID`, `VOICE_THIN` (remarks on stages with few statements; the counts in them are
-  computed). The file is generated: `node tools/gen-voices.mjs` writes it from the two notes (the moments, phases and scenes of note 46's
-  entries are the table `M46` in that script, guarded by the first words of each text); `node tools/verify-voices.mjs` checks that every verbatim
-  `text` and `gloss` occurs in its note character for character, that every invented voice's basis occurs in note 46 and its text stands there
-  under `kind: invented (ours)`, that no verbatim voice does, that every blockquote of either note is one voice, and that ids run on. Do not
-  edit a quotation, and never present an invented sentence as one.
-- *Invented voices.* Marked wherever a voice shows, so that one is told from a quotation at first sight: the who-line reads "Invented by us, after
-  ..." with a small dotted outline round the word "invented" (`.vinv`) in the strip beside the picture, in the list "All voices here" and at the
-  top of the card; a dotted pencil line (the `invented` hand) runs under the statement in the strip; the aria text and "In words" begin "Invented
-  by us, not a quotation" / "A voice ..., invented by us, not a quotation"; the card shows "What the source tells:" with the basis (a German one
-  marked as German) and the source line. A verbatim voice never carries any of these.
-- *The hook.* A scene may have `voiceMoment(env) -> string | null`, a key that voices carry in `phase`: c7 `wall | implanting`, c11
-  `floating | cord | crowding` (voices also carry `twin`, `mother`), c12 `onset | opening | canal | emergence`, c13 `breath | cord | held`,
-  s2 `start | way | waiting`. The voices of the scene come in the note's order with those of the current phase first, then the rest; nothing is
-  sorted by how strong it is. Without the hook the scene's voices are in the note's order.
-- *Behaviour.* The default is decided once, when the page opens: on if the window is 1000 px wide or more (the margin is then a column at the left), off
-  on a phone or a narrow window (it would be a row that takes picture height); it is not flipped by resizing or rotating. It holds in every chapter and for every way of arriving (Begin, a chapter's address, `?scene=`,
-  a permalink). The switch "Voices" in the top bar (`aria-pressed`) turns it on or off; what the viewer chose stays from scene to scene in the session. Once the viewer has set it
-  the address carries it in both states: `layer=voices` / `layer=none` in the query form, `voices=1` / `voices=0` in the anchor; without the parameter the screen's default holds, so a copied address restores what the viewer had on any device. The note "What these voices are"
-  never opens by itself, neither at the start nor when the switch is turned on: it opens only from "About these" (five short paragraphs; the voice itself still marks every invented sentence). One
-  voice at a time, written on the canvas in crayon handwriting, wrapped to the margin in the largest size that fits (a long one is cut with
-  "..." and whole in the card); under it who speaks and what it is placed at. "Another voice" and the back button, or the key `v` and
-  `Shift+V`, move by hand. Turning the layer on, entering a chapter and "Another voice" each show a voice of the chapter picked at random
-  (none twice until all have been shown); while the layer is open another random one fades in every 20 seconds, never while paused or
-  behind a dialog. In a still picture (`still=1`) the order is the note's, so that a picture can be repeated. A hold on the voice, or Enter, opens its card; "All voices here" lists the
-  scene's statements by moment (and says so where there are few); "In words" carries the voice, marked as a voice (or as invented).
-- *Marks elsewhere.* Entries of "What can be hard here" and stories with `lineage: true`, and the `reading` parts of hard entries, carry the
-  crayon mark and the words "a school's reading".
-- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer are in the dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the statements).
+What it is: things people said or wrote about their own beginnings, and sentences invented by us. Corpus note 40 holds
+statements said in regression sessions (verbatim, with locators); corpus note 46 adds constellation work, primal therapy and
+breathwork, dreams, small children's words as their parents or practitioners reported them (speaker `second-hand`), artists'
+and authors' own accounts, practitioners telling of their own births, and a number of sentences invented by us. Never evidence
+of what a child goes through; the layer says so in its own note, and every statement is marked with who says it. It is the
+"lineage" standing: crayon, a second hand, ultramarine (`PALETTE.layer`), in a margin of its own, never drawn into the picture.
 
-**The layer of forces (branch blechschmidt-forces)** (on by default wherever a scene has arrows, on every screen; `src/data/forces.js`, `src/draw/forces.js`, `src/scenes/forces-body.js`)
+- *Data.* `VOICES`, one object per statement: `id` (`voice.<chapter>.<n>`; those of note 40 keep their numbers, in order, and
+  those of note 46 continue the numbering per chapter: ids are used in addresses), `chapter` (0-13), `scenes` (scene ids;
+  chapter 4 is s4/s5, 5 is s6, s7 has none), `moment` (plain words, shown under the voice), `phase` (the key a scene's
+  `voiceMoment` can return), `text` (verbatim, original language; for an invented voice our sentence, in English), `lang`,
+  `gloss` (the note's English gloss, verbatim; the margin shows the gloss with "translated from German" and the card has the
+  original), `speaker` (`client` | `author-self` | `paraphrase` | `second-hand` | `invented`) and `speakerWords` (the words
+  shown: "a client, in regression", "a two-year-old boy, as his mother told it", "Invented by us, after a therapist's account
+  of a client" ...), `notRegression` (dreams, children's statements, autobiographies, talks), `setting`, `assignedBy` (who
+  placed it at this stage), `quality` (the note-writer's own label; not shown), `who`, `source`. An invented voice also has
+  `invented: true`, `basis` (the narrated passage it rests on, verbatim, in `basisLang`, `en` | `de`; no English gloss of a
+  German basis is held). Helpers: `voicesForScene(id)`, `voicesForChapter(n)`, `VOICE_BY_ID`, `VOICE_THIN` (remarks on stages
+  with few statements; the counts in them are computed). The file is generated: `node tools/gen-voices.mjs` writes it from the
+  two notes (the moments, phases and scenes of note 46's entries are the table `M46` in that script, guarded by the first
+  words of each text); `node tools/verify-voices.mjs` checks that every verbatim `text` and `gloss` occurs in its note
+  character for character, that every invented voice's basis occurs in note 46 and its text stands there under
+  `kind: invented (ours)`, that no verbatim voice does, that every blockquote of either note is one voice, and that ids run on.
+- *Invented voices.* Marked wherever a voice shows, so that one is told from a quotation at first sight: the who-line reads
+  "Invented by us, after ..." with a small dotted outline round the word "invented" (`.vinv`) in the strip beside the picture,
+  in the list "All voices here" and at the top of the card; a dotted pencil line (the `invented` hand) runs under the
+  statement in the strip; the aria text and "In words" begin "Invented by us, not a quotation" / "A voice ..., invented by us,
+  not a quotation"; the card shows "What the source tells:" with the basis (a German one marked as German) and the source
+  line. A verbatim voice never carries any of these.
+- *The hook.* A scene may have `voiceMoment(env) -> string | null`, a key that voices carry in `phase`: c7
+  `wall | implanting`, c11 `floating | cord | crowding` (voices also carry `twin`, `mother`), c12
+  `onset | opening | canal | emergence`, c13 `breath | cord | held`, s2 `start | way | waiting`. The voices of the scene come
+  in the note's order with those of the current phase first, then the rest; nothing is sorted by how strong it is. Without the
+  hook the scene's voices are in the note's order.
+- *Behaviour.* The default is decided once, when the page opens: on if the window is 1000 px wide or more (the margin is then
+  a column at the left), off on a phone or a narrow window (it would be a row that takes picture height); it is not flipped
+  by resizing or rotating. It holds in every chapter and for every way of arriving. The switch "Voices" in the top bar
+  (`aria-pressed`) turns it on or off; what the viewer chose stays from scene to scene in the session. Once the viewer has set
+  it the address carries it in both states (`layer=voices` / `layer=none` in the query form, `voices=1` / `voices=0` in the
+  anchor); without the parameter the screen's default holds, so a copied address restores what the viewer had on any device.
+  The note "What these voices are" never opens by itself: it opens only from "About these" (five short paragraphs; the voice
+  itself still marks every invented sentence). One voice at a time, written on the canvas in crayon handwriting, wrapped to
+  the margin in the largest size that fits (a long one is cut with "..." and whole in the card); under it who speaks and what
+  it is placed at. "Another voice" and the back button, or the key `v` and `Shift+V`, move by hand. Turning the layer on,
+  entering a chapter and "Another voice" each show a voice of the chapter picked at random (none twice until all have been
+  shown); while the layer is open another random one fades in every 20 seconds, never while paused or behind a dialog. In a
+  still picture (`still=1`) the order is the note's, so that a picture can be repeated. A hold on the voice, or Enter, opens
+  its card; "All voices here" lists the scene's statements by moment (and says so where there are few); "In words" carries
+  the voice, marked as a voice (or as invented).
+- *Marks elsewhere.* Entries of "What can be hard here" and stories with `lineage: true`, and the `reading` parts of hard
+  entries, carry the crayon mark and the words "a school's reading".
+- *Text.* Everything the viewer reads is in `src/shell/text.js` (`VOICES_UI`; a few sentences about the layer are in the
+  dialog before the journey) and in the data. `tools/lint-text.mjs` also reads the words around the statements (not the
+  statements).
+- *Check.* `tools/acts/voices.mjs` walks the layer, scene by scene, at both sizes; `tools/acts/free.mjs` prints the free area
+  with and without it.
 
-What it is: arrows, and two kinds of line, for the growth movements, "fluid" flows and restraints that Erich Blechschmidt read from series of sections through preserved
-embryos (corpus note 45: his arrow table by stage, the grade of each placement, the standing), and, in four marks, for the same kind of reading by a later author in his line,
-Jean-Paul Höppner (*Life as a Verb*, 4th ed. 2025; corpus note 47: finds H04, H05, H08, H09). Two authors' readings, inferred from shapes, never a measurement: Höppner's rest on
-preserved embryos and on Blechschmidt's reconstructions of them, drawn by him as schematics, and he did not see them in living embryos. The "lineage" standing: crayon, ultramarine, over
-the picture only when the viewer turns the layer on, never in the ink or pencil hands. Every mark names its author on its card; Blechschmidt's marks must not read as Höppner's, nor his as Blechschmidt's.
+### The layer of forces
 
-- *Data.* `FORCES`, one entry per arrow placed: `id` (`force.A25`, a second placement `force.A25.c10`), `arrow` (the note's block), `scene`, `view` (rung
-  ids), `range` + `unit` (`hour` c6, `day` c7, `stage` c8 and c10; c10 counts a stage from its start to just before the next) + `ramp` (it fades in and out
-  by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND; CORR for A18), `directed: false` (he names the force here but gives it no direction: a line without a head), `approximate: true` (the part is not drawn in this scene: a thin, lighter mark placed roughly) with `placed` (the landmarks the rough place was derived from), `by` (absent = Blechschmidt, note 45; `hoeppner` = note 47: the card, the setting and the "How we know" line follow it), `name` (at most six words), `says` (his reading, in plain words; Höppner's start with his name), `limits` (only where a mark has one: a plain sentence the card adds about what the drawing cannot show), `attested`
-  (`figure` he shows it at this stage and view | `words` he describes it | `transferred` we placed it from a neighbour; as note 45 section 4 grades the
-  placement), `words` (the author's own words, verbatim from the note of its author, at most two sentences; three for Höppner's), `today` (where present-day embryology
-  stands, only where the note gives it), `source`. Nothing is added that the note does not hold; a direction is never invented: where the note gives none, the mark is a line without a head, and where it gives no force (A05, the zona) nothing is drawn.
-- *The scene method.* `forces(env) -> [{id, from:[x,y], to:[x,y], via?:[[x,y]...], kind, spread?, alpha}]` in the scene's own world units, anchored to the places the
-  scene draws with (c8: the disc's outline, groove, `sectionPlaces`, the stalk of `geomA`, the side view's `bodyAt`; c10: `bodyAt`'s neural tube, heart,
-  head, limb buds, cord; c7: `implantGeometry`; c6: the cells `drawEarlyConceptus` returned), so that the arrows move with the drawing.
-  `placeForces(sceneId, viewId, value, {id: () => items})` picks the arrows of the view and the stage. `draw` is untouched; the shell draws the items after it.
-- *The signs* (his key, note 45 section 2d): FLOW a tailed arrow with dashes running along it (on `env.t`: still while paused and under reduced motion);
-  FP a small free arrowhead (fluid pressure); GP an arrow with a bar at its tail, fanning with `spread` (growth, faster than its surroundings);
-  PULL a thick arrow (growth pull); RES two arrows toward each other from `from` and from `to` (slower growth, a restraint), with the BEND
-  arrow where the note gives the bend that results; BEND a curved arrow along `via`. His outlined arrow (main direction of growth) is not used. Two marks are ours:
-  a **line without a head**, in the crayon colour and weight of the arrows, for a force he names without a direction (`directed: false`: A02, A18, A47, A50), and
-  a **thin line** (weight 0.34 of the arrows', lighter, smaller head where it has one) for a part the drawing does not show (`approximate: true`: A15, A18, A33,
-  A37, A38, A46, A47, A48), placed roughly from the landmarks named in `placed` (c10 body: neural tube's line, mouth, rump, heart, liver, gut, mesonephric ridge,
-  cord's root; c8: the disc's outline and midline, `sectionPlaces`). `placeForces` adds `directed` and `thin` to each item; a RES item may carry `reach` (a pair that
-  presses from its two ends). Their cards say "He names this force here but gives it no direction, so it is drawn as a line." and "The part this concerns is not drawn
-  here; the thin line marks roughly where it lies." On c10's body rung the thin marks fade when more than about eight signs lie on the body and are left out on a
-  phone. A small legend of the signs on show stands at the lower right of the picture, with the rows "a force he names without a direction" and "thin: a part not
-  drawn here, placed roughly". c10's face rung carries A27, A31, A32 (placed on the front face's features, kept by `draw` in `_ffBox`/`_ff` and converted to the
-  world), the hand rung A41 (the digit rays of the two plates, from `handParams`).
-- *Behaviour.* The switch "Forces" in the top bar, after Voices, only in scenes that have `forces(env)` (c6, c7, c8, c10); `aria-pressed`; independent of Voices. The
-  on by default for every way of arriving, on every screen size; the switch turns it off, and off stays off for the session across chapters. Address: no
-  parameter = on; once the viewer has set the layer by hand it is written in both states, `forces=1` / `forces=0` in the anchor and `&forces=1` / `&forces=0`
-  in the query (`?scene=c8&forces=0&rung=plan...`), so that a copied address restores what the viewer had. Old addresses with `forces=1` keep meaning on;
-  old addresses without the parameter used to mean off and now mean on (accepted: nothing was published). On: the arrows
-  over the picture, a line under the hint (a row of its own, taken out of the free area; it is the standing notice) with the button "About these arrows" (the note, seven sentences,
-  opens only from that button, never by itself), a hold on an arrow (or on its name in "In words") opens its card (name, what he reads, "Drawn in the crayon
-  line: one author's reading", Setting, How we know, His words, where present-day embryology stands, Source), and "In words" gains a sentence per
-  arrow on show. Off: nothing is drawn, nothing is asked of the scene, the same pixels and texts as without the layer (checked by comparing the canvas with the `main`
-  branch on 28 scene and rung states). Text: `FORCES_UI` in `src/shell/text.js` and the data file; `tools/lint-text.mjs` reads both.
-- *Placed (47 entries in all: 42 of Blechschmidt's, 5 placements of Höppner's four marks; of the first 26 of Blechschmidt's, 24 graded `figure`, 2 `words`, 0 `transferred`).* c6 dish: A01 A03 A04. c7: A07 A08 A12 A11 (figure), A09 (words). c8 plan: A14 A24 (figure), A19 (words);
-  section: A16 A19 A20 A21 A24 (figure); whole child: A12; side: A25 A39 (figure). c10 body rung: A25 A39 A28 A36 A40 A34 A30 (figure; a phone keeps A25 A28 A40 A34).
-  Left out: A02 and A05 (no direction), A06 (the drawn egg lies free in the cavity), A10 and A13 (transferred or tiny), A15 (node and rod not placed on the
-  lengthways cut), A27, A31, A32, A41 (face and hand plates not placed), A33, A35, A37, A38, A42 to A51, A46 (hidden structures or no direction), A50 (no direction).
-  *Höppner's four marks (5 placements, `by: 'hoeppner'`, corpus note 47).* H04 c8 plan view, stages 6.7 to 8.4 (`figure`): the stream inside the disc, four arrows from the tail end toward
-  the head end, fanning out, their starts parting to the two sides of the midline as the rod forms (stage 7 to 8). It is a mark of its own, not a second direction on A12: A12 (Blechschmidt, the flow along the stalk, c7 and
-  c8 whole child) keeps its id, content and author, and H04 begins where A12 ends, inside the disc. H05 c8 body and whole-child views, stages 6.5 to 7.5 (`words`; resolves A17, left out for lack of a direction): two curved arrows, the tail end
-  down toward the yolk sac, the head end up into the amnion; the drawing keeps the disc flat there, and the card says so. H08 c8 side view, stage 11 to 11.4, and c10 body rung, stage 11 (`words`; resolves A22): a pair of curved arrows by the heart, the outflow half
-  forward and tailward on the belly side, the inflow half back and headward on the back side; the shift to the left is not drawn (a side view cannot show it) and the card says so. H09 c10 body rung, stages 13 to 23.99 (`words`, thin, `approximate`,
-  `placed` from the heart and the liver; left out on a phone with the other thin marks): the diaphragm plate seen edge-on between heart and liver, upright along the body's axis at stage 13 (4.2 mm), lying across it by about stage 16.5 (10 mm), its back end drawing in
-  from the spine to stage 23 (29 mm), a head at its lower or belly end; the angle between his three pictures is ours. c10 ends at his last picture; what he adds (the space behind the plate becoming the chest cavity) is in the card, not drawn.
-  Not placed from note 47: H06 (a place for A23), H07 (A19's start and two directions: already carried by A19), H10 to H12 (no stage, no new direction, or a posture), H01 to H03 (nothing to draw).
+On by default wherever a scene has arrows, on every screen; `src/data/forces.js`, `src/draw/forces.js`,
+`src/scenes/forces-body.js`.
 
-- *Standing.* Never drawn or worded as a measurement or a fact. Note 45 section 5 gives what is accepted today (mechanical forces in the closing of the neural tube),
-  what is explained otherwise (signalling) and what is contradicted; the cards say it only where the note does.
-- *Tools.* `tools/acts/forces.mjs` (on by default, hidden where there are no arrows, the note closed until its button, the address silent until the switch is used and then explicit in both states, the card by a real hold, off gives the same pixels as a fresh off state and on again the default; also
-  `--size 390x844`; and the check on the words: every quoted sentence of every mark occurs word for word in the corpus note of its author, note 47 for `by: 'hoeppner'` and note 45 for the rest, read from
-  the corpus folder beside the project; each of Höppner's marks is drawn at its stage and its card opened and read), `tools/acts/forces-fps.mjs` (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs` (`forces=0` and `forces=1`
-  round-trip and restore the same picture in c8), the Tab / Enter / Space path of the switch in `tools/acts/keys.mjs`. Pictures:
-  `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks clock: stage = 6 + t * 0.01466).
+What it is: arrows, and two kinds of line, for the growth movements, "fluid" flows and restraints that Erich Blechschmidt
+read from series of sections through preserved embryos (corpus note 45: his arrow table by stage, the grade of each
+placement, the standing), and, in four marks, for the same kind of reading by a later author in his line, Jean-Paul Höppner
+(*Life as a Verb*, 4th ed. 2025; corpus note 47: finds H04, H05, H08, H09). Two authors' readings, inferred from shapes,
+never a measurement: Höppner's rest on preserved embryos and on Blechschmidt's reconstructions of them, drawn by him as
+schematics, and he did not see them in living embryos. The "lineage" standing: crayon, ultramarine, over the picture only
+when the viewer turns the layer on, never in the ink or pencil hands. Every mark names its author on its card; Blechschmidt's
+marks must not read as Höppner's, nor his as Blechschmidt's.
 
-**The chapter "Reflection"** (no number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in `index.html`)
+- *Data.* `FORCES`, one entry per arrow placed: `id` (`force.A25`, a second placement `force.A25.c10`), `arrow` (the note's
+  block), `scene`, `view` (rung ids), `range` + `unit` (`hour` c6, `day` c7, `stage` c8 and c10; c10 counts a stage from its
+  start to just before the next) + `ramp` (it fades in and out by stage, never by the clock), `kind` (FLOW FP GP PULL RES BEND;
+  CORR for A18), `directed: false` (he names the force here but gives it no direction: a line without a head),
+  `approximate: true` (the part is not drawn in this scene: a thin, lighter mark placed roughly) with `placed` (the landmarks
+  the rough place was derived from), `by` (absent = Blechschmidt, note 45; `hoeppner` = note 47: the card, the setting and the
+  "How we know" line follow it), `name` (at most six words), `says` (his reading, in plain words; Höppner's start with his
+  name), `limits` (only where a mark has one: a plain sentence the card adds about what the drawing cannot show), `attested`
+  (`figure` he shows it at this stage and view | `words` he describes it | `transferred` we placed it from a neighbour; as note
+  45 section 4 grades the placement), `words` (the author's own words, verbatim from the note of its author, at most two
+  sentences; three for Höppner's), `today` (where present-day embryology stands, only where the note gives it), `source`.
+  Nothing is added that the note does not hold; a direction is never invented: where the note gives none, the mark is a line
+  without a head, and where it gives no force (A05, the zona) nothing is drawn.
+- *The scene method.* `forces(env) -> [{id, from:[x,y], to:[x,y], via?:[[x,y]...], kind, spread?, alpha}]` in the scene's own
+  world units, anchored to the places the scene draws with (c8: the disc's outline, groove, `sectionPlaces`, the stalk of
+  `geomA`, the side view's `bodyAt`; c10: `bodyAt`'s neural tube, heart, head, limb buds, cord; c7: `implantGeometry`; c6: the
+  cells `drawEarlyConceptus` returned), so that the arrows move with the drawing. `placeForces(sceneId, viewId, value,
+  {id: () => items})` picks the arrows of the view and the stage. `draw` is untouched; the shell draws the items after it.
+- *The signs* (his key, note 45 section 2d): FLOW a tailed arrow with dashes running along it (on `env.t`: still while paused
+  and under reduced motion); FP a small free arrowhead (fluid pressure); GP an arrow with a bar at its tail, fanning with
+  `spread` (growth, faster than its surroundings); PULL a thick arrow (growth pull); RES two arrows toward each other from
+  `from` and from `to` (slower growth, a restraint), with the BEND arrow where the note gives the bend that results; BEND a
+  curved arrow along `via`. His outlined arrow (main direction of growth) is not used. Two marks are ours: a **line without a
+  head**, in the crayon colour and weight of the arrows, for a force he names without a direction (`directed: false`), and a
+  **thin line** (weight 0.34 of the arrows', lighter, smaller head where it has one) for a part the drawing does not show
+  (`approximate: true`), placed roughly from the landmarks named in `placed`. `placeForces` adds `directed` and `thin` to each
+  item; a RES item may carry `reach` (a pair that presses from its two ends). Their cards say "He names this force here but
+  gives it no direction, so it is drawn as a line." and "The part this concerns is not drawn here; the thin line marks roughly
+  where it lies." On c10's body rung the thin marks fade when more than about eight signs lie on the body and are left out on
+  a phone. A small legend of the signs on show stands at the lower right of the picture. c10's face rung carries A27, A31, A32
+  (placed on the front face's features, kept by `draw` in `_ffBox`/`_ff` and converted to the world), the hand rung A41 (the
+  digit rays of the two plates, from `handParams`).
+- *Behaviour.* The switch "Forces" in the top bar, after Voices, only in scenes that have `forces(env)` (c6, c7, c8, c10);
+  `aria-pressed`; independent of Voices. On by default for every way of arriving and every screen size; the switch turns it
+  off, and off stays off for the session across chapters. Address: no parameter = on; once the viewer has set the layer by
+  hand it is written in both states (`forces=1` / `forces=0` in the anchor and in the query). On: the arrows over the picture,
+  a line under the hint (a row of its own, taken out of the free area; the standing notice) with the button "About these
+  arrows" (the note, seven sentences, opens only from that button, never by itself), a hold on an arrow (or on its name in "In
+  words") opens its card (name, what he reads, "Drawn in the crayon line: one author's reading", Setting, How we know, His
+  words, where present-day embryology stands, Source), and "In words" gains a sentence per arrow on show. Off: nothing is
+  drawn, nothing is asked of the scene, the same pixels and texts as without the layer. Text: `FORCES_UI` in
+  `src/shell/text.js` and the data file; `tools/lint-text.mjs` reads both.
+- *Placed and left out.* Placed: c6 dish (A01 A03 A04); c7 (A07 A08 A11 A12, A09); c8 plan, section, whole child and side
+  views; c10 body rung (a phone keeps A25 A28 A40 A34), face and hand rungs. Left out, with the reason in the data or the
+  note: A02 and A05 (no direction), A06 (the drawn egg lies free in the cavity), A10 and A13 (transferred or tiny), A15 (node
+  and rod not placed on the lengthways cut), hidden structures (A33, A35, A37, A38, A42 to A51 where not drawn thin).
+  Höppner's marks (`by: 'hoeppner'`): H04 c8 plan view, stages 6.7 to 8.4 (`figure`): the stream inside the disc, four arrows
+  from the tail end toward the head end, fanning out; a mark of its own, not a second direction on A12 (Blechschmidt's flow
+  along the stalk keeps its id, content and author; H04 begins where A12 ends, inside the disc). H05 c8 body and whole-child
+  views, stages 6.5 to 7.5 (`words`; resolves A17, left out for lack of a direction): two curved arrows, the tail end down
+  toward the yolk sac, the head end up into the amnion; the drawing keeps the disc flat there, and the card says so. H08 c8
+  side view, stage 11 to 11.4, and c10 body rung, stage 11 (`words`; resolves A22): a pair of curved arrows by the heart; the
+  shift to the left is not drawn (a side view cannot show it) and the card says so. H09 c10 body rung, stages 13 to 23.99
+  (`words`, thin, `approximate`, `placed` from the heart and the liver; left out on a phone with the other thin marks): the
+  diaphragm plate seen edge-on between heart and liver; the angle between his three pictures is ours; c10 ends at his last
+  picture, and what he adds (the space behind the plate becoming the chest cavity) is in the card, not drawn. Not placed from
+  note 47: H06, H07, H10 to H12, H01 to H03 (nothing to draw, no stage, no new direction, or a posture).
+- *Standing.* Never drawn or worded as a measurement or a fact. Note 45 section 5 gives what is accepted today (mechanical
+  forces in the closing of the neural tube), what is explained otherwise (signalling) and what is contradicted; the cards say
+  it only where the note does.
+- *Tools.* `tools/acts/forces.mjs` (on by default, hidden where there are no arrows, the note closed until its button, the
+  address silent until the switch is used and then explicit in both states, the card by a real hold, off gives the same pixels
+  as a fresh off state; also `--size 390x844`; and the check on the words: every quoted sentence of every mark occurs word for
+  word in the corpus note of its author, note 47 for `by: 'hoeppner'` and note 45 for the rest), `tools/acts/forces-fps.mjs`
+  (frame rates with the layer off and on), the permalink case (h) in `tools/acts/permalink.mjs`, the Tab / Enter / Space path
+  of the switch in `tools/acts/keys.mjs`. Picture:
+  `node tools/shot.mjs --url "?scene=c8&nodialog=1&still=1&rung=3&t=218" --out shots/forces-c8.png` (c8's `t` on the weeks
+  clock: stage = 6 + t * 0.01466).
 
-What it is: a page after chapter 13 that lists what schools of prenatal and birth psychology say can repeat later in life when a stage
-was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage: 27 sections, 146 lines.
-Every line is a school's claim, never a finding about the child; it shows who says it (always), and opening it shows the quotation (a German
-one with its English gloss and the original marked German), what research shows and does not where there is a line on it, and the source.
-What a well-met passage is said to leave comes last in each section, under its own label. "How to read this" stands before the lists and cannot be folded.
+### The chapter "Reflection"
 
-Besides the patterns the page holds a different kind of line: **needs**, from Franklyn Sills, *Being and Becoming* (2009; corpus note 49, entries S01 to S59) and from Thomas Harms (*Emotionelle Erste Hilfe*, 2016; *Körperpsychotherapie mit Säuglingen und Eltern*, ed., 2016; *Verkörperte Bindung*, 2026; corpus note 50, entries T01 and on; his lines are German with an English gloss) and from Franz Ruppert with 15 co-authors (*Frühes Trauma*, 2014; corpus note 51, entries R01 and on; the same): what a
-beginning needs from those around it, and whose it is to give (the mother's own holding, the partner, the carers, the society; Sills after Lake and Winnicott). They are
-authors' statements, not claims about later life, and they are shown apart: 20 general needs in a section "What a beginning needs" after the contents and before the stages (the first entry of the contents; no chapter link; the two lines that what fails early does not break a person's being and that what was not given can still be
-given later come last), and 40 stage needs (Before 1, The parents 2, The first day 1, Hatching 1, Found 1, The womb 6, When labour begins 2, Entering the pelvis 1, Down and turning 1, Head out, then body 2, Forceps and vacuum 1, Caesarean 4, Arrival 14, Born early 2, Adoption 1) inside their section, after the patterns and after
-"Where it went well, or was met later", under the small label "What this time needs from those around it". A need shows its text and who says it (the school's blue),
-always; opening it shows the quotation and the source. A need has its own look: a tinted ground (`--paper-hi`), a brick rule at its left edge, and the words "what it
-needs" where a pattern has its kind. The opening has three paragraphs (the second and third, from Sills, say who holds a beginning and what it needs; "We are all
-responsible" stands there), and the closing words begin with Sills's: what fails early hides a person's being and a new holding can still reach it. 20 further
-lines from note 49 stand among the patterns in their sections (The womb 7, Arrival 3, Found 2, Down the tube 2, Entering the pelvis 1, Across all stages 5), and 10 from note 50 (The womb 1, Entering the pelvis 1, Pain relief 1, Forceps and vacuum 1, Caesarean 1, Arrival 2, Across all stages 3), and 2 from note 51 (Ruppert, *Frühes Trauma*, 2014, with 15 co-authors; entries R01 to R09; German with an English gloss: Before 1, Not being wanted 1), and 1 from note 52 (Kafkalides, *The Knowledge of the Womb*, English edition 1995; entries K01 to K18: Not being wanted 1; and two needs: The womb 1, Not being wanted 1). The closing words are Sills's, then Harms's (what fails a beginning is a widespread social deafness, not a private matter), then the older two.
+No number; `src/data/reflection.js`, `src/shell/reflection.js`, `REFLECTION_UI` in `src/shell/text.js`, `#reflection` in
+`index.html`.
 
-- *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER` or `CHAPTERS` changes, so the
-  walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting` hides the tools (In words, The hands, Stories, What can be
-  hard here, Voices, Forces), the controls, the age block, the hint, the marker and the panel; their handlers do nothing in this mode (Centre stays). The
-  canvas draws only the paper. `enter()` of any scene leaves the mode.
-- *The ribbon.* `buildRibbon(..., {extra})` adds the chip "Reflection" after 13, without a number, set apart by a gap and a dotted rule; on a phone it is a
-  row at the end of the list and the next step after chapter 13. `goScene('reflection')` opens it. The chip opens at the top, where "How to read this" is.
-- *Address.* `/reflection/` (a directory made by `tools/gen-pages.mjs`, which `--check` covers), `/reflection/#s-12-2` for a section (the section ids of the
-  data), and `?scene=reflection` (with the same anchor). The anchor follows the section in view or the one chosen (`replaceState`; leaving to a chapter and Back
-  returns to it). The dialog "Before you begin" comes first for either address (`nodialog=1` skips it, as everywhere). Each section with a chapter has the link
-  "to chapter N".
-- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48, 49, 50 and 51; a line names its entry in `note48`, `note49`, `note50` or `note51` (a line from two entries joins them: "T17, T52"); a section's `needs[]` and the
-  top-level `needs[]` hold the needs: `{text, who, quote, [quoteLang, quoteGloss,] source, note49 | note50 | note51}`; a German need shows as a German pattern does) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js`
-  (generated; do not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in the note character for character
-  (whitespace normalised) and that every `note48` entry exists (note 48), and the same for every `note49` line or need against note 49 and every `note50` line or need against note 50 (quotation and gloss, every joined entry id), and every `note51` line or need against note 51 (the German quotation only; its gloss is ours), and every `note52` line or need against note 52; a quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the
-  words around the quotations.
-- *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): also the general needs (20, after the contents), the stage needs under their label after the
-  patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss shown, original marked German), the counts (146 lines, 62 needs) and the three-paragraph opening; the walk ends with a visit.
+What it is: a page after chapter 13 that lists what schools of prenatal and birth psychology say can repeat later in life when
+a stage was overwhelming and never met (ways of relating and behaving, the body, struggles, sentences people say), by stage.
+Every line is a school's claim, never a finding about the child; it shows who says it (always), and opening it shows the
+quotation (a German one with its English gloss and the original marked German), what research shows and does not where there
+is a line on it, and the source. What a well-met passage is said to leave comes last in each section, under its own label.
+"How to read this" stands before the lists and cannot be folded.
 
-**The centring meditation** (`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`)
+Besides the patterns the page holds a different kind of line: **needs**, what a beginning needs from those around it, and
+whose it is to give (the mother's own holding, the partner, the carers, the society), from Franklyn Sills (*Being and
+Becoming*, 2009; corpus note 49), Thomas Harms (corpus note 50; German with an English gloss) and Franz Ruppert with
+co-authors (*Frühes Trauma*, 2014; corpus note 51; German with an English gloss); a few lines from Kafkalides (corpus note
+52). Needs are authors' statements, not claims about later life, and they are shown apart: general needs in a section "What a
+beginning needs" after the contents and before the stages (the first entry of the contents; no chapter link; the two lines
+that what fails early does not break a person's being and that what was not given can still be given later come last), and
+stage needs inside their section, after the patterns and after "Where it went well, or was met later", under the small label
+"What this time needs from those around it". A need shows its text and who says it (the school's blue), always; opening it
+shows the quotation and the source. A need has its own look: a tinted ground (`--paper-hi`), a brick rule at its left edge,
+and the words "what it needs" where a pattern has its kind. The opening has three paragraphs (the second and third, from
+Sills, say who holds a beginning and what it needs; "We are all responsible" stands there), and the closing words begin with
+Sills's, then Harms's (what fails a beginning is a widespread social deafness, not a private matter), then the older two.
+Further lines from notes 49, 50, 51 and 52 stand among the patterns in their sections.
 
-A quiet sheet the viewer can open before the journey and at any time in it. Before the journey: "Not now" in the dialog "Before you
-begin" opens it, and closing it returns to that dialog (nothing is paused there, because nothing runs). In the journey: "Centre" in the top bar, after Voices,
-reachable by Tab and Enter. In a scene, opening it pauses the journey; closing it (Escape, or "Return to the journey") leaves the journey
-paused with Pause showing "Resume". The sheet covers the whole page on the paper ground and shows the whole text at once: a title, the
-paragraphs in one well-spaced column, an optional credit line, then the line "If something came up, write it down." The column scrolls
-inside the sheet with a visible scrollbar (wheel, touch, arrows, PageUp/PageDown, Space; the text has focus, and Space does not toggle the
-pause). No steps, no timer, no sound. `MEDITATION = { title, credit, paragraphs, short }`: the full text before the journey, the short form in a scene.
-The two places in the body are called bottom and top, with below (the ground) and above (the space over the head) added; the credit
-line keeps the reference to Castellino's exercise, whose own wording is not used. Address bar: `?scene=s3&nodialog=1&panel=centre`. `tools/acts/keys.mjs` covers it from the dialog and in a scene.
+- *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER`
+  or `CHAPTERS` changes, so the walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting`
+  hides the tools (In words, The hands, Stories, What can be hard here, Voices, Forces), the controls, the age block, the
+  hint, the marker and the panel; their handlers do nothing in this mode (Centre stays). The canvas draws only the paper.
+  `enter()` of any scene leaves the mode.
+- *The ribbon.* `buildRibbon(..., {extra})` adds the chip "Reflection" after 13, without a number, set apart by a gap and a
+  dotted rule; on a phone it is a row at the end of the list and the next step after chapter 13. `goScene('reflection')`
+  opens it. The chip opens at the top, where "How to read this" is.
+- *Address.* `/reflection/` (a directory made by `tools/gen-pages.mjs`, which `--check` covers), `/reflection/#s-12-2` for a
+  section (the section ids of the data), and `?scene=reflection` (with the same anchor). The anchor follows the section in
+  view or the one chosen (`replaceState`; leaving to a chapter and Back returns to it). The dialog "Before you begin" comes
+  first for either address (`nodialog=1` skips it, as everywhere). Each section with a chapter has the link "to chapter N".
+- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48 to 52; a line names its entry in
+  `note48`, `note49`, `note50`, `note51` or `note52` (a line from two entries joins them: "T17, T52"); a section's `needs[]`
+  and the top-level `needs[]` hold the needs: `{text, who, quote, [quoteLang, quoteGloss,] source, note49 | note50 | note51}`;
+  a German need shows as a German pattern does) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js` (generated; do
+  not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in its note character for
+  character (whitespace normalised) and that every cited entry exists; for note 51 the German quotation only (its gloss is
+  ours). A quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the words around the
+  quotations.
+- *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): the general needs after the contents, the stage needs
+  under their label after the patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss
+  shown, original marked German), and the three-paragraph opening; the walk ends with a visit.
 
-**Scene state in the address** (`state()` and `restore(s, env)`, optional; `src/scenes/state.js` has `grab` and `put`)
+### The centring meditation
 
-A permalink must restore what is on screen. The shell restores the scene's seconds by playing it to `t` at the clock in the address
-(`simulate`), which is exact only if the clock and the zoom never changed and nothing was dragged. So once the viewer has touched the
-scene, the shell also writes `state()` into the anchor, and after the replay calls `restore(s, env)` and one step of no time. Rules:
+`src/data/meditation.js`, `CENTRE_UI` in `src/shell/text.js`, `#centre` in `index.html`.
 
-- `state()` returns a small plain object of numbers (or short strings): the scene's own world time (`T`, `D`, `w` …), the position of
-  whatever the viewer moved (a fold, a stage, a stroke), the sticky `reached` flag as `r`, and what is animated by hand and would not
-  come back from a replay (a wave on show, a mark set by the viewer: its age, so that it fades on schedule). Not the wall seconds
-  (`life` is the shell's `t`), not what `create` makes from the seed, not anything `draw` can compute. Keys must not be `part t clock zoom voices age`
-  (a scene's world seconds is `wt` where `t` is taken).
-- `restore(s, env)` gets values from an address anyone can edit: every key may be missing or wrong. Clamp (`put`), ignore what is not a finite
-  number, clear what is absent (a demo that is not in `s` is not running), recompute what depends on the values (`reached`, the sperm of
-  S2), set `dragAt` back to a time that does not hold the clock. It runs once, after the replay; it must not read the pause.
+A quiet sheet the viewer can open before the journey and at any time in it. Before the journey: "Not now" in the dialog
+"Before you begin" opens it, and closing it returns to that dialog (nothing is paused there, because nothing runs). In the
+journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter. In a scene, opening it pauses the journey; closing
+it (Escape, or "Return to the journey") leaves the journey paused with Pause showing "Resume". The sheet covers the whole page
+on the paper ground and shows the whole text at once: a title, the paragraphs in one well-spaced column, an optional credit
+line, then the line "If something came up, write it down." The column scrolls inside the sheet with a visible scrollbar
+(wheel, touch, arrows, PageUp/PageDown, Space; the text has focus, and Space does not toggle the pause). No steps, no timer,
+no sound. `MEDITATION = { title, credit, paragraphs, short }`: the full text before the journey, the short form in a scene.
+The two places in the body are called bottom and top, with below (the ground) and above (the space over the head) added; the
+credit line keeps the reference to Castellino's exercise, whose own wording is not used. Address: `?scene=s3&nodialog=1&panel=centre`.
+`tools/acts/keys.mjs` covers it from the dialog and in a scene.
+
+### Scene state in the address
+
+`state()` and `restore(s, env)`, optional; `src/scenes/state.js` has `grab` and `put`.
+
+A permalink must restore what is on screen. The shell restores the scene's seconds by playing it to `t` at the clock in the
+address (`simulate`), which is exact only if the clock and the zoom never changed and nothing was dragged. So once the viewer
+has touched the scene, the shell also writes `state()` into the anchor, and after the replay calls `restore(s, env)` and one
+step of no time. Rules:
+
+- `state()` returns a small plain object of numbers (or short strings): the scene's own world time (`T`, `D`, `w` …), the
+  position of whatever the viewer moved (a fold, a stage, a stroke), the sticky `reached` flag as `r`, and what is animated by
+  hand and would not come back from a replay (a wave on show, a mark set by the viewer: its age, so that it fades on
+  schedule). Not the wall seconds (`life` is the shell's `t`), not what `create` makes from the seed, not anything `draw` can
+  compute. Keys must not be `part t clock zoom voices forces age` (a scene's world seconds is `wt` where `t` is taken).
+- `restore(s, env)` gets values from an address anyone can edit: every key may be missing or wrong. Clamp (`put`), ignore what
+  is not a finite number, clear what is absent (a demo that is not in `s` is not running), recompute what depends on the
+  values (`reached`, the sperm of S2), set `dragAt` back to a time that does not hold the clock. It runs once, after the
+  replay; it must not read the pause.
 - Both are plain data in and out: no DOM, no clock, no `Math.random`. A scene without them is restored by the replay alone.
 
-Restored exactly (the picture is the same to the pixel, checked by `tools/acts/permalink.mjs`): the world time and manual position of every scene
-(c0 U, D; s1 bodyT, T; s2 wt, tw, waitWall; s3, s4 wt; s5 crossing, fold, run; s6 T; s7 T; c6 T; c7 D; c8 stage; c9 day and "Let the
-days pass"; c10 D; c11 weeks, the movement phases, the stroke; c12 stage, T, q, wave; c13 T), the clock, the zoom, the layer, the age
-count. Restored only nearly: the sperm of S2 pulled by a drag (they are let go), the stirs of S3 and S4 (let go), the tail phases of s2's crowd and
-the rungs' label fades when the clock was changed late (they come from the replay at the last clock), a drag in c10 and a voice in c11 (only while
-they still show: their age is kept), the ring of a tap (never kept), the viewer's open panels and the age block's open state.
+Restored exactly (the picture is the same to the pixel, checked by `tools/acts/permalink.mjs`): the world time and manual
+position of every scene, the clock, the zoom, the layers, the age count. Restored only nearly: the sperm of S2 pulled by a
+drag (they are let go), the stirs of S3 and S4 (let go), the tail phases of s2's crowd and the rungs' label fades when the
+clock was changed late (they come from the replay at the last clock), a drag in c10 and a voice in c11 (only while they still
+show: their age is kept), the ring of a tap (never kept), the viewer's open panels and the age block's open state.
 
-**The About link and box** (`ABOUT_UI` in `src/shell/text.js`, `#about` and `#about-link` in `index.html`, `src/shell/app.js`)
+### The About link and box
 
-One link, "About", small type in `--soft`, stands at the bottom of every view and `placeAbout()` (called from `layout()`) moves the one element: under "Begin" on the arrival screen, at the end of the clock group in the control bar (Pause stays the last control) in a chapter, and as the last thing on the page "Reflection", after the list of works. It opens a box in the look of the dialog (description, "Contact and imprint", the privacy policy, the no-cookies line, "Close"). The box joins `S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click on the backdrop, and returns focus to the link; it changes neither address nor scene. Its two links to the association's site are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act. `tools/acts/about.mjs` checks all of it (also `--size 390x844`). On a phone, where the clock row is full (c12, s5), the link takes a line of its own under the controls (about 26 px).
+`ABOUT_UI` in `src/shell/text.js`, `#about` and `#about-link` in `index.html`, `src/shell/app.js`.
 
-**Things that are not obvious**
+One link, "About", small type in `--soft`, stands at the bottom of every view and `placeAbout()` (called from `layout()`)
+moves the one element: under "Begin" on the arrival screen, at the end of the clock group in the control bar (Pause stays the
+last control) in a chapter, and as the last thing on the page "Reflection", after the list of works. It opens a box in the
+look of the dialog (description, "Contact and imprint", the privacy policy, the no-cookies line, "Close"). The box joins
+`S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click
+on the backdrop, and returns focus to the link; it changes neither address nor scene. Its two links to the association's site
+are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act.
+`tools/acts/about.mjs` checks all of it (also `--size 390x844`). On a phone, where the clock row is full (c12, s5), the link
+takes a line of its own under the controls (about 26 px).
 
-- *World units are yours.* A rung's `span` is how many world units fit across the
-  shorter side of the free area; `spanUm` says how many real micrometres that span
-  is, **only where the docs measured it**. `spanUm: null` means no scale bar at
-  that rung. The shell draws the bar (firm ink, since it is a measure) and picks
-  the round length. S3 uses micrometres as world units, which makes sizes honest.
-- *Your scene owns its world time.* `update(dt)` gets wall seconds; advance your
-  own time by `dt * env.clock.rate`. Things that should stay alive at any clock
-  (specks, breathing) advance by plain `dt`, as S3's `life`. Under the clock
-  setting "The hours" a lap that takes minutes must still read; decide per scene.
-- *`draw` must be a pure function of state and env.* Never call `Math.random` or
-  read the time in `draw`. The same seed and `t=` must give the same pixels
-  (check: `tools/acts/hash.mjs`). Use `env.rng` in `create` and `env.boil` via the hand.
-- *Give every shape a `key`.* The hand seeds its wobble from (seed, key, boil);
-  without a key the n-th call of the frame is used and wobble jumps when the order changes.
-- *Standing is the line.* `env.hand.contour(pts, o)`, `blob(cx,cy,rx,ry,o)`,
-  `stroke(pts, o)`, `wash(pts, o)`, `label(text,x,y,o)`, `mark`, `blobPoints`,
-  `offscreen(box)`. `o.standing` is one of `woman dish animal invented unseen lineage`
-  (see the table above). `dish`, `animal` and `unseen` write their words beside the
-  shape when it is big enough (`tag: false` suppresses, `tag: 'text'` overrides,
-  `tagSide`, `note`, `species`). `wash: true | colour` adds the wash (crayon hatch for
-  `lineage`). Line weight and wobble are in screen pixels: do not scale them yourself.
-  Colour is yours: take it from `env.palette`; the standing never changes with it.
-- *Weakest thing wins.* A shape that combines a measured and an invented part is
-  drawn in the weaker hand. Anything you made up goes in `invented` and is drawn dotted.
-- *Cull.* The hand skips shapes entirely off screen, but a wash of a huge polygon
-  still costs; test the far and near rungs (`tools/acts/fps.mjs`).
-- *`elements(env)`* is called at every hit-test and when the list opens; shapes are in
-  world units and may move: `circle {x,y,r}`, `ring {x,y,r0,r1}`, `rect {x0,y0,x1,y1}`,
-  `ellipse {x,y,rx,ry}` (no slop), `poly {pts}` or `{polys:[…]}`, `paths {paths, r}`. Later entries lie on top. Tiny shapes get 14 px of slop.
-  Every element needs `what`, `how`, `source` and, if you can, `setting`; a `standingWords`
-  string overrides the plain-words name of the standing ("Seen in living mice").
-- *A tap only points.* The shell makes the ring; you get nothing for a tap. A hold
-  (500 ms) opens the card of the topmost element; on empty paper it asks nothing.
-  Your own play goes through `onDrag` (and, rarely, `onHold`).
-- *Factoids.* Ids from `src/data/factoids.js` and the second at which the marker
-  appears. Place two to four; they never pause or block. `describe(env)` should
-  change only when the picture changes in kind (it is an `aria-live` region).
-- *Reduced motion.* The shell starts the scene paused and skips glides and boil;
-  read `env.reduced` if your scene also has ambient motion of its own.
+### Things that are not obvious
+
+- *World units are yours.* A rung's `span` is how many world units fit across the shorter side of the free area; `spanUm`
+  says how many real micrometres that span is, **only where the docs measured it**. `spanUm: null` means no scale bar at that
+  rung. The shell draws the bar (firm ink, since it is a measure) and picks the round length. S3 uses micrometres as world
+  units, which makes sizes honest.
+- *Your scene owns its world time.* `update(dt)` gets wall seconds; advance your own time by `dt * env.clock.rate`. Things
+  that should stay alive at any clock (specks, breathing) advance by plain `dt`, as S3's `life`. Under the clock setting "The
+  hours" a lap that takes minutes must still read; decide per scene.
+- *`draw` must be a pure function of state and env.* Never call `Math.random` or read the time in `draw`. The same seed and
+  `t=` must give the same pixels (check: `tools/acts/hash.mjs`). Use `env.rng` in `create` and `env.boil` via the hand.
+- *Give every shape a `key`.* The hand seeds its wobble from (seed, key, boil); without a key the n-th call of the frame is
+  used and wobble jumps when the order changes.
+- *Standing is the line.* `env.hand.contour(pts, o)`, `blob(cx,cy,rx,ry,o)`, `stroke(pts, o)`, `wash(pts, o)`,
+  `label(text,x,y,o)`, `mark`, `blobPoints`, `offscreen(box)`. `o.standing` is one of
+  `woman dish animal specimen invented unseen lineage` (see the table above). `dish`, `animal` and `unseen` write their words
+  beside the shape when it is big enough (`tag: false` suppresses, `tag: 'text'` overrides, `tagSide`, `note`, `species`).
+  `wash: true | colour` adds the wash (crayon hatch for `lineage`). Line weight and wobble are in screen pixels: do not scale
+  them yourself. Colour is yours: take it from `env.palette`; the standing never changes with it.
+- *Weakest thing wins.* A shape that combines a measured and an invented part is drawn in the weaker hand. Anything you made
+  up goes in `invented` and is drawn dotted.
+- *Cull.* The hand skips shapes entirely off screen, but a wash of a huge polygon still costs; test the far and near rungs
+  (`tools/acts/fps.mjs`).
+- *`elements(env)`* is called at every hit-test and when the list opens; shapes are in world units and may move:
+  `circle {x,y,r}`, `ring {x,y,r0,r1}`, `rect {x0,y0,x1,y1}`, `ellipse {x,y,rx,ry}` (no slop), `poly {pts}` or
+  `{polys:[…]}`, `paths {paths, r}`. Later entries lie on top. Tiny shapes get 14 px of slop. Every element needs `what`,
+  `how`, `source` and, if you can, `setting`; a `standingWords` string overrides the plain-words name of the standing ("Seen
+  in living mice").
+- *A tap only points.* The shell makes the ring; you get nothing for a tap. A hold (500 ms) opens the card of the topmost
+  element; on empty paper it asks nothing. Your own play goes through `onDrag` (and, rarely, `onHold`).
+- *Factoids.* Ids from `src/data/factoids.js` and the second at which the marker appears. Place two to four; they never pause
+  or block. `describe(env)` should change only when the picture changes in kind (it is an `aria-live` region).
+- *Reduced motion.* The shell starts the scene paused and skips glides and boil; read `env.reduced` if your scene also has
+  ambient motion of its own.
 - *Shared figures* (`src/scenes/figures.js`, read-only): `drawEgg(env, {x, y, key, tag, gap, polarBody, zonaTint})`,
   `makeCloudCells(env.rng)` + `drawCloud(env, {x, y, cells, life, loosen, stirAt})`, and
   `drawSperm(env, {x, y, angle, phase, mag, key, color})` (always in pencil, `SPERM_STANDING`: its shape and size are
-  textbook; a scene's count, path or colour for it is invented and gets its own dotted line, never a dotted sperm;
-  below ~140 px length the head is drawn larger and darker so that it reads) draw the egg, cloud and sperm the
-  same in every scene; constants (`EGG_R`, `ZONA_T`, `SPERM_*` ...) carry their locators in
-  comments. World units are um. Draw the cloud before the egg. Optional extras default off;
-  the gap, polar body and zona tint are invented. See `?scene=figures`.
-- *Never call the pictured course "normal" or "right"*, and never draw loss,
-  risk or intervention: put them in `hard` (text only).
+  textbook; a scene's count, path or colour for it is invented and gets its own dotted line, never a dotted sperm; below ~140
+  px length the head is drawn larger and darker so that it reads) draw the egg, cloud and sperm the same in every scene;
+  constants (`EGG_R`, `ZONA_T`, `SPERM_*` ...) carry their locators in comments. World units are um. Draw the cloud before the
+  egg. Optional extras default off; the gap, polar body and zona tint are invented. See `?scene=figures`.
+- *Never call the pictured course "normal" or "right"*, and never draw loss, risk or intervention: put them in `hard` (text
+  only).
 
 ## Performance
 
-Measured in headless Chrome at 1280x800 with software raster (`npm run golden -- --perf`), so absolute numbers are
-higher than on a laptop with a GPU; the ratios hold.
+Measured in headless Chrome at 1280x800 with software raster (`npm run golden -- --perf`), so absolute numbers are higher
+than on a laptop with a GPU; the ratios hold. Script is 2 to 5 ms a frame in every scene; the rest of a frame is the browser
+painting the canvas (strokes, washes, the paper). The figure modules themselves are 0.1 to 3.6 % of a frame; caching their
+geometry would not pay. The hand is 7 to 17 %.
 
-- **Where the time goes.** Script is 2 to 5 ms a frame in every scene. The rest of a frame (10 to 20 ms) is the browser
-  painting the canvas: strokes, washes, the paper. The figure modules themselves are 0.1 to 3.6 % of a frame; caching their
-  geometry would not pay. The hand (`src/draw/hand.js`) is 7 to 17 %.
-- **Draw only when something changed.** Every scene's `draw` is a function of its state (probe: three direct draws of a
-  paused frame hash the same in all scenes). So `src/shell/draw.js` draws a frame only after something marked it dirty
-  (layout, clock, pause, input, a font arriving, the tab coming back) and for 8 frames after that, because a few caches
-  (labels in c10, layers in c8 and c12) draw an element directly the first time and from a picture later. A paused
-  chapter 10 went from 748 to 52 ms of main-thread work a second. `?redraw=always` restores the old way, for comparison.
-- **The paper.** The ground gradient is painted once per size and copied; the grain pattern is made once per canvas. That
-  took 2 to 3 ms off every frame (c0 11.9 to 9.5 ms, s3 20.2 to 17.4, c10 16.5 to 13.7, c13 17.8 to 14.9).
+- **Draw only when something changed.** Every scene's `draw` is a function of its state (probe: three direct draws of a paused
+  frame hash the same in all scenes). So `src/shell/draw.js` draws a frame only after something marked it dirty (layout,
+  clock, pause, input, a font arriving, the tab coming back) and for 8 frames after that, because a few caches (labels in
+  c10, layers in c8 and c12) draw an element directly the first time and from a picture later. A scene whose `draw` reads
+  anything that changes outside its state breaks this: a paused picture will not update. `?redraw=always` draws every frame,
+  to compare.
+- **The paper.** The ground gradient is painted once per size and copied; the grain pattern is made once per canvas.
 - **Text.** `measure.js` memoizes widths and line breaks; the number formatters and the segmenter are made once per language.
-- **Labels.** A hand-drawn label is drawn glyph by glyph, which is costly. The shell's hand keeps a picture of each label
-  it has drawn (keyed by everything the label depends on, including the boil) and draws the picture next time; between
-  boils it builds a few of the next boil's pictures ahead. A picture differs from a direct label by at most 3 levels at
-  glyph edges, so the memo is off under `still=1` and reduced motion; `?nomemo=1` turns it off. Chapters with moving
-  labels gained 1 to 1.5 ms a frame (c8, c13).
+- **Labels.** A hand-drawn label is drawn glyph by glyph, which is costly. The shell's hand keeps a picture of each label it
+  has drawn (keyed by everything the label depends on, including the boil) and draws the picture next time; between boils it
+  builds a few of the next boil's pictures ahead. A picture differs from a direct label by at most 3 levels at glyph edges, so
+  the memo is off under `still=1` and reduced motion; `?nomemo=1` turns it off, `?memo=1` keeps it on in a frozen picture.
+  A change to what a label depends on must go into the memo key; `npm run golden:memo` catches a label drawn wrong.
+- **Checks.** `npm run golden -- --perf` times every scene; `tools/acts/fps.mjs` and `forces-fps.mjs` give frame rates;
+  `tools/acts/hash.mjs` the determinism of a frame.
 
-- **Before and after the release-candidate refactor** (2026-12-19, chapters running, main-thread ms a frame):
-  c0 11.6 → 7.2, s1 11.6 → 9.0, s2 12.9 → 10.3, s3 20.0 → 16.7, s4 15.6 → 12.7, s5 17.1 → 13.9, s6 15.6 → 12.4,
-  s7 10.8 → 8.5, c6 10.4 → 8.2, c7 9.9 → 7.4, c8 14.3 → 9.2, c9 13.3 → 8.1, c10 17.6 → 13.8, c11 14.2 → 10.1,
-  c12 12.8 → 10.2, c13 18.2 → 14.2. A paused chapter now costs almost nothing.
-
-## State of the build
+## The scenes
 
 Sixteen scenes, walked from the arrival to the end of chapter 13. What each shows, in one line, and what the play is:
 
-- **c0 Before.** The egg fixed at the centre, at every zoom. The line runs from week 4 after the daughter's own fertilisation, in her
-  mother's womb, through her birth (her mother moves aside and leaves the picture) to her age of 51: she lies, sits, stands, grows and
-  ages round the egg; the father comes in once she is grown. Closer: the womb or pelvis, the ovary as a night sky of egg cells, the one
-  egg; and the ten weeks of a sperm. Figures in `figures-before.js`; checks `tools/acts/c0-walk.mjs`, `c0-live.mjs`.
+- **c0 Before.** The egg fixed at the centre, at every zoom. The line runs from week 4 after the daughter's own fertilisation,
+  in her mother's womb, through her birth (her mother moves aside and leaves the picture) to her age of 51: she lies, sits,
+  stands, grows and ages round the egg; the father comes in once she is grown. Closer: the womb or pelvis, the ovary as a night
+  sky of egg cells, the one egg; and the ten weeks of a sperm. Figures in `figures-before.js`; checks `tools/acts/c0-walk.mjs`,
+  `c0-live.mjs`.
 - **S1 The parents' meeting.** Two bodies in section; the uterus rises, the gel sets and loosens. Play: drag, clocks.
 - **S2 Carried, then waiting.** A crowd of sperm carried up in waves; a few wait in the tube. Play: drag touches sperm.
 - **S3 The egg's own way.** The egg in its cloud on a loop seen in mice. Play: drag stirs the water.
@@ -698,81 +785,51 @@ Sixteen scenes, walked from the arrival to the end of chapter 13. What each show
 - **c6 Down the tube.** Cleavage to the blastocyst in a dish beside the egg carried in the tube. Play: the strip of hours.
 - **c7 Hatching and implantation.** Days 5 to 12 in a dish, in preserved specimens and in a woman (three lanes under the
   picture). Play: the strip, "Later day", "Try to choose the place" (it cannot be chosen).
-- **c8 The first form.** Stages 6 to 13 in three drawings: the whole child, the disc from the back, the disc cut across.
-  Play: the strip of stages.
+- **c8 The first form.** Stages 6 to 13 in three drawings: the whole child, the disc from the back, the disc cut across. Play:
+  the strip of stages.
 - **c9 Being found.** Her count and its count side by side, with the sac measured on scans. Play: the day on her line.
-- **c10 Becoming a body.** Days 35 to 58 (the line reaches back to 30): limbs, face, first movement. Play: the strip; a
-  drag across the wall of the sac.
-- **c11 In the womb.** Weeks 10 to 40 with her body around, the placenta and cord, the beating marks. Play: the strip,
-  "Stroke her belly", "Her voice", "A voice outside".
+- **c10 Becoming a body.** Days 35 to 58 (the line reaches back to 30): limbs, face, first movement. Play: the strip; a drag
+  across the wall of the sac.
+- **c11 In the womb.** Weeks 10 to 40 with her body around, the placenta and cord, the beating marks. Play: the strip, "Stroke
+  her belly", "Her voice", "A voice outside".
 - **c12 Birth.** One birth in section: the opening, then the head's way, with small plans of what was measured. The head's way
-  is marked in the four steps of a school (Emerson, Sills, Castellino; corpus note 44): crayon marks and names on the strip, the
-  step named beside the picture, a dotted plane across the canal (top, middle, bottom of the pelvis), the head's turning back and the
-  shoulders in the small plan. Play: the strip (hours, then the course drawn), "Earlier step" / "Later step", "One wave now" (the
-  opening). The reading of each step (what the school says it imprints) shows only with the layer of voices on, as "a school's
-  reading": a crayon line and a card. Pelvic shapes and their supposed correlates are not shown.
-- **c13 Arrival.** The first hour and a half after birth, on her chest. Play: the strip, "Earlier/Later". A crayon line over the
-  strip carries the school's fourth step through the hour (card "The school's fourth step"). The last scene: no "Go on".
+  is marked in the four steps of a school (Emerson, Sills, Castellino; corpus note 44): crayon marks and names on the strip,
+  the step named beside the picture, a dotted plane across the canal (top, middle, bottom of the pelvis), the head's turning
+  back and the shoulders in the small plan. Play: the strip (hours, then the course drawn), "Earlier step" / "Later step",
+  "One wave now" (the opening). The reading of each step (what the school says it imprints) shows only with the layer of
+  voices on, as "a school's reading": a crayon line and a card. Pelvic shapes and their supposed correlates are not shown.
+- **c13 Arrival.** The first hour and a half after birth, on her chest. Play: the strip, "Earlier/Later". A crayon line over
+  the strip carries the school's fourth step through the hour (card "The school's fourth step"). The last scene: no "Go on".
 
-How to run the walk and the contact sheet (sandbox off; the headless browser cannot start inside it):
+## Known limits
 
-    node tools/shot.mjs --url "?x=1" --script tools/acts/walk.mjs --out shots/walk-end.png                   # desktop, 16 pictures
-    node tools/shot.mjs --url "?x=1" --size 390x844 --script tools/acts/walk.mjs --out shots/walk-phone-end.png
-    node tools/contact.mjs --png      # shots/contact.html (and contact.png): the sixteen desktop pictures in order
-
-The walk goes arrival, dialog, then every scene: one hold-card, one story (the marker and
-its list), "In words", the scene's play once, one picture at a telling moment (`shots/walk-<id>.png`, `walk-phone-<id>.png`),
-"Go on". `WALK_ONLY=c8,c9` limits it to some scenes. Other act scripts: `keys.mjs` (keyboard only, with c7 and c8),
-`hash.mjs` (same URL, same pixels), `fps.mjs`, one per scene.
-
-The layer of voices (on by default on wide screens): the 99 statements of note 40 were the first, placed in the sixteen scenes (c0 6, s1 3, s2 7, s3 4, s4 2, s5 2, s6 4, s7 0, c6 3,
-c7 4, c8 1, c9 4, c10 2, c11 22, c12 28, c13 7), `voiceMoment` in s2, c7, c11, c12, c13. `tools/acts/voices.mjs` walks it (both sizes).
-
-Data: factoids for chapters 0–13, the band and "across the whole journey"; each factoid placed in at most one scene (22
-are placed in no scene: the scenes carry three to six each); hard entries for every stage of the catalogue.
-
-Added from Grossinger, *Embryogenesis* (2000), through corpus note 41 (what is checked goes in as biology; textbook retellings carry the
-words "textbooks describe ... not checked against a primary source"; his own readings are marked stories with his name, quoted verbatim;
-`node tools/verify-grossinger-quotes.mjs` checks the quotations against the note):
-- c0: stories germ cells first outside the embryo (checked), a sperm gave almost everything away (textbook), a reading (no embryo, only an egg);
-  the fetal-ovary card says where the germ cells first appear.
-- s1, s7: one reading each (the intimacy of the cells; no first moment). c6: the morula named after a mulberry.
-- c8, drawing A and B: the heart's first tissue in front of the head, then carried under it (`heartfield`, the `heart` card changed); the
-  germ cells on the yolk sac's wall, the first setting off into the body (`germ`). Stories: heart in front, blood back and forth then one way,
-  the mouth membrane tears, the allantois (textbook).
-- c10: the gut in the cord drawn with a small coil; stories gut in the cord (checked), elbows back and knees forward (textbook), the liver makes
-  blood, the same start of ovaries and testes (sex differentiation: descriptive, nothing drawn on the shared body).
-- c11: stories eyes closed for months, one set of parts two ways, the white coat (vernix, textbook), the testes travel (textbook), a reading (Redgrove).
-- c12, c13: one reading each (Upledger; Parvati).
-- The stories that retire a common story now say, in "how we know", that it is still found in books as recent as 2000: nuclei fuse, race of millions,
-  labour started by the child, neat doubling, the placenta as the mother's tissue.
-
-Known to be weak:
-
-- Phones: the header is four rows tall and the controls two or three; with a strip and a band the picture area is about
-  300 px tall (c8, c9, c12 are the tightest). The clock sentence shows two lines; a tap shows all.
+- Phones: the header is four rows tall and the controls two or three; with a strip and a band the picture area is about 300
+  px tall (c8, c9, c12 are the tightest). The clock sentence shows two lines; a tap shows all.
+- With the layer of voices on (a phone's choice), a phone loses 70-120 px of picture (the free area of the tightest scenes,
+  c7, c8, c9 and c12, falls to about 170-190 px; `tools/acts/free.mjs` prints the sizes); c12's small plans are then crowded.
+  The voices' margin on a phone shows two lines of a long statement, the rest in the card.
 - c12: on a phone the plate is small; the folded limbs in the canal are still busy. c11: at term the cord is behind the arm.
-- c12, the school's four steps: the marks on the line and the pace of the steps are ours (the strip's position is not the drawing's
-  station; `uOf` maps one to the other); the plane lines and the shoulder bar are drawn, not scanned; on a phone the strip carries only
-  the numbers of the steps and the planes have no labels; with the layer on, a phone shows "a school's reading, hold here" and the reading
-  in its card; "One wave now" is on the first page only (the controls would wrap).
+- c12, the school's four steps: the marks on the line and the pace of the steps are ours (the strip's position is not the
+  drawing's station; `uOf` maps one to the other); the plane lines and the shoulder bar are drawn, not scanned; on a phone the
+  strip carries only the numbers of the steps and the planes have no labels; with the layer on, a phone shows "a school's
+  reading, hold here" and the reading in its card; "One wave now" is on the first page only (the controls would wrap).
 - c13: the mother is drawn in the same dotted hand as the child; the pillow and the bed are quiet washes.
-- c8: B and C (the disc from the back, cut across) are small beside A; at their small size their labels crowd.
+- c8: B and C (the disc from the back, cut across) are small beside A; at their small size their labels crowd. The heart's
+  first tissue and the germ cells on the yolk sac are a few pixels across at the first rung; they read at "The body inside its
+  sac". c10: the gut's small coil reads as speckle at the whole-child rung.
 - The first scenes' hard lists were curated scene by scene and differ from the chapter table (s3, s5, s7).
 - The cloud of cells is not carried into c6 (a faint gel stands for it for the first hours).
 - The shared figures are schematic; the fetus silhouette is not anatomical.
 - S5 with the page open on a phone: the body's picture is small. S2 on a phone: the crowd is small.
-- Two statements differ between sources: the turning of the egg ("one to three times a minute" in `fact.4.the-dance`;
-  "one turn in 0.4-2 minutes" in S5's cards). Both are shown as the sources give them. The whole child at day 7 is
-  0.3-0.45 mm in the docs; c7's card says which two specimens and their longest sides. The placenta's weight is
-  500-600 g (textbook) in c11 and c12 and 650-700 g untrimmed in c13; each card says which.
-- Ages: c8 shows the middle of the 1987 and the 2010 ages; the other chapters count from fertilisation as stated in their cards.
-
-- With the layer of voices on (the default on wide screens; a phone's choice), a phone loses 70-120 px of picture (the free area of the tightest scenes, c7, c8, c9 and c12, falls to
-  about 170-190 px; `tools/acts/free.mjs` prints the sizes); c12's small plans are then crowded. The voices' margin on a phone shows two
-  lines of a long statement, the rest in the card.
-- While paused, a scene's glides (s5 "Turn the page", s6 "Show one wave") do not run: they are plays in time, not moves along a timeline.
-- c8: the heart's first tissue and the germ cells on the yolk sac are a few pixels across at the first rung; they read at "The body inside its sac". c10: the gut's small coil reads as speckle at the whole-child rung.
-- The crayon handwriting uses a handwriting face the system has (Bradley Hand, Segoe Print, Chalkboard SE ... then `cursive`); no font is loaded.
-
-Not built: sound, scanned hand marks, session mode, the alternatives to the course drawn, the layers of other lineages.
+- Two statements differ between sources: the turning of the egg ("one to three times a minute" in `fact.4.the-dance`; "one
+  turn in 0.4-2 minutes" in S5's cards). Both are shown as the sources give them. The whole child at day 7 is 0.3-0.45 mm in
+  the docs; c7's card says which two specimens and their longest sides. The placenta's weight is 500-600 g (textbook) in c11
+  and c12 and 650-700 g untrimmed in c13; each card says which.
+- Ages: c8 shows the middle of the 1987 and the 2010 ages; the other chapters count from fertilisation as stated in their
+  cards.
+- While paused, a scene's glides (s5 "Turn the page", s6 "Show one wave") do not run: they are plays in time, not moves along
+  a timeline.
+- The crayon handwriting uses a handwriting face the system has (Bradley Hand, Segoe Print, Chalkboard SE ... then `cursive`);
+  no font is loaded.
+- Not built: sound, scanned hand marks, session mode, alternatives to the course drawn, the layers of other lineages,
+  right-to-left languages.

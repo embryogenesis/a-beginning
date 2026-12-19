@@ -2,6 +2,13 @@
 
 # First chapter — scene sheet: the meeting of sperm and egg through the first day
 
+> **Research record.** Written before the scenes were built and kept because
+> the scene code cites it as a source. Its numbers and note locators stand.
+> Some documents it names (`datasets-added`, `play-precedents`,
+> `mined-…`, `IDEAS.md`, `INFORMATION-NEEDS.md` and other planning papers)
+> were removed before release and survive only in the repository history;
+> what was decided from them is in [`../DECISIONS.md`](../DECISIONS.md).
+
 The bridge from the reading notes to a first prototype of chapters 1–5 of
 [`../TIMELINE.md`](../TIMELINE.md) ("The opening, re-thought from the
 findings", 14 beats). For a designer and a modeller. It condenses; it adds no
