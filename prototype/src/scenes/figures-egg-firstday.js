@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: s7 (importers: s7; the header names s6 too, which does not import it)
 // WHAT ONLY THE FIRST DAY NEEDS (s6 "the touch, the joining", s7 "the first day"): the part of the egg's story that
 // figures-egg.js (the shared egg) does not carry. Everything about the egg itself, its shell, space, skin, fingers,
 // granules and their release, the spindle and the polar bodies, the two pronuclei with nucleoli and their meeting, is
 // drawn by figures-egg.js (drawEgg); this module adds only what lies on top of it or cuts it.
 //
-// Locators: "sheet" = docs/research/first-chapter-scene-sheet.md; "note NN" = womb-surround-corpus/notes/NN.
+// Locators: "sheet" = docs/research/first-chapter-scene-sheet.md; "note NN" = prenatal-psychology-corpus/notes/NN.
 //
 // ---------------------------------------------------------------------------------------------------------------------
 // DRAWING SHEET (egg frame as in figures-egg.js: centre = ooplasm centre, um, x right, y down)
@@ -42,19 +43,17 @@
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
 import { EGG_R, oolemmaPts, drawSpindle } from './figures-egg.js';
+import { TAU, clamp, lerp, smooth01 } from '../draw/geom.js';
+const ease = smooth01;
 
-const TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = (x) => x * x * (3 - 2 * x);
 
 /** the head's outline inside the egg: from the day of its joining it swells (INVENTED pace and size; white paper) */
-export function headSwell(T, T0, span = 7200) { return 1 + 1.4 * smoothstep(T0, T0 + span, T); }
+function headSwell(T, T0, span = 7200) { return 1 + 1.4 * smoothstep(T0, T0 + span, T); }
 
 // ---- the cut ---------------------------------------------------------------
 // A circle of radius R becomes two ellipses side by side (each a half of the round egg), by a furrow that deepens from
 // both sides. q runs 0..1. The shape is INVENTED (sheet s4 item 8); the outer extent stays the shell.
-export function cutOutline(R, q, phi, cx, cy) {
+function cutOutline(R, q, phi, cx, cy) {
   const s = Math.sqrt(Math.max(0, q * (2 - q)));
   const a = R / (1 + s), d = (R * s) / (1 + s);
   const cs = Math.cos(phi), sn = Math.sin(phi);

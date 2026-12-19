@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The registry of scenes and chapters. A scene author replaces only their own
-// file (c0.js, s1.js .. s7.js, c6.js .. c13.js); nothing here changes.
-// ORDER is the journey: c0, s1 .. s7, c6 .. c13. CHAPTERS says which scenes
-// make up each chapter (chapters 1-5 are the first chapter's seven scenes).
+// The registry of scenes and chapters. ORDER is the journey: c0, s1 .. s7, c6 .. c13 (all sixteen are built; each is its own file,
+// c0.js, s1.js .. s7.js, c6.js .. c13.js). hands.js and figuresheet.js are the two developer sheets: they are in SCENES (reachable by
+// `?scene=hands`, `?scene=figures`) but not in ORDER. A new scene is imported here and added to ORDER and to its chapter in CHAPTERS.
+// CHAPTERS says which scenes make up each chapter (chapters 1-5 are the first chapter's seven scenes).
 
 import c0 from './c0.js';
 import s1 from './s1.js';
@@ -29,7 +29,6 @@ export const ORDER = [c0, s1, s2, s3, s4, s5, s6, s7, c6, c7, c8, c9, c10, c11, 
 export const SCENES = Object.fromEntries([...ORDER, hands, figuresheet].map((s) => [s.id, s]));
 export const getScene = (id) => SCENES[id];
 export const nextScene = (id) => ORDER[ORDER.findIndex((s) => s.id === id) + 1] ?? null;
-export const prevScene = (id) => ORDER[ORDER.findIndex((s) => s.id === id) - 1] ?? null;
 
 /**
  * The chapters of the journey (titles from the chapter table). `short` is the name on the ribbon; `slug` is the chapter's

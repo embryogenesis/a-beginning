@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c7 (importers: c7, figures-first-form)
 // THE CHILD IN THE WOMB, DAYS 5 TO 13 - own module of chapter 7 (Hatching and implantation). It draws what the chapter
 // shows before the specimens begin: the blastocyst in its thinning shell, hatching in a figure of eight, the empty
 // shell left behind, the free blastocyst coming down to the lining, the first touch with the pole that carries the inner
@@ -9,7 +10,7 @@
 // tongues between the surface cells (days 7 to 9); and the small cache the chapter uses for its layers. Everything is a flat
 // section through the middle, drawn from written descriptions and measured sizes; nothing is traced from a picture.
 //
-// Locators: "note NN" = womb-surround-corpus/notes/NN; ORM87 = O'Rahilly & Muller, Developmental Stages in Human Embryos
+// Locators: "note NN" = prenatal-psychology-corpus/notes/NN; ORM87 = O'Rahilly & Muller, Developmental Stages in Human Embryos
 // 1987 (note 18 s3); HRA = Hertig, Rock & Adams 1956 (specimen numbers are the Carnegie numbers); CAR/LAR/SAD/MOO = Carlson,
 // Larsen, Sadler, Moore as note 13 abbreviates them; "dish" = human embryos in culture. Days are days after fertilisation as
 // the notes count them (PO = PF within about a day; the dish runs 1-2 days behind the preserved specimens, note 20 s9).
@@ -124,12 +125,10 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
 import { createHand } from '../draw/hand.js';
 import { ZONA_OUT, EPI_W, EPI_H } from './figures-early.js';
+import { TAU, clamp01, lerp, smooth01, hashSin2, ellipsePoly, polyCentroid, chaikin } from '../draw/geom.js';
+const ease = smooth01;
+const hash = hashSin2;
 
-const TAU = Math.PI * 2;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = (x) => x * x * (3 - 2 * x);
-const hash = (k, s) => { const x = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
 const lin = (D, K) => {
   if (D <= K[0][0]) return K[0][1];
   for (let i = 1; i < K.length; i++) if (D <= K[i][0]) return lerp(K[i - 1][1], K[i][1], (D - K[i - 1][0]) / (K[i][0] - K[i - 1][0]));
@@ -142,7 +141,7 @@ const N_ICM = [[5, 20.4], [6, 41.9], [7, 45.6]];
 export const cellsDrawn = (D) => ({ te: Math.round(Math.sqrt(Math.PI * lin(D, N_TE))), icm: Math.round(Math.pow(lin(D, N_ICM), 2 / 3)), teN: lin(D, N_TE), icmN: lin(D, N_ICM) });
 
 export const SHELL_AT = { x: 110, y: -290 }; // the shell's centre in the womb picture (ours)
-export const R_FREE = 100; // the free blastocyst's radius at day 6.5 (ours, between the sourced 153 x 115 and 230 x 190 um)
+const R_FREE = 100; // the free blastocyst's radius at day 6.5 (ours, between the sourced 153 x 115 and 230 x 190 um)
 const A7 = 195, B7 = 62.5; // the 7-day specimens' half sides (0.39 x 0.125 mm: c7's KL, KH at day 7)
 
 // Where the knot of inner cells lies on the free blastocyst, as an angle on the page (PI/2 = toward the lining, the way the child came out of
@@ -194,23 +193,7 @@ function clipConvex(subject, clip) {
   }
   return out;
 }
-function polyCentroid(p) {
-  let a = 0, cx = 0, cy = 0;
-  for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; const f = q[0] * r[1] - r[0] * q[1]; a += f; cx += (q[0] + r[0]) * f; cy += (q[1] + r[1]) * f; }
-  if (Math.abs(a) < 1e-6) { const m = p.length || 1; return { c: [p.reduce((s, q) => s + q[0], 0) / m, p.reduce((s, q) => s + q[1], 0) / m], area: 0 }; }
-  return { c: [cx / (3 * a), cy / (3 * a)], area: Math.abs(a / 2) };
-}
-function chaikin(p, it = 2) {
-  let q = p;
-  for (let k = 0; k < it; k++) {
-    const r = [];
-    for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; r.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
-    q = r;
-  }
-  return q;
-}
 const discPoly = (cx, cy, r, n = 28) => { const p = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
-const ellipsePoly = (cx, cy, a, b, n = 72) => { const p = []; for (let i = 0; i < n; i++) { const t = (i / n) * TAU; p.push([cx + Math.cos(t) * a, cy + Math.sin(t) * b]); } return p; };
 
 // the knot of inner cells in its own frame (u along the pole, v across): n cells of a disc of radius r, the first ones on the cavity side
 const icmCache = new Map();
@@ -352,7 +335,6 @@ export function blastoGeom(o) {
     center = [o.shell.x + sx * cs, o.shell.y + sx * sn];
     const lobeInner = pass > 0.5 ? { c: sg.c2, r: sg.r2 - 4 } : { c: sg.c1, r: sg.r1 - 4 };
     clipC = discPoly(o.shell.x + lobeInner.c * cs, o.shell.y + lobeInner.c * sn, Math.max(4, lobeInner.r), 40);
-    void best;
   } else clipC = inner.map((q) => [q[0] + pc * 3.5, q[1] + ps * 3.5]); // the knot's base lies a few um into the wall's line: it is fixed to it
   return { P, inner, mid, sw, wall, N, cen, pole, center, rI, su, sv, nIcm: n, nTe: cnt.te, contact, syn, w, cnt, clipC, sgn };
 }

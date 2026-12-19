@@ -18,7 +18,7 @@
 // World units are micrometres. The site lies at SX, SY (the back wall, upper half: only the picture's choice).
 // Everything of the child is drawn relative to the site.
 //
-// Figures and locators (corpus = womb-surround-corpus/notes; fact sheet = docs/research/journey-fact-sheet-
+// Figures and locators (corpus = prenatal-psychology-corpus/notes; fact sheet = docs/research/journey-fact-sheet-
 // chapters-0-and-6-13.md, chapter 7 section, lines 335-447; "PO" days after ovulation, "PF" after fertilisation,
 // the notes treat PO = PF within about a day; the age is therefore passed as uncertain):
 //   lining about 10 mm across both walls, 5 days after ovulation (median about 10.1 mm: the second quartile cut
@@ -67,9 +67,10 @@
 // Our own: the layout, colours, the dish film's place, the shell in the body, the slit's thickness, gland
 // spacing, depth of the child at each day, the shape between specimens (listed in `invented`).
 
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
+import { TAU, lerp, smooth01 as ease, hashSin2 as hash, ellipsePoly as ellipsePts } from '../draw/geom.js';
 import {
   drawEpithelium, drawVessels, drawSpiralArteries,
   drawStroma, drawGland, EPI_W, EPI_H,
@@ -83,20 +84,12 @@ import { placeForces } from '../draw/forces.js';
 import { tr, fmtNum, midSentence } from '../i18n/i18n.js';
 import { textWidth, wrapText, joinLines, thinLabels } from '../draw/measure.js';
 
-const TAU = Math.PI * 2;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = (x) => x * x * (3 - 2 * x);
 
 // ---- the world ------------------------------------------------------------
 const SX = 2500, SY = 350; // the site on the back wall: surface of the lower wall at y = SY
-const FILM = 350; // half of the slit between the two walls (our drawing; the depth is not in the sources)
 const WALL = 5100; // one wall, our halving of the measured 10 mm
 const GLAND_STEP = 260; // spacing of gland openings: ours
 const D0 = 5, D1 = 13;
-let CURD = 5; // the day the running scene stands on (the camera's width follows the child's size)
-let ENV = null; // the live env of the running scene (its width and height are kept current by the shell)
-const PORTRAIT = () => !!ENV && ENV.width < ENV.height * 0.9;
 
 // piecewise values through the specimen days, eased between them (the line between specimens is ours)
 const KL = [[5, 108], [6, 108], [7, 390], [8, 306], [9, 480], [11, 1000], [12, 960], [13, 1250]]; // longest side, um (13: 8672 1.14, 8360 1.47, 7801 2.6 mm; drawn at the near two)
@@ -122,16 +115,9 @@ const SPECIMENS = [
 ];
 
 
-function ellipsePts(cx, cy, a, b, n = 18) {
-  const pts = [];
-  for (let i = 0; i < n; i++) { const t = (i / n) * TAU; pts.push([cx + Math.cos(t) * a, cy + Math.sin(t) * b]); }
-  return pts;
-}
 
-// a tiny deterministic hash for gland wobble
 const rungsOf = (inst) => inst.sceneRungs ?? (inst.sceneRungs = SCENE.rungs);
 const wideEnough = (sc) => sc > 0.035; // the surface cells are drawn when a cell is at least a pixel wide
-const hash = (k, s) => { const x = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
 
 const SCENE = {
   id: 'c7',
@@ -189,8 +175,6 @@ const SCENE = {
   ],
 
   create(env) {
-    ENV = env;
-    CURD = D0;
     return {
       e: env,
       D: D0,
@@ -203,9 +187,8 @@ const SCENE = {
 
       update(dt, e) {
         this.life += dt;
-        if (this.life - this.dragAt > 0.5) this.D = Math.min(D1, this.D + (dt * e.clock.rate) / 86400);
-        CURD = this.D;
-        if (this.D >= D1 - 0.02) this.reached = true;
+        if (clockFree(this)) this.D = Math.min(D1, this.D + (dt * e.clock.rate) / 86400);
+        latchReached(this, this.D >= D1 - 0.02);
         if (this.mark && this.life - this.mark.at > 14) this.mark = null;
       },
 
@@ -239,8 +222,6 @@ const SCENE = {
         const t = smoothstep(6.2, 6.85, D);
         const bb = { x0: lerp(eb.x0, cb.x0, t), x1: lerp(eb.x1, cb.x1, t), y0: lerp(eb.y0, cb.y0, t), y1: lerp(eb.y1, cb.y1, t) };
         const sc1 = Math.min((f.w * 0.9) / (bb.x1 - bb.x0), (f.h * 0.88) / (bb.y1 - bb.y0));
-        const R = this.e && this.rungsRef ? this.rungsRef : (this.rungsRef = e.sceneRungs ?? null);
-        void R;
         const rg = rungsOf(this);
         const r1 = rg[1], r2 = rg[2], r3 = rg[3];
         r1.x = SX + (bb.x0 + bb.x1) / 2; r1.y = SY + (bb.y0 + bb.y1) / 2; r1.span = r1.spanUm = sh / sc1;
@@ -288,13 +269,12 @@ const SCENE = {
           if (S.shellA > 0.3) {
             wa(SHELL_AT.x, SHELL_AT.y - (sg.zin + sg.th / 2), hatching ? tr('the shell (zona)') : tr('the empty shell'), hatching ? tr('shell') : tr('empty shell'), 2);
           }
-          const l = at(Math.round(N * 0.56)), r = at(Math.round(N * 0.06));
+          const l = at(Math.round(N * 0.56));
           wa(l[0], l[1], tr('outer cells: one flat layer'), tr('outer cells'), 1);
           wa(W.center[0], W.center[1], tr('inner cells'), tr('inner cells'), 3);
           let mx = 0, my = 0; for (const q of W.inner) { mx += q[0]; my += q[1]; } mx /= W.inner.length; my /= W.inner.length;
           if (!(hatching && sg.u > 0.1)) wa(mx - (D >= 6.4 ? S.a * 0.45 : 0), my - (S.b * 0.3), tr('the cavity, full of fluid'), tr('cavity'), 4);
           if (D >= 6.4 && D < 6.95) { const bp = at(Math.round(N * 0.25)); wa(bp[0], bp[1] + 6, D >= 6.75 ? tr('the first mass without cell borders') : tr('the first touch'), D >= 6.75 ? tr('one mass') : tr('touch'), 2); }
-          void r;
         } else {
         add(tr('the outer layer (syncytium)'), tr('outer layer'), band(2.6, 0.8), 1);
         if (D >= 8.95) add(D < 10.6 ? tr('spaces, with plasma') : tr('spaces, with her blood'), tr('spaces'), band(1.25, 0.5), 2);
@@ -401,7 +381,7 @@ const SCENE = {
 
         // while the days run the camera follows the child's growth every frame: the lining and the child are then laid down from pictures kept within a
         // few percent of the scale (figures-hatching.js, makeLayers), not redrawn at every new transform
-        const running = !e.paused && !e.still && !e.reduced && this.life - this.dragAt > 0.5 && S.D < D1 - 0.02;
+        const running = !e.paused && !e.still && !e.reduced && clockFree(this) && S.D < D1 - 0.02;
         this.layers.layer(e, g, 'lining', 'l', R, (eX, gX) => this.paintLining(eX, gX, upperA, wideA), running ? 0.02 : 0);
 
         // ---- everything of the child, relative to the site
@@ -625,8 +605,8 @@ const SCENE = {
           unitLabel: '', readout: '', standing: 'specimen', interactive: true,
           onChange: (x, phase) => {
             this.D = Math.max(D0, Math.min(D1, x));
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
-            if (this.D >= D1 - 0.02) this.reached = true;
+            holdFor(this, phase);
+            latchReached(this, this.D >= D1 - 0.02);
           },
         });
         e.screen(() => this.drawLanes(e, S, x0, x1, y));
@@ -711,7 +691,6 @@ const SCENE = {
       elements(e) {
         const S = this.S(e), D = S.D, v = e.view;
         const out = [];
-        const sw = (x, y) => [x, y]; void sw;
         // screen rectangle -> world rectangle
         const rectOf = (sx0, sy0, sx1, sy1) => {
           const a = e.toWorld(sx0, sy0), b = e.toWorld(sx1, sy1);
@@ -837,7 +816,7 @@ const SCENE = {
         const late = []; // cards that lie over the lining's own (a hold picks the last card that fits)
         if (!free && G) {
           const outerP = ell(ox, oy, S.a, S.b, 36), midP = ell(ox, oy + G.cyc, G.midA, G.midB, 36), cavP = ell(ox, oy + G.cyc, G.ac, G.bc, 36);
-          const innerBand = ell(ox + 0, oy + (G.cyc * 0.55), lerp(G.midA, S.a, 0.45), lerp(G.midB, S.b, 0.45), 36);
+          const innerBand = ell(ox, oy + (G.cyc * 0.55), lerp(G.midA, S.a, 0.45), lerp(G.midB, S.b, 0.45), 36);
           // every card of the picture of the implanted child ends with the same words on what the picture is
           const HOW = tr(' These sizes and shapes come from preserved specimens, which are fixed and shrink; no living measurement of this exists. The picture is drawn after written descriptions of preserved specimens, not traced; between the days that have a specimen it interpolates, and that is ours. It shows the parts filled out and open, as they would be in life.');
           out.push({
@@ -1097,24 +1076,20 @@ const SCENE = {
           how: tr('In a woman nobody has seen hatching or implantation. A daily urine test in 189 women found the child\'s hormone first 6 to 12 days after ovulation (in the 141 pregnancies that lasted, 118 of them on days 8 to 10); it marks the going-in, not the touching. Preserved specimens exist for days 7, 8, 9, 11 and 12, none for day 10. The dish time runs about one to two days behind the specimens\' ages.'),
           source: 'corpus note 26 §3a, §3b; corpus note 18 §5; corpus note 20 §9; corpus note 38 §12',
         });
-        for (const el of out) { // the shell's hit test knows circles, rings, rects and polygons: an ellipse is a polygon
-          if (el.shape && el.shape.type === 'ellipse') { const q = el.shape; el.shape = { type: 'poly', pts: ellipsePts(q.x, q.y, q.rx, q.ry, 20) }; }
-        }
         return out;
       },
 
       state() {
-        const o = { ...grab(this, ['D', 'markN']), r: this.reached ? 1 : 0 };
+        const o = { ...grab(this, ['D', 'markN']), r: reachedBit(this) };
         if (this.mark) { o.mx = this.mark.x; o.my = this.mark.y; o.ma = this.life - this.mark.at; }
         return o;
       },
       restore(s) {
         put(this, s, { D: [D0, D1], markN: [0, 1e6] });
-        CURD = this.D;
-        this.dragAt = -99;
+        holdReset(this);
         this.placing = false;
         this.mark = Number.isFinite(s.mx) && Number.isFinite(s.my) && Number.isFinite(s.ma) && s.ma < 14 ? { x: s.mx, y: s.my, at: this.life - Math.max(0, s.ma) } : null;
-        this.reached = !!(s.r | 0) || this.D >= D1 - 0.02;
+        this.reached = reachedFrom(s, this.D >= D1 - 0.02);
       },
 
       // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the rung shown and to the
@@ -1179,8 +1154,8 @@ const SCENE = {
         const D = this.D;
         const to = id === 'later' ? stops.find((x) => x > D + 0.05) ?? D1 : [...stops].reverse().find((x) => x < D - 0.05) ?? D0;
         this.D = to;
-        this.dragAt = this.life + 1.5;
-        if (this.D >= D1 - 0.02) this.reached = true;
+        holdKey(this);
+        latchReached(this, this.D >= D1 - 0.02);
       },
 
       // a drag that starts in the lining tries to place the child; any other drag moves the days
@@ -1190,21 +1165,21 @@ const SCENE = {
           const inWall = p.y > SY + 20 && Math.hypot((p.x - SX - S.cx) / (S.a + 20), (p.y - SY - S.cy) / (S.b + 20)) > 1
             || (e.view.span > 6000 && Math.abs(p.y) > SY);
           this.placing = inWall;
-          this.dragAt = this.life;
+          holdFor(this, 'start');
           if (inWall) this.mark = { x: p.x, y: p.y, at: this.life };
           return;
         }
         if (this.placing) {
           if (p.phase === 'move') this.mark = { x: p.x ?? this.mark.x, y: p.y ?? this.mark.y, at: this.life };
-          if (p.phase === 'end') { this.placing = false; if (this.mark) this.mark.at = this.life; this.dragAt = this.life - 0.5; }
+          if (p.phase === 'end') { this.placing = false; if (this.mark) this.mark.at = this.life; holdFor(this, 'end'); }
           return;
         }
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         const dpx = p.dx * p.scale;
         const perPx = (D1 - D0) / (0.8 * e.width);
         this.D = Math.max(D0, Math.min(D1, this.D + dpx * perPx));
-        if (this.D >= D1 - 0.02) this.reached = true;
+        latchReached(this, this.D >= D1 - 0.02);
       },
     };
   },

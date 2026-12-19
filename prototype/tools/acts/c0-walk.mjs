@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c0&nodialog=1&still=1 size=1280x800 secs=104
 // c0: the line walked at the first rungs: the weeks before birth, the birth, the years. Checks that the egg never moves on the screen at a rung,
 // that the mother's mother no longer stands round the daughter once she is born, and that she is gone once the years begin.
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1&still=1" --script tools/acts/c0-walk.mjs --out shots/c0-walk-end.png [--size 390x844]
@@ -12,9 +13,9 @@ export default async (page, shot) => {
     await page.evaluate((r) => window.womb.view.set(window.womb.S.scene, r, window.womb.S.inst, true), r);
     let first = null;
     for (const [n, U] of PLACES.filter(([n]) => !process.env.C0_PLACES || process.env.C0_PLACES.split(",").includes(n))) {
-      await page.evaluate((U) => { const i = window.womb.S.inst; i.U = U; i.dragAt = i.life + 60; }, U);
+      await page.evaluate((U) => { const i = window.womb.S.inst; queueMicrotask(window.womb.dirty); i.U = U; i.dragAt = i.life + 60; }, U);
       await page.waitForTimeout(r ? 1100 : 600);
-      const q = await page.evaluate(() => { const i = window.womb.S.inst; return { at: i.eggScreen(i.e), g: i.boxes.g, d: i.boxes.d, Y: i.Y, B: i.B }; });
+      const q = await page.evaluate(() => { const i = window.womb.S.inst; queueMicrotask(window.womb.dirty); return { at: i.eggScreen(i.e), g: i.boxes.g, d: i.boxes.d, Y: i.Y, B: i.B }; });
       first ??= q.at;
       assert(Math.hypot(q.at[0] - first[0], q.at[1] - first[1]) < 0.6, `the egg moved at rung ${r}, ${n}: ${first} -> ${q.at}`);
       if (r === 0 && q.B >= 1 && q.g) assert(q.g.x0 > q.d.x1 - 2, `the daughter still overlaps her mother at ${n}: ${q.g.x0} < ${q.d.x1}`);

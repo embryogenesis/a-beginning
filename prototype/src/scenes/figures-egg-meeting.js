@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: s4, s5 (importers: s4, s5)
 // THE SPERM AT THE EGG - what only s4 and s5 (chapter 4, "Meeting") need on top of figures-egg.js: the sperm head with
 // its acrosome and the loss of it, the neck and the midpiece, and the channel a head leaves in the zona. The egg itself,
 // the corona, the cumulus and the zona are drawn by figures-egg.js (drawEgg / drawCumulus); nothing of them is
@@ -7,7 +8,7 @@
 //
 //   import { drawSpermAtEgg, spermParts, drawSlit, slitWalls, ACRO_FRAC } from './figures-egg-meeting.js';
 //
-// Locators: "note NN" = womb-surround-corpus/notes/NN; CAR/SAD/MOO/SIN/WIL/LAR = the textbooks of note 12;
+// Locators: "note NN" = prenatal-psychology-corpus/notes/NN; CAR/SAD/MOO/SIN/WIL/LAR = the textbooks of note 12;
 // YAN22, JIN, MIO12, MIO24 = papers of notes 07, 29, 39.
 //
 // ---------------------------------------------------------------------------------------------------------------------
@@ -52,12 +53,11 @@ import {
   SPERM_HEAD_L, SPERM_HEAD_W, SPERM_TAIL_L, SPERM_MID_L, SPERM_MID_W, SPERM_AMP, SPERM_WAVELENGTH,
   drawSperm,
 } from './figures.js';
+import { TAU, clamp } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export const ACRO_FRAC = 0.58; // INVENTED, inside "half (SAD) .. two thirds (MOO)"
-export const CHANNEL_W = SPERM_HEAD_W + 0.4; // INVENTED
+const CHANNEL_W = SPERM_HEAD_W + 0.4; // INVENTED
 const HL = SPERM_HEAD_L / 2, HW = SPERM_HEAD_W / 2;
 const UB = HL - ACRO_FRAC * SPERM_HEAD_L; // u of the cap's back edge
 const AB = Math.acos(clamp(UB / HL, -1, 1)); // outline parameter at the cap's back edge

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?x=1 size=1280x800 secs=16
 // The chapter "Reflection" (no number, after chapter 13): the chip, its address, the page, the claims and who says them, the
 // lines on what a beginning needs (set apart from the claims: in general after the contents, by stage after the patterns), the
 // links to the chapters, the way in by address (the dialog is not bypassed), the keyboard, and leaving and coming back.
@@ -225,7 +226,7 @@ export default async (page, shot) => {
   await page.mouse.click(dp.x, dp.y);
   await settle(150);
   const dnd = await ev((k) => { const c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, dn);
-  assert(dnd.q === cs.needs[dn].quoteGloss && dnd.orig === cs.needs[dn].quote && dnd.lang === 'de' && dnd.note.startsWith('Translated from German') && dnd.h4.includes('Original, in German'), 'a need with a German quotation shows its gloss and the original marked German');
+  assert(dnd.q === cs.needs[dn].quoteGloss && dnd.orig === cs.needs[dn].quote && dnd.lang === 'de' && /^translated from German/i.test(dnd.note) && dnd.h4.includes('Original, in German'), 'a need with a German quotation shows its gloss and the original marked German');
   await ev((k) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 120; }, dn);
   await settle(100);
   await shot(name('need-german'));
@@ -240,7 +241,7 @@ export default async (page, shot) => {
   await settle(150);
   const de = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, di);
   assert(de.q === flat[di].quoteGloss && de.orig === flat[di].quote && de.lang === 'de', 'a German quotation shows its gloss and the original marked German');
-  assert(de.note.startsWith('Translated from German') && de.h4.includes('Original, in German'), 'it says so');
+  assert(/^translated from German/i.test(de.note) && de.h4.includes('Original, in German'), 'it says so');
   await ev((i) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('.claim:not(.need)')[i]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 30; }, di);
   await settle(100);
   await shot(name('german'));

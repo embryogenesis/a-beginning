@@ -456,7 +456,7 @@ sources are under-sampled).
 ### B3. The science that unseats the race, in brief
 
 Not interactive; listed because proposals in G depend on it. None read in
-full by this survey; the fact base in `../../womb-surround-corpus/notes/07`
+full by this survey; the fact base in `../../prenatal-psychology-corpus/notes/07`
 governs.
 
 - Fitzpatrick et al., "Chemical signals from eggs facilitate cryptic female

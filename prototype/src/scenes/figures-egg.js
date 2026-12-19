@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: shared by s3-s7 (importers: s3, s4, s5, s6, s7, figures-egg-firstday)
 // THE EGG AND WHAT IT WEARS - one description and one drawing, shared by s3 (the egg in its cloud in the tube), s4/s5
 // (the meeting, the way through the shell) and s6/s7 (the touch, the first day). Scene authors import from here, set
 // parameters for the moment they tell and do not redraw. Nothing here reads a clock or Math.random: the geometry is
@@ -7,7 +8,7 @@
 //
 //   import { drawEgg, drawCumulus, drawEggComplex, eggGeometry, ... } from './figures-egg.js';
 //
-// Locators: "sheet" = docs/research/first-chapter-scene-sheet.md; "note NN" = womb-surround-corpus/notes/NN;
+// Locators: "sheet" = docs/research/first-chapter-scene-sheet.md; "note NN" = prenatal-psychology-corpus/notes/NN;
 // LAR/CAR/SAD/MOO/SIN/WIL = the textbooks of note 12 (Larsen, Carlson, Sadler, Moore, Singh, Williams).
 //
 // ---------------------------------------------------------------------------------------------------------------------
@@ -94,10 +95,10 @@
 //                              .5 anaphase end), o.key, o.standing (default 'animal'), o.alpha. Reuse it for the first mitosis.
 //   eggGeometry(o)             {oolemma(a), zonaInner(a), zonaOuter(a), point(a, depth), pb1Pos, pb2Pos, ...} in um, egg frame;
 //                              use it to put a sperm head, a slit, the fusion site at the right radius.
-//   oolemmaPts(o) / zonaInnerPts(o) / zonaOuterPts(o)  world-unit polygons (72 points) for clipping and cutting (furrow)
+//   oolemmaPts(o)  world-unit polygon (72 points) for clipping and cutting (furrow); zonaInnerPts / zonaOuterPts the same for the shell, used only here
 //
-// Constants exported: EGG_R 55, ZONA_T 19.5, GAP 4, ZONA_INNER_R 59, ZONA_OUTER_R 78.5, PB1_ANGLE 2.3, PB2_ANGLE 2.58,
-// CORONA_N 44, CUMULUS_R 210, MICROVILLUS_UM [1, 3], GRANULE_UM 0.3.
+// Constants exported: EGG_R 55, GAP 4, ZONA_INNER_R 59, ZONA_OUTER_R 78.5, PB1_ANGLE 2.3, PB2_ANGLE 2.58.
+// Used only in this file: CORONA_N 44, CUMULUS_R 210, MICROVILLUS_UM [1, 3], GRANULE_UM 0.3.
 //
 // Standing conventions (README rule 3): the egg, zona and oolemma are the dish hand (ink). Fine structure known from
 // fixed specimens (microvilli, granules, zona fibres, transzonal processes) is graphite pencil, thin. Anything with an
@@ -110,22 +111,20 @@
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng, hashStr } from '../draw/rng.js';
 import { EGG_R, ZONA_T, PERIVITELLINE_GAP, CLOUD_R } from './figures.js';
+import { TAU, clamp, lerp } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, t) => a + (b - a) * t;
 
-export { EGG_R, ZONA_T };
+export { EGG_R };
 export const GAP = PERIVITELLINE_GAP; // 4 um, INVENTED
 export const ZONA_INNER_R = EGG_R + GAP;
 export const ZONA_OUTER_R = EGG_R + GAP + ZONA_T;
 export const PB1_ANGLE = 2.3;
 export const PB2_ANGLE = 2.58;
-export const CORONA_N = 44; // drawn, INVENTED
-export const CUMULUS_R = CLOUD_R; // 210, INVENTED
-export const MICROVILLUS_UM = [1, 3]; // cited, fixed human eggs (SAN92)
-export const GRANULE_UM = 0.3; // 0.286 +- 0.098 (TRE21)
-export const PB_R = 5; // INVENTED
+const CORONA_N = 44; // drawn, INVENTED
+const CUMULUS_R = CLOUD_R; // 210, INVENTED
+const MICROVILLUS_UM = [1, 3]; // cited, fixed human eggs (SAN92)
+const GRANULE_UM = 0.3; // 0.286 +- 0.098 (TRE21)
+const PB_R = 5; // INVENTED
 const SPINDLE_LEN = 14, SPINDLE_WID = 7; // INVENTED um
 const SPERM_SITE = -Math.PI / 2 + 0.1235; // where s5 ends and s6 begins
 
@@ -164,8 +163,8 @@ function pbPos(a, r) { const mid = (oolR(a) + ziR(a, 1)) / 2 + 0.2; return [Math
 
 const place = (pts, x, y, u) => pts.map((p) => [x + p[0] * u, y + p[1] * u]);
 export const oolemmaPts = (o = {}) => place(shapes((o.pb2 ?? 0) > 0.01).oo, o.x ?? 0, o.y ?? 0, o.unit ?? 1);
-export const zonaInnerPts = (o = {}) => place(shapes((o.pb2 ?? 0) > 0.01).zi, o.x ?? 0, o.y ?? 0, o.unit ?? 1);
-export const zonaOuterPts = (o = {}) => place(shapes((o.pb2 ?? 0) > 0.01).zo, o.x ?? 0, o.y ?? 0, o.unit ?? 1);
+const zonaInnerPts = (o = {}) => place(shapes((o.pb2 ?? 0) > 0.01).zi, o.x ?? 0, o.y ?? 0, o.unit ?? 1);
+const zonaOuterPts = (o = {}) => place(shapes((o.pb2 ?? 0) > 0.01).zo, o.x ?? 0, o.y ?? 0, o.unit ?? 1);
 
 // ---- cached fine structure ---------------------------------------------------------------------------------------
 let FINE = null;

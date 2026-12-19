@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c0&nodialog=1&reduced=1 size=1280x800 secs=60
 // The layer of forces (branch blechschmidt-forces): the arrows of two authors' readings, Blechschmidt's (corpus note 45) and, in four marks,
 // Höppner's (corpus note 47).
 //   - on by default wherever a scene has arrows; the switch is hidden in c0 and shown in c8; the line under the hint is showing; the note stays closed
@@ -16,12 +17,14 @@
 //   add --size 390x844 for the phone (the switch must fit the top bar)
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { CORPUS_DIR, requireCorpus } from '../lib/site.mjs';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 const md5 = (s) => createHash('md5').update(s).digest('hex');
 
-const NOTES = fileURLToPath(new URL('../../../../womb-surround-corpus/notes/', import.meta.url));
+requireCorpus();
+const NOTES = join(CORPUS_DIR, 'notes') + '/';
 const flat = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 const noteOf = { blechschmidt: flat(readFileSync(NOTES + '45-blechschmidt-fluid-movements-and-metabolic-fields.md', 'utf8')), hoeppner: flat(readFileSync(NOTES + '47-hoeppner-life-as-a-verb.md', 'utf8')) };
 
@@ -59,7 +62,7 @@ export default async (page, shot) => {
   // c8, the disc from the back, at stage 6 (the arrows of A14)
   await ev(() => { const w = window.womb; w.goScene('c8', { rung: 'plan', instant: true }); });
   await settle(600);
-  await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; i.dragAt = 1e9; i.update(0, w.env); });
+  await ev(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.s = 6.05; i.dragAt = 1e9; i.update(0, w.env); });
   await settle();
   assert(await page.isVisible('#t-forces'), 'the switch is shown in c8');
   assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch starts pressed (on)');
@@ -128,7 +131,7 @@ export default async (page, shot) => {
   await page.click('#t-words');
   await settle(500);
   const words = await page.textContent('#panel .words-text');
-  assert(words.includes('An arrow, Blechschmidt’s reading'), 'In words names the arrows and whose reading each is');
+  assert(words.includes('An arrow, one author’s reading'), 'In words names the arrows and says they are one author’s reading (src/shell/text.js wordsLead; a mark of another author names him: leadByWords)');
   await page.click('#panel .close');
 
   // the reduced page is paused: the dashes of a flow stand still; the same picture twice
@@ -136,7 +139,7 @@ export default async (page, shot) => {
   assert(a1 === a2, 'paused or reduced: the layer stands still');
 
   // the legend and the forms of the signs, at the stages of a flow and a bend
-  await ev(() => { const w = window.womb, i = w.S.inst; i.s = 9.3; w.view.set(w.S.scene, 3, i, true); i.update(0, w.env); });
+  await ev(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.s = 9.3; w.view.set(w.S.scene, 3, i, true); i.update(0, w.env); });
   await settle(600);
   assert((await ev(() => window.womb.S.fItems.length)) > 0, 'arrows in the cut across at stage 9');
   await shot(`forces-${tag}c8-section`);
@@ -156,9 +159,9 @@ export default async (page, shot) => {
   const show = async (sc, rung, set) => {
     await ev((a) => { const w = window.womb; if (w.S.scene.id !== a.sc) { w.env.view.rungIndex = 0; w.goScene(a.sc, { instant: true }); } }, { sc });
     await settle(700);
-    await ev((a) => { const w = window.womb, i = w.S.inst; Object.assign(i, a.set); i.dragAt = a.sc === 'c8' ? 1e9 : -99; if (i.setSpans) i.setSpans(w.env); w.view.set(w.S.scene, a.rung, i, true); i.update(1, w.env); Object.assign(i, a.set); }, { sc, rung, set });
+    await ev((a) => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); Object.assign(i, a.set); i.dragAt = a.sc === 'c8' ? 1e9 : -99; if (i.setSpans) i.setSpans(w.env); w.view.set(w.S.scene, a.rung, i, true); i.update(1, w.env); Object.assign(i, a.set); }, { sc, rung, set });
     await settle(700);
-    await ev((a) => { const w = window.womb, i = w.S.inst; Object.assign(i, a.set); i.update(1, w.env); Object.assign(i, a.set); }, { sc, set });
+    await ev((a) => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); Object.assign(i, a.set); i.update(1, w.env); Object.assign(i, a.set); }, { sc, set });
     await settle(500);
   };
   // c8, the body inside its sac at stage 11: the body stalk, a line without a head
@@ -241,7 +244,7 @@ export default async (page, shot) => {
   void w4;
 
   // off: the picture is the same as the fresh off state; on again: the same as the default
-  await ev(() => { const w = window.womb, i = w.S.inst; i.s = 6.05; w.view.set(w.S.scene, 2, i, true); i.update(0, w.env); });
+  await ev(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.s = 6.05; w.view.set(w.S.scene, 2, i, true); i.update(0, w.env); });
   await settle(600);
   const cur = await still(); // after the long walk through the scenes the phone's framing is not the first one's: compare with this picture
   if (!phone) assert(cur === dflt, 'back at the first picture: the same as the default');

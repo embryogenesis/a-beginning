@@ -7,7 +7,7 @@ The bridge from the reading notes to a first prototype of chapters 1–5 of
 findings", 14 beats). For a designer and a modeller. It condenses; it adds no
 source. Every number is copied from a corpus note and carries the note number
 and section where it stands (`note 29 §3` = section 3 of
-`../../../womb-surround-corpus/notes/29-med-primary-first-chapter-missing-figures.md`).
+`../../../prenatal-psychology-corpus/notes/29-med-primary-first-chapter-missing-figures.md`).
 Where notes disagree, both values are given and the newer note is named;
 note 29 (2026-11-30) is the newest and overrules earlier text; the "Later
 corrections" blocks at the head of notes 07 and 12 and the "Corrections to
@@ -66,7 +66,7 @@ unchecked" means a dish value read only in an abstract.
 the corrections block at the head of that note. Research documents are
 named by file: `play-precedents §G`, `mined-presentation-and-play §6`,
 `mined-corpus-records §5`, `datasets-added §1`. MOMENTS ids are from
-`../../../womb-surround-corpus/catalog/MOMENTS.md`.
+`../../../prenatal-psychology-corpus/catalog/MOMENTS.md`.
 
 ### Screen time allotted per beat (mine)
 

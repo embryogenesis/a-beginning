@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: shared by c11, c12, c13 (importers: c11, c12, c13, figures-womb, figuresheet)
 // SHARED BODY, CORD AND PLACENTA - one child, drawn the same way from the ninth week since fertilisation (where
 // chapter 10's figure ends, day 58, about 29 mm) through the fetal months to the newborn on its mother's chest, and
 // the cord and the placenta with its membranes that go with it ("the child includes its periphery", README rule 6).
@@ -62,11 +63,8 @@
 
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep, makeRng, hashStr } from '../draw/rng.js';
+import { TAU, DEG, lerp, clamp, catmullPoint, catmull } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const DEG = Math.PI / 180;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = smoothstep;
 
 const tab = (nodes, x) => {
@@ -146,9 +144,8 @@ function spline(C, sub = 6) {
   for (let i = 0; i < n - 1; i++) {
     const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
     for (let k = 0; k < sub; k++) {
-      const t = k / sub, t2 = t * t, t3 = t2 * t;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      out.push({ p: [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])], q: i + t });
+      const t = k / sub;
+      out.push({ p: catmullPoint(p0, p1, p2, p3, t), q: i + t });
     }
   }
   out.push({ p: [C[n - 1][0], C[n - 1][1]], q: n - 1 });
@@ -617,16 +614,7 @@ export function drawCord(env, route, o = {}) {
 export function cordVia(points, o = {}) {
   const C = points;
   const n = C.length;
-  const get = (i) => C[clamp(i, 0, n - 1)];
-  const dense = [];
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
-    for (let k = 0; k < 10; k++) {
-      const t = k / 10, t2 = t * t, t3 = t2 * t;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      dense.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
-    }
-  }
+  const dense = catmull(C, 10);
   dense.push(C[n - 1].slice());
   const cum = [0];
   for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + len(sub(dense[i], dense[i - 1])));
@@ -662,12 +650,10 @@ export function drawMembranes(env, pts, o = {}) {
   const gap = o.gap ?? 2.4;
   const A = o.alpha ?? 1;
   const path = o.closed ? pts.concat([pts[0]]) : pts;
-  const n = path.length;
   const hw = path.map(() => gap * 0.5);
   const rb = ribbon(path, hw);
   const poly = rb.L.concat(rb.cap, rb.R.slice().reverse());
   h.wash(poly, { key: key + '.w', color: o.color ?? PALETTE.mist, washAlpha: o.washAlpha ?? 0.3, layers: 2, edge: false, alpha: A });
-  void n;
   h.stroke(rb.L, { key: key + '.a', standing: st, tag: false, weight: o.weight ?? 0.9, alpha: 0.7 * A });
   h.stroke(rb.R, { key: key + '.b', standing: st, tag: false, weight: (o.weight ?? 0.9) * 0.8, alpha: 0.5 * A });
 }

@@ -2,7 +2,7 @@
 //
 // The layer of forces (experimental, branch blechschmidt-forces): the arrows of Erich Blechschmidt's growth movements, one entry per arrow
 // that is placed on a drawing, and four marks of a second author in his line, Jean-Paul Höppner (`by: 'hoeppner'`). Everything for
-// Blechschmidt's marks comes from corpus note 45 (womb-surround-corpus/notes/45-blechschmidt-fluid-movements-and-
+// Blechschmidt's marks comes from corpus note 45 (prenatal-psychology-corpus/notes/45-blechschmidt-fluid-movements-and-
 // metabolic-fields.md): the direction and the kind from its arrow table (section 3), the grade of the placement from its section 4, the
 // standing from its section 5, his words copied letter for letter from the note, which copied them from the extracts of his books.
 // Everything for Höppner's four marks comes from corpus note 47 (47-hoeppner-life-as-a-verb.md, finds H04, H05, H08, H09), the same way.

@@ -52,7 +52,7 @@
 //   puberty at 11 to 12 in girls today, ending with the first period (Menarche); menopause
 //     "zwischen dem 48. und 52. Lebensjahr"                                                          Moore morph/moorede.txt l.517-518, l.1323-1324
 //   Baker 1970 as the one stated basis of the at-birth counts (Carlson Fig. 1.3)                      note 12 s2.7
-// The numbers on the line of years and the table (added; corpus note 53, womb-surround-corpus/notes/53-eggs-by-age-...md; its source ids, the note's section):
+// The numbers on the line of years and the table (added; corpus note 53, prenatal-psychology-corpus/notes/53-eggs-by-age-...md; its source ids, the note's section):
 //   egg cells in both ovaries, birth / 13 / 25 / 30 / 35 / 40 / menopause: about 600,000 / 360,000 / 130,000 / 70,000 / 30,000 / 20,000 / under 2,000
 //     = 2 x per ovary, rounded (ours, marked inferred in the note): 295,000 / 180,000 / 65,000 / 12 % of the peak (about 36,000) / 16,000 / 3 % of the peak
 //     (about 9,000) / under 1,000; model fitted to 325 ovaries; 95 % prediction intervals per ovary 34,800-2,508,000 (birth), 21,300-1,512,000 (13),
@@ -81,11 +81,12 @@
 // fact.0.sperm-gave-away (textbook retelling, unchecked), fact.0.no-embryo-only-egg (lineage, his reading); the fetal-ovary card says where the
 // germ cells first appear (the drawing of the yolk-sac wall is in c8, drawing A).
 
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset } from './state.js';
 import { tr, trn, fmtNum } from '../i18n/i18n.js';
 import { textWidth, wrapText, thinLabels } from '../draw/measure.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, makeRng } from '../draw/rng.js';
+import { makeRng } from '../draw/rng.js';
+import { clamp, clamp01, smoothstep } from '../draw/geom.js';
 import { drawSperm } from './figures.js';
 import { tab, H0, W_START, W_BIRTH, WEEKS_YEAR, ASIDE, weekOf, growth, eggRadius, drawGrowing, drawChildSide, drawPregnant, pregnantReach, drawFather, drawPelvis, makeSky, skyCount, drawSky, drawEgg } from './figures-before.js';
 import { hardIdsForChapter } from '../data/hard.js';
@@ -99,7 +100,7 @@ const D_SHORT = 64;
 const U_PRE = 0.23, U_BORN = 0.275; // the shares of the line: the weeks before birth end at U_PRE, her years begin at U_BORN (ours)
 const PRE_YEARS = (W_BIRTH - W_START) / WEEKS_YEAR;
 const ageOf = (U) => (U < U_PRE ? (U / U_PRE - 1) * PRE_YEARS : U <= U_BORN ? 0 : ((U - U_BORN) / (1 - U_BORN)) * Y_MAX);
-const bornOf = (U) => Math.max(0, Math.min(1, (U - U_PRE) / (U_BORN - U_PRE)));
+const bornOf = (U) => clamp01((U - U_PRE) / (U_BORN - U_PRE));
 const uOfAge = (Y) => (Y < 0 ? U_PRE * (1 + Y / PRE_YEARS) : U_BORN + (Y / Y_MAX) * (1 - U_BORN));
 const uOfWeek = (W) => uOfAge((W - W_BIRTH) / WEEKS_YEAR);
 const PRE_SECONDS = 26; // wall seconds the weeks before birth take on the decades clock (ours)
@@ -162,7 +163,6 @@ function words(e, text, x, y, o) {
   lines.forEach((l, i) => e.hand.label(l, x, y0 + i * step, { ...o, key: o.key + i, align: 'center' }));
   return lines.length * step;
 }
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const STAGES = 6; // the sperm in the making, invented steps
 function stageDraw(env, i, x, y, alpha, key) {
@@ -277,13 +277,11 @@ const SCENE = {
       update(dt, e) {
         this.life += dt;
         const r = e.view.rungIndex;
-        const held = this.life - this.dragAt < 0.5;
-        if (held) return;
+        if (!clockFree(this)) return;
         if (this.tb && r === 0) return; // the table is on show: the years stand still
         const world = dt * e.clock.rate; // seconds of the world
         if (r <= 3) { if (this.life > DWELL) this.pass(dt, world, e); } else this.D = Math.min(D_MAX, this.D + world / DAY);
-        if (this.Y >= Y_FATHER[1]) this.reachedY = true;
-        if (this.D >= D_MAX - 0.01) this.reachedD = true;
+        this.mark();
       },
 
       // time passes along the line: the weeks before birth, the birth (the clocks do not count there), the years
@@ -445,7 +443,7 @@ const SCENE = {
             if (ready > 0.02) {
               h.ctx.save();
               h.ctx.globalAlpha = ready;
-              drawSperm(e, { x, y, angle: -Math.PI / 2, mag: 3.2, key: 'sp.fin', phase: this.life * 0.0, tag: undefined });
+              drawSperm(e, { x, y, angle: -Math.PI / 2, mag: 3.2, key: 'sp.fin', phase: 0, tag: undefined });
               h.ctx.restore();
             }
             h.blob(x, y, 30, 30, { key: 'st5', standing: 'invented', alpha: 0.35 * (1 - ready), tag: false, n: 8, weight: 0.8 });
@@ -640,7 +638,7 @@ const SCENE = {
 
       scrub(v, phase, which) {
         if (which === 'U') this.U = clamp(v, 0, 1); else this.D = clamp(v, 0, D_MAX);
-        this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
+        holdFor(this, phase);
         this.mark();
       },
       mark() {
@@ -798,7 +796,7 @@ const SCENE = {
         this.reachedD = !!(r & 2);
         this.mark();
         this.tb = Number(s.tb) >= 0.5 ? 1 : 0;
-        this.dragAt = -99;
+        holdReset(this);
       },
 
       describe(e) {
@@ -852,11 +850,11 @@ const SCENE = {
         if (r === 4) this.D = step([0, D_SHORT, D_MAX], this.D, 0.05);
         else this.U = step([0, uOfWeek(12), uOfWeek(20), uOfWeek(37.5), U_BORN, ...[6, 13, 25, 30, 35, 40].map(uOfAge), 1], this.U, 0.002);
         this.mark();
-        this.dragAt = this.life + 1.5;
+        holdKey(this);
       },
       onDrag(p, e) {
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         if (p.phase === 'start') return;
         const r = e.view.rungIndex;
         const d = (p.dx * p.scale) / (0.8 * e.width);

@@ -44,20 +44,21 @@
 //   lap circumference 1.7-2.5 mm (note 22's arithmetic): drawn 2.07 mm
 //   cloud cells ~16,000 per mature egg (IVF retrieval) - only in the card
 
-import { grab, put } from './state.js';
+import { put, holdFor, holdReset, clockFree } from './state.js';
+import { inside } from './labels.js';
+import { createStir, drawFlecks } from './stir.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
+import { makeRng } from '../draw/rng.js';
+import { TAU, smoothstep, catmull as catmullOpen } from '../draw/geom.js';
 import { EGG_R, CLOUD_R } from './figures.js';
-import { tr, trn, fmtNum, LANG, midSentence } from '../i18n/i18n.js';
+import { tr, midSentence } from '../i18n/i18n.js';
 import { textWidth } from '../draw/measure.js';
-import { drawEggComplex, ZONA_OUTER_R, ZONA_INNER_R, GAP, PB1_ANGLE, PB2_ANGLE, eggGeometry } from './figures-egg.js';
+import { drawEggComplex, ZONA_OUTER_R, ZONA_INNER_R, PB1_ANGLE, eggGeometry } from './figures-egg.js';
 import {
-  T_OPEN, T_OUT, T_GRIP, T_IN, T_HELD, H, T_STRIP_MAX, STAGE_WORDS, stageOf, phase, cl, OV, ovaryX, STIGMA, FOLL, ovarySurface, follicleShapes,
-  cloudPath, TRACK, LAP_R, LAP_SPEED, LAP_PERIOD, JUNCTION_X, uOfT, tOfU, words, drawLeaving,
+  T_OPEN, T_OUT, T_IN, T_HELD, H, T_STRIP_MAX, STAGE_WORDS, stageOf, phase, cl, OV, ovaryX, STIGMA, FOLL, ovarySurface, follicleShapes,
+  cloudPath, TRACK, LAP_R, LAP_PERIOD, JUNCTION_X, uOfT, tOfU, words, drawLeaving,
 } from './figures-egg-way.js';
 
-void grab;
-const TAU = Math.PI * 2;
 const LOOP_RATE = 12; // the loop is drawn at no more than twelve times life's pace, so that it can be watched on every clock (ours)
 
 // ---- the tube (shape invented; structure from textbooks, see the sheet above) ---------------------------------
@@ -83,18 +84,8 @@ for (let x = X0; x <= X1; x += DX) XS.push(x);
 const offsetCurve = (s, f) => XS.map((x) => edgePt(x, s, wallT(x) * f));
 const rev = (a) => a.slice().reverse();
 
-const catmull = (pts, sub = 6) => {
-  const out = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    for (let j = 0; j < sub; j++) {
-      const t = j / sub, t2 = t * t, t3 = t2 * t;
-      out.push([0, 1].map((q) => 0.5 * (2 * p1[q] + (-p0[q] + p2[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t2 + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * t3)));
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-};
+// geom.catmull leaves the last point out; it is pushed here, as the same array
+const catmull = (pts, sub = 6) => [...catmullOpen(pts, sub), pts[pts.length - 1]];
 
 function buildTube() {
   const rng = makeRng(0x7ab3);
@@ -128,8 +119,6 @@ function buildTube() {
       const Lp = (f) => [-W(f) + lean * f * f, H * f];
       const fs = [0.3, 0.52, 0.72].slice(0, nb);
       const mine = (sign) => fs.filter((_, i) => (sign < 0 ? i % 2 === 0 : i % 2 === 1));
-      const FP = (sign, f) => { const [u, v] = Lp(f); return [sign * (-u + lean * f * f) + (sign > 0 ? 2 * lean * f * f * 0 : 0), v]; };
-      void FP;
       const flank = (sign) => {
         const out = [];
         const brs = mine(sign);
@@ -263,15 +252,6 @@ const TUBE = buildTube();
 const OVARY = buildOvary();
 
 // ---- helpers -------------------------------------------------------------
-const pointInPoly = (poly, x, y) => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
-void pointInPoly;
 
 const FLECK_LEVELS = [90, 360, 1440];
 const EGG_SKIN_AT = PB1_ANGLE; // the closer rung looks at the skin where the polar body and the spindle are
@@ -342,21 +322,20 @@ const SCENE = {
       t: 0, // world seconds since the moment before the follicle opens (advances by dt x clock rate)
       lp: 0, // seconds the cloud has circled in the wide part (advances by dt x the clock's rate, at most LOOP_RATE)
       life: 0, // wall seconds, for ambient movement that should not speed up
-      dragAt: -99, // the wall second until which the clock holds still while the strip is moved
+      dragAt: -99, // the wall second the clock's hold is measured from (state.js holdFor / clockFree)
       th0: rng() * 6.28,
       ph: [rng() * 6.28, rng() * 6.28, rng() * 6.28, rng() * 6.28],
       eggOff: { a: rng() * 6.28, b: rng() * 6.28 },
       seed: env.seed >>> 0,
-      stirs: [],
+      stir: createStir(),
       _ticks: null,
 
       update(dt, e) {
-        const hold = this.life < this.dragAt;
+        const hold = !clockFree(this); // as in every scene with a strip: a drag holds the clock 0.5 s after its last move, a key 2 s
         this.life += dt;
         if (!hold) this.t = Math.min(T_STRIP_MAX, this.t + dt * e.clock.rate);
         if (this.t >= T_HELD) { if (!hold) this.lp += dt * Math.min(e.clock.rate, LOOP_RATE); } else this.lp = 0;
-        for (const s of this.stirs) s.age += dt;
-        this.stirs = this.stirs.filter((s) => s.age < 6);
+        this.stir.age(dt);
       },
 
       /** centre of the lap (a slow sway - invented) */
@@ -388,17 +367,6 @@ const SCENE = {
           return { x: x + Math.cos(EGG_SKIN_AT) * 63, y: y + Math.sin(EGG_SKIN_AT) * 63 };
         }
         return { x, y };
-      },
-      stirAt(x, y) {
-        let dx = 0, dy = 0;
-        for (const s of this.stirs) {
-          const d2 = ((x - s.x) ** 2 + (y - s.y) ** 2) / (s.r * s.r);
-          if (d2 > 9) continue;
-          const f = Math.exp(-d2) * Math.max(0, 1 - s.age / 6);
-          dx += s.vx * f;
-          dy += s.vy * f;
-        }
-        return [dx, dy];
       },
 
       // the whole way fitted to the screen: from the ovary's surface to the narrowing, with the labels
@@ -443,7 +411,8 @@ const SCENE = {
         // --- the ovary and the follicle, the tube (walls, lumen, muscle coat, folds, lining), the fringes ---
         this.drawOvary(g, e, view, ph);
         drawLeaving(e, T, this.cloudAt(), null, 'fluid');
-        if (farness <= 0.02 && span <= 1400) h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
+        // drawTube (span > 600) lays its own lumen wash; this one covers only the near views it does not draw, so the tint never doubles
+        if (farness <= 0.02 && span <= 600) h.wash(TUBE.lumen, { key: 'lumen', color: PALETTE.blush, washAlpha: 0.16, layers: 2, edge: false });
         if (span > 600) this.drawTube(g, e, view, inView, sc);
         this.drawFimbriae(g, e, view, sc, ph, T);
 
@@ -460,7 +429,7 @@ const SCENE = {
         drawLeaving(e, T, [kx, ky], this._ticks, 'strands');
 
         // --- specks in the fluid, without a clear direction (invented) ---
-        this.drawFlecks(g, e);
+        drawFlecks(g, e, { levels: FLECK_LEVELS, life: this.life, stirAt: this.stir.at });
 
         // --- the lap, once the cloud is held: pencil, seen in living mice ---
         const lapA = smoothstep(T_HELD - 150, T_HELD + 20, T);
@@ -476,7 +445,7 @@ const SCENE = {
 
         // --- the cloud and the egg (one figure, figures-egg.js); the egg is metaphase II, first polar body, whole corona ---
         drawEggComplex(e, {
-          x: ex, y: ey, cloud: { x: kx, y: ky }, seed: this.seed, life: this.life, stirAt: (x, y) => this.stirAt(x, y),
+          x: ex, y: ey, cloud: { x: kx, y: ky }, seed: this.seed, life: this.life, stirAt: this.stir.at,
           key: 's3', tag: nearness > 0.5, spindle: true, pb1: true, granules: 1, corona: 1, processes: 0.55, organelles: 0,
         });
 
@@ -521,7 +490,7 @@ const SCENE = {
           onChange: (u, phase) => {
             this.t = Math.max(0, Math.min(T_STRIP_MAX, tOfU(u)));
             if (this.t < T_HELD) this.lp = 0;
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life; // the clock holds still while it is moved
+            holdFor(this, phase); // the clock holds still while it is moved
           },
         });
       },
@@ -557,7 +526,8 @@ const SCENE = {
         const stk = (pts, o) => { const q = pts && cut(pts); if (q && q.length > 1) h.stroke(q, o); };
         stk(S.A, { key: 'ovA', standing: 'specimen', tag: false, weight: 1.1 });
         stk(S.B, { key: 'ovB', standing: 'specimen', tag: false, weight: 1.1 });
-        stk(S.inner.filter((p) => Math.abs(p[1] - OV.cy) > 700), { key: 'ovI', standing: 'specimen', tag: false, weight: 0.6, alpha: 0.5 });
+        // S is cached by phase, so the far stretch of the inner line is cut once per S, not every frame
+        stk(S.innerFar ??= S.inner.filter((p) => Math.abs(p[1] - OV.cy) > 700), { key: 'ovI', standing: 'specimen', tag: false, weight: 0.6, alpha: 0.5 });
         // the small follicles near the surface (invented count, size)
         O.small.forEach((f, i) => {
           h.blob(f.x, f.y, f.r, f.r * 0.92, { key: 'sf' + i, standing: 'specimen', tag: false, wash: PALETTE.cream, washAlpha: 0.22, irregular: 0.05, n: 10, weight: 0.8, layers: 1 });
@@ -862,13 +832,9 @@ const SCENE = {
         const lab = (t, x, y, a, o = {}) => a > 0.05 && h.label(t, x, y, { alpha: a, key: 'nl' + t, ...o });
         const leader = (a, b, al) => a > 0.05 && h.stroke([a, b], { key: 'ld' + a[0].toFixed(0) + b[1].toFixed(0), standing: 'animal', tag: false, weight: 0.6, alpha: al * 0.8, smooth: false });
         const eggRung = nearness * (1 - skinness);
-        const F0 = e.free;
         const fit = (text, wx, wy, a, o = {}) => {
-          const size = o.size ?? 12, w = textWidth(text, size), al = o.align ?? 'left';
           const [sx, sy] = e.toScreen(wx, wy);
-          let l = al === 'right' ? sx - w : al === 'center' ? sx - w / 2 : sx;
-          l = Math.min(F0.x1 - 6 - w, Math.max(F0.x0 + 6, l));
-          const cx = al === 'right' ? l + w : al === 'center' ? l + w / 2 : l;
+          const { x: cx, l } = inside(e, text, sx, { size: o.size ?? 12, align: o.align });
           const [x2, y2] = e.toWorld(cx, sy);
           lab(text, x2, y2, a, o);
           return [l, sy];
@@ -916,45 +882,6 @@ const SCENE = {
         }
       },
 
-      drawFlecks(g, e) {
-        const v = e.view;
-        const sc = v.scale;
-        const halfW = e.width / 2 / sc + 80, halfH = e.height / 2 / sc + 80;
-        g.save();
-        g.fillStyle = PALETTE.graphite;
-        const L = this.life;
-        FLECK_LEVELS.forEach((c, lv) => {
-          const n = v.span / c;
-          const w = smoothstep(1.4, 3, n) * (1 - smoothstep(9, 20, n));
-          if (w < 0.03) return;
-          const i0 = Math.floor((v.x - halfW) / c) - 1, i1 = Math.ceil((v.x + halfW) / c) + 1;
-          const j0 = Math.floor((v.y - halfH) / c) - 1, j1 = Math.ceil((v.y + halfH) / c) + 1;
-          const pts = [[], []];
-          for (let i = i0; i <= i1; i++) {
-            for (let j = j0; j <= j1; j++) {
-              const hh = hashStr(lv + ':' + i + ':' + j + ':' + e.seed);
-              for (let q = 0; q < 2; q++) {
-                const s1 = ((hh >>> (q * 8)) & 255) / 255, s2 = ((hh >>> (q * 8 + 3)) & 255) / 255, s3 = ((hh >>> (q * 5 + 11)) & 255) / 255, s4 = ((hh >>> (q * 7 + 1)) & 255) / 255;
-                const wx = 0.03 + s3 * 0.05, wy = 0.03 + s4 * 0.05;
-                let x = (i + s1) * c + 0.12 * c * Math.sin(L * wx + s2 * 6.28);
-                let y = (j + s2) * c + 0.12 * c * Math.cos(L * wy + s1 * 6.28);
-                const [sx, sy] = this.stirAt(x, y);
-                x += sx; y += sy;
-                pts[q].push(x, y);
-              }
-            }
-          }
-          const r = (1.15 + lv * 0.2) / sc;
-          pts.forEach((arr, q) => {
-            g.globalAlpha = w * (q ? 0.55 : 0.8);
-            g.beginPath();
-            for (let k = 0; k < arr.length; k += 2) { g.moveTo(arr[k] + r, arr[k + 1]); g.arc(arr[k], arr[k + 1], r, 0, 6.2832); }
-            g.fill();
-          });
-        });
-        g.restore();
-      },
-
       // ------------------------------------------------------- the rest
       elements(e) {
         const [cx, cy] = this.center();
@@ -967,6 +894,14 @@ const SCENE = {
         const P = phase(this.t), stage = stageOf(this.t), S0 = ovarySurface(P.blister, P.gape), F0 = follicleShapes(P.collapse);
         const foldPolys = TUBE.folds.map((f) => f.poly);
         const liningPaths = TUBE.folds.map((f) => f.dl.filter((_, i) => i % 5 === 0).map((d) => d.p)).concat([TUBE.edges.up.filter((_, i) => i % 2 === 0), TUBE.edges.lo.filter((_, i) => i % 2 === 0)]);
+        const c = { cx, cy, ex, ey, kx, ky, geo, at, px1, py1, sx, sy, P, stage, S0, F0, foldPolys, liningPaths };
+        // the order is the hit-test order (later wins): the ovary and the tube's walls, the way along the tube, then the egg
+        return [...this.ovaryCards(c), ...this.wayCards(c), ...this.eggCards(c)];
+      },
+
+      // the ovary, the tube's walls and fringes, and what lies on them
+      ovaryCards(c) {
+        const { kx, ky, P, stage, S0, F0 } = c;
         return [
           {
             id: 'ovary', label: tr('The ovary'), standing: 'specimen',
@@ -1032,6 +967,13 @@ const SCENE = {
             how: tr('In the one woman watched, the fringes were swollen and pulsed with her heartbeat; they swept the cloud slowly off the ovary and the beating hairs carried it in. No time was given. In hamsters the cloud has to stick to the tips of the hairs: the hairs alone cannot move something so big, and the cloud glides over the funnel at 50 to 60 micrometers a second until it reaches the opening. How long it takes in a woman is not known; the sweep, its pace and the strands drawn here are ours.'),
             source: 'corpus note 39 §0 item 5; corpus note 56; corpus note 12 §2.7', // i18n-skip
           }] : []),
+        ];
+      },
+
+      // the way along the tube: the ostium, the track, the strip, the folds, the loop, the cloud
+      wayCards(c) {
+        const { cx, cy, kx, ky, foldPolys, liningPaths } = c;
+        return [
           {
             id: 'funnel', label: tr('The funnel and its opening'), standing: 'specimen',
             shape: { type: 'circle', x: -4350, y: cl(-4350)[1], r: 900 },
@@ -1104,6 +1046,13 @@ const SCENE = {
             how: tr('How large the cloud is in a woman is not known. The two figures in print differ tenfold — about 3 mm or 0.3–0.5 mm — and neither is a measurement. The one count held is about 16,000 cells per mature egg, counted after retrieval for IVF; its diameter has never been measured. Its size, density and look here are invented, so its edge is drawn soft, without a rim, and no scale is shown. The cells have their nuclei drawn; far out they are dotted because nothing about them is known.'),
             source: 'corpus note 29 §6, §11; corpus note 39 §6', // i18n-skip
           },
+        ];
+      },
+
+      // the egg and what it wears, from the shell outward in
+      eggCards(c) {
+        const { ex, ey, px1, py1, sx, sy } = c;
+        return [
           {
             id: 'corona', label: tr('The cells touching the shell (corona)'), standing: 'animal', standingWords: tr('Textbook drawing'),
             shape: { type: 'ring', x: ex, y: ey, r0: ZONA_OUTER_R + 1, r1: ZONA_OUTER_R + 20 },
@@ -1175,8 +1124,8 @@ const SCENE = {
       restore(s) {
         put(this, { t: s.wt, lp: s.lp }, { t: [0, T_STRIP_MAX], lp: [0, 1e9] });
         if (this.t < T_HELD) this.lp = 0;
-        this.stirs = [];
-        this.dragAt = -99;
+        this.stir.clear();
+        holdReset(this);
       },
 
       voiceMoment() { return this.t < T_IN ? 'leaving' : 'tube'; },
@@ -1206,18 +1155,8 @@ const SCENE = {
         return this.t >= T_HELD + 30 || e.t >= 120;
       },
 
-      onDrag(p) {
-        if (p.phase === 'start' || p.phase === 'end') return;
-        const cap = 90;
-        let vx = p.dx * 1.6, vy = p.dy * 1.6;
-        const m = Math.hypot(vx, vy);
-        if (m > cap) { vx = (vx / m) * cap; vy = (vy / m) * cap; }
-        if (m < 0.01) return;
-        this.stirs.push({ x: p.x, y: p.y, vx, vy, r: 40 / Math.max(p.scale, 1e-3) + 40, age: 0 });
-        if (this.stirs.length > 40) this.stirs.shift();
-      },
+      onDrag(p) { this.stir.push(p); },
     };
   },
 };
 export default SCENE;
-void GAP; void PB2_ANGLE; void T_OPEN; void T_GRIP; void LAP_SPEED; void JUNCTION_X; void stageOf;

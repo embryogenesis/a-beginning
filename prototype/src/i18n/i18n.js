@@ -60,18 +60,32 @@ export function midSentence(s) {
   return s.charAt(0).toLocaleLowerCase(LANG) + s.slice(1);
 }
 
+/** Words written to sit mid-sentence ("translated from German") standing on their own, as a sentence: the first letter raised. */
+export function sentenceStart(s) {
+  s = String(s);
+  return s.charAt(0).toLocaleUpperCase(LANG) + s.slice(1);
+}
+
 /** Marks an English string for the extractor without translating it (for tables built before the words are needed). */
 export const N_ = (s) => s;
 
 /** A number in the language's own form (decimal comma etc.). */
-export const fmtNum = (x, opts) => (typeof x === 'number' ? new Intl.NumberFormat(LANG, { maximumFractionDigits: 6, useGrouping: false, ...opts }).format(x) : String(x));
+const numFmts = new Map(); // one formatter per option set, for the current language (reset by loadLang)
+export function fmtNum(x, opts) {
+  if (typeof x !== 'number') return String(x);
+  const k = opts ? JSON.stringify(opts) : '';
+  let f = numFmts.get(k);
+  if (!f) numFmts.set(k, (f = new Intl.NumberFormat(LANG, { maximumFractionDigits: 6, useGrouping: false, ...opts })));
+  return f.format(x);
+}
 
 /** True when a message has a translation in the current language (English: always). */
 export const hasTr = (src) => LANG === SOURCE_LANG || typeof CAT.get(src) === 'string';
 
 /** The name of a language in the viewer's language ("German", "Deutsch", "德语"). */
+let displayNames = null;
 export function langName(code) {
-  try { return new Intl.DisplayNames([LANG], { type: 'language' }).of(code) ?? code; } catch { return code; }
+  try { return (displayNames ??= new Intl.DisplayNames([LANG], { type: 'language' })).of(code) ?? code; } catch { return code; }
 }
 
 /** True for languages written without spaces between words: wrap them by Intl.Segmenter, not at spaces. */
@@ -81,10 +95,12 @@ export const isCJK = () => !!LOCALE_BY_CODE[LANG]?.cjk;
  * The pieces at which a line may be broken: words with their following space for spaced scripts; for Japanese and Chinese,
  * the segments Intl.Segmenter finds, with punctuation kept on the piece before it. Joining the pieces gives the text back.
  */
+let segmenter = null; // one per language (reset by loadLang)
 export function breakPieces(text) {
   if (!isCJK() || typeof Intl.Segmenter !== 'function') return String(text).split(/(?<=\s)/);
   const out = [];
-  for (const { segment } of new Intl.Segmenter(LANG, { granularity: 'word' }).segment(String(text))) {
+  segmenter ??= new Intl.Segmenter(LANG, { granularity: 'word' });
+  for (const { segment } of segmenter.segment(String(text))) {
     if (out.length && /^[\s、。，．・：；！？）」』】〕%％,.:;!?)\]]+$/u.test(segment)) out[out.length - 1] += segment;
     else out.push(segment);
   }
@@ -103,17 +119,21 @@ export function detectLang() {
 
 /** Loads the catalog of a language. Missing messages fall back to English. */
 export async function loadLang(code) {
-  LANG = LOCALE_BY_CODE[code] ? code : SOURCE_LANG;
-  CAT = new Map();
-  pluralRules = null;
-  if (LANG !== SOURCE_LANG) {
+  let lang = LOCALE_BY_CODE[code] ? code : SOURCE_LANG;
+  const cat = new Map();
+  if (lang !== SOURCE_LANG) {
     try {
-      const mod = await import(`./${LANG}/index.js`);
-      for (const part of mod.default) for (const [k, v] of Object.entries(part)) CAT.set(k, v);
+      const mod = await import(`./${lang}/index.js`);
+      for (const part of mod.default) for (const [k, v] of Object.entries(part)) cat.set(k, v);
     } catch (e) {
-      console.warn(`No catalog for ${LANG}; showing English.`, e);
+      // LANG is set only once the catalog is in: a failed import leaves English, not English words under a CJK font stack
+      console.warn(`No catalog for ${lang}; showing English.`, e);
+      lang = SOURCE_LANG;
     }
   }
+  LANG = lang;
+  CAT = cat;
+  pluralRules = null; numFmts.clear(); displayNames = null; segmenter = null;
   document.documentElement.lang = LANG;
   document.documentElement.dir = 'ltr';
   translateDom(document);

@@ -55,8 +55,13 @@ function grainTile() {
   return c;
 }
 
-/** Paper colour and a quiet vignette. Call with an identity transform (CSS px). */
-export function drawGround(ctx, w, h) {
+// The ground depends only on the canvas size and the pixel ratio, so it is painted once and kept as a copy of the canvas's own
+// pixels, then laid down 1:1 each frame (a copy, where the gradient fill costs 2.5 ms a frame in the headless raster:
+// measured, README "Performance"). The copy is taken from the canvas, not painted into a canvas of its own: the gradient
+// is dithered by the canvas that paints it, and only its own pixels come back identical.
+let ground = null, groundKey = '';
+
+function paintGround(ctx, w, h) {
   ctx.fillStyle = PALETTE.paper;
   ctx.fillRect(0, 0, w, h);
   const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.62);
@@ -66,9 +71,33 @@ export function drawGround(ctx, w, h) {
   ctx.fillRect(0, 0, w, h);
 }
 
+/** Paper colour and a quiet vignette. Call with the transform of CSS px (scale = the pixel ratio), before anything else is drawn. */
+export function drawGround(ctx, w, h) {
+  const m = ctx.getTransform();
+  const cv = ctx.canvas;
+  if (m.b !== 0 || m.c !== 0 || m.a !== m.d || !cv || cv.width < 1) { paintGround(ctx, w, h); return; }
+  const key = `${w}|${h}|${cv.width}|${cv.height}|${m.a}|${m.e}|${m.f}`;
+  if (ground && groundKey === key) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(ground, 0, 0);
+    ctx.restore();
+    return;
+  }
+  paintGround(ctx, w, h);
+  groundKey = key;
+  if (!ground) ground = document.createElement('canvas');
+  ground.width = cv.width; ground.height = cv.height;
+  ground.getContext('2d').drawImage(cv, 0, 0);
+}
+
+// the grain's pattern object belongs to a context; made once for each
+const patterns = new WeakMap();
+
 /** The grain, laid over everything last so that washes sit in the paper. */
 export function drawGrain(ctx, w, h) {
-  const pat = ctx.createPattern(grainTile(), 'repeat');
+  let pat = patterns.get(ctx);
+  if (!pat) { pat = ctx.createPattern(grainTile(), 'repeat'); patterns.set(ctx, pat); }
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
   ctx.globalAlpha = 0.55;

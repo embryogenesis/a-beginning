@@ -66,7 +66,7 @@ function slice(pts, t0, t1) {
 // rung change, a restored state or a step of the stage gives another key and never a stale picture. A key seen for the first time is drawn directly (a
 // state that moves every frame never pays for a picture); the dashes of a flow run on the clock and are always drawn live, over the picture.
 const mkLayer = () => ({ cv: [null, null], ck: ['', ''], hd: [null, null], seen: '', last: 0, bs: { boil: 0, scale: 1 } });
-function layerBuild(L, env, g, slot, R, scale, boil, fn) {
+function layerBuild(L, env, g, slot, R, scale, base, boil, fn) {
   const cv = L.cv[slot] || (L.cv[slot] = document.createElement('canvas'));
   if (cv.width !== R.w || cv.height !== R.h) { cv.width = R.w; cv.height = R.h; }
   const tg = cv.getContext('2d'), m = g.getTransform();
@@ -77,21 +77,20 @@ function layerBuild(L, env, g, slot, R, scale, boil, fn) {
   hd.begin();
   const eT = Object.create(env); eT.hand = hd;
   fn(eT);
-  L.ck[slot] = L.pending + '|' + boil;
+  L.ck[slot] = base + '|' + boil;
 }
 /** Lays the picture of `base` (at the env's boil) down on g, making it first if this key has been seen before; false: the caller draws directly. */
 function layerOn(L, env, g, base, R, scale, fn) {
   const boil = env.boil, full = base + '|' + boil;
   let i = L.ck.indexOf(full), built = false;
-  L.pending = base;
   if (i < 0) {
     if (L.seen !== full) { L.seen = full; return false; }
-    i = 1 - L.last; layerBuild(L, env, g, i, R, scale, boil, fn); built = true;
+    i = 1 - L.last; layerBuild(L, env, g, i, R, scale, base, boil, fn); built = true;
   }
   L.last = i;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L.cv[i], R.x, R.y); g.restore();
   // ahead of the boil: the next boil's picture, made in a frame of its own, so that the frame the boil moves on in has it
-  if (!built && !env.still && !env.reduced && !L.ck.includes(base + '|' + (boil + 1))) layerBuild(L, env, g, 1 - i, R, scale, boil + 1, fn);
+  if (!built && !env.still && !env.reduced && !L.ck.includes(base + '|' + (boil + 1))) layerBuild(L, env, g, 1 - i, R, scale, base, boil + 1, fn);
   return true;
 }
 const LAYER_ARROWS = mkLayer(), LAYER_LEGEND = mkLayer();

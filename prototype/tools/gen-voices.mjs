@@ -8,14 +8,16 @@
 //
 //   node tools/gen-voices.mjs [path-to-note-40 [path-to-note-46]]      writes src/data/voices.js
 //
-// The notes are outside this folder (../../womb-surround-corpus/notes/).
+// The notes are outside this folder (the corpus, a sibling of the repository: tools/lib/site.mjs CORPUS_DIR, or $CORPUS_DIR).
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { corpusNote, requireCorpus } from './lib/site.mjs';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
-const NOTE = process.argv[2] ?? path.resolve(here, '../../../womb-surround-corpus/notes/40-regression-statements-by-stage.md');
-const NOTE46 = process.argv[3] ?? path.resolve(here, '../../../womb-surround-corpus/notes/46-more-voices-by-stage-and-invented-voices.md');
+const here = import.meta.dirname;
+if (process.argv.length < 3) requireCorpus(); // the notes are outside the repository; CORPUS_DIR says where
+const NOTE = process.argv[2] ?? corpusNote('40-regression-statements-by-stage.md');
+const NOTE46 = process.argv[3] ?? corpusNote('46-more-voices-by-stage-and-invented-voices.md');
 const OUT = path.resolve(here, '../src/data/voices.js');
 // Where the note gives a statement no setting (or assigner) of its own, the method of its source, as the note's section
 // "How the statements were made" gives it.

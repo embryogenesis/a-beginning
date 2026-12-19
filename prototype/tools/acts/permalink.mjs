@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=/ size=1280x800 secs=178
 // The pretty permalinks: /<n>-<slug>/ is the chapter, the anchor holds what the viewer set by hand.
 //   (a) from /, Begin -> dialog -> the very beginning: the address is that chapter's path; "Go on" and a ribbon chip change it;
 //       the browser's Back returns to the previous chapter
@@ -15,10 +16,11 @@
 //   PERMALINK_ONLY=c8,c9 limits (b) to some scenes; PERMALINK_SKIP_A=1 skips (a)
 // (run with the sandbox off: the headless browser cannot start inside it)
 
+import { SCENE_IDS } from '../lib/site.mjs';
 import { createHash } from 'node:crypto';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
-const ORDER = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+const ORDER = SCENE_IDS;
 const CH = {
   c0: [0, 'before', 1], s1: [1, 'parents', 1], s2: [2, 'carried', 1], s3: [3, 'the-egg', 1], s4: [4, 'meeting', 1], s5: [4, 'meeting', 2],
   s6: [5, 'first-day', 1], s7: [5, 'first-day', 2], c6: [6, 'the-tube', 1], c7: [7, 'hatching', 1], c8: [8, 'first-form', 1],
@@ -306,7 +308,7 @@ export default async (page, shot) => {
     await clickIf('#b-closer');
     await clickIf('#b-closer'); // the disc from the back
     await settle(700);
-    await ev(() => { const i = window.womb.S.inst; i.s = 6.1; });
+    await ev(() => { const i = window.womb.S.inst; queueMicrotask(window.womb.dirty); i.s = 6.1; });
     await page.keyboard.press('Tab').catch(() => {});
     if (!(await ev(() => window.womb.S.paused))) await page.click('#b-pause');
     await settle(300);

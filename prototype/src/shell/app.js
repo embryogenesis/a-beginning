@@ -11,19 +11,23 @@ import * as ui from './ui.js';
 import { DIALOG, ARRIVAL, ABOUT_UI, VOICES_UI, CENTRE_UI, FORCES_UI, REFLECTION_UI } from './text.js';
 import { buildReflection } from './reflection.js';
 import { REFLECTION } from '../data/reflection.js';
-import { drawForces, drawForcesLegend, forceElements, forcesOnShow } from '../draw/forces.js';
+import { forceElements, forcesOnShow } from '../draw/forces.js';
 import { MEDITATION } from '../data/meditation.js';
-import { createHand, drawTapRing, drawStroke, drawLabel, crayonTextCanvas } from '../draw/hand.js';
-import { drawGround, drawGrain, PALETTE } from '../draw/paper.js';
-import { makeRng, rngFor, hashStr } from '../draw/rng.js';
+import { createHand } from '../draw/hand.js';
+import { PALETTE } from '../draw/paper.js';
+import { makeRng, hashStr } from '../draw/rng.js';
 import { getScene, nextScene, CHAPTERS, chapterBuilt, chapterOf, REFLECTION_PAGE } from '../scenes/index.js';
-import { ANCHOR_KEYS, chapterAtLocation, parseAnchor, addressOf, keptSearch, num, reflectionAtLocation, reflectionAddress, sectionOfHash } from './address.js';
+import { ANCHOR_KEYS, chapterAtLocation, parseAnchor, addressOf, keptSearch, reflectionAtLocation, sectionOfHash } from './address.js';
+import { fitTop } from './topfit.js';
+import { createRenderer } from './draw.js';
+import { createAddressBar } from './address-bar.js';
+import { createSheet } from './modals.js';
 import { layoutStrip, drawStrip, stripValue, stripReadout } from './strip.js';
-import { ageWords, sizeWords, sizeStrip, drawBand, bandLines } from './meta.js';
+import { ageWords, sizeWords, sizeStrip, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
 import { voicesForScene, VOICE_BY_ID, VOICE_THIN } from '../data/voices.js';
 import { orderVoices, fitText, shownText, voiceQuote, SIZES } from './voices.js';
-import { tr, trx, fmtNum, onBeforeLangSwitch, consumeLangSwitch, translateDom } from '../i18n/i18n.js';
+import { tr, trx, onBeforeLangSwitch, consumeLangSwitch, translateDom } from '../i18n/i18n.js';
 import { mountLangPickers } from '../i18n/picker.js';
 const V_NOTCH = { w: 30, h: 27 }; // the corner of the voices' box that the small cross takes (24 px and a little air): the statement wraps round it
 
@@ -74,6 +78,8 @@ export function start() {
   const A = { pretty: false, ready: false, busy: false, last: '', at: 0, search: '' };
   const view = new View();
   const panel = ui.makePanel();
+  const hasForces = () => !!(S.mode === 'scene' && S.inst && S.inst.forces);
+  const addr = createAddressBar({ S, A, view, hasForces });
   const marker = ui.makeMarker($('markers'), () => (panel.kind === 'stories' && panel.id === 'here' ? panel.hide() : openHere()));
   const insets = { top: 0, bottom: 0, left: 0, right: 0 }; // free area, CSS px (env.insets)
   let screenMode = false;
@@ -97,7 +103,10 @@ export function start() {
     },
     toWorld: null, toScreen: null, screen: null, strip: null,
   };
-  env.hand = createHand(ctx, () => ({ seed: env.seed, boil: env.boil, scale: screenMode ? 1 : env.view.scale }));
+  env.hand = createHand(ctx, () => ({ seed: env.seed, boil: env.boil, scale: screenMode ? 1 : env.view.scale }), { memo: !P.nomemo });
+  // a frozen picture (still, reduced motion) is drawn once on a change: nothing stands long enough for a kept picture to pay, and the
+  // resting picture is then the very one the direct drawing makes (a kept picture differs from it by up to 3 levels in the glyph edges)
+  if ((P.still && !P.memo) || reduced) env.hand.memo = false; // ?memo=1 keeps it on in a frozen picture: tools/golden.mjs --memo
   // helpers so that scenes never read the DOM: screen <-> world, and a screen-space drawing block
   env.toWorld = (sx, sy) => { const v = env.view; return [(sx - v.cx) / v.scale + v.x, (sy - v.cy) / v.scale + v.y]; };
   env.toScreen = (x, y) => { const v = env.view; return [v.cx + (x - v.x) * v.scale, v.cy + (y - v.y) * v.scale]; };
@@ -123,9 +132,11 @@ export function start() {
   // done), the band line (scenes that have one), the scene's own time strip (scenes that declare `stripRows`),
   // and above them the free area. At the top: the header, then one row (the hint, the marker, the age line) and,
   // on a phone, a second row for the hint. The age and size block, open, is a column at the right on a wide screen.
+  const markDirty = () => renderer.markDirty(); // (the renderer is made below, with the draw code; layout() runs only after it)
   const STRIP_ROW = 74;
   let freeTarget = { x0: 0, y0: 0, x1: 0, y1: 0 };
   function layout() {
+    markDirty(); // a layout is a change of what the picture is drawn into (size, regions, language, panels)
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = window.innerWidth;
     H = window.innerHeight;
@@ -139,7 +150,7 @@ export function start() {
     const R = env.regions;
     const inScene = !$('frame').hidden;
     placeAbout();
-    if (inScene) fitTop();
+    if (inScene) fitTop($('frame'), $('ribbon').querySelector('.chips'), $('tools'));
     if (inScene) {
       insets.top = Math.max(0, r($('top')).bottom - 4);
       insets.bottom = S.mode === 'reflection' ? 0 : Math.max(0, H - r($('controls')).top - 4); // the controls are hidden on the page "Reflection"
@@ -239,48 +250,6 @@ export function start() {
     if (phone) { hint.left = hasMeta ? '8px' : '44px'; hint.right = '8px'; }
     else { hint.left = '48px'; hint.right = (hasMeta ? Math.max(48, W - metaRect.x0 + 8) : 48) + 'px'; }
   }
-  /**
-   * The top bar fitted to its words, not to a width chosen for English: the chapter chips lose their names (all but the
-   * current one) when the row does not fit, and give way to the phone form ([‹] [chapter ▾] [›]) when even that does not;
-   * the tools lose the picker's language name when they do not fit one row. Measured anew on every layout (a resize,
-   * another chapter), from the full form down.
-   */
-  function fitTop() {
-    const f = $('frame'), chips = $('ribbon').querySelector('.chips'), tools = $('tools');
-    f.classList.remove('fit-chips', 'fit-compact', 'fit-tools', 'fit-wrap');
-    const shown = (e) => [...e.children].filter((c) => c.offsetParent !== null);
-    // a row that breaks onto a second line, or an item whose own words break (taller than the tallest single-line one may be)
-    const broken = (e, tall) => {
-      const k = shown(e);
-      return k.length > 0 && (k.some((c) => c.offsetTop > k[0].offsetTop + 8) || k.some((c) => c.offsetHeight > tall));
-    };
-    // too many chapter names for one row: names only near the current chapter (the widest window round it that fits, up to
-    // seven, the chapters ahead preferred), numbers for the rest; still too wide, the compact switch
-    const cs = [...chips.querySelectorAll('.chip.chap:not(.refl)')], cur = cs.findIndex((c) => c.hasAttribute('aria-current'));
-    cs.forEach((c) => c.classList.remove('near'));
-    // (below 1180 px wide the style sheet already keeps only the current name, in every language: the same window applies)
-    if (broken(chips, 46)) f.classList.add('fit-chips');
-    if (f.classList.contains('fit-chips') || matchMedia('(max-width: 1180px)').matches) {
-      if (cur >= 0) {
-        // k names in a row round the current one (one more ahead than behind when k is even), moved inward at either end
-        for (let k = Math.min(7, cs.length); k >= 2; k--) {
-          const a = Math.max(0, Math.min(cs.length - k, cur - Math.floor((k - 1) / 2)));
-          cs.forEach((c, i) => c.classList.toggle('near', i >= a && i < a + k));
-          if (!broken(chips, 46)) break;
-          cs.forEach((c) => c.classList.remove('near'));
-        }
-      }
-      if (broken(chips, 46)) f.classList.add('fit-compact');
-    }
-    if (broken(tools, 44)) f.classList.add('fit-tools');
-    // a tool name broken into three lines or more (a long name in a narrow phone column), or a Japanese or Chinese name broken
-    // at all (it breaks between any two characters): the tools go on two rows instead, each name on one line. English, with
-    // two-line names at most, keeps its single row. Lines are counted from the text's line boxes (a button's height hides
-    // them: its min-height holds two lines).
-    const lines = (c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
-    const cjk = /^(ja|zh)/.test(document.documentElement.lang);
-    if (shown(tools).some((c) => c.classList.contains('link') && lines(c) >= (cjk ? 2 : 3))) f.classList.add('fit-wrap', 'fit-tools');
-  }
   /** Move the free area toward its target (k = 1: at once). Scenes read env.free every frame, so a change glides. */
   function applyFree(k) {
     const f = env.free, t = freeTarget;
@@ -296,11 +265,22 @@ export function start() {
       : document.querySelector('#controls .clock');
     if (to && l.parentElement !== to) to.appendChild(l);
   }
-  window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; layout(); });
+  // A window resize fires the 'resize' event and the observer of the bars at once: one layout for both, in the next animation
+  // frame. A resize empties the canvas, so the picture is drawn again in the same callback (no blank frame between).
+  let layoutQueued = false;
+  function layoutSoon() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(() => { layoutQueued = false; layout(); renderer.render(performance.now()); });
+  }
+  window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; layoutSoon(); });
   if (window.ResizeObserver) {
-    const ro = new ResizeObserver(layout);
+    const ro = new ResizeObserver(layoutSoon);
     ['top', 'controls', 'meta', 'threshold', 'hint'].forEach((id) => ro.observe($(id)));
   }
+  // fonts that arrive late change the words on the canvas; a returning tab redraws once
+  if (document.fonts) { document.fonts.addEventListener('loadingdone', () => markDirty()); document.fonts.ready.then(() => markDirty()); }
+  document.addEventListener('visibilitychange', () => markDirty());
 
   function updateViewEnv() {
     const f = env.free;
@@ -330,6 +310,7 @@ export function start() {
   function setClock(id) {
     const c = S.scene.clocks.find((k) => k.id === id) ?? S.scene.clocks[0];
     S.clockId = c.id;
+    markDirty();
     env.clock = c;
     env.rate = c.rate;
     ui.buildClock($('clock-btns'), S.scene, c.id, (id) => { if (id !== S.clockId) S.touched = true; setClock(id); flushAddress(); });
@@ -406,7 +387,12 @@ export function start() {
   // Deterministic seek: whole fixed steps, then the exact remainder as one last step, so the
   // scene time is `seconds` to the last bit whatever the clock rate. Nothing here reads a clock.
   let seeking = false;
+  // The most a seek will run: 30 minutes (54 000 fixed steps). The longest stretch a scene sets itself is 120 s of wall time
+  // (s2, s3, s6: `e.t >= 100 | 120` in done()); the other chapters run on their own clocks, and a sitting that reaches a
+  // chapter's end takes a few minutes; an address with t=3600 (or t=1e9, which would hang the page) is hand-made.
+  const MAX_SEEK = 1800;
   function simulate(seconds, state = null) {
+    seconds = Math.min(seconds, MAX_SEEK);
     seeking = true;
     const n = Math.floor(seconds / STEP + 1e-9);
     for (let i = 0; i < n; i++) step(STEP);
@@ -420,11 +406,12 @@ export function start() {
     }
     seeking = false;
     updateMeta();
+    buildActions(); // the buttons follow the state at once: the 0.25 s timer in frame() would leave them stale for a moment (and a picture taken then would differ from run to run)
     S.snapFree = true;
     layout();
     settle();
     startVoices();
-    barAlpha = -1; // the scale bar is re-decided at the next draw, not faded by the number of frames
+    renderer.resetBar(); // the scale bar is re-decided at the next draw, not faded by the number of frames
   }
 
   // one scene step: wall dt
@@ -497,6 +484,7 @@ export function start() {
   function setPaused(v) {
     S.paused = v;
     env.paused = v;
+    markDirty();
     if (!v && reduced) S.hintUntil = 0;
     const b = $('b-pause');
     b.textContent = v ? tr('Resume') : tr('Pause');
@@ -522,8 +510,10 @@ export function start() {
    *  time, so that the scene applies it (its update runs) and the next frame draws the new moment. Nothing else moves. */
   function nudge() {
     if (!S.inst || S.mode !== 'scene' || !(S.paused || env.still)) return;
+    markDirty();
     try { step(0); } catch (e) { console.error(e); }
     updateMeta();
+    buildActions();
     refreshWords();
   }
 
@@ -579,13 +569,7 @@ export function start() {
     document.body.classList.toggle('layer-voices', on);
     const b = $('t-voices');
     b.setAttribute('aria-pressed', String(on));
-    if (!A.pretty) {
-      try {
-        const u = new URL(location.href);
-        u.searchParams.set('layer', on ? 'voices' : 'none'); // written once the viewer has set it, in both states; no parameter = the device's default
-        history.replaceState(null, '', u.href);
-      } catch (e) { /* the address bar is a convenience */ }
-    }
+    addr.setParam('layer', on ? 'voices' : 'none'); // written once the viewer has set it, in both states; no parameter = the device's default
     if (!on) {
       if (['voices', 'voice', 'layer'].includes(panel.kind)) panel.hide();
       S.v.geom = null;
@@ -730,33 +714,6 @@ export function start() {
     S.v.geom = g;
   }
 
-  /** The margin's own edge (a crayon stroke) and the statement in crayon handwriting. */
-  function drawVoices() {
-    const R = env.regions.voices;
-    if (!S.layer || S.mode !== 'scene' || !R) return;
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const edge = R.mode === 'col' ? [[R.x1 + 9, R.y0 + 4], [R.x1 + 9, (R.y0 + R.y1) / 2], [R.x1 + 9, R.y1 - 4]] : [[R.x0 + 6, R.y0 - 4], [(R.x0 + R.x1) / 2, R.y0 - 4], [R.x1 - 6, R.y0 - 4]];
-    drawStroke(ctx, rngFor(env.seed, 'voice-edge'), edge, { standing: 'lineage', scale: 1, tag: false, crayon: PALETTE.layer, alpha: 0.42, weight: 0.6, smooth: false });
-    const g = S.v.geom, v = currentVoice();
-    if (g && v) {
-      if (!S.v.cache) {
-        const o = { size: g.size, lh: g.lh, w: g.w, h: g.h, dpr, color: PALETTE.layer };
-        S.v.cache = crayonTextCanvas(rngFor(env.seed, 'voice', v.id), g.lines, o);
-      }
-      ctx.globalAlpha = S.v.fade * S.v.fade;
-      ctx.drawImage(S.v.cache, g.x, g.y, g.w, g.h);
-      if (v.invented) {
-        // the "invented" hand (dotted pencil) under the statement: the picture's own sign for what we made up
-        const yy = g.y + g.h - 1;
-        drawStroke(ctx, rngFor(env.seed, 'voice-invented', v.id), [[g.x + 2, yy], [g.x + g.w / 2, yy + 1], [g.x + g.w - 2, yy]], { standing: 'invented', scale: 1, tag: false, alpha: S.v.fade * S.v.fade, weight: 0.9 });
-      }
-    }
-    ctx.restore();
-    const fade = String(Math.round(S.v.fade * 100) / 100);
-    if (S.vFadeCss !== fade) { S.vFadeCss = fade; $('voices').style.setProperty('--vfade', fade); }
-  }
-
   function openVoices() {
     panel.show('voices', 'voices', VOICES_UI.allTitle, (body) => ui.voicesBody(body, {
       list: voicesForScene(S.scene.id), thin: VOICE_THIN[S.scene.id] ?? null, currentId: (currentVoice() || {}).id,
@@ -792,7 +749,6 @@ export function start() {
   // ---------------------------------------------------------- the forces
   // A second layer, on by default wherever a scene has arrows: arrows of two authors' readings (mostly Blechschmidt's, four Höppner's), placed by each scene's forces(env) in its own
   // world units and drawn over the picture in the crayon hand (src/draw/forces.js, data in src/data/forces.js).
-  const hasForces = () => !!(S.mode === 'scene' && S.inst && S.inst.forces);
   const forcesNow = () => {
     if (!S.forces || !hasForces()) return [];
     try { return S.inst.forces(env) || []; } catch (e) { console.error(e); return []; }
@@ -803,13 +759,7 @@ export function start() {
     if (S.forces === on) return;
     S.forces = on;
     $('t-forces').setAttribute('aria-pressed', String(on));
-    if (!A.pretty) {
-      try {
-        const u = new URL(location.href);
-        u.searchParams.set('forces', on ? '1' : '0'); // written once the viewer has set it, in both states; no parameter = on
-        history.replaceState(null, '', u.href);
-      } catch (e) { /* the address bar is a convenience */ }
-    }
+    addr.setParam('forces', on ? '1' : '0'); // written once the viewer has set it, in both states; no parameter = on
     if (!on && ['force', 'forcesnote'].includes(panel.kind)) panel.hide();
     if (!on) S.fItems = [];
     layout();
@@ -857,7 +807,6 @@ export function start() {
   // A quiet sheet over everything (src/data/meditation.js): the whole text at once (the short form in a scene), no timer, no sound.
   // Opening it in a scene pauses the journey; closing it leaves the journey paused. Before the journey (from "Not now" in the dialog)
   // nothing is paused, because nothing is running.
-  const C = { open: false, opener: null, wasModal: false };
   function centreFill() {
     $('centre-title').textContent = MEDITATION.title;
     const t = $('centre-text');
@@ -868,54 +817,30 @@ export function start() {
     $('centre-note').textContent = CENTRE_UI.notebook;
     $('centre-page').setAttribute('aria-label', CENTRE_UI.sheetLabel);
   }
-  function openCentre(opener = null) {
-    if (C.open) return;
-    C.open = true;
-    C.opener = opener;
-    if (S.mode === 'scene') {
-      if (panel.isOpen()) panel.hide();
-      setPaused(true);
-    }
-    C.wasModal = S.modal;
-    S.modal = true;
-    $('t-centre').setAttribute('aria-expanded', 'true');
-    $('centre-close').textContent = S.mode === 'scene' ? CENTRE_UI.close : CENTRE_UI.closeAtDoors;
-    centreFill();
-    $('centre').hidden = false;
-    $('centre-page').scrollTop = 0;
-    $('centre-page').focus({ preventScroll: true });
-  }
-  function closeCentre() {
-    if (!C.open) return;
-    C.open = false;
-    $('centre').hidden = true;
-    S.modal = C.wasModal;
-    $('t-centre').setAttribute('aria-expanded', 'false');
-    const o = C.opener && !C.opener.hidden ? C.opener : (S.mode === 'scene' ? $('t-centre') : $('dlg-no'));
-    if (o) o.focus({ preventScroll: true });
-  }
+  const centre = createSheet(S, {
+    root: 'centre', trigger: 't-centre', scroller: 'centre-page',
+    controls: () => [$('centre-page'), $('centre-close')],
+    returnTo: (opener) => (opener && !opener.hidden ? opener : (S.mode === 'scene' ? $('t-centre') : $('dlg-no'))),
+    before: () => { if (S.mode === 'scene') { if (panel.isOpen()) panel.hide(); setPaused(true); } },
+    fill: () => { $('centre-close').textContent = S.mode === 'scene' ? CENTRE_UI.close : CENTRE_UI.closeAtDoors; centreFill(); },
+  });
+  const openCentre = (opener = null) => centre.open(opener);
+  const closeCentre = () => centre.close();
   $('t-centre').textContent = CENTRE_UI.button;
   $('t-centre').title = CENTRE_UI.buttonTitle;
-  $('t-centre').addEventListener('click', () => (C.open ? closeCentre() : openCentre($('t-centre'))));
+  $('t-centre').addEventListener('click', () => (centre.isOpen() ? closeCentre() : openCentre($('t-centre'))));
   $('centre-close').addEventListener('click', closeCentre);
-  window.addEventListener('keydown', (e) => {
-    if (!C.open) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCentre(); return; }
-    if (e.key === 'Tab') { // keep the focus on the sheet and its one button
-      const bs = [$('centre-page'), $('centre-close')];
-      const at = bs.indexOf(document.activeElement);
-      const to = e.shiftKey ? (at <= 0 ? bs.length - 1 : at - 1) : (at < 0 || at >= bs.length - 1 ? 0 : at + 1);
-      e.preventDefault(); bs[to].focus({ preventScroll: true });
-      return;
-    }
-    // arrows, PageUp/PageDown, Home/End and Space scroll the text natively; Space never toggles the journey's pause from behind the sheet
-    e.stopPropagation();
-  }, true);
 
   // ------------------------------------------------ About: what this is, the imprint, the privacy policy
   // A box in the look of the dialog. It joins S.modal (nothing advances, the picture's keys and pointer do nothing) and
   // changes neither the address nor the scene. Focus goes into the box and comes back to the link.
-  const AB = { open: false, wasModal: false };
+  const about = createSheet(S, {
+    root: 'about', trigger: 'about-link', scroller: 'about-box',
+    controls: () => [...$('about').querySelectorAll('a[href], button')],
+    returnTo: () => $('about-link'), refuseWhenModal: true,
+  });
+  const openAbout = () => about.open();
+  const closeAbout = () => about.close();
   function aboutFill() {
     $('about-title').textContent = ABOUT_UI.title;
     const t = $('about-text');
@@ -933,41 +858,11 @@ export function start() {
     $('about-cookies').textContent = ABOUT_UI.noCookies;
     $('about-close').textContent = ABOUT_UI.close;
   }
-  function openAbout() {
-    if (AB.open || S.modal) return;
-    AB.open = true;
-    AB.wasModal = S.modal;
-    S.modal = true;
-    $('about-link').setAttribute('aria-expanded', 'true');
-    $('about').hidden = false;
-    $('about-box').scrollTop = 0;
-    $('about-box').focus({ preventScroll: true });
-  }
-  function closeAbout() {
-    if (!AB.open) return;
-    AB.open = false;
-    $('about').hidden = true;
-    S.modal = AB.wasModal;
-    $('about-link').setAttribute('aria-expanded', 'false');
-    $('about-link').focus({ preventScroll: true });
-  }
   aboutFill();
   $('about-link').textContent = ABOUT_UI.link;
   $('about-link').addEventListener('click', openAbout);
   $('about-close').addEventListener('click', closeAbout);
   $('about').addEventListener('click', (e) => { if (e.target === $('about')) closeAbout(); }); // a click on the backdrop
-  window.addEventListener('keydown', (e) => {
-    if (!AB.open) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAbout(); return; }
-    if (e.key === 'Tab') { // the focus stays in the box: its two links and its button
-      const fs = [...$('about').querySelectorAll('a[href], button')];
-      const at = fs.indexOf(document.activeElement);
-      const to = e.shiftKey ? (at <= 0 ? fs.length - 1 : at - 1) : (at < 0 || at >= fs.length - 1 ? 0 : at + 1);
-      e.preventDefault(); fs[to].focus({ preventScroll: true });
-      return;
-    }
-    e.stopPropagation(); // the picture's keys (Space, +, -, v) do nothing from behind the box; Enter and Space still press a focused button
-  }, true);
 
   const ribbon = ui.buildRibbon($('ribbon'), {
     chapters: CHAPTERS, scenes: getScene, built: chapterBuilt, onJump: (id) => goScene(id),
@@ -1111,10 +1006,7 @@ export function start() {
   }
 
   // ------------------------------------------------------------- input
-  const toWorld = (sx, sy) => {
-    const v = env.view;
-    return [(sx - v.cx) / v.scale + v.x, (sy - v.cy) / v.scale + v.y];
-  };
+  const toWorld = env.toWorld;
 
   function inPoly(poly, x, y) {
     let c = false;
@@ -1142,6 +1034,7 @@ export function start() {
       else if (s.type === 'ring') { const d = Math.hypot(x - s.x, y - s.y); hit = d >= s.r0 - slop && d <= s.r1 + slop; }
       else if (s.type === 'rect') hit = x >= s.x0 - slop && x <= s.x1 + slop && y >= s.y0 - slop && y <= s.y1 + slop;
       else if (s.type === 'poly') hit = (s.polys ?? [s.pts]).some((p) => inPoly(p, x, y));
+      else if (s.type === 'ellipse') hit = ((x - s.x) / s.rx) ** 2 + ((y - s.y) / s.ry) ** 2 <= 1; // {x, y, rx, ry}: the oval itself (no slop, as the 20-gon it replaced)
       else if (s.type === 'paths') hit = s.paths.some((p) => { for (let k = 1; k < p.length; k++) if (segDist(x, y, p[k - 1], p[k]) <= s.r + slop) return true; return false; });
       if (hit) return list[i];
     }
@@ -1313,12 +1206,10 @@ export function start() {
     a.querySelector('.lede').textContent = ARRIVAL.lede;
     a.querySelector('.caption').textContent = ''; // kept empty: the picture's lower edge is measured from it
     a.querySelector('.small').textContent = '';
-    const d = $('dialog');
     $('dlg-title').textContent = DIALOG.title;
     const t = $('dlg-text');
     t.innerHTML = '';
     DIALOG.paragraphs.forEach((p) => t.appendChild(ui.el('p', null, p)));
-    void d;
   }
   let dialogThen = null;
   function showDialog({ reopen = false, then = null } = {}) {
@@ -1350,76 +1241,21 @@ export function start() {
   });
 
   // -------------------------------------------------------------- draw
-  function niceLength(um) {
-    const e = Math.pow(10, Math.floor(Math.log10(um)));
-    const m = um / e;
-    return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * e;
-  }
-  let barAlpha = 0;
-  function drawScaleBar() {
-    const v = env.view;
-    const have = S.mode === 'scene' && v.spanUm && v.settled;
-    if (barAlpha < 0) barAlpha = have ? 1 : 0; // after a seek or a still: no fade to depend on the frame count
-    barAlpha += ((have ? 1 : 0) - barAlpha) * (reduced || env.still ? 1 : 0.2);
-    if (barAlpha < 0.02 || !v.spanUm) return;
-    const pxPerUm = (v.scale * v.span) / v.spanUm;
-    const um = niceLength((Math.min(W, H) * 0.2) / pxPerUm);
-    const len = um * pxPerUm;
-    const x0 = env.free.x0 + 22, y = env.free.y1 - 14;
-    const r = rngFor(env.seed, 'bar');
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalAlpha = barAlpha;
-    // a measured size: firm ink
-    drawStroke(ctx, r, [[x0, y], [x0 + len, y]], { standing: 'dish', scale: 1, tag: false, alpha: barAlpha });
-    drawStroke(ctx, r, [[x0, y - 6], [x0, y + 6]], { standing: 'dish', scale: 1, tag: false, smooth: false, alpha: barAlpha });
-    drawStroke(ctx, r, [[x0 + len, y - 6], [x0 + len, y + 6]], { standing: 'dish', scale: 1, tag: false, smooth: false, alpha: barAlpha });
-    const label = um >= 1000 ? tr('{n} mm', { n: fmtNum(um / 1000) }) : tr('{n} µm', { n: fmtNum(um) });
-    drawLabel(ctx, r, label, x0, y - 12, { scale: 1, size: 13, alpha: barAlpha });
-    ctx.restore();
-  }
-
-  function drawTaps(now) {
-    S.taps = S.taps.filter((t) => now - t.born < 1500);
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const t of S.taps) drawTapRing(ctx, rngFor(env.seed, 'ring', Math.floor(t.born)), t.x, t.y, (now - t.born) / 1500);
-    ctx.restore();
-  }
-
-  function render(now) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawGround(ctx, W, H);
-    if (S.inst) {
-      const v = env.view;
-      ctx.save();
-      ctx.setTransform(dpr * v.scale, 0, 0, dpr * v.scale, dpr * (v.cx - v.x * v.scale), dpr * (v.cy - v.y * v.scale));
-      env.hand.begin();
-      S.strip = null;
-      try { S.inst.draw(ctx, env); } catch (err) { console.error(err); }
-      S.fItems = forcesNow(); // the layer of forces over the picture, in the same world transform
-      if (S.fItems.length) { try { drawForces(env, S.fItems); } catch (err) { console.error(err); } }
-      ctx.restore();
-      if (S.fItems.length) { try { drawForcesLegend(env, S.fItems, FORCES_UI.signs); } catch (err) { console.error(err); } }
-      syncStripKey();
-      drawScaleBar();
-      if (S.mode === 'scene' && S.inst.band) {
-        let band = null;
-        try { band = S.inst.band(env); } catch (err) { console.error(err); }
-        if (band) { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawBand(ctx, env.seed, band, env.regions.band, W); ctx.restore(); }
-      }
-    }
-    drawVoices();
-    drawTaps(now);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawGrain(ctx, W, H);
-  }
+  const renderer = createRenderer({
+    ctx, env, S, forcesNow, syncStripKey, reduced, always: P.redraw === 'always',
+    onVoiceFade: (css) => $('voices').style.setProperty('--vfade', css),
+  });
+  // Anything the viewer does may change the picture: a frame is drawn for it (a drag that is already moving a running
+  // scene needs no mark, a paused one does). Taps, keys, wheel and presses on the buttons; the moves only while a pointer is down.
+  for (const ev of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'wheel', 'click']) window.addEventListener(ev, () => markDirty(), { capture: true, passive: true });
+  window.addEventListener('pointermove', () => { if (pointers.size) markDirty(); }, { capture: true, passive: true });
 
   let last = performance.now(), acc = 0, wordsTimer = 0, actionsTimer = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    let running = false;
     if (S.inst) {
       if (!env.still && !reduced) applyFree(1 - Math.exp(-dt * 9));
       else applyFree(1);
@@ -1427,7 +1263,7 @@ export function start() {
       if (S.inst.updateRungs) { try { S.inst.updateRungs(env); } catch (e) { console.error(e); } }
       view.update(dt, S.inst);
       updateViewEnv();
-      const running = !S.paused && !S.modal && !env.still;
+      running = !S.paused && !S.modal && !env.still;
       if (running) step(dt);
       tickVoices(dt);
       actionsTimer += dt;
@@ -1437,7 +1273,7 @@ export function start() {
       if (wordsTimer > 1) { wordsTimer = 0; refreshWords(); }
       $('hint').classList.toggle('gone', performance.now() > S.hintUntil || panel.isOpen());
     }
-    render(now);
+    if (renderer.due(running)) renderer.render(now);
   }
 
   // ------------------------------------------------------ the page "Reflection"
@@ -1449,23 +1285,8 @@ export function start() {
   // chip from a chapter opens at the top, where "How to read this" stands.
   let page = null;
   const reflEl = $('reflection');
-  const reflUrl = (id) => {
-    if (A.pretty) return reflectionAddress(id, A.search);
-    const u = new URL(location.href);
-    u.hash = id || '';
-    return u.href;
-  };
-  /** Write the address of the page at a section (or the top). push = the viewer arrives; otherwise the entry's anchor is replaced. */
-  function writeReflection(id, push = false) {
-    if (!A.ready || A.busy || S.mode !== 'reflection') return;
-    try {
-      const url = reflUrl(id);
-      A.at = performance.now();
-      if (url === location.href) return;
-      if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
-      A.last = location.href;
-    } catch (e) { /* the address bar is a convenience */ }
-  }
+  const reflUrl = (id) => addr.reflUrl(id);
+  const writeReflection = (id, push) => addr.writeReflection(id, push);
   function leaveReflection() {
     if (S.mode !== 'reflection') return;
     document.body.classList.remove('reflecting');
@@ -1518,62 +1339,9 @@ export function start() {
     if (id && page.has(id)) page.scrollTo(id); else page.top();
   });
 
-  // ------------------------------------------------------ the address bar
-  // Pretty form: /<n>-<slug>/ is the chapter; the anchor holds what the viewer set by hand (part, t, clock, zoom, voices, age,
-  // and the scene's own state once the viewer has touched it). Defaults are left out. Entering a scene pushes a history entry,
-  // changes within a scene replace it (at most about once a second while running; at once on pause, on the end of a drag or
-  // scrub, on a clock, zoom or layer change). The old query form (?scene=...) is never rewritten.
-  function anchorPairs() {
-    const sc = S.scene, ch = chapterOf(sc.id);
-    const pairs = [];
-    const part = ch.scenes.indexOf(sc.id);
-    if (part > 0) pairs.push(['part', part + 1]);
-    if (S.t >= 0.05) pairs.push(['t', Math.round(S.t * 100) / 100]);
-    if (S.clockId !== sc.defaultClock) pairs.push(['clock', S.clockId]);
-    // a scene that opens by itself on another rung: the default rung is written once the opening has happened
-    if (view.rungIndex !== sc.defaultRung || (sc.opening && S.openingDone)) pairs.push(['zoom', view.rungIndex]);
-    if (S.layerSet) pairs.push(['voices', S.layer ? 1 : 0]); // only once set by hand, in both states; no pair = the device's default
-    if (S.forcesSet && hasForces()) pairs.push(['forces', S.forces ? 1 : 0]); // only once set by hand, in both states; no pair = on
-    if (S.conv === 'ga') pairs.push(['age', 'ga']);
-    if (S.touched && S.inst.state) {
-      let st = {};
-      try { st = S.inst.state() || {}; } catch (e) { console.error(e); }
-      for (const [k, v] of Object.entries(st)) {
-        if (ANCHOR_KEYS.includes(k)) continue;
-        if (typeof v === 'number' && Number.isFinite(v)) pairs.push([k, num(v)]);
-        else if (typeof v === 'string' && v !== '') pairs.push([k, v]);
-        else if (typeof v === 'boolean') pairs.push([k, v ? 1 : 0]);
-      }
-    }
-    return pairs;
-  }
-  function currentAddress() {
-    const ch = chapterOf(S.scene.id);
-    return ch ? addressOf(ch, anchorPairs(), A.search) : null;
-  }
-  const canWrite = () => A.pretty && A.ready && !A.busy && S.mode === 'scene' && S.scene && S.inst;
-  /** A change within the scene: the same history entry gets the new anchor. */
-  function flushAddress() {
-    if (!canWrite()) return;
-    try {
-      const url = currentAddress();
-      A.at = performance.now();
-      if (!url || url === location.href) return;
-      history.replaceState(null, '', url);
-      A.last = location.href;
-    } catch (e) { /* the address bar is a convenience */ }
-  }
-  /** The viewer goes to a scene: a new history entry (unless the address is already this one). */
-  function pushAddress() {
-    if (!canWrite()) return;
-    try {
-      const url = currentAddress();
-      A.at = performance.now();
-      if (!url || url === location.href) return;
-      history.pushState(null, '', url);
-      A.last = location.href;
-    } catch (e) { /* the address bar is a convenience */ }
-  }
+  // ------------------------------------------------------ the address bar (writing it: address-bar.js)
+  const flushAddress = () => addr.flush();
+  const pushAddress = () => addr.push();
 
   /** Open the scene a pretty address names, in the state its anchor says (the page load, Back/Forward, an edited anchor). */
   function openLinked(ch, a, { pause = false } = {}) {
@@ -1699,5 +1467,6 @@ export function start() {
   if (A.pretty && !linkedChapter && S.mode === 'scene') flushAddress(); // ?nodialog=1 at the root: the address becomes the chapter's
 
   // a handle for act scripts and the console
-  window.womb = { S, env, view, panel, goScene, simulate };
+  // for the tools: `dirty()` after setting a scene's state from outside (an act writing inst.s), since the shell draws only on a change
+  window.womb = { S, env, view, panel, goScene, simulate, dirty: markDirty };
 }

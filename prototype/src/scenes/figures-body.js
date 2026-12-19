@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c10 (importers: c10, c8, figures-form)
 // figures-body.js - the staged body of chapter 10 (Carnegie stages 11 to 23, weeks 5 to 8), its parts, and the periphery.
 //
 // WHAT IS TRACED AND WHAT IS DRAWN (read before believing a line)
@@ -53,12 +54,9 @@
 //   Public-domain plates looked at: none (no web used).
 
 import { PALETTE } from '../draw/paper.js';
+import { TAU, lerp, clamp, smoothstep } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const sstep = smoothstep;
 
 // TRACE: per traced stage, `outline` (160 points from the top of the head, going left and down the ventral side, then up the back),
 // `creases` (open polylines of the depth jumps: limbs, ear, hand). Coordinates: chord = 1, x right, y down, centred on the box.
@@ -128,14 +126,13 @@ const DB = /*DB-BEGIN*/{
     lum: 0.328, arc: [0.869, 0.707, 0.627], ntvf: 0.206 },
 }/*DB-END*/;
 const DB_KEYS = Object.keys(DB).map(Number).sort((a, b) => a - b);
-export const DB_STAGES = DB_KEYS;
 const angMix = (a0, a1, t) => { // a long axis has no direction: mix as double angles
   const r = Math.PI / 90, x = (1 - t) * Math.cos(a0 * r) + t * Math.cos(a1 * r), y = (1 - t) * Math.sin(a0 * r) + t * Math.sin(a1 * r);
   return Math.atan2(y, x) / r;
 };
 const measCache = new Map();
 // The measured parts at stage S (blended between the two measured stages round it; the end stages hold): { org: {name: {x,y,a,b,ang,vf}}, nt, lum, arc, ntvf, from }
-export function measAt(S) {
+function measAt(S) {
   const q = Math.round(S * 40);
   if (measCache.has(q)) return measCache.get(q);
   const s = q / 40;
@@ -270,12 +267,12 @@ const arcPoint = (poly, u) => { // a point at fraction u of the length of a poly
 
 // ---------------------------------------------------------------- what is where, by stage (counts and timings from the sheet)
 export const SOMITES = 32; // pairs drawn: the "30 or more" of stage 13 and the 34 of one 5-mm embryo (note 36 s2; OM)
-export function somiteAlpha(S, u) { // u 0 (head end) .. 1 (rump end): the head end smooths over first, the lumbosacral ones last
+function somiteAlpha(S, u) { // u 0 (head end) .. 1 (rump end): the head end smooths over first, the lumbosacral ones last
   const gone = lerp(14.6, 17.8, u);
   return 1 - sstep(gone, gone + 1.2, S);
 }
-export const lidClose = (S) => sstep(17.6, 22.6, S); // folds from stage 18, almost covering the eye at 22
-export const pigment = (S) => sstep(15.2, 16.5, S);
+const lidClose = (S) => sstep(17.6, 22.6, S); // folds from stage 18, almost covering the eye at 22
+const pigment = (S) => sstep(15.2, 16.5, S);
 export const archCount = (S) => (S < 12 ? 2 : S < 13 ? 3 : 4); // 4 at stage 13 (note 36 s3g: contested count)
 
 // ---------------------------------------------------------------- drawing the body
@@ -335,7 +332,7 @@ function brainGeom(S) {
   brainCache.set(q, res);
   return res;
 }
-function drawBrain(env, B, W, near, ink) {
+function drawBrain(env, B, W, near) {
   const h = env.hand, S = B.S;
   if (!B.nt) return null;
   const G = brainGeom(S), N = G.N, bd = G.bounds;
@@ -407,7 +404,6 @@ function drawBrain(env, B, W, near, ink) {
     const nerve = sstep(15, 17, S);
     if (nerve > 0.03 && near > 0.2) h.stroke([s0, [(s0[0] + ev[0]) / 2, (s0[1] + ev[1]) / 2], ev], { key: 'br.on', standing: 'specimen', tag: false, weight: 0.8, alpha: 0.4 * nerve * near * al });
   }
-  void ink;
   return marks;
 }
 
@@ -453,7 +449,7 @@ export function drawBody(env, B, W, o) {
     B.outline.forEach((p, i) => { const q = W(p); if (i) gc.lineTo(q[0], q[1]); else gc.moveTo(q[0], q[1]); });
     gc.closePath();
     gc.clip();
-    const m = drawBrain(env, B, W, near, ink);
+    const m = drawBrain(env, B, W, near);
     gc.restore();
     if (m) Object.assign(marks, m);
   }
@@ -525,7 +521,6 @@ export function drawBody(env, B, W, o) {
     g.strokeStyle = PALETTE.graphite;
     g.lineWidth = inv(1.05);
     g.lineCap = 'round';
-    let any = false;
     for (let k = 0; k < SOMITES; k++) {
       const u = 0.04 + 0.92 * ((k + 0.5) / SOMITES);
       const a = somiteAlpha(S, u) * near;
@@ -537,11 +532,9 @@ export function drawBody(env, B, W, o) {
       const p1 = W([q.p[0] + nx * sg * 0.03 * B.k, q.p[1] + ny * sg * 0.03 * B.k]);
       g.globalAlpha = 0.75 * a;
       g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
-      any = true;
       if (k === Math.floor(SOMITES / 2)) marks.somites = W(q.p);
     }
     g.restore();
-    void any;
   }
 
   // ---- pharyngeal arches behind the mouth (ridges), the cervical sinus where arch 2 overhangs arch 3
@@ -862,127 +855,9 @@ export function drawPlate(env, c, R, S, foot, key, rot = 0) {
   return plateShape(c, R, parm, key, {}, h, rot);
 }
 
-// ---------------------------------------------------------------- the periphery
-// P: { R (sac radius, world), pa (angle of the placenta side), thin (0..1: villi thin away from the placenta side), rWall(a), amR, ax, ay (amnion),
-//      start [x, y] (where the cord leaves the body, world), dir [dx, dy] (the way the stump points), D (day), S (stage), yolkMm, U, wk }
-// Returns the places of the parts. The sac is measured in living women (ultrasound); the rest is ours in look.
-export function drawPeriphery(env, P) {
-  const h = env.hand, g = h.ctx, sc = Math.max(env.view.scale, 1e-3), { R, pa, rWall, U, D, S } = P;
-  const out = {};
-  const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  // sac: wash and wall (chorion). Smooth on the side away from the placenta later; villous all round before.
-  const full = P.mode !== 'cord';
-  const wall = [];
-  const NW = 54;
-  for (let i = 0; i < NW; i++) { const a = 2.4 + (i / NW) * TAU; const r = rWall(a); wall.push([Math.cos(a) * r, Math.sin(a) * r]); }
-  if (full) h.wash(wall, { key: 'sacw', color: PALETTE.blush, washAlpha: 0.13, layers: 3, edge: false });
-  if (full) { const a1 = 2.4 + TAU * 1.03; const rr = rWall(a1); h.stroke(wall.concat([[Math.cos(2.4) * rWall(2.4), Math.sin(2.4) * rWall(2.4)], [Math.cos(a1) * rr, Math.sin(a1) * rr]]), { key: 'sac', standing: 'woman', tag: false, weight: 1.1, smooth: true }); }
-  // villi: small branching trees on the wall, long and bushy on the placenta side, shorter and fewer on the far side from about day 44 (timing ours);
-  // drawn in one batch of thin pencil lines
-  if (full) {
-    const n = 84;
-    g.save();
-    g.strokeStyle = PALETTE.graphite;
-    g.lineWidth = 0.9 / sc;
-    g.lineCap = 'round';
-    g.globalAlpha = 0.6;
-    g.beginPath();
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + 0.04 + (hash(i + 3) - 0.5) * 0.04;
-      const d = Math.abs(wrapA(a - pa));
-      const wf = 1 - sstep(0.35, 1.5, d), far = 1 - wf;
-      if (far > 0.5 && P.thin > 0.6 && i % 2) continue;
-      const len = R * 0.095 * (1 - 0.72 * P.thin * far) * (1 + 0.6 * P.thin * wf) * (0.85 + 0.3 * hash(i));
-      const rw = rWall(a), ca = Math.cos(a), sa = Math.sin(a);
-      const x0 = ca * rw, y0 = sa * rw, x1 = ca * (rw + len * 0.55), y1 = sa * (rw + len * 0.55);
-      g.moveTo(x0, y0); g.lineTo(x1, y1);
-      const nb = wf > 0.3 && P.thin > 0.1 ? 3 : 2;
-      for (let b = 0; b < nb; b++) {
-        const side = b === 0 ? -1 : b === 1 ? 1 : 0, ta = a + side * (0.045 + 0.02 * hash(i + b)) * (R / 300 + 0.5);
-        const tl = len * (0.5 - 0.1 * b);
-        const x2 = x1 + Math.cos(ta) * tl, y2 = y1 + Math.sin(ta) * tl;
-        g.moveTo(x1, y1); g.lineTo(x2, y2);
-        if (wf > 0.3 && b < 2) { g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(ta + side * 0.5) * tl * 0.4, y2 + Math.sin(ta + side * 0.5) * tl * 0.4); }
-      }
-    }
-    g.stroke();
-    g.restore();
-    // the placenta side: a wash that thickens (look and timing ours)
-    const th = R * (0.012 + 0.07 * P.thin);
-    const arc = [], arc2 = [], half = 0.62 + 0.25 * P.thin;
-    for (let i = 0; i <= 14; i++) {
-      const a = pa - half + (2 * half * i) / 14, bulge = Math.sqrt(Math.max(0, 1 - Math.pow((2 * i) / 14 - 1, 2)));
-      arc.push([Math.cos(a) * (R + th * 1.8 * bulge + 3), Math.sin(a) * (R + th * 1.8 * bulge + 3)]);
-      arc2.push([Math.cos(a) * (R - th * 0.5 * bulge), Math.sin(a) * (R - th * 0.5 * bulge)]);
-    }
-    h.contour(arc.concat(arc2.reverse()), { key: 'plac', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.32, tag: false, weight: 0.8 });
-  }
-  // amnion: the thin bag round the body (size ours)
-  const amPts = h.blobPoints(P.ax, P.ay, P.amR, P.amR * 0.97, { key: 'amn', irregular: 0.02, n: 22 });
-  if (full) h.contour(amPts, { key: 'amnion', standing: 'invented', wash: PALETTE.mist, washAlpha: 0.1, tag: false, weight: 0.9, alpha: 0.9 });
-  // cord: from the stump to the wall at the placenta side; longer and coiling more as the weeks go (ours)
-  const c0 = P.start, cEnd = [Math.cos(pa) * (R - 6), Math.sin(pa) * (R - 6)];
-  const dist = Math.hypot(cEnd[0] - c0[0], cEnd[1] - c0[1]) || 1;
-  const nx = -(cEnd[1] - c0[1]) / dist, ny = (cEnd[0] - c0[0]) / dist;
-  const cw = P.cordHalf * U;
-  const coil = sstep(48, 58, D), slack = 0.03 + 0.14 * sstep(30, 58, D);
-  const cp = [], NC = 30;
-  for (let i = 0; i <= NC; i++) {
-    const u = i / NC;
-    const wob = Math.sin(u * Math.PI * (1.5 + 1.2 * sstep(30, 58, D))) * dist * slack * Math.sin(Math.PI * u);
-    const lift = Math.sin(Math.PI * u) * dist * 0.08;
-    cp.push([lerp(c0[0], cEnd[0], u) + nx * wob + P.dir[0] * lift * 0.0, lerp(c0[1], cEnd[1], u) + ny * wob]);
-  }
-  // yolk sac on its stalk, outside the amnion in the chorionic cavity; never touching the wall
-  const yr = (P.yolkMm / 2) * U, ya = pa + 2.7;
-  const yd = Math.min(P.amR + yr * 1.5 + 1.5 * U, R - yr - 0.9 * U);
-  const yx = Math.cos(ya) * yd, yy = Math.sin(ya) * yd;
-  const sj = cp[Math.round(NC * 0.3)];
-  if (full) h.stroke([sj, [lerp(sj[0], yx, 0.5) + (yy - sj[1]) * 0.1, lerp(sj[1], yy, 0.5) - (yx - sj[0]) * 0.1], [yx, yy]], { key: 'ystalk', standing: 'invented', alpha: 0.85, weight: 0.9, tag: false });
-  if (full) h.blob(yx, yy, yr, yr, { key: 'yolk', standing: 'woman', wash: PALETTE.ochre, washAlpha: 0.22, irregular: 0.04, n: 12, tag: false, weight: 1 });
-  out.yolk = [yx, yy, yr];
-  // the cord: sheath and three vessels (two arteries, one vein) winding inside it
-  const A = [], Bk = [];
-  for (let i = 0; i <= NC; i++) {
-    const a = cp[Math.max(0, i - 1)], b = cp[Math.min(NC, i + 1)];
-    const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-    const w = cw * (0.95 + 0.15 * Math.sin(i * 0.9) * coil);
-    A.push([cp[i][0] - (ty / l) * w, cp[i][1] + (tx / l) * w]);
-    Bk.push([cp[i][0] + (ty / l) * w, cp[i][1] - (tx / l) * w]);
-  }
-  h.contour(A.concat(Bk.slice().reverse()), { key: 'cord', standing: 'invented', wash: PALETTE.clay, washAlpha: 0.3, tag: false, weight: 0.9 });
-  const turns = 1.2 + 2.2 * sstep(30, 58, D);
-  if (cw * sc > 2.2) {
-    [['va', PALETTE.brick, 0], ['vb', PALETTE.brick, 1], ['vv', PALETTE.dusk, 2]].forEach(([kk, col, j]) => {
-      const pts = [];
-      for (let i = 0; i <= NC; i++) {
-        const a = cp[Math.max(0, i - 1)], b = cp[Math.min(NC, i + 1)];
-        const tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-        const off = cw * 0.5 * Math.sin((i / NC) * TAU * turns + (j * TAU) / 3);
-        pts.push([cp[i][0] - (ty / l) * off, cp[i][1] + (tx / l) * off]);
-      }
-      h.stroke(pts, { key: 'cv' + kk, standing: 'invented', tag: false, weight: 0.8, alpha: 0.75 });
-    });
-  }
-  out.cord = cp; out.cordW = cw; out.cordA = A; out.cordB = Bk;
-  // the loop of gut in the base of the cord (stage 17 on): a swelling with a small coil in it
-  const gutA = sstep(16.6, 18.4, S) * 0.95;
-  out.gut = null;
-  if (gutA > 0.02) {
-    const gi = 3, gr = cw * (1.3 + 0.8 * sstep(17, 22, S));
-    const gx = cp[gi][0], gy = cp[gi][1];
-    h.blob(gx, gy, gr, gr * 0.85, { key: 'gut', standing: 'invented', wash: PALETTE.ochre, washAlpha: 0.38 * gutA, alpha: gutA, irregular: 0.1, n: 10, tag: false, weight: 0.8 });
-    const turnsG = 0.9 + 0.5 * sstep(17, 22, S), pts = [];
-    for (let i = 0; i <= 16; i++) { const u = i / 16, ang = -1.2 + u * turnsG * TAU, r = gr * (0.78 - 0.5 * u); pts.push([gx + r * Math.cos(ang), gy + r * 0.85 * Math.sin(ang)]); }
-    h.stroke(pts, { key: 'gutcoil', standing: 'invented', alpha: 0.8 * gutA, weight: 0.9, tag: false });
-    out.gut = [gx, gy, gr];
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------- credit and what a stage rests on
 export const CREDIT = 'Outline traced from surface models of Carnegie embryos: National Institutes of Health 3D Print Exchange (submitted by K. Browne, NIAID BCBB), derived from the Virtual Human Embryo Project, virtualhumanembryo.lsuhsc.edu, entries 3DPX-016950 to 3DPX-016955, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); changed: seen from the side, outline and creases traced and simplified, scaled.';
-export const TRACED = KEYS;
+const TRACED = KEYS;
 export const TRACE_FILES = { 12: 'Stage_12.x3d', 14: 'Stage_14.x3d', 16: 'Stage_16.x3d (Carnegie embryo no. 6517)', 18: 'Stage18.x3d', 20: 'Stage20.x3d', 23: 'Stage23.x3d' };
 // what the outline at stage S is made of: a traced stage itself, or a blend of the two neighbours
 export function tracedAt(S) {

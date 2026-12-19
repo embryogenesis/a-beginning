@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?x=1 size=1280x800 secs=7
 // The link "About" and its box (imprint, privacy policy): the link is on the arrival screen, in a chapter (c9) and at the end
 // of the page "Reflection"; the box has the heading, the five address lines and the two links (new tab, no referrer); it closes
 // with Escape, with its button and with a click on the backdrop; focus goes in and comes back to the link; Tab stays inside; with

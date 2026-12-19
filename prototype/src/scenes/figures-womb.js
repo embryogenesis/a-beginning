@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c11 (importers: c11)
 // figures-womb.js - the living child of chapter 11 (weeks 10 to 40 from the last period): its movements week by week,
 // the look of its skin, hair, vernix, eyes and ears, and the small geometry that lets it reach, brace and fit in its room.
 // Used by c11.js only. The child is ONE jointed figure of its own (childRig, drawChild below: joints, shaped outlines, a profile that changes
@@ -52,14 +53,12 @@ import { PALETTE } from '../draw/paper.js';
 import { smoothstep as sm } from '../draw/rng.js';
 import { blendPose, drawCord } from './body.js';
 import { pelvisGeom, toScene, BONE_K } from './figures-birth.js';
+import { TAU, lerp, clamp, DEG, mixHex, catmullPoint } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ------------------------------------------------------------------------------- deterministic helpers
 /** A number in [0, 1) from two integers (no Math.random: the same on every machine and every frame). */
-export function hash01(n, salt = 0) {
+function hash01(n, salt = 0) {
   let h = Math.imul(n | 0, 374761393) + Math.imul(salt | 0, 668265263) + 0x9e3779b9;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
@@ -85,12 +84,6 @@ const tab = (nodes, x) => {
   return nodes[nodes.length - 1][1];
 };
 
-const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-export function mixHex(a, b, t) {
-  const A = hex(a), B = hex(b);
-  const m = A.map((v, i) => Math.round(lerp(v, B[i], clamp(t, 0, 1))));
-  return '#' + m.map((v) => v.toString(16).padStart(2, '0')).join('');
-}
 
 // ------------------------------------------------------------------------------- poses (ours)
 // as in body.js POSES: turn (trunk curl), neck, arm / leg = [hip or shoulder angle, elbow or knee flexion, wrist or ankle bend] in degrees
@@ -104,10 +97,8 @@ const BRACE = { turn: 1.0, neck: 0.3, arm: [-30, 90, -15], armF: [-26, 88, -15],
 const PUSH = { turn: 0.55, neck: 0.25, arm: [-30, 90, -15], armF: [-26, 88, -15], leg: [26, 22, 48], legF: [22, 24, 48] };
 const TUMBLE = { turn: 0.5, neck: 0.1, arm: [58, 40, -15], armF: [-60, 30, -15], leg: [58, 58, 60], legF: [-38, 40, 60] };
 
-export const WOMB_POSES = { FLOAT, ARCH, SIT, CROWD, STARTLE, STRETCH, BRACE, PUSH, TUMBLE };
-
 /** The resting posture by week: floating on its back, back arched (14-16), sitting (16-20), cramped (from 22), as at term (from 32). */
-export function basePose(w) {
+function basePose(w) {
   let b = blendPose('curled', FLOAT, sm(10.6, 13.2, w));
   b = blendPose(b, ARCH, sm(13.4, 15, w));
   b = blendPose(b, SIT, sm(15.6, 17, w));
@@ -119,7 +110,7 @@ export function basePose(w) {
 // ------------------------------------------------------------------------------- behavioural states near term
 // four states recurring about every 90 minutes (cited), drawn in a cycle of 60 s: shares 24, 64, 3 and 9 per cent of the time
 // (the lower ends of the cited ranges, which add to 100). Order inside the cycle is ours.
-export const STATES = {
+const STATES = {
   qs: { id: 'qs', name: 'quiet sleep', act: 0.05 },
   as: { id: 'as', name: 'active sleep', act: 0.6 },
   qa: { id: 'qa', name: 'quiet awake', act: 0.12 },
@@ -359,7 +350,6 @@ export function programme(w, t, S = {}) {
 //   Joints bend one way only: elbows and knees flex forwards (limits in LIM), the shank is drawn over the thigh so that a folded
 //   knee reads as calf against thigh; a hand reaches a target on the head by a two-bone solve.
 
-const DEG = Math.PI / 180;
 const vlen = (a) => Math.hypot(a[0], a[1]);
 const vadd = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const vmul = (a, k) => [a[0] * k, a[1] * k];
@@ -380,7 +370,7 @@ export function growthAt(w) {
 }
 
 /** Sizes in mm at a week (GA) for a crown-rump length `crl`. */
-export function childDims(w, crl) {
+function childDims(w, crl) {
   const e = clamp((w - 10.5) / 3.5, 0, 1);
   const D = w < 14 ? crl * lerp(0.5, 0.38, e) : tab(T_HC, w) / Math.PI;
   const bpd = w < 14 ? D * 0.85 : tab(T_BPD, w);
@@ -425,11 +415,10 @@ const LM10 = { eye: [46, 8], brow: [47, 15], temple: [30, 22], cheek: [38, -18],
 const LM40 = { eye: [44.5, 3], brow: [46, 11.5], temple: [30, 18], cheek: [35, -20], mouthC: [45, -37.5], nostril: [50, -19] };
 
 /** The head in its own frame at week w: outline points (109 units), landmarks, with the jaw opened by `jaw` (0..1) and the lips pursed by `purse`. */
-export function headFrame(w, jaw = 0, purse = 0) {
+function headFrame(w, jaw = 0, purse = 0) {
   const t = tauOf(w);
   const P = HP10.map((a, i) => [lerp(a[0], HP40[i][0], t), lerp(a[1], HP40[i][1], t)]);
   const jr = -jaw * 0.66; // radians, clockwise in (w, u): the chin goes down and back
-  const cs = Math.cos(jr), sn = Math.sin(jr);
   const out = P.map((p, i) => {
     const wt = JAWW.get(i) ?? 0;
     if (wt === 0 || jaw < 0.001) return p;
@@ -437,7 +426,6 @@ export function headFrame(w, jaw = 0, purse = 0) {
     const a = jr * wt, c = Math.cos(a), s = Math.sin(a);
     return [HINGE[0] + x * c - y * s, HINGE[1] + x * s + y * c];
   });
-  void cs; void sn;
   if (purse > 0.01) for (const i of [14, 18]) out[i] = [out[i][0] + 2.6 * purse, out[i][1]];
   const lm = {};
   for (const k of Object.keys(LM40)) lm[k] = [lerp(LM10[k][0], LM40[k][0], t), lerp(LM10[k][1], LM40[k][1], t)];
@@ -477,9 +465,8 @@ function tube(J, R, nPer = 5) {
   for (let i = 0; i < n - 1; i++) {
     const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
     for (let k = 0; k < nPer; k++) {
-      const t = k / nPer, t2 = t * t, t3 = t2 * t;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      C.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      const t = k / nPer;
+      C.push(catmullPoint(p0, p1, p2, p3, t));
       Rr.push(lerp(R[i], R[i + 1], t * t * (3 - 2 * t)));
     }
   }
@@ -695,7 +682,7 @@ export function footFlat(rig, s, n) {
 }
 
 /** A hand at the wrist W pointing at angle th: palm, four fingers and a thumb (the thumb on the side toward which the hand bends). curl 0..1, thumb 0 (in) .. 1 (out). */
-export function handShape(W, th, Lh, curl, thumb, spread, fatR) {
+function handShape(W, th, Lh, curl, thumb, spread, fatR) {
   const dv = vdir(th), nt = [Math.sin(th), -Math.cos(th)]; // along the hand; toward the thumb side
   const P = (x, y) => [W[0] + (dv[0] * x + nt[0] * y) * Lh, W[1] + (dv[1] * x + nt[1] * y) * Lh];
   const palm = [[0, -0.15], [0.12, -0.2], [0.3, -0.215], [0.5, -0.2], [0.51, 0.0], [0.5, 0.2], [0.3, 0.215], [0.12, 0.2], [0, 0.14]].map(([x, y]) => P(x, y * fatR));
@@ -740,9 +727,7 @@ function curve(pts, n = 6, closed = false, sharp = null) {
     const p1 = get(i), p2 = get(i + 1);
     const p0 = isSharpA ? p1 : get(i - 1), p3 = isSharpB ? p2 : get(i + 2);
     for (let k = 0; k < n; k++) {
-      const t = k / n, t2 = t * t, t3 = t2 * t;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      out.push(catmullPoint(p0, p1, p2, p3, k / n));
     }
   }
   if (!closed) out.push(pts[m - 1]);
@@ -767,7 +752,6 @@ function pen(ctx, pts, sc, o = {}) {
   ctx.fill();
   ctx.restore();
 }
-const penC = (ctx, pts, sc, o) => pen(ctx, curve(pts, 5), sc, o);
 
 function fillPoly(ctx, poly, col, a = 1, shadow = false) {
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath();
@@ -882,7 +866,6 @@ export function drawChild(env, B, look, M, o = {}) {
   };
   const handPiece = (Hh, kk, far, cordFn) => {
     const al = (far ? 0.62 : 1) * A, col = far ? SKF : SK;
-    const rimc = mixHex(look.wash, '#8a4a3a', 0.35);
     const part = (poly, path, tag, closedC = false) => {
       fillPoly(ctx, poly, col, A, !far && detail > 0.1);
       if (handA > 0.25) pen(ctx, curve(path ?? poly, 2), sc, { alpha: 0.85 * al, gap: 2.3, r: 0.62 });
@@ -903,7 +886,6 @@ export function drawChild(env, B, look, M, o = {}) {
     const fo = Hh.curl > 0.5 ? [3, 2, 1, 0] : [0, 1, 2, 3]; // curled fingers: the near ones over the others
     for (const i of fo) { const f = Hh.fingers[i]; part(f.poly, f.path, 'f' + i); if (Hh.curl > 0.4 && handA > 0.5) { const j = f.J; pen(ctx, [j[1], vadd(j[1], vmul([j[2][0] - j[1][0], j[2][1] - j[1][1]], 0.0001))], sc, { alpha: 0 }); } }
     if (!thumbFirst) thumbPart();
-    void rimc;
     // nails
     if (look.fingernails > 0.05 && handA > 0.5 && !far) {
       ctx.save(); ctx.strokeStyle = 'rgba(255,250,240,' + (0.85 * look.fingernails * A).toFixed(3) + ')'; ctx.lineWidth = px(1.0); ctx.lineCap = 'round'; ctx.beginPath();
@@ -1406,4 +1388,4 @@ export function herBody(w, plan, a, b) {
   return { w, th: L.th, C: L.C, F: L.F, fd: L.fd, field, fx, bx: back, front, back: backPts, tape: tapeLine, navel, ribs, breast, base, spine: sp };
 }
 /** the tape's length along the drawn belly, mm (for checks): the same number the plan solved for */
-export function herTape(w, plan) { const b = herBody(w, plan, plan.at(w).a0, plan.at(w).b0); return b.tape ? b.tape.mm : null; }
+function herTape(w, plan) { const b = herBody(w, plan, plan.at(w).a0, plan.at(w).b0); return b.tape ? b.tape.mm : null; }

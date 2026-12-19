@@ -14,27 +14,47 @@
 import { LANG, breakPieces } from '../i18n/i18n.js';
 import { LABEL_FONT, CRAYON_FONT } from './hand.js';
 
-let mctx = null;
+let mctx = null, lastFont = '';
 const fontOf = (size, hand) => (hand === 'crayon' ? `${size}px ${CRAYON_FONT}` : LABEL_FONT.replace('{S}', size));
+// Memos, bounded (cleared at the cap): the same words are measured and wrapped in every frame. The fonts are system fonts (no
+// FontFace is loaded anywhere in src/), so a width does not change once measured; should a web font ever load, the memos are dropped when it is done.
+const WIDTHS = new Map(), WRAPS = new Map();
+const WIDTHS_MAX = 4000, WRAPS_MAX = 1500;
+if (typeof document !== 'undefined' && document.fonts?.addEventListener) {
+  document.fonts.addEventListener('loadingdone', () => { WIDTHS.clear(); WRAPS.clear(); lastFont = ''; });
+}
 
 /** The width of `text` in CSS px at `size`, in the plain hand ('label') or the crayon. */
 export function textWidth(text, size, hand = 'label') {
-  if (!mctx) mctx = document.createElement('canvas').getContext('2d');
-  mctx.font = fontOf(size, hand);
-  return mctx.measureText(String(text)).width;
+  const s = String(text), k = hand + '|' + size + '|' + s;
+  let w = WIDTHS.get(k);
+  if (w === undefined) {
+    if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+    const f = fontOf(size, hand);
+    if (f !== lastFont) { mctx.font = f; lastFont = f; }
+    w = mctx.measureText(s).width;
+    if (WIDTHS.size >= WIDTHS_MAX) WIDTHS.clear();
+    WIDTHS.set(k, w);
+  }
+  return w;
 }
 
 /** `text` broken into lines no wider than `width` px (a single word wider than that stands alone on its line). */
 export function wrapText(text, width, size, o = {}) {
   const hand = o.hand ?? 'label', chars = LANG === 'en' && o.chars ? o.chars : Infinity;
+  const s = String(text), k = hand + '|' + size + '|' + width + '|' + chars + '|' + LANG + '|' + s;
+  const hit = WRAPS.get(k);
+  if (hit) return hit.slice(); // a copy: callers may keep or change their lines
   const lines = [];
   let cur = '';
-  for (const p of breakPieces(String(text))) {
+  for (const p of breakPieces(s)) {
     const t = cur + p;
     if (cur.trim() && (t.trim().length > chars || textWidth(t.trimEnd(), size, hand) > width)) { lines.push(cur.trimEnd()); cur = p.trimStart(); }
     else cur = t;
   }
   if (cur.trim()) lines.push(cur.trim());
+  if (WRAPS.size >= WRAPS_MAX) WRAPS.clear();
+  WRAPS.set(k, lines.slice());
   return lines;
 }
 

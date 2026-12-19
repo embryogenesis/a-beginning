@@ -5,7 +5,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { FACTOIDS } from '../src/data/factoids.js';
-const note = process.argv[2] ?? path.resolve(import.meta.dirname, '../../../womb-surround-corpus/notes/41-grossinger-embryogenesis.md');
+import { corpusNote, requireCorpus } from './lib/site.mjs';
+if (!process.argv[2]) requireCorpus({ soft: true });
+const note = process.argv[2] ?? corpusNote('41-grossinger-embryogenesis.md');
 const norm = (s) => s.replace(/\s+/g, ' ');
 const text = norm(fs.readFileSync(note, 'utf8'));
 let bad = 0, n = 0;

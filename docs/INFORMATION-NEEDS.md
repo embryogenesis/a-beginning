@@ -4,7 +4,7 @@
 
 What has to be gathered before design can be finished and before anything is
 shown. Texts are listed in full, with priorities, in
-`../../womb-surround-corpus/catalog/WANTED.md`; this document gives the
+`../../prenatal-psychology-corpus/catalog/WANTED.md`; this document gives the
 overview and adds everything that is not a text.
 
 ## 1. Reading still to do on what is held

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c12 (importers: c12, figures-parents, figures-womb)
 // Figures of chapter 12 (Birth): the mother's bones traced from one CT pelvis, the term child, the view along the canal.
 // Plain geometry in millimetres of the scene's world (x to her back, y down; her front on the left). Drawn by c12.js; pelvisGeom, toScene
 // and BONE_K are also imported by figures-parents.js (keep their meaning).
@@ -65,11 +66,9 @@
 // Everything between described positions is interpolation (ours).
 
 import { PALETTE } from '../draw/paper.js';
+import { TAU, lerp, clamp, smoothstep, catmullPoint } from '../draw/geom.js';
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const TAU = Math.PI * 2;
-const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const sstep = smoothstep;
 const rot2 = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
 const cen = (p) => { let x = 0, y = 0; for (const q of p) { x += q[0]; y += q[1]; } return [x / p.length, y / p.length]; };
 
@@ -295,9 +294,8 @@ function tube(J, R, nPer = 6) {
   for (let i = 0; i < n - 1; i++) {
     const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
     for (let k = 0; k < nPer; k++) {
-      const t = k / nPer, t2 = t * t, t3 = t2 * t;
-      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      C.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      const t = k / nPer;
+      C.push(catmullPoint(p0, p1, p2, p3, t));
       const s = t * t * (3 - 2 * t); Rr.push(lerp(R[i], R[i + 1], s));
     }
   }
@@ -521,8 +519,6 @@ function rings() {
 }
 /** A point of the traced ring at level i (scan mm u, v) relative to its centre, for labels. */
 export function ringRel(i, u, v) { const R = rings()[i]; return [(u - R.c[0]) * BONE_K, (v - R.c[1]) * BONE_K]; }
-/** The traced aperture of level i (0 top, 1 middle, 2 bottom): points relative to its centre (mm), front up. */
-export function ringAperture(i) { const R = rings()[i]; return R.ap.map(([u, v]) => [(u - R.c[0]) * BONE_K, (v - R.c[1]) * BONE_K]); }
 
 // the head seen from below, in plan mm: x across, s from the brow (-1) to the back of the head (+1)
 const HX = 48, HS = 58;

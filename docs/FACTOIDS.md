@@ -15,10 +15,10 @@ figures are shown plainly, without commentary, at their stage; the piece
 warns once, before the journey starts. All wording is a first draft.
 
 **Fields.** Id `fact.<chapter>.<slug>`; the moment id from
-`../../womb-surround-corpus/catalog/MOMENTS.md`; the `CORRECTIONS.md` id where
+`../../prenatal-psychology-corpus/catalog/MOMENTS.md`; the `CORRECTIONS.md` id where
 there is one. *Story* — as people tell it, or "no common story — a finding".
 *Display* — what the viewer reads (≤ 45 words). *How we know* — study,
-standing word, locator ("note NN §X" = `womb-surround-corpus/notes/`; "sheet"
+standing word, locator ("note NN §X" = `prenatal-psychology-corpus/notes/`; "sheet"
 = `research/first-chapter-scene-sheet.md`; "fact sheet" =
 `research/journey-fact-sheet-chapters-0-and-6-13.md`). *Not known* — where
 the honest answer is partly "not known". *Care* — *plain* (shown at its

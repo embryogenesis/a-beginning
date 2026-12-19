@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: shared (importers: c9, figuresheet)
 // SHARED FIGURES, SECOND SET - for the chapters after the first day: the conceptus of days 1-6, the whole child
 // (sac, amnion, embryo or fetus, yolk sac, cord, placenta) and a side-view silhouette of the embryo or fetus.
 // Like figures.js these are drawn the same way in every scene; scene authors import them and do not edit this
@@ -22,14 +23,12 @@
 //     claim (what is measured, in whom) in its cards. A size that is not passed is not drawn: nothing here
 //     supplies a figure of its own.
 //
-// Locators: "note NN" = womb-surround-corpus/notes/NN; "fact sheet" = docs/research/journey-fact-sheet-chapters-0-and-6-13.md.
+// Locators: "note NN" = prenatal-psychology-corpus/notes/NN; "fact sheet" = docs/research/journey-fact-sheet-chapters-0-and-6-13.md.
 
 import { PALETTE } from '../draw/paper.js';
 import { EGG_R, ZONA_T, ZONA_R, drawEgg } from './figures.js';
+import { TAU, lerp, clamp01 } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 // ------------------------------------------------------------------ the conceptus, days 1-6
 /** The stages drawConceptus knows, in order. */
@@ -150,13 +149,11 @@ export function drawConceptus(env, o = {}) {
     // the flat outer cells: short boundaries across the wall
     const wall = 7;
     for (let i = 0; i < N; i += 2) {
-      const a = (i / N) * TAU;
       const p = pts[i];
       const cx = (p[0] - x), cy = (p[1] - y);
       const r = Math.hypot(cx, cy);
       const q = [x + (cx / r) * (r - wall), y + (cy / r) * (r - wall)];
       h.stroke([p, q], { key: k('tb' + i), standing: 'dish', alpha: 0.7, weight: 0.7, tag: false, smooth: false });
-      void a;
     }
     const inner = pts.map(([px, py]) => { const cx = px - x, cy = py - y, r = Math.hypot(cx, cy); return [x + (cx / r) * (r - wall), y + (cy / r) * (r - wall)]; });
     h.contour(inner, { key: k('cav'), standing: 'invented', wash: '#fbf5e6', washAlpha: 0.7 * wa, tag: false, weight: 0.8, alpha: 0.9 });

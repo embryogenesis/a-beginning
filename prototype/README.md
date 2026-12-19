@@ -23,6 +23,21 @@ canvas, a little HTML. `package.json` exists only for the headless browser
 that `tools/shot.mjs` uses. Nothing is loaded from the network — no fonts,
 no libraries, no analytics.
 
+The everyday commands (Node 20.11 or later; the headless browser is Playwright's, a
+`.browsers/chrome-headless-shell-*` folder, or `$CHROME_PATH`):
+
+    npm run check                 # offline: chapter pages fresh, translations complete, text lint, built catalogs fresh
+    npm run check:corpus          # the voices, Reflection and Grossinger quotes against the corpus notes (../prenatal-psychology-corpus or $CORPUS_DIR)
+    npm run golden -- --out DIR [--compare BASE] [--only c6,s3] [--perf]
+    npm run walk                  # the whole passage, one picture per scene; npm run walk:phone at 390x844
+    npm run acts [-- --all]       # the kept probe scripts in tools/acts
+    npm run build                 # the deployable copy in dist/
+
+Before a refactor, make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture.
+Golden pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the
+label memo on its own: every scene and rung drawn with kept label pictures, then directly, the two canvases compared (a few
+levels at glyph edges are expected; a label drawn lighter, moved or resized fails).
+
 ## Languages
 
 The interface speaks English (the source) and ten more languages: German, Spanish, French, Italian, Portuguese (Brazil),
@@ -65,6 +80,9 @@ later spelling fix renames the key in every language (tools/i18n/<lang>/*.json).
   English breaks where it was laid out to. Labels near an edge, and tick words that would touch, give way by measure.
   The top bar folds by measure too (`fitTop()` in `src/shell/app.js`: chapter names, then the compact chapter switch,
   then the tool labels).
+- **Adding a language.** A code in `src/i18n/locales.js`, the JSON files and a glossary under `tools/i18n/<lang>/`,
+  `check`, `build`. Every language so far runs left to right: `loadLang` sets `dir="ltr"`. A right-to-left language needs
+  `dir` per locale, the canvas text path (labels are drawn glyph by glyph) and the CSS checked; none of that is built.
 - **Checking a language.** The walk in any language, pictures kept out of `shots/`:
   `SHOTS_DIR=/tmp/walk-fr node tools/shot.mjs --url "?x=1&lang=fr" --size 390x844 --script tools/acts/walk.mjs --out /tmp/walk-fr/end.png`.
 
@@ -125,27 +143,70 @@ reproduced exactly.
     src/draw/hand.js     the procedural hand: seven standings, contour, stroke, wash, label, tap ring
     src/draw/paper.js    paper ground, grain, the small warm PALETTE
     src/draw/rng.js      seeded random numbers, smoothstep
+    src/draw/geom.js     pure helpers every figure and scene shares: TAU, DEG, lerp, clamp, clamp01, smoothstep, smooth01 (unclamped),
+                         three hashes kept apart on purpose (hashSin, hashSin2, hash01), polygons (ellipsePoly, polyCentroid, chaikin,
+                         pointInPoly), mixHex, Catmull-Rom (catmullPoint, catmull)
+    src/draw/measure.js  text width and line breaks in the font the words are drawn in (memoized)
     src/shell/           app.js (frame, input, loop, scene actions, insets, seek, env.strip, the voices' wiring, the address bar, the About box), ui.js (panels,
                          markers, the journey ribbon, the voices' card and lists), view.js (rungs), params.js (the query form),
-                         address.js (the pretty form: chapter path and anchor; the page /reflection/), reflection.js (the page "Reflection"), text.js (dialog, About, the words of the voices layer), strip.js (the shared time strip),
+                         address.js (the pretty form: chapter path and anchor; the page /reflection/), address-bar.js (writing the address:
+                         one `write(url, push)`), draw.js (the renderer: draws a frame only when something changed), topfit.js (the top bar's
+                         folding by measure), modals.js (the shared sheet behind the centring page and About), reflection.js (the page "Reflection"), text.js (dialog, About, the words of the voices layer), strip.js (the shared time strip),
                          meta.js (age words, size words and strip, the band), voices.js (order and fit of the voices)
     0-before/ … 13-arrival/, reflection/   one directory per chapter and one for the page "Reflection", each an index.html with <base href="../"> (generated; keep them in the tree)
     tools/               shot.mjs (pictures), serve.mjs, gen-pages.mjs (the chapter directories; `--check` fails when they are stale), lint-text.mjs, contact.mjs (the contact sheet of the walk),
                          gen-voices.mjs and verify-voices.mjs (the data of the voices from corpus notes 40 and 46, and the check that it is verbatim and that every invented voice is marked),
                          gen-reflection.mjs and verify-reflection.mjs (the data of the chapter "Reflection" from tools/data/reflection.json, and the check against corpus notes 48 to 51)
-    src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put, for state()/restore()), s1.js .. s7.js (chapters 1-5), c0.js and
-                         c6.js .. c13.js (placeholders of the other chapters), placeholder.js, figures.js, figures2.js,
-                         hands.js and figuresheet.js (dev test sheets)
+    src/scenes/          index.js (registry; ORDER, CHAPTERS with each chapter's `slug`, chapterOf), state.js (grab/put for state()/restore(); the clock hold
+                         after a drag or key: holdFor, holdKey, clockFree, holdReset; the `reached` latch: latchReached, reachedBit,
+                         reachedFrom; fitRung and spanFor), stir.js (the stirred fluid and its flecks, s3 and s4), labels.js (keeping a
+                         word on the picture: mostlyOn, inside), c0.js, s1.js .. s7.js, c6.js .. c13.js (the scenes; the two longest in
+                         parts that keep the scene's id: c11-geo.js and c11-cards.js; c12-geom.js, c12-plan.js, c12-panels.js, c12-cards.js), the figure modules (table below), hands.js and figuresheet.js (dev test sheets)
     src/data/            forces.js (the layer of forces: the arrows of corpus note 45), factoids.js (chapters 0-13, the band, "across the whole journey"; factoidsForChapter),
                          hard.js (every stage of the difficult-experiences catalogue; hardForChapter),
                          voices.js (the 313 voices: 99 regression statements of note 40 and 214 more of note 46, 32 of them invented by us; generated; voicesForScene, voicesForChapter)
                          reflection.js (the chapter "Reflection": 27 sections, 146 lines and 62 lines on what a beginning needs; generated; see its section),
                          meditation.js (the centring meditation: title, credit, the full text and the short form)
     tools/acts/          act scripts for tools/shot.mjs: walk.mjs (the whole passage, one picture per scene;
-                         run it also with --size 390x844), keys.mjs (keyboard only), journey, panels, play,
-                         fps, hash (determinism probe), keys (also the centring sheet), voices (the layer, scene by scene), paused-scrub (the hand while paused),
-                         permalink (the pretty addresses: Back, anchor edits, and every scene saved, reloaded and compared),
-                         free (the picture's area with and without the layer), c12-steps / c12-permalink / c12-seam (the school's four steps in chapter 12 and the seam into 13), and one per scene (s2-play, s4-hold, s5-fold, s6-play, s7-drag ...)
+                         run it also with --size 390x844), keys (keyboard only, also the centring sheet), fps and forces-fps
+                         (frame rates), hash (determinism probe), voices (the layer, scene by scene), permalink (the pretty
+                         addresses: Back, anchor edits, every scene saved, reloaded and compared), free (the picture's area with
+                         and without the layer), about, reflection, forces, c0-walk / c0-live, and the probes the scene comments
+                         name (c10-stages, c10-zoom, c12-fit, c12-prof, s4-hold). An act may start with
+                         `// @act url=... size=WxH secs=N`; shot.mjs then needs no --url or --size. One-off probes are not kept:
+                         write one in $TMPDIR, run it with shot.mjs --script, and keep it only if a comment or this file cites it.
+    tools/lib/           site.mjs (what every tool shares: the root, the local server, the browser, console errors, the act header),
+                         corrections.mjs (where the app deliberately differs from a corpus note: scan errors and misprinted quote marks, each with
+                         its reason; the verify-* tools apply it and compare everything else to the character)
+    tools/ (more)        run-acts.mjs (npm run acts), build-static.mjs, i18n.mjs, gen-favicon.mjs, verify-grossinger-quotes.mjs, c6-zona-ratio.py
+                         (the zona measurement chapter 6 cites), and the Python tracers and measurers the figure files cite
+    tools/golden.mjs     regression pictures: every scene at three rungs, frozen, wide and phone, English and German;
+                         --compare <dir> lists the pictures that changed (a refactor must change none); --perf times each scene
+
+**Figure modules** (`src/scenes/`, each with an `// OWNER:` line in its header). Shared modules have no chapter in their
+name; owned ones are `figures-<chapter noun>[-<part>].js`. Pure helpers live in `src/draw/geom.js`, not here.
+
+| module | owner | imported by |
+|---|---|---|
+| figures.js | shared: egg, cloud, sperm | c0, c6, s2-s7, figuresheet, figures2, figures-early, figures-egg, figures-egg-meeting |
+| figures2.js | shared: conceptus, whole child, fetus side view | c9, figuresheet |
+| figures-egg.js | shared by s3-s7: the egg and what it wears | s3-s7, figures-egg-firstday |
+| body.js | shared: fetus, newborn, cord, placenta | c11, c12, c13, figures-womb, figuresheet |
+| forces-body.js | shared: arrows on the body from the side | c8, c10 |
+| figures-before.js | c0 | c0 |
+| figures-parents.js | s1 | s1 |
+| figures-sperm.js | s2 | s2 |
+| figures-egg-way.js | s3 | s3 |
+| figures-egg-meeting.js | s4, s5 | s4, s5 |
+| figures-egg-firstday.js | s7 | s7 |
+| figures-early.js | c6, c7 | c6, c7, figures-hatching |
+| figures-hatching.js | c7 | c7, figures-first-form |
+| figures-first-form.js | c8 | c8 |
+| figures-form.js | c8 | c8 |
+| figures-body.js | c10 | c10, c8, figures-form |
+| figures-cord.js | c10 | c10, c11 |
+| figures-womb.js | c11 | c11 |
+| figures-birth.js | c12 | c12, figures-parents, figures-womb |
 
 Scene ids: `c0`, `s1` … `s7`, `c6` … `c13` (the journey in this order), `hands`, `figures`. The page "Reflection" is not a scene (see its section below); `reflection` is accepted by `?scene=` and `goScene`.
 
@@ -182,7 +243,7 @@ rung layer voice card panel` are not carried over. Every address the app writes 
 if both are present the query wins): `?scene=s3&t=20&clock=hours&rung=1&still=1&nodialog=1&seed=7&reduced=1&card=egg&panel=hard&layer=voices&voice=2`.
 `card` is an element id of the scene or a factoid id (`card=voice` opens the voice on show); `panel` is `words | legend | hard | stories | centre`
 (with the layer on also `voices` = "All voices here" and `note` = what the voices are). `layer=voices` / `layer=none` turn the layer of voices on / off (without it the screen's default holds; the switch in the top bar writes it here, in both states); `voice` is a voice id or a number from 1 in the scene's order. The developer flags `still`,
-`nodialog`, `seed`, `reduced`, `card` and `panel` exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`;
+`nodialog`, `seed`, `reduced`, `card`, `panel`, `redraw=always` (draw every frame, to compare against the on-demand drawing) and `nomemo=1` (labels drawn directly, not from the label memo) exist only in the query. Scene-private keys stay in the query too (`s5`: `fold=1`, `run=…`;
 c12: `c12=2:0.55`). `?scene=hands` is the test sheet of the seven hands; `?scene=figures` the test sheet of the shared figures (rungs: sperm, egg and cloud,
 days 1 to 6, the whole child, side view). Without `scene` the page opens at the arrival screen.
 
@@ -195,9 +256,10 @@ chapter list). Nothing else is needed on a plain static host; the host should re
 
 ## Writing a scene
 
-One file, `src/scenes/sN.js` (or `cN.js`), replaces the placeholder of the same name. Touch
-no shared file (`index.js`, `src/shell/*`, `src/draw/*`, `src/data/*`). If the
-shell or the hand lacks something, say so in your report instead of editing it.
+One file per scene, `src/scenes/sN.js` or `cN.js`, plus the figure module it owns. Take the shared pieces instead of
+copying them: maths from `src/draw/geom.js`; for a scene with a time strip, the clock hold and the `reached` latch from
+`state.js` (`holdFor`, `clockFree`, `holdReset`, `latchReached`, `reachedBit`). Changing a shared file (`index.js`,
+`src/shell/*`, `src/draw/*`, `src/data/*`) is a change for every chapter: run the golden check against a baseline.
 Read `src/scenes/s3.js` first: it is the reference scene.
 
 A scene file default-exports a **scene object**: plain data plus `create(env)`.
@@ -569,7 +631,7 @@ One link, "About", small type in `--soft`, stands at the bottom of every view an
   still costs; test the far and near rungs (`tools/acts/fps.mjs`).
 - *`elements(env)`* is called at every hit-test and when the list opens; shapes are in
   world units and may move: `circle {x,y,r}`, `ring {x,y,r0,r1}`, `rect {x0,y0,x1,y1}`,
-  `poly {pts}` or `{polys:[…]}`. Later entries lie on top. Tiny shapes get 14 px of slop.
+  `ellipse {x,y,rx,ry}` (no slop), `poly {pts}` or `{polys:[…]}`, `paths {paths, r}`. Later entries lie on top. Tiny shapes get 14 px of slop.
   Every element needs `what`, `how`, `source` and, if you can, `setting`; a `standingWords`
   string overrides the plain-words name of the standing ("Seen in living mice").
 - *A tap only points.* The shell makes the ring; you get nothing for a tap. A hold
@@ -590,6 +652,33 @@ One link, "About", small type in `--soft`, stands at the bottom of every view an
   the gap, polar body and zona tint are invented. See `?scene=figures`.
 - *Never call the pictured course "normal" or "right"*, and never draw loss,
   risk or intervention: put them in `hard` (text only).
+
+## Performance
+
+Measured in headless Chrome at 1280x800 with software raster (`npm run golden -- --perf`), so absolute numbers are
+higher than on a laptop with a GPU; the ratios hold.
+
+- **Where the time goes.** Script is 2 to 5 ms a frame in every scene. The rest of a frame (10 to 20 ms) is the browser
+  painting the canvas: strokes, washes, the paper. The figure modules themselves are 0.1 to 3.6 % of a frame; caching their
+  geometry would not pay. The hand (`src/draw/hand.js`) is 7 to 17 %.
+- **Draw only when something changed.** Every scene's `draw` is a function of its state (probe: three direct draws of a
+  paused frame hash the same in all scenes). So `src/shell/draw.js` draws a frame only after something marked it dirty
+  (layout, clock, pause, input, a font arriving, the tab coming back) and for 8 frames after that, because a few caches
+  (labels in c10, layers in c8 and c12) draw an element directly the first time and from a picture later. A paused
+  chapter 10 went from 748 to 52 ms of main-thread work a second. `?redraw=always` restores the old way, for comparison.
+- **The paper.** The ground gradient is painted once per size and copied; the grain pattern is made once per canvas. That
+  took 2 to 3 ms off every frame (c0 11.9 to 9.5 ms, s3 20.2 to 17.4, c10 16.5 to 13.7, c13 17.8 to 14.9).
+- **Text.** `measure.js` memoizes widths and line breaks; the number formatters and the segmenter are made once per language.
+- **Labels.** A hand-drawn label is drawn glyph by glyph, which is costly. The shell's hand keeps a picture of each label
+  it has drawn (keyed by everything the label depends on, including the boil) and draws the picture next time; between
+  boils it builds a few of the next boil's pictures ahead. A picture differs from a direct label by at most 3 levels at
+  glyph edges, so the memo is off under `still=1` and reduced motion; `?nomemo=1` turns it off. Chapters with moving
+  labels gained 1 to 1.5 ms a frame (c8, c13).
+
+- **Before and after the release-candidate refactor** (2026-12-19, chapters running, main-thread ms a frame):
+  c0 11.6 → 7.2, s1 11.6 → 9.0, s2 12.9 → 10.3, s3 20.0 → 16.7, s4 15.6 → 12.7, s5 17.1 → 13.9, s6 15.6 → 12.4,
+  s7 10.8 → 8.5, c6 10.4 → 8.2, c7 9.9 → 7.4, c8 14.3 → 9.2, c9 13.3 → 8.1, c10 17.6 → 13.8, c11 14.2 → 10.1,
+  c12 12.8 → 10.2, c13 18.2 → 14.2. A paused chapter now costs almost nothing.
 
 ## State of the build
 

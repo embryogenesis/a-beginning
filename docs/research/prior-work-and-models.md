@@ -27,7 +27,7 @@ the string table of `CRP_descriptive_info.xlsx`.
 
 **Age convention used here.** `pf` = post-fertilisation (the convention of
 `corpus/src/data/carnegie.ts`, where birth is day 266, and of
-`womb-surround-corpus/catalog/MOMENTS.md`). `GA` = gestational age from last
+`prenatal-psychology-corpus/catalog/MOMENTS.md`). `GA` = gestational age from last
 menstrual period = pf + 2 weeks. Where a source does not state its convention,
 that is said.
 

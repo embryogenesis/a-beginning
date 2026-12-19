@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c0 (importers: c0)
 // figures-before.js - the drawing of chapter 0 (c0.js): one picture, nested, around a point that never moves.
 // The egg stands at the world's origin (0, 0) for the whole chapter. What changes is what surrounds it: the body of the mother's
 // mother with her womb and the daughter growing in it from week 4; at birth the mother's mother moves aside, and the daughter, out of
@@ -28,10 +29,8 @@
 
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
+import { TAU, clamp, lerp, ellipsePoly, mixHex } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, t) => a + (b - a) * t;
 /** Piecewise-linear table: xs ascending, ys the values; held at both ends. */
 export function tab(xs, ys, x) {
   if (x <= xs[0]) return ys[0];
@@ -40,9 +39,9 @@ export function tab(xs, ys, x) {
 }
 
 export const H0 = 600; // the adult figure's height in world units
-export const SKY = { in: '#443f5d', out: '#5a5575' }; // the sky's deep, quiet tone (a dusk, not black)
-export const SKY_MAX = 900; // points drawn for the densest sky ("millions" before birth)
-export const PER_POINT = 1000; // egg cells that one point stands for (ours)
+const SKY = { in: '#443f5d', out: '#5a5575' }; // the sky's deep, quiet tone (a dusk, not black)
+const SKY_MAX = 900; // points drawn for the densest sky ("millions" before birth)
+const PER_POINT = 1000; // egg cells that one point stands for (ours)
 const NSKY = 1000;
 
 // ------------------------------------------------------------------------------------------------ growth
@@ -89,7 +88,7 @@ const turn = (pts, a) => {
   const c = Math.cos(a), s = Math.sin(a);
   return pts.map(([x, y]) => [x * c - y * s, x * s + y * c]);
 };
-const ellipsePts = (cx, cy, rx, ry, n = 18) => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * TAU) * rx, cy + Math.sin((i / n) * TAU) * ry]);
+const ellipsePts = (cx, cy, rx, ry, n = 18) => ellipsePoly(cx, cy, rx, ry, n);
 const extent = (pts) => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -111,7 +110,7 @@ function ribbon(c, w) {
  * A standing figure seen from the front, in world units, the ovary (or the testes' height) at the origin: `sRef` is the share of the height from the crown
  * where the origin lies, `mx` where the midline stands. Returns {trunk, arms: [R, L], head, feetY}. The legs stand apart, the arms hang clear of the trunk.
  */
-export function standingFigure(p, hgt, sRef, mx) {
+function standingFigure(p, hgt, sRef, mx) {
   const T = p.crotch - p.hs, L = 1 - p.crotch;
   const chS = p.hs + 0.2 * T, wsS = p.hs + 0.55 * T, hpS = p.hs + 0.86 * T;
   const nk = 0.3 * p.hs, lt = p.lt, hp = p.hp;
@@ -138,7 +137,6 @@ export function standingFigure(p, hgt, sRef, mx) {
 }
 const groundLine = (h, cx, y, half, key, a) => h.stroke([[cx - half, y], [cx, y + 1], [cx + half, y]], { standing: 'invented', tag: false, key, alpha: 0.5 * a, weight: 1, smooth: false });
 
-const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
 const hairTone = (Y) => mixHex('#8f6d4e', '#c3beb6', smoothstep(34, 51, Y)); // brown, greying toward 51 (ours)
 
 /** Hair round a head seen from the front: a band over the crown that falls to `len` head heights below the crown. */
@@ -306,7 +304,7 @@ export function drawPelvis(e, Y, a) {
 // ------------------------------------------------------------------------------------------------ the night sky
 /** Points of light in a unit disc, evenly scattered (dart throwing from a seeded generator), in the order they are used. */
 export function makeSky(rng) {
-  const r = 0.03, cell = r, n = Math.ceil(2 / cell) + 1;
+  const r = 0.03, cell = r;
   const grid = new Map();
   const pts = new Float32Array(NSKY * 4); // u, v, brightness class 0..2, a size jitter
   let m = 0, tries = 0;
@@ -325,7 +323,6 @@ export function makeSky(rng) {
     if (grid.has(kk)) grid.get(kk).push(m); else grid.set(kk, [m]);
     m++;
   }
-  void n;
   const byClass = [[], [], []]; // the ranks of each brightness class, ascending, so that a frame visits only the lit ones
   for (let i = 0; i < m; i++) byClass[pts[i * 4 + 2]].push(i);
   return { pts, n: m, byClass };
@@ -352,6 +349,11 @@ export function skyCount(Y, series) {
  * The ovary as a night sky. S = {rx, ry (world), N (points lit, fractional), wrapA, moon: {mode: 'pass'|'pulse'|null, p, a, breath}, spark}.
  * The window is a dark wash; the points are plain dots of constant size on screen, so a few hundred stand for the counts. The egg is drawn
  * by the caller, on top.
+ * SIDE CHANNEL: besides drawing, it writes four values back into S, which the caller (c0.js, the hit-test and the window's ring) reads
+ * after the call: S.rxD, S.ryD (the window's radii as drawn, in world units, after the margin cap; set every call), S.rimHand (0..1, how far
+ * the hand's dotted rim has taken over from the clean one; set every call) and S.moonAt = [x, y, r] (the moon's disc in world units; set
+ * ONLY while the moon is drawn, so it can be stale: the caller must check S.moon.a before using it, as c0.js does with `a > 0.05`).
+ * Drawing the same S twice gives the same values (they depend only on S, the view and the size).
  */
 export function drawSky(g, e, sky, S) {
   const sc = Math.max(e.view.scale, 1e-3), px = 1 / sc;
@@ -390,8 +392,7 @@ export function drawSky(g, e, sky, S) {
     const full = Math.floor(N), kmax = Math.min(sky.n, Math.ceil(N));
     const R = [0.8 * ps, 1.1 * ps, 1.5 * ps], AL = [0.5, 0.75, 1];
     const X = (i) => sky.pts[i * 4] * rx * 0.93, Yv = (i) => sky.pts[i * 4 + 1] * ry * 0.93;
-    const capped = false; // the points keep the window's own density at every rung: they are placed in the window as drawn
-    const inside = (x, y) => { const a = x / rx, b = y / ry; return a * a + b * b < 0.86; };
+    // the points keep the window's own density at every rung: they are placed in the window as drawn (no cap to an inner disc)
     g.save();
     g.fillStyle = '#f6e7bf';
     for (let c = 0; c < 3; c++) {
@@ -402,17 +403,14 @@ export function drawSky(g, e, sky, S) {
         const i = list[j];
         if (i >= full) break;
         const x = X(i), y = Yv(i);
-        if (capped && !inside(x, y)) continue;
         if (c < 2) g.rect(x - rr, y - rr, 2 * rr, 2 * rr); else { g.moveTo(x + rr, y); g.arc(x, y, rr, 0, TAU); }
       }
       g.fill();
     }
     if (kmax > full) { // the last one, fading
       const i = full, f = N - full, x = X(i), y = Yv(i);
-      if (!capped || inside(x, y)) {
-        g.globalAlpha = AL[sky.pts[i * 4 + 2]] * lit * f;
-        g.beginPath(); g.arc(x, y, R[sky.pts[i * 4 + 2]] * px, 0, TAU); g.fill();
-      }
+      g.globalAlpha = AL[sky.pts[i * 4 + 2]] * lit * f;
+      g.beginPath(); g.arc(x, y, R[sky.pts[i * 4 + 2]] * px, 0, TAU); g.fill();
     }
     // each wrapped in a layer of cells: a faint halo round every point
     if (S.wrapA > 0.02) {
@@ -420,7 +418,7 @@ export function drawSky(g, e, sky, S) {
       g.globalAlpha = 0.16 * S.wrapA * lit;
       g.beginPath();
       const rr = 2.6 * ps * px;
-      for (let i = 0; i < full && i < sky.n; i++) { const x = X(i), y = Yv(i); if (capped && !inside(x, y)) continue; g.rect(x - rr, y - rr, 2 * rr, 2 * rr); }
+      for (let i = 0; i < full && i < sky.n; i++) { const x = X(i), y = Yv(i); g.rect(x - rr, y - rr, 2 * rr, 2 * rr); }
       g.fill();
     }
     g.restore();

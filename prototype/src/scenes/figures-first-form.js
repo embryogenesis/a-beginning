@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c8 (importers: c8)
 // Figures for the OPENING of chapter 8 "The first form": stage 6 (about 13 days, 1987 ages), the child that chapter 7 ends on, turned over.
 // Own module of chapter 8 (c8.js is its only importer). It reads chapter 7's day tables (childGeom of figures-hatching.js: read-only, nothing there is
 // changed) so that the sizes at the first frame are the sizes of chapter 7's last frame, and draws the parts that chapter 8's lengthways cut did not yet have:
@@ -36,10 +37,9 @@
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
 import { childGeom } from './figures-hatching.js';
+import { TAU, lerp, hashSin2 } from '../draw/geom.js';
+const hash = hashSin2;
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const hash = (k, s) => { const x = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
 
 const G = childGeom(13, 625, 520); // chapter 7's last frame, micrometres, y down (into the lining)
 /** Chapter 7's day 13 in micrometres, already turned over (heights negated; widths as they were). */

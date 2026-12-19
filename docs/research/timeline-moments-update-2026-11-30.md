@@ -7,7 +7,7 @@ from corpus notes 31 (the periphery), 32 (rhythms) and 33 (laboratory
 conception), after the owner's decision of 2026-11-30 that placenta, sac,
 membranes and cord are part of the child (`../DECISIONS.md`). Every value
 was read at the note and section named before it was written. Notes are in
-`womb-surround-corpus/notes/`.
+`prenatal-psychology-corpus/notes/`.
 
 Verdicts: **applied** (as proposed); **applied, changed** (the note says
 something else; both given); **no change needed**; **not applied**.

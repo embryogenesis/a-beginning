@@ -44,11 +44,11 @@
 
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep } from '../draw/rng.js';
+import { clamp01, smoothstep } from '../draw/geom.js';
 import { tr, fmtNum } from '../i18n/i18n.js';
 import { textWidth, wrapText } from '../draw/measure.js';
 import {
-  EGG_R, ZONA_T, PERIVITELLINE_GAP, SPERM_HEAD_L, SPERM_HEAD_W, SPERM_BEAT_HZ,
+  EGG_R, ZONA_T, PERIVITELLINE_GAP, SPERM_HEAD_L, SPERM_BEAT_HZ,
   drawSperm,
 } from './figures.js';
 import { drawEgg, drawCumulus, eggGeometry } from './figures-egg.js';
@@ -311,7 +311,6 @@ export default {
           const a = [R_OUT * Math.sin(th), -R_OUT * Math.cos(th)], b = [R_IN * Math.sin(th), -R_IN * Math.cos(th)];
           h.stroke([a, b], { key: 'thick', standing: 'dish', tag: false, weight: 0.8, smooth: false });
           const k = 1 / sc;
-          const nx = Math.cos(th) * 0, ny = 0; void nx; void ny;
           [a, b].forEach((p, i) => h.stroke([[p[0] - 5 * k * 3, p[1]], [p[0] + 5 * k * 3, p[1]]], { key: 'thickt' + i, standing: 'dish', tag: false, weight: 0.8, smooth: false }));
           const la = 1 - farness;
           h.label(tr('the shell (zona)'), 6, -47, { key: 'zl1', size: 12, align: 'center', alpha: la });
@@ -409,7 +408,6 @@ export default {
           h.stroke([[104, -88], [80, -62]], { key: 'elc', standing: 'animal', tag: false, weight: 0.6, alpha: 0.7 * a, smooth: false });
           h.label(tr('corona: cells touching the shell'), 106, -92, { key: 'el3', size: 11, align: 'left', alpha: a });
         }
-        void k;
       },
 
       drawCorner(g, e, L) {
@@ -512,7 +510,6 @@ export default {
         T(tr('turning'), pcx, pcy + 2, { size: 12, align: 'center', key: 'turn', alpha: 0.9 });
         T(tr('(mice, in a dish)'), pcx, pcy + 16, { size: 10, align: 'center', key: 'turn2', alpha: 0.9 });
         T(tr('the dish floor'), pcx + 70 * s2, pcy + (EGG_R + ZONA_T + 3) * s2 + 16, { size: 11, align: 'center', key: 'floor' });
-        void xr;
         g.restore();
       },
 
@@ -607,7 +604,7 @@ export default {
           shape: { type: 'ring', x: ox, y: oy, r0: EGG_R, r1: R_IN },
           what: tr('The narrow gap between the shell and the egg’s own membrane.'),
           setting: tr('textbook that it exists; its width is unsourced'),
-          how: tr('The gap is there at ovulation (textbook). Its width has no source ("a few micrometers," unsourced): 4 micrometers here is made up, so its inner edge is dotted. In hamsters a sperm crosses it in one to two seconds; in mice, from entering it to fusion takes about 16 minutes (15.8 ± 5.7); in humans nobody has timed it.'),
+          how: tr('The gap is there at ovulation (textbook). Its width has no source ("a few micrometres," unsourced): 4 micrometers here is made up, so its inner edge is dotted. In hamsters a sperm crosses it in one to two seconds; in mice, from entering it to fusion takes about 16 minutes (15.8 ± 5.7); in humans nobody has timed it.'),
           source: 'corpus note 07 §2b; corpus note 12 §2.8',
         });
         if (dd > 1) {
@@ -748,7 +745,7 @@ export default {
         if (p.phase === 'move') {
           this.dragging = true;
           const f = L.land ? (L.W - p.sx) / L.full : (L.bot - p.sy) / L.full;
-          this.fold = this.foldTarget = Math.max(0, Math.min(1, f));
+          this.fold = this.foldTarget = clamp01(f);
         } else if (p.phase === 'end') {
           this.dragging = false;
           this.dragFold = false;

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c6, c7 (importers: c6, c7, figures-hatching)
 // FIGURES OF THE FIRST TWO WEEKS, IN DETAIL - for chapters 6 (days 1-5) and 7 (days 5-13). Own module of those two
 // scenes; figures2.js (the plain conceptus used by other scenes) is not touched. Everything is drawn from written
 // descriptions and measured sizes, as a flat section through the middle; nothing is traced from a specimen picture.
 //
 //   import { drawEarlyConceptus, implantGeometry, drawImplanted, drawEpithelium, ... } from './figures-early.js';
 //
-// Locators: "note NN" = womb-surround-corpus/notes/NN; ORM87 = O'Rahilly & Muller, Developmental Stages in Human
+// Locators: "note NN" = prenatal-psychology-corpus/notes/NN; ORM87 = O'Rahilly & Muller, Developmental Stages in Human
 // Embryos 1987 (pdf page / printed page as note 18 gives them); HRA = Hertig, Rock & Adams 1956 (specimen numbers are
 // the Carnegie numbers); "fact sheet" = docs/research/journey-fact-sheet-chapters-0-and-6-13.md.
 // Ages: days after ovulation / fertilisation as the sources count (the notes treat them as one, within about a day);
@@ -22,7 +23,7 @@
 //               proportion on living human eggs: thickness / outer diameter, median 0.110 (quartiles 0.101-0.116, 66
 //               masks, human oocytes during maturation and just after fertilisation) -> 16.4 um on 149 um. Measured here
 //               from the mask images of Letort et al. 2022 (Zenodo 10.5281/zenodo.7152850, CC BY 4.0) with
-//               tools/acts/c6-zona-ratio.py; only this ratio is used, no outline or image is shipped. Inner radius 58.1 um.
+//               tools/c6-zona-ratio.py; only this ratio is used, no outline or image is shipped. Inner radius 58.1 um.
 //  perivitelline (subzonal) space  "accentuated"; the polar bodies lie in it   ORM87 stage 2 (pdf 26-30); specimens 8698, 8794
 //  polar bodies two, from the 2-cell specimen 8698 on ("two polar bodies"); 8794 (day 4) two; 8452 (day 5) two  note 18 s2d, s3
 //  2 cells      8698, in the tube, 1.5-2.5 d: two cells, "upper smaller" (drawn a little unequal), fresh 178.5 um, fixed
@@ -104,14 +105,13 @@ import { tr } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
 import { ZONA_R } from './figures.js';
+import { TAU, lerp, clamp01, smooth01, hashSin2, polyCentroid, chaikin } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const hash = (k, s) => { const x = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+const hash = hashSin2;
+const ease = smooth01;
 
 export const ZONA_OUT = ZONA_R; // 74.5 um (egg 55 + shell 19.5 in figures.js)
-export const ZONA_TH = 0.11 * 2 * ZONA_R; // 16.4 um: Letort ratio on this outer diameter
+const ZONA_TH = 0.11 * 2 * ZONA_R; // 16.4 um: Letort ratio on this outer diameter
 export const ZONA_IN = ZONA_OUT - ZONA_TH; // 58.1 um
 const GAP = 2.5; // the perivitelline space while the cells cleave
 
@@ -161,29 +161,6 @@ function voronoi(seeds, region, gap = 0) {
     }
     return poly;
   });
-}
-function polyCentroid(p) {
-  let a = 0, cx = 0, cy = 0;
-  for (let i = 0; i < p.length; i++) {
-    const q = p[i], r = p[(i + 1) % p.length];
-    const f = q[0] * r[1] - r[0] * q[1];
-    a += f; cx += (q[0] + r[0]) * f; cy += (q[1] + r[1]) * f;
-  }
-  if (Math.abs(a) < 1e-6) { const m = p.length || 1; return { c: [p.reduce((s, q) => s + q[0], 0) / m, p.reduce((s, q) => s + q[1], 0) / m], area: 0 }; }
-  return { c: [cx / (3 * a), cy / (3 * a)], area: Math.abs(a / 2) };
-}
-// corner-cutting (Chaikin) on a closed polygon: rounds the sharp corners of a mosaic cell, keeps its gaps
-function chaikin(p, it = 2) {
-  let q = p;
-  for (let k = 0; k < it; k++) {
-    const r = [];
-    for (let i = 0; i < q.length; i++) {
-      const a = q[i], b = q[(i + 1) % q.length];
-      r.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
-    }
-    q = r;
-  }
-  return q;
 }
 const rotP = (p, c, s, x, y) => [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c];
 
@@ -272,7 +249,6 @@ function cleavageSeeds(n, R) {
   return pts;
 }
 
-const iseed = (R, n) => spreadSeeds(discPoly(0, 0, R, 24), n);
 const icmCache = new Map();
 // the inner cell mass: a disc of radius rI whose centre is dI from the middle toward the pole (pole = +x here)
 function icmCells(Rin, rI, dI, n, gap) {
@@ -525,7 +501,6 @@ function drawEarlyLabels(env, o, out, c) {
 }
 
 // ================================================================== PART B: the implanted conceptus, days 7 to 13
-const ease = (x) => x * x * (3 - 2 * x);
 function keyed(D, K) {
   if (D <= K[0][0]) return K[0][1];
   for (let i = 1; i < K.length; i++) {
@@ -677,22 +652,6 @@ function mesoFor(D, G) {
 }
 
 const blood0 = (a) => (a > 0.05 ? `rgb(${Math.round(245 - 38 * a)},${Math.round(220 - 84 * a)},${Math.round(205 - 90 * a)})` : '#f5dccd');
-const webCache = { pts: null, edges: null };
-function webPoints() {
-  if (webCache.pts) return webCache;
-  const pts = [];
-  for (let i = 0; i < 260; i++) {
-    const r = Math.sqrt(hash(i, 21)) * 0.96, t = hash(i, 22) * TAU;
-    pts.push([r * Math.cos(t), r * Math.sin(t)]);
-  }
-  const edges = [];
-  for (let i = 0; i < pts.length; i++) {
-    const near = pts.map((q, j) => [j, Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])]).filter((e) => e[0] !== i && e[1] < 0.26).sort((p, q) => p[1] - q[1]).slice(0, 3);
-    for (const [j] of near) if (j > i || !edges.some((e) => e[0] === j && e[1] === i)) edges.push([i, j]);
-  }
-  webCache.pts = pts; webCache.edges = edges;
-  return webCache;
-}
 
 /**
  * drawImplanted(env, {cx, cy, a, b, D, A, key, tag, standing}): the conceptus from day 7 to 13, in the pencil of the
@@ -925,28 +884,8 @@ export function drawImplanted(env, o) {
   g.restore();
 }
 
-// the closing plug over the entry (fibrin, then the clot that communicates with the lacunar blood), on the top of the child
-export function drawPlug(env, o) {
-  const h = env.hand, g = h.ctx, sc = env.view.scale || 1;
-  const { D, A } = o;
-  const pa = smoothstep(7.6, 8.2, D) * (o.A ?? 1);
-  if (pa < 0.02) return;
-  const hw = keyed(D, [[8, 55], [10, 60], [12, 75], [13, 85]]), ph = keyed(D, [[8, 12], [10, 12], [12, 20], [13, 26]]);
-  const x = o.x, y = o.y; // the top of the child
-  const pts = [[x - hw, y + 3], [x - hw * 0.6, y - ph * 0.8], [x - hw * 0.15, y - ph], [x + hw * 0.4, y - ph * 0.9], [x + hw, y + 3], [x + hw * 0.5, y + ph * 0.4], [x - hw * 0.5, y + ph * 0.4]];
-  const blood = smoothstep(10.6, 11.6, D);
-  h.contour(pts, { key: 'plug.c', standing: o.standing ?? 'specimen', wash: blood > 0.3 ? PALETTE.brick : PALETTE.ochre, washAlpha: (0.2 + 0.2 * blood) * pa, alpha: pa, tag: false, weight: 0.9 });
-  g.save(); g.beginPath();
-  for (let i = 0; i < 14; i++) { const u = lerp(-hw * 0.8, hw * 0.8, (i + 0.5) / 14); g.moveTo(x + u, y + ph * 0.3); g.lineTo(x + u * 0.8 + (hash(i, 7) - 0.5) * 8, y - ph * 0.7); }
-  g.globalAlpha = 0.35 * pa; g.lineWidth = 0.8 / sc; g.strokeStyle = markColor(o.standing ?? 'specimen'); g.stroke(); g.restore();
-  // the surface cells creeping over it from both sides, never quite closing (day 9 on)
-  const grow = smoothstep(9, 12.6, D) * 0.62;
-  if (grow > 0.02) for (const sg of [-1, 1]) h.stroke([[x + sg * hw * 1.05, y + 2], [x + sg * hw * (1.05 - 0.9 * grow), y - ph * (0.5 + 0.2 * grow)]], { key: 'plug.e' + sg, standing: 'invented', alpha: 0.8 * pa, tag: false, weight: 1.1 });
-  void A;
-}
-
 // the first villi: columns of cytotrophoblast pushing out through the syncytium into the lacunae, beginning at the lumen pole
-export function villiAt(D) { return smoothstep(12.2, 13, D); }
+function villiAt(D) { return smoothstep(12.2, 13, D); }
 
 // ================================================================== the lining around the child
 export const EPI_W = 26; // width of a surface cell, um (ours; the sources say columnar)
@@ -988,51 +927,13 @@ export function drawEpithelium(env, o) {
   g.restore();
 }
 
-const deciCache = [];
-function deciCells() {
-  if (deciCache.length) return deciCache;
-  for (let i = 0; i < 90; i++) deciCache.push([hash(i, 101) * TAU, hash(i, 102), 8 + 5 * hash(i, 103)]);
-  return deciCache;
-}
-
-/**
- * The decidual reaction round the site (from day 8): oedema (a faint wash), then round pale stromal cells with a clear
- * rim, spreading outward day by day (note 18 s2e: first seen in a 7-day specimen, "predecidual" at 9, spreading;
- * note 38 s4). Places and numbers are ours. o: {cx, cy, a, b, D, A}.
- */
-export function drawDecidua(env, o) {
-  const h = env.hand, g = h.ctx, sc = env.view.scale || 1;
-  const { cx, cy, a, b, D } = o;
-  const A = o.A ?? 1;
-  const reach = lerp(40, 240, smoothstep(7.6, 12.5, D));
-  const da = smoothstep(7.4, 8.6, D) * A;
-  if (da < 0.02) return;
-  g.save(); g.beginPath(); g.rect(-6000, 0, 12000, 6000); g.clip();
-  // oedema
-  h.blob(cx, cy + 12, a + reach * 0.55, b + reach * 0.6, { key: 'dec.w', standing: 'invented', wash: PALETTE.rose, washAlpha: 0.2 * da, alpha: 0.4 * da, tag: false, irregular: 0.05, n: 14, layers: 1, edge: false });
-  g.beginPath();
-  const cells = deciCells();
-  const n = Math.round(90 * smoothstep(8.0, 11.5, D));
-  for (let i = 0; i < n; i++) {
-    const [t, r, rad] = cells[i];
-    const rr = (1 + 0.15 + r * (reach / Math.min(a, b))) ;
-    const x = cx + Math.cos(t) * (a + 4 + r * reach), y = cy + 12 + Math.sin(t) * (b + 4 + r * reach);
-    void rr;
-    if (y < 8) continue;
-    g.moveTo(x + rad, y); g.arc(x, y, rad, 0, TAU);
-    g.moveTo(x + rad * 0.3, y); g.arc(x, y, rad * 0.3, 0, TAU);
-  }
-  g.globalAlpha = 0.55 * da; g.lineWidth = 0.8 / sc; g.strokeStyle = PALETTE.graphite; g.setLineDash(sc > 0.1 ? [2 / sc, 2.4 / sc] : []); g.stroke();
-  g.restore();
-}
-
 /**
  * A dilated vessel of the lining (a sinus) running under the child at a little distance, with branches to the spaces
  * of the outer layer from day 9 (note 18 s3 stage 5b: "in continuity at several points with dilated sinusoids";
  * capillaries dilated and nearly empty at 7-8 d). Shape and place are ours. o: {cx, cy, a, b, D, A}.
  */
 export function drawVessels(env, o) {
-  const h = env.hand, g = h.ctx;
+  const h = env.hand;
   const { cx, cy, a, b, D } = o;
   const A = o.A ?? 1;
   if (D < 7) return;
@@ -1068,7 +969,6 @@ export function drawVessels(env, o) {
     const x1 = cx + Math.cos(t) * a * 0.99, y1 = cy + Math.sin(t) * b * 0.99;
     h.stroke([[x0, y0], [lerp(x0, x1, 0.5), lerp(y0, y1, 0.5)], [x1, y1]], { key: 'ves.br' + t.toFixed(2), standing: 'invented', alpha: 0.8 * ba, weight: 1.5, tag: false });
   }
-  void g;
 }
 
 /**

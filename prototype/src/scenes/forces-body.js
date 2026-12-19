@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: shared by c8, c10 (importers: c8, c10)
 // Where the arrows of the layer of forces stand on the body from the side (shared by c8's side view and c10's body rung). Everything is
 // anchored to the places the drawing itself uses (figures-body.js: bodyAt): the neural tube's line, the measured heart, liver and brain,
 // the limb buds, the cord. `B` is a bodyAt() result (its own units: millimetres in c10, chord units in c8), `W` maps a point of B to the
@@ -7,9 +8,9 @@
 // drawing does not show (data: `approximate: true`): they are derived from the measured places (the neural tube's line, mouth, rump, heart, liver,
 // gut, mesonephric ridge, cord's root) and are rough.
 
-const lerp = (a, b, t) => a + (b - a) * t;
+import { lerp, smoothstep } from '../draw/geom.js';
+const ss = smoothstep;
 const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
-const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
 /** Placers by arrow id (src/data/forces.js); each gets the arrow's fade and returns items in world units. */

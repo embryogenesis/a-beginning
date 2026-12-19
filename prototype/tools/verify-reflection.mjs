@@ -13,14 +13,17 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { corpusNote, requireCorpus } from './lib/site.mjs';
+import { corrected } from './lib/corrections.mjs';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
-const NOTE = process.argv[2] ?? path.resolve(here, '../../../womb-surround-corpus/notes/48-later-life-patterns-by-stage.md');
-const NOTE49 = process.argv[3] ?? path.resolve(here, '../../../womb-surround-corpus/notes/49-sills-being-and-becoming.md');
-const note = fs.readFileSync(NOTE, 'utf8');
-const NOTE50 = process.argv[4] ?? path.resolve(here, '../../../womb-surround-corpus/notes/50-harms-emotional-first-aid-and-baby-therapy.md');
-const NOTE51 = process.argv[5] ?? path.resolve(here, '../../../womb-surround-corpus/notes/51-ruppert-fruehes-trauma.md');
-const NOTE52 = process.argv[6] ?? path.resolve(here, '../../../womb-surround-corpus/notes/52-kafkalides-knowledge-of-the-womb.md');
+const here = import.meta.dirname;
+if (process.argv.length < 3) requireCorpus({ soft: true }); // the notes are outside the repository; CORPUS_DIR says where
+const NOTE = process.argv[2] ?? corpusNote('48-later-life-patterns-by-stage.md');
+const NOTE49 = process.argv[3] ?? corpusNote('49-sills-being-and-becoming.md');
+const note = corrected(fs.readFileSync(NOTE, 'utf8')); // with the deliberate corrections of tools/lib/corrections.mjs
+const NOTE50 = process.argv[4] ?? corpusNote('50-harms-emotional-first-aid-and-baby-therapy.md');
+const NOTE51 = process.argv[5] ?? corpusNote('51-ruppert-fruehes-trauma.md');
+const NOTE52 = process.argv[6] ?? corpusNote('52-kafkalides-knowledge-of-the-womb.md');
 const note52 = fs.readFileSync(NOTE52, 'utf8');
 const note49 = fs.readFileSync(NOTE49, 'utf8');
 const note50 = fs.readFileSync(NOTE50, 'utf8');

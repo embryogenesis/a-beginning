@@ -7,7 +7,7 @@
 //
 // The text is OUR OWN WORDING. It follows the sequence of Ray Castellino's exercise "Mother Earth, Father Sky"
 // (present moment; sacrum; head; back and forth; back-front; right-left; inside-outside; the whole line; return to
-// the room): womb-surround-corpus/notes/42-castellino-mother-earth-father-sky.md, 5b and 5c. Castellino's own wording
+// the room): prenatal-psychology-corpus/notes/42-castellino-mother-earth-father-sky.md, 5b and 5c. Castellino's own wording
 // is under copyright and is not used here (note 42, 5a).
 //
 // Owner's changes to the 5b/5c draft (2026-12-04): his two names are left out as culturally bound. The two places in

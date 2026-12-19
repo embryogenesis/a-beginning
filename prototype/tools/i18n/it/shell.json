@@ -262,20 +262,6 @@
  "[chapter] In the womb": "Nel grembo",
  "[chapter] Birth": "Nascita",
  "[chapter] Arrival": "Arrivo",
- "Chapter {n} · {title}": "Capitolo {n} · {title}",
- "Not built yet. The ribbon above goes to the other chapters.": "Non ancora costruito. Il nastro in alto porta agli altri capitoli.",
  "As it happens": "In tempo reale",
- "Nothing moves here yet.": "Qui non si muove ancora niente.",
- "The page": "La pagina",
- "everything on this page: it is a placeholder, not a drawing of anything": "tutto ciò che è su questa pagina: è un segnaposto, non il disegno di qualcosa",
- "This is as far as the journey goes for now. This chapter is not built yet.": "Per ora il viaggio arriva fin qui. Questo capitolo non è ancora costruito.",
- "This chapter is not built yet. You can go on to the next one.": "Questo capitolo non è ancora costruito. Puoi andare avanti al prossimo.",
- "This chapter is not built yet.": "Questo capitolo non è ancora costruito.",
- "A placeholder": "Un segnaposto",
- "The place where {label} will be.": "Il posto dove ci sarà {label}.",
- "not built": "non costruito",
- "Nothing is drawn here yet, and nothing on this page is a claim about the body. The line is dotted because the page itself is made up.": "Qui non è ancora disegnato niente, e niente su questa pagina è un’affermazione sul corpo. Il tratto è a puntini perché la pagina stessa è inventata.",
- "our own drawing; no source": "un nostro disegno; nessuna fonte",
- "{label} has not been built yet. The page is empty apart from a dotted outline and these words. The values shown at the edge of the page are real ones for {state}. You can use the ribbon to go to another chapter, or rest to return to the egg.": "{label} non è ancora stato costruito. La pagina è vuota, a parte un contorno a puntini e queste parole. I valori mostrati sul bordo della pagina sono quelli reali per {state}. Puoi usare il nastro per andare a un altro capitolo, o la sosta per tornare all’ovulo.",
- "{label} has not been built yet. The page is empty apart from a dotted outline and these words. You can use the ribbon to go to another chapter, or rest to return to the egg.": "{label} non è ancora stato costruito. La pagina è vuota, a parte un contorno a puntini e queste parole. Puoi usare il nastro per andare a un altro capitolo, o la sosta per tornare all’ovulo."
+ "our own drawing; no source": "un nostro disegno; nessuna fonte"
 }

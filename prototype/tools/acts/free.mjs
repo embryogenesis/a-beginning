@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=s3&nodialog=1&still=1 size=1280x800 secs=14
 // Prints the size of the picture's own area (env.free) in every scene, with the layer of voices off and on.
 //   node tools/shot.mjs --url "?scene=s3&nodialog=1&still=1" --size 390x844 --script tools/acts/free.mjs --out shots/free.png
+import { SCENE_IDS } from '../lib/site.mjs';
 export default async (page) => {
-  const ids = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+  const ids = SCENE_IDS;
   const read = () => page.evaluate(() => { const f = window.womb.env.free; return `${Math.round(f.w)}x${Math.round(f.h)}`; });
   for (const id of ids) {
     await page.evaluate((i) => { window.womb.goScene(i); window.womb.simulate(5); }, id);

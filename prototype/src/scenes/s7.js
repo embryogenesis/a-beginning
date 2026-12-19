@@ -32,9 +32,10 @@
 
 // Added from Grossinger 2000 via corpus note 41: one lineage story, fact.5.no-first-moment (his reading, quoted; the biology beside it is fact.5.conception-is-a-day).
 
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, makeRng } from '../draw/rng.js';
+import { makeRng } from '../draw/rng.js';
+import { lerp, clamp01, smooth01, smoothstep } from '../draw/geom.js';
 import { CLOUD_R } from './figures.js';
 import { drawEgg, drawCumulus, eggGeometry, ZONA_OUTER_R, EGG_R } from './figures-egg.js';
 import { drawCutEgg, drawFirstSpindle } from './figures-egg-firstday.js';
@@ -60,9 +61,7 @@ const PN_R_MALE = 28.1 / 2; // um (cited, MIO24)
 const PN_R_FEMALE = 26.4 / 2;
 const PHI = 0.35; // direction in which the two cells part (invented plane)
 
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const ease = (x) => x * x * (3 - 2 * x);
-const lerp = (a, b, t) => a + (b - a) * t;
+const ease = smooth01; // unclamped, as drawn
 
 // ---- layout: side by side on a wide screen, stacked on a tall one --------
 function layout(env) {
@@ -137,8 +136,8 @@ export default {
 
       update(dt, e) {
         this.life += dt;
-        if (this.life - this.dragAt > 0.5) this.T = Math.min(T_MAX, this.T + (dt * e.clock.rate) / 3600);
-        if (this.T >= T_MAX - 0.005) this.reached = true;
+        if (clockFree(this)) this.T = Math.min(T_MAX, this.T + (dt * e.clock.rate) / 3600);
+        latchReached(this, this.T >= T_MAX - 0.005);
       },
 
       // all positions of the moment, in one place (draw and elements both use it)
@@ -382,8 +381,8 @@ export default {
           standing: 'dish', alpha: A, interactive: G.dishA > 0.3,
           onChange: (x, phase) => {
             this.T = Math.max(0, Math.min(T_MAX, x));
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life; // the clock holds still while it is moved
-            if (this.T >= T_MAX - 0.005) this.reached = true;
+            holdFor(this, phase); // the clock holds still while it is moved
+            latchReached(this, this.T >= T_MAX - 0.005);
           },
         });
       },
@@ -528,8 +527,8 @@ export default {
         return out;
       },
 
-      state() { return { ...grab(this, ['T']), r: this.reached ? 1 : 0 }; },
-      restore(s) { put(this, s, { T: [0, T_MAX] }); this.dragAt = -99; this.reached = !!(s.r | 0) || this.T >= T_MAX - 0.005; },
+      state() { return { ...grab(this, ['T']), r: reachedBit(this) }; },
+      restore(s) { put(this, s, { T: [0, T_MAX] }); holdReset(this); this.reached = reachedFrom(s, this.T >= T_MAX - 0.005); },
 
       describe(e) {
         const G = this.G(e), T = G.T, r = e.view.rungIndex;
@@ -574,18 +573,18 @@ export default {
         if (id === 'later') to = stops.find((x) => x > T + 0.05) ?? T_MAX;
         else to = [...stops].reverse().find((x) => x < T - 0.05) ?? 0;
         this.T = to;
-        this.dragAt = this.life + 1.5; // the clock holds still for two seconds
-        if (this.T >= T_MAX - 0.005) this.reached = true;
+        holdKey(this); // the clock holds still for two seconds
+        latchReached(this, this.T >= T_MAX - 0.005);
       },
 
       onDrag(p, e) {
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         if (p.phase === 'start') return;
         const dpx = p.dx * p.scale; // screen pixels, rightward is later
         const perPx = T_MAX / (0.8 * this.e.width);
         this.T = Math.max(0, Math.min(T_MAX, this.T + dpx * perPx));
-        if (this.T >= T_MAX - 0.005) this.reached = true;
+        latchReached(this, this.T >= T_MAX - 0.005);
       },
     };
   },

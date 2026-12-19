@@ -12,7 +12,7 @@
 // the drawing is dotted: the movement between specimens is drawn by us. Nothing here is a film of a living
 // embryo; no living embryo has been seen before about day 42.
 //
-// Figures and locators (note = womb-surround-corpus/notes/N; "journey sheet" = docs/research/
+// Figures and locators (note = prenatal-psychology-corpus/notes/N; "journey sheet" = docs/research/
 // journey-fact-sheet-chapters-0-and-6-13.md):
 //   Carnegie stages 6-13, ages 1987 vs 2010 (days from fertilisation), greatest length 1987 range / 2010 mean:
 //     CS6 13 | 16-18? | 0.2 | 0.3     CS7 16 | 18-21? | 0.4 | 0.6     CS8 18+-1 | 21-25 | 1-1.5 | 1.1
@@ -89,21 +89,19 @@
 // villi's number and form, the cross-section's widths, the path of cells through the streak, the heart's drawn
 // tempo (90 a minute, inside 65-130) and when it starts to show, the even steps of the clocks, the zoom.
 
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { tr, fmtNum, midSentence } from '../i18n/i18n.js';
 import { textWidth, wrapText } from '../draw/measure.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
+import { TAU, clamp01, lerp, ellipsePoly as ellipsePts } from '../draw/geom.js';
 import { drawDorsalDetail, drawSection, sectionGeom, sectionPlaces, drawSide, sideLayout, sideBase, sideBackAt, drawInnerA, drawVillusAt } from './figures-form.js';
 import { D13, drawRingSpaces, drawClotA, drawGlandsA, drawCavityBits, drawDiscLayers } from './figures-first-form.js';
 import { CREDIT as NIH_CREDIT, bodyAt } from './figures-body.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
 
-const TAU = Math.PI * 2;
 const unit2 = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const lerp = (a, b, t) => a + (b - a) * t;
 const S_MIN = 6, S_MAX = 13;
 
 // ---- the stages (index = stage - 6) ---------------------------------------------------------------------
@@ -226,14 +224,6 @@ function dyed(h, key, pts, color, a, layers = 2) {
   if (a < 0.015) return;
   h.wash(pts, { key: key + '.w', color, washAlpha: a, layers, edge: false });
 }
-function ellipsePts(cx, cy, rx, ry, n = 22, rot = 0) {
-  const out = [], c = Math.cos(rot), s = Math.sin(rot);
-  for (let i = 0; i < n; i++) {
-    const t = (i / n) * TAU, x = Math.cos(t) * rx, y = Math.sin(t) * ry;
-    out.push([cx + x * c - y * s, cy + x * s + y * c]);
-  }
-  return out;
-}
 const niceMm = (maxMm, target) => {
   let best = null;
   for (const m of [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]) if (m <= maxMm && (best == null || Math.abs(m - target) < Math.abs(best - target))) best = m;
@@ -287,10 +277,6 @@ const SHORT = {
   eye: tr('eye'), ear: tr('ear'), brain: tr('brain'), heart: tr('heart'), arch: tr('arches'), som: tr('somites'), tube: tr('neural tube'), arm: tr('arm bud'), leg: tr('leg bud'), gut: tr('gut'),
   yolk: tr('yolk sac'), cord: tr('cord'), lin: tr('lining'), wcav: tr('womb cavity'), rnp: tr('head opening'), cnp: tr('tail opening'), liver: tr('liver'), tail: tr('tail bud'), epi: tr('upper layer'), mid: tr('middle layer'), hyp: tr('lower layer'),
   streak: tr('streak groove'), int: tr('middle strip'), coel: tr('body cavity'), ao: tr('aortae'), amn: tr('amnion'), skin: tr('skin'), rod: tr('rod'), crest: tr('neural crest'),
-};
-const SPANS = {
-  all: 575, side: 400, body: 340, plan: 300, section: 270, // wide screens
-  whole: 290, bodyP: 200, planP: 260, sectionP: 240, sideP: 360, // phones
 };
 const RUNGS_LAND = [
   { id: 'all', label: tr('All three drawings'), x: 0, y: 0, span: 575, follow: 1, spanUm: null },
@@ -377,8 +363,8 @@ const scene = {
       update(dt, e) {
         this.life += dt;
         for (const k of ['A', 'B', 'C', 'D']) this.fade[k] = this.snap(e) ? this.target(e, k) : this.fade[k] + (this.target(e, k) - this.fade[k]) * Math.min(1, dt * 6);
-        if (this.life - this.dragAt > 0.5) this.s = Math.min(S_MAX, this.s + dt * e.clock.rate * 3.858e-6);
-        if (this.s >= S_MAX - 0.005) this.reached = true;
+        if (clockFree(this)) this.s = Math.min(S_MAX, this.s + dt * e.clock.rate * 3.858e-6);
+        latchReached(this, this.s >= S_MAX - 0.005);
       },
 
       // ---------------------------------------------------------------- which drawing the rung shows, and where the camera stands
@@ -399,15 +385,6 @@ const scene = {
         else if (id === 'plan') put('plan', fitBox(e, this.boxPlan(e)));
         else if (id === 'section') put('section', fitBox(e, this.boxSection(e)));
         else if (id === 'side') put('side', fitBox(e, this.boxSide(e)));
-      },
-      // how much of the free area the drawing of the current rung takes (for the checks): limiting share, height and width shares, offset of the middle
-      fillInfo(e) {
-        const id = this.rungId(e), f = e.free, sc = e.view.scale;
-        const box = id === 'body' ? this.boxBody(e) : id === 'plan' ? this.boxPlan(e) : id === 'section' ? this.boxSection(e) : id === 'side' ? this.boxSide(e) : null;
-        if (!box) return { id };
-        const bw = (box[2] - box[0]) * sc, bh = (box[3] - box[1]) * sc, c = e.toScreen((box[0] + box[2]) / 2, (box[1] + box[3]) / 2);
-        const r = (v) => Math.round(v * 1000) / 1000;
-        return { id, fill: r(Math.max(bw / f.w, bh / f.h)), h: r(bh / f.h), w: r(bw / f.w), shorter: r(Math.max(bw, bh) / Math.min(f.w, f.h)), dx: Math.round(c[0] - f.cx), dy: Math.round(c[1] - f.cy), free: [Math.round(f.w), Math.round(f.h)] };
       },
       boxBody(e) {
         const G = this.geomA(e, this.s), A = layout(e).A, pts = [];
@@ -1048,15 +1025,14 @@ const scene = {
         const x1 = wide ? fr.x0 + Math.round(fr.w * 0.58) : fr.x1 - 22;
         return { wide, y, x0, x1 };
       },
-      stageNear() { return Math.round(this.s); },
       drawStripBlock(g, e, h, s, Ly) {
         const SG = this.stripGeom(e);
         const T = [];
         for (let i = 6; i <= 13; i++) { T.push({ at: i, label: i === 6 ? '6a' : String(i), up: false }); if (i === 6) T.push({ at: S6B, label: '6b', up: false }); }
         const hold = (v, ph) => {
           this.s = Math.max(S_MIN, Math.min(S_MAX, v));
-          this.dragAt = ph === 'end' ? this.life - 0.5 : ph === 'key' ? this.life + 1.5 : this.life;
-          if (this.s >= S_MAX - 0.005) this.reached = true;
+          holdFor(this, ph);
+          latchReached(this, this.s >= S_MAX - 0.005);
         };
         const L = e.strip({
           key: 'stages', from: S_MIN, to: S_MAX, value: s, step: 0.25, x0: SG.x0, x1: SG.x1, y: SG.y,
@@ -1326,8 +1302,8 @@ const scene = {
         return out;
       },
 
-      state() { return { ...grab(this, ['s']), r: this.reached ? 1 : 0 }; },
-      restore(s) { put(this, s, { s: [S_MIN, S_MAX] }); this.dragAt = -99; this.reached = !!(s.r | 0) || this.s >= S_MAX - 0.005; },
+      state() { return { ...grab(this, ['s']), r: reachedBit(this) }; },
+      restore(s) { put(this, s, { s: [S_MIN, S_MAX] }); holdReset(this); this.reached = reachedFrom(s, this.s >= S_MAX - 0.005); },
 
       // ---------------------------------------------------------------- the layer of forces (experimental; README, "The layer of forces")
       // The arrows of src/data/forces.js that belong to the rung shown and to the stage on the strip, placed on the drawing's own places (the same
@@ -1476,17 +1452,17 @@ const scene = {
         // the marks of the strip: 6a, 6b, 7 ... 13
         const nextUp = STOPS.find((q) => q > s + 0.05) ?? S_MAX, nextDown = [...STOPS].reverse().find((q) => q < s - 0.05) ?? S_MIN;
         this.s = id === 'later' ? Math.min(S_MAX, nextUp) : Math.max(S_MIN, nextDown);
-        this.dragAt = this.life + 1.5;
-        if (this.s >= S_MAX - 0.005) this.reached = true;
+        holdKey(this);
+        latchReached(this, this.s >= S_MAX - 0.005);
       },
 
       onDrag(p, e) {
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         if (p.phase === 'start') return;
         const dpx = p.dx * p.scale;
         this.s = Math.max(S_MIN, Math.min(S_MAX, this.s + dpx * ((S_MAX - S_MIN) / (0.8 * e.width))));
-        if (this.s >= S_MAX - 0.005) this.reached = true;
+        latchReached(this, this.s >= S_MAX - 0.005);
       },
     };
   },

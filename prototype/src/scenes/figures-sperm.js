@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: s2 (importers: s2)
 // THE SPERM, CLOSE - one living sperm drawn large, part by part, for s2 ("Carried"), rung "One sperm". World units are
 // micrometres (um). Nothing here reads a clock or Math.random: the pose is a function of `phase` (cycles) the scene passes in.
 // figures.js and its drawSperm (the small generic figure other scenes use) are left as they are; this module only adds the
@@ -7,7 +8,7 @@
 //
 //   import { drawSpermDetail, spermDetailAnchors, SPERM_PART_IDS } from './figures-sperm.js';
 //
-// Locators: "note NN" = womb-surround-corpus/notes/NN; CAR/LAR/SAD/MOO/SIN/WIL = the textbooks of note 12 (Carlson, Larsen,
+// Locators: "note NN" = prenatal-psychology-corpus/notes/NN; CAR/LAR/SAD/MOO/SIN/WIL = the textbooks of note 12 (Carlson, Larsen,
 // Sadler, Moore, Singh, Williams); the library files are read for excerpts only.
 //
 // ---------------------------------------------------------------------------------------------------------------------
@@ -59,12 +60,11 @@
 
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
+import { TAU, lerp } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
 
-export const HEAD_L = 4.5, HEAD_W = 2.5; // um, textbook mid-range (CAR 4-5 x 2-3)
-export const TAIL_L = 50; // um, textbook (CAR)
+const HEAD_L = 4.5, HEAD_W = 2.5; // um, textbook mid-range (CAR 4-5 x 2-3)
+const TAIL_L = 50; // um, textbook (CAR)
 const NECK_END = 1, MID_END = 6, PRIN_END = 46; // um of tail from the back of the head: OURS
 const CAP = 0.6; // fraction of the head length under the acrosome: 0.5 (SAD) to 0.67 (MOO)
 export const SPERM_PART_IDS = ['head', 'acrosome', 'neck', 'midpiece', 'principal', 'end', 'membrane'];
@@ -306,7 +306,7 @@ function paint(env, o) {
 export function drawSpermDetail(env, o) {
   const anc = paint(env, o);
   if (o.lens) {
-    const h = env.hand, g = h.ctx, L = o.lens, a = o.alpha ?? 1, sc = env.view.scale;
+    const h = env.hand, g = h.ctx, L = o.lens, a = o.alpha ?? 1;
     const lo = { x: L.x + (L.ox ?? 0), y: L.y, angle: 0, phase: o.phase, mode: o.mode, lambda: o.lambda, mag: L.mag, headAt: true, alpha: a, key: (o.key ?? 'sd') + '.lens' };
     g.save();
     g.beginPath(); g.arc(L.x, L.y, L.r, 0, TAU);
@@ -318,7 +318,6 @@ export function drawSpermDetail(env, o) {
     h.contour(ring, { key: (o.key ?? 'sd') + '.lring', standing: 'animal', alpha: a, tag: false, weight: 1.2 });
     anc.lens = spermDetailAnchors(lo);
     anc.lens.circle = { x: L.x, y: L.y, r: L.r };
-    void sc;
   }
   return anc;
 }

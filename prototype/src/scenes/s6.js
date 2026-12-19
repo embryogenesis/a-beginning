@@ -32,18 +32,18 @@
 
 import { tr, midSentence } from '../i18n/i18n.js';
 import { textWidth, wrapText } from '../draw/measure.js';
+import { mostlyOn } from './labels.js';
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep as ss, makeRng } from '../draw/rng.js';
+import { makeRng } from '../draw/rng.js';
+import { TAU, clamp, smoothstep as ss } from '../draw/geom.js';
 import {
   EGG_R, ZONA_T, PERIVITELLINE_GAP, SPERM_HEAD_L, SPERM_HEAD_W, SPERM_TAIL_L, SPERM_MID_L, SPERM_MID_W,
-  SPERM_TAIL_W, SPERM_TAIL_TIP_W, SPERM_AMP, SPERM_WAVELENGTH, SPERM_BEAT_HZ,
+  SPERM_TAIL_W, SPERM_TAIL_TIP_W, SPERM_AMP, SPERM_BEAT_HZ,
   drawSperm,
 } from './figures.js';
 import { drawEgg, drawCumulus, oolemmaPts, eggGeometry } from './figures-egg.js';
 
-const TAU = Math.PI * 2;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---- the numbers of this scene ------------------------------------------
 const GAP = PERIVITELLINE_GAP; // um, INVENTED width of the space under the zona ("a few um", unsourced); the same 4 um S4 and S5 draw
@@ -77,7 +77,6 @@ const HEAD_X = Math.cos(TH) * (R_m(TH) + HEAD_B), HEAD_Y = Math.sin(TH) * (R_m(T
 // ---- small helpers ---------------------------------------------------------
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const rgba = (hex, a) => { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; };
-const mixHex = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
 
 /** the first sperm's head at time T: centre, travel direction, outward normal */
 function headState(T) {
@@ -219,16 +218,15 @@ export default {
       },
 
       // ------------------------------------------------------------ draw
+      // the plate is drawn in sections, each in its own method; `c` carries what they share
       draw(g, e) {
         const h = e.hand, v = e.view, sc = v.scale, T = this.T;
         const W = e.width, H = e.height;
         const wx = (sx) => v.x + (sx - v.cx) / sc, wy = (sy) => v.y + (sy - v.cy) / sc;
         // words at a screen place; kept inside the free area where most of them are on the picture (width measured)
         const sl = (t, sx, sy, o = {}) => {
-          const F = e.free, w = textWidth(t, o.size ?? 14), off = o.align === 'right' ? w : o.align === 'center' ? w / 2 : 0;
-          const l0 = sx - off, seen = Math.min(F.x1, l0 + w) - Math.max(F.x0, l0);
-          const l = seen < w / 2 || w > F.x1 - F.x0 - 8 ? l0 : Math.min(F.x1 - 4 - w, Math.max(F.x0 + 4, l0));
-          return h.label(t, wx(l + off), wy(sy), { key: 'l6' + (o.k ?? t), ...o });
+          const m = mostlyOn(e, t, sx, { size: o.size ?? 14, align: o.align, wideStays: true });
+          return h.label(t, wx(m.x), wy(sy), { key: 'l6' + (o.k ?? t), ...o });
         };
         // the same, broken into lines no wider than maxW (measured); returns the height the lines after the first take
         const slw = (t, sx, sy, maxW, o) => {
@@ -238,9 +236,21 @@ export default {
         };
         const eggRung = v.span > 100 && v.span < 420;
         const near = v.span < 90;
-
-        // --- the cloud's remains, then the egg: the shared egg (figures-egg.js), the same cloud and egg as the scenes before ---
         const merge = ss(0, T_TOUCH, T) * (1 - ss(T_JOIN, T_JOIN + 180, T));
+        const c = { e, g, h, v, sc, T, W, H, wx, wy, sl, slw, eggRung, near, merge };
+        this.drawEggAndCloud(c);
+        const waveNow = this.drawWaves(c);
+        const hs = headState(T);
+        this.drawFirstSperm(c, hs);
+        this.drawOtherSperm(c);
+        this.drawWords(c, hs, waveNow);
+        this.drawDurationLine(c);
+        this.drawClockCorner(c);
+      },
+
+      drawEggAndCloud(c) {
+        const { e, g, v, sc, T, eggRung, merge } = c;
+        // --- the cloud's remains, then the egg: the shared egg (figures-egg.js), the same cloud and egg as the scenes before ---
         if (v.span > 120) drawCumulus(e, { x: 0, y: 0, egg: { x: 0, y: 0 }, seed: this.seed, life: this.life, loosen: 0.75, key: 's6.cu' });
         {
           const sp = ss(T_ANA, T_TAIL, T); // the last division: anaphase, telophase, the second polar body (placing INVENTED)
@@ -262,7 +272,11 @@ export default {
           });
           g.restore();
         }
+      },
 
+      // returns the wave that is running now, or null
+      drawWaves(c) {
+        const { g, h, T } = c;
         // --- waves (invented look; rhythm from the dish) ---
         const waveAt = (ang, tau, amp, key) => {
           const w = clamp(tau / WAVE_S, 0, 1);
@@ -299,9 +313,12 @@ export default {
           waveAt(w.ang, tau, 1 - 0.88 * ss(FADE_FROM, FADE_TO, w.T - T_TOUCH), 'w' + k);
         }
         if (this.demo) waveAt(this.demo.ang, this.demo.tau, 1, 'demo');
+        return waveNow;
+      },
 
+      drawFirstSperm(c, hs) {
+        const { g, h, sc, T, merge } = c;
         // --- the first sperm: tail lying in the space, head at/going into the membrane ---
-        const hs = headState(T);
         {
           const tailA = 1 - ss(T_TAIL - 180, T_TAIL, T);
           if (tailA > 0.01) {
@@ -342,7 +359,10 @@ export default {
             h.stroke(pts, { key: 'merge', standing: 'invented', weight: 2.6, alpha: ss(0, 1.5, T) * (1 - ss(T_JOIN, T_JOIN + 180, T)), tag: false });
           }
         }
+      },
 
+      drawOtherSperm(c) {
+        const { e, h, sc, T, eggRung } = c;
         // --- the second sperm, in the shell: slows to a stop within ten seconds, tail still beating ---
         {
           const rho = RHO2 + 6 * (1 - ss(T_START, T_ARREST, T));
@@ -370,13 +390,16 @@ export default {
           const rho3 = ZR + SPERM_HEAD_L / 2;
           drawSperm(e, { x: Math.cos(TH3) * rho3, y: Math.sin(TH3) * rho3, angle: TH3 + Math.PI - 0.3, phase: e.clock.rate > 5 ? 0.6 : SPERM_BEAT_HZ * T + 0.4, key: 's3rd' });
         }
+      },
 
+      drawWords(c, hs, waveNow) {
+        const { e, v, sc, T, W, sl, slw, eggRung, near, merge } = c;
         // --- the head, inside: white paper label ---
         const hsx = v.cx + (hs.cx - v.x) * sc, hsy = v.cy + (hs.cy - v.y) * sc;
         if (near && hs.q > 0.3) sl(tr('the head, inside: nobody has seen this'), hsx + 40, hsy + 4, { size: 12, align: 'left', alpha: ss(0.3, 0.6, hs.q), k: 'hin' });
 
         // --- words on the picture: few ---
-        this.wvH = 0;
+        let wvH = 0;
         if (eggRung) {
           // the first sperm is at the top of the egg: its words sit above the shell, the wave's words go below the egg
           if (W >= 500) {
@@ -390,14 +413,17 @@ export default {
             }
             if (tx != null) sl(t, tx, ty, { size: 12, align: 'left', alpha: 0.9, k: 'tch' });
           }
-          if (waveNow || this.demo) this.wvH = slw(tr('a calcium wave: invisible without a dye, so this look is ours'), v.cx, v.cy + ZR * sc + 16, e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'wv' });
+          if (waveNow || this.demo) wvH = slw(tr('a calcium wave: invisible without a dye, so this look is ours'), v.cx, v.cy + ZR * sc + 16, e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'wv' });
         }
         if (near && merge > 0.1 && T > 0 && T < T_JOIN) sl(tr('the membranes becoming one: our drawing, no light'), hsx - 60, hsy + 30, { size: 12, align: 'right', alpha: merge, k: 'mrg' });
 
         // --- what the clock does to the picture (only words) ---
-        if (eggRung && (waveNow || this.demo) && e.clock.rate <= 0.2 && !this.demo) slw(tr('at this speed one wave takes about twenty minutes'), v.cx, v.cy + ZR * sc + 34 + (this.wvH ?? 0), e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'slow' });
-        if (this.demo) slw(tr('one wave at its real speed: {n} of about {total} seconds. Time in the picture waits.', { n: Math.floor(this.demo.tau), total: WAVE_S }), v.cx, v.cy + ZR * sc + 34 + (this.wvH ?? 0), e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'demo' });
+        if (eggRung && (waveNow || this.demo) && e.clock.rate <= 0.2 && !this.demo) slw(tr('at this speed one wave takes about twenty minutes'), v.cx, v.cy + ZR * sc + 34 + wvH, e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'slow' });
+        if (this.demo) slw(tr('one wave at its real speed: {n} of about {total} seconds. Time in the picture waits.', { n: Math.floor(this.demo.tau), total: WAVE_S }), v.cx, v.cy + ZR * sc + 34 + wvH, e.free.x1 - e.free.x0 - 8, { size: 12, align: 'center', k: 'demo' });
+      },
 
+      drawDurationLine(c) {
+        const { e, T, W, slw } = c;
         // --- the duration line, bottom: the dish's times, said once ---
         {
           let a = null, b = null;
@@ -412,7 +438,10 @@ export default {
           if (b) yy += slw(b, dx, yy + 16, mw, { size: 11, align: al, alpha: 0.85, k: 'dur2' });
           slw(tr('Nobody has seen any of this in a woman.'), dx, yy + 32, mw, { size: 11, align: al, alpha: 0.7, k: 'dur3' });
         }
+      },
 
+      drawClockCorner(c) {
+        const { e, h, sc, W, wx, wy, sl } = c;
         // --- the corner: the egg's clock, always in real time (under the top bar, big enough to read) ---
         {
           const wide = W >= 700, rr = wide ? 30 : 24;
@@ -484,7 +513,7 @@ export default {
             shape: { type: 'ring', x: 0, y: 0, r0: EGG_R + 0.5, r1: EGG_R + GAP },
             what: tr('The narrow space between the egg and its shell, where the sperm lies.'),
             setting: tr('present in humans (textbook); width not known'),
-            how: tr('Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometers" is unsourced). Drawn 4 micrometers wide, our choice, and a little wider round the polar bodies. Its other name is the perivitelline space.'),
+            how: tr('Textbooks say the space is present and distinct at ovulation. Its width: no source gives it ("a few micrometres" is unsourced). Drawn 4 micrometers wide, our choice, and a little wider round the polar bodies. Its other name is the perivitelline space.'),
             source: 'corpus note 07 §2b; corpus note 12 §2.8', // i18n-skip: citation
           },
           {

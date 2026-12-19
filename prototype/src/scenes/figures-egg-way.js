@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: s3 (importers: s3)
 // THE EGG'S WAY OUT OF THE OVARY AND INTO THE TUBE - the geometry and the timetable that chapter 3 (s3.js) draws with:
 // the ovary with the follicle before and after it lets go, the stigma and its opening, the fluid and the sticky strands
 // that leave with the cloud, the track the cloud takes from the stigma through the fringes and the funnel into the wide
@@ -42,9 +43,8 @@
 import { tr, trn } from '../i18n/i18n.js';
 import { smoothstep, makeRng } from '../draw/rng.js';
 import { PALETTE } from '../draw/paper.js';
+import { TAU, lerp } from '../draw/geom.js';
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---- the timetable (world seconds since the moment before the follicle opens; ours except where the sheet says) ----
 export const T_OPEN = 20; // the opening begins to draw apart
@@ -55,7 +55,6 @@ export const T_HELD = 540; // the cloud comes to circle in the wide part
 export const H = 3600;
 export const T_STRIP_MAX = 72 * H; // the strip's end: CRO78's about 72 h in the wide part
 
-export const STAGES = ['release', 'pickup', 'funnel', 'held'];
 export const stageOf = (T) => (T < T_OUT ? 0 : T < T_IN ? 1 : T < T_HELD ? 2 : 3);
 export const STAGE_WORDS = [tr('Leaving the follicle'), tr('Taken up by the fringes'), tr('Through the funnel, into the wide part'), tr('Held in the wide part')];
 
@@ -130,12 +129,12 @@ export function follicleShapes(c) {
 }
 
 // ---- the cloud's track ----------------------------------------------------------------------------------------
-export const X_OST = -4850; // where the cloud goes in at the opening (the funnel's mouth in s3)
-export const CLOUD_START = [-6700, OV.cy]; // inside the follicle, on the stigma's side
-export const CLOUD_ON_SURFACE = [-5640, OV.cy];
+const X_OST = -4850; // where the cloud goes in at the opening (the funnel's mouth in s3)
+const CLOUD_START = [-6700, OV.cy]; // inside the follicle, on the stigma's side
+const CLOUD_ON_SURFACE = [-5640, OV.cy];
 export const LAP_R = 330, LAP_SPEED = 13.8; // um, um/s: the mouse's loop, WL21
 export const LAP_PERIOD = (TAU * LAP_R) / LAP_SPEED;
-export const HOLD_X = 0; // where the egg comes to circle (the outer part of the wide part: textbooks; the loop is the mouse's)
+const HOLD_X = 0; // where the egg comes to circle (the outer part of the wide part: textbooks; the loop is the mouse's)
 export const JUNCTION_X = 6500; // where the wide part gives way to the narrow one (ours: the middle of the narrowing)
 
 /** the cloud's centre at world second T, for T up to T_HELD (the loop itself is the scene's) */

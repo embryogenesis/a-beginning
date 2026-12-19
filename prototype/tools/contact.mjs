@@ -5,10 +5,10 @@
 //   node tools/shot.mjs --url "?x=1" --script tools/acts/walk.mjs --out shots/walk-end.png   (makes the pictures)
 //   node tools/contact.mjs [--png]
 import { writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT as root, launch } from './lib/site.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { ORDER, chapterOf } = await import(pathToFileURL(join(root, 'src/scenes/index.js')).href);
 
 const cards = ORDER.map((s) => {
@@ -36,10 +36,7 @@ ${cards}
 await writeFile(join(root, 'shots/contact.html'), html);
 console.log('wrote shots/contact.html');
 if (process.argv.includes('--png')) {
-  const { chromium } = await import('playwright');
-  const { existsSync } = await import('node:fs');
-  const shell = join(root, '.browsers/chrome-headless-shell-mac-arm64/chrome-headless-shell');
-  const browser = await chromium.launch(existsSync(shell) ? { executablePath: shell } : {});
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   await page.goto(pathToFileURL(join(root, 'shots/contact.html')).href);
   await page.waitForTimeout(500);

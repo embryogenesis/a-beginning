@@ -7,7 +7,7 @@
 This is the inventory of the difficult and traumatic experiences and
 interventions that the pre- and perinatal field names, placed at their stage
 of the journey and compiled only from the project's reading notes
-(`../../womb-surround-corpus/notes/`). Each entry keeps two things apart:
+(`../../prenatal-psychology-corpus/notes/`). Each entry keeps two things apart:
 **what happens** — the event or intervention, as biology and obstetrics, for
 the main line — and **what a lineage says of it**, in that author's words,
 for the author's layer. Standing words are the notes' own: `measured`,
@@ -24,7 +24,7 @@ note named after them; `gloss:` lines are the notes' own translations. "Not
 in the notes" means the reading notes do not hold it. "Wording caution"
 flags phrasing that blames a parent or derives an adult trait or illness;
 such phrasing is kept out of display text (`SAFETY-AND-ETHICS.md` §5).
-Moment ids are those of `../../womb-surround-corpus/catalog/MOMENTS.md`,
+Moment ids are those of `../../prenatal-psychology-corpus/catalog/MOMENTS.md`,
 including its proposed ids.
 
 Each entry gives: the moment id; whether it is an **event** (main line) or a

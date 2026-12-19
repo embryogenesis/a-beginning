@@ -477,7 +477,7 @@ Sources: §1.1 (prenatal-register.md), §1.2 (prenatal-primary-literature.md), �
 
 ## 4. Sources and datasets named in the atlas reports that A Beginning does not yet list
 
-Checked by text search (2026-11-30) across `womb-surround-corpus/notes/`, `womb-surround-corpus/catalog/` (`CATALOG.md`, `WANTED.md`, `MOMENTS.md`) and `a-beginning/docs/` (excluding this file). "Only in mined-corpus-records" = the sibling mining file `research/mined-corpus-records.md` already names it (from the atlas's data records), but no reading note or catalogue entry does. A name search can miss a source cited under a different spelling; treat "not found" as a strong lead, not proof.
+Checked by text search (2026-11-30) across `prenatal-psychology-corpus/notes/`, `prenatal-psychology-corpus/catalog/` (`CATALOG.md`, `WANTED.md`, `MOMENTS.md`) and `a-beginning/docs/` (excluding this file). "Only in mined-corpus-records" = the sibling mining file `research/mined-corpus-records.md` already names it (from the atlas's data records), but no reading note or catalogue entry does. A name search can miss a source cited under a different spelling; treat "not found" as a strong lead, not proof.
 
 ### 4.1 Medical and anatomical literature
 

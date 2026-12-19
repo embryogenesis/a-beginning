@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: dev sheet, no scene (importers: index.js)
 // ?scene=hands - a developer's test sheet, not part of the journey. The same
 // blob and the same stroke in all seven hands, side by side, with labels, so
 // that the hands can be compared at a glance.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c10&nodialog=1 size=1280x800 secs=172
 // c10 zoom check, by clicking as a viewer does. Start at ?scene=c10&nodialog=1 (no rung in the address), wait for the opening to settle, then for each day
 // (held, so it does not run on): "Step back" to the whole child, "Go closer" three times, "Step back" three times, waiting for each glide to finish; at every stop
 // measure on screen the box of that rung's subject (inst.subjectBox: whole = the sac, body = the embryo's outline, face = the head and the front view, hand = the
@@ -30,7 +31,7 @@ export default async (page, shot) => {
   await page.waitForTimeout(8500); // the opening: the chapter starts on the body and goes to the whole child by itself after a few seconds
   if (process.env.C10_META) { await page.click('#meta .pill'); await page.waitForTimeout(2500); }
   for (const d of DAYS) {
-    await page.evaluate((dd) => { const i = window.womb.S.inst; i.D = dd; i.dragAt = i.life + 1e6; }, d);
+    await page.evaluate((dd) => { const i = window.womb.S.inst; queueMicrotask(window.womb.dirty); i.D = dd; i.dragAt = i.life + 1e6; }, d);
     const stops = [];
     for (let k = 0; k < 4 && (await view()).r > 0; k++) { await page.click('#b-back'); await settle(); }
     const seq = [['start', null], ['in1', '#b-closer'], ['in2', '#b-closer'], ['in3', '#b-closer'], ['out3', '#b-back'], ['out2', '#b-back'], ['out1', '#b-back']];

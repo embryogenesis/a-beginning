@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?x=1 size=1280x800 secs=124
 // Walks the whole passage: arrival -> dialog -> the very beginning -> c0, S1 .. S7,
 // c6 .. c13, pressing "Go on" each time (the last scene offers none). In every scene: seeks, opens one
 // hold-card (a real hold), one story (the quiet marker, then its list) and "In words", uses the scene's play
@@ -12,6 +13,7 @@
 // After c13 the walk goes on to the page "Reflection" (the chapter without a number): its chip, the page, one picture
 // (shots/walk-reflection.png, walk-phone-reflection.png); WALK_ONLY=reflection runs only that.
 
+import { SCENE_IDS } from '../lib/site.mjs';
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
 // seconds to run each scene to before the play (`pre`), and the telling moment's seek (`pic`, at `clock`, on `rung`);
@@ -52,7 +54,7 @@ export default async (page, shot) => {
   await settle(500);
   assert(await page.isVisible('#frame'), 'frame is up');
 
-  const ids = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+  const ids = SCENE_IDS;
   for (const id of ids) {
     if (only.length && !only.includes(id)) continue;
     const cur = await ev(() => window.womb.S.scene.id);

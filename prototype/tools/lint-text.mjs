@@ -79,7 +79,8 @@ for (const s of REFLECTION.sections) {
 }
 
 const root = path.resolve(import.meta.dirname, '..');
-for (const f of [...walk(path.join(root, 'src')).filter((x) => x.endsWith('.js') && !/src\/data\//.test(x)), path.join(root, 'index.html')]) {
+// src/data is checked above by field; src/i18n/<lang>/ is generated translation and src/i18n/data-fields.js names the data groups: neither is viewer text
+for (const f of [...walk(path.join(root, 'src')).filter((x) => x.endsWith('.js') && !/src\/data\//.test(x) && !/src\/i18n\/([^/]+\/|data-fields\.js$)/.test(x)),path.join(root, 'index.html')]) {
   const src = fs.readFileSync(f, 'utf8');
   let list;
   if (f.endsWith('.html')) list = src.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((s, k) => ({ line: k + 1, s: s.replace(/<[^>]*>/g, ' ').trim() })).filter((x) => x.s);

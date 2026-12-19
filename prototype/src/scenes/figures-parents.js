@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: s1 (importers: s1)
 // Figures of chapter 1 (The parents): the mid-sagittal plate of two bodies in intercourse, as outlines in millimetres of the scene's world
 // (x to her feet and his, y to her back; she lies on her back, head to the left; he lies above her, head to the left). Used only by s1.js.
 //
@@ -36,10 +37,8 @@
 // Everything between described positions is interpolation (ours).
 
 import { pelvisGeom, toScene, BONE_K } from './figures-birth.js';
+import { lerp, clamp, DEG, pointInPoly, catmull } from '../draw/geom.js';
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const DEG = Math.PI / 180;
 const rot = (v, deg) => { const a = deg * DEG; return [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)]; };
 
 // ---- the measured penis (the same numbers as before; millimetres) -----------------------------------------------------------------
@@ -50,13 +49,12 @@ export const D = [-0.93, 0.37]; // direction of the outer part, near-parallel to
 export const NUP = [-0.37, -0.93]; // normal, pointing to her front (up the page)
 export const B = [57, -36]; // the bend
 export const G = [B[0] + D[0] * BODY, B[1] + D[1] * BODY]; // the tip of the glans
-export const U_ROOT = rot(D, 120); // 120 degrees between the root (B->A) and the outer part (B->G)
+const U_ROOT = rot(D, 120); // 120 degrees between the root (B->A) and the outer part (B->G)
 export const A = [B[0] + U_ROOT[0] * ROOT, B[1] + U_ROOT[1] * ROOT]; // the root's end (the back of the bulb)
 export const R_PEN = 14.5; // half width of the shaft (OURS)
-export const R_ROOT = 17;
 export const SHIFT = [RISE_MM, 6]; // the womb at rest = raised + SHIFT (pure drawing choice for the second number)
 /** How far the man's hip lies out along the penis at rest: the penis slides in as the womb rises (OURS), 0 once raised. */
-export const slideOf = (r) => RISE_MM * (1 - r);
+const slideOf = (r) => RISE_MM * (1 - r);
 export const slideVec = (r) => [-D[0] * slideOf(r), -D[1] * slideOf(r)];
 
 /** A point on the penis frame: u mm from the bend along the outer part, k mm to her front (the dorsal side). */
@@ -64,7 +62,7 @@ export const pen = (u, k = 0) => [B[0] + D[0] * u + NUP[0] * k, B[1] + D[1] * u 
 
 // ---- generic outline helpers ----------------------------------------------------------------------------------------------------------
 /** Offset a polyline sideways (k > 0 to the left of its direction: for a path running toward her head that is her front), with mitres. */
-export function offsetPath(P, k) {
+function offsetPath(P, k) {
   const n = P.length, out = [];
   for (let i = 0; i < n; i++) {
     const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)];
@@ -105,7 +103,7 @@ export function ribbon(P, hw, cap = 6) {
   return [...L, ...end(P[n - 1], dEnd, w(n - 1)), ...R.reverse(), ...end(P[0], dBeg, w(0))];
 }
 /** A closed polygon pushed outward by d (the wall round a lumen): vertex normals, no self-clean-up (shapes here are smooth). */
-export function outset(poly, d) {
+function outset(poly, d) {
   const n = poly.length;
   let s = 0; for (let i = 0; i < n; i++) { const p = poly[i], q = poly[(i + 1) % n]; s += p[0] * q[1] - q[0] * p[1]; }
   const sgn = s > 0 ? 1 : -1; // winding in the page's frame
@@ -115,16 +113,6 @@ export function outset(poly, d) {
     return [p[0] + ty * d * sgn, p[1] - tx * d * sgn];
   });
 }
-const pts2 = (list) => list.map((p) => [p[0], p[1]]);
-const shift = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
-export const pointInPoly = (poly, x, y) => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
 
 // ---- HER BONES: the traced pelvis, turned into the lying posture ----------------------------------------------------------------------------
 const TH = 22 * DEG, S_I = 58, PEL_K = 3;
@@ -138,9 +126,7 @@ const f0 = (p) => [p[0] * Math.sin(TH) + p[1] * Math.cos(TH), p[0] * Math.cos(TH
 const _fi = f0(IP), _I = pen(S_I, 0);
 const _X0 = _I[0] - _fi[0] + NUP[0] * PEL_K, _Y0 = _I[1] - _fi[1] + NUP[1] * PEL_K;
 /** the scan's frame -> the scene's */
-export const F = (p) => { const q = f0(p); return [_X0 + q[0], _Y0 + q[1]]; };
-/** inverse of F, for placing things in the scan's frame */
-export const Finv = (q) => { const b2 = q[0] - _X0, a2 = q[1] - _Y0; return [a2 * Math.cos(TH) + b2 * Math.sin(TH), -a2 * Math.sin(TH) + b2 * Math.cos(TH)]; };
+const F = (p) => { const q = f0(p); return [_X0 + q[0], _Y0 + q[1]]; };
 
 let _bones = null;
 export function femaleBones() {
@@ -149,16 +135,6 @@ export function femaleBones() {
   for (const k of ['sym', 'sac', 'l4', 'l5sp', 'l4sp']) out[k] = g.sag[k].map(scanOf).map(F);
   _bones = out;
   return out;
-}
-/** the front edge of the sacrum and tail bone: the highest point of the cut at each x */
-export function sacrumFront(x) {
-  const S = femaleBones().sac;
-  let best = Infinity;
-  for (let i = 0; i < S.length; i++) {
-    const a = S[i], b = S[(i + 1) % S.length];
-    if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const y = a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]); if (y > 0 && y < best) best = y; }
-  }
-  return best;
 }
 
 // ---- HER SOFT PARTS (hand: invented) --------------------------------------------------------------------------------------------------------
@@ -187,13 +163,8 @@ const sides = (P, hw) => {
   return { L, R };
 };
 const smoothCL = (P, per = 4) => { // Catmull-Rom through the centre line
-  const out = [], n = P.length, get = (i) => P[clamp(i, 0, n - 1)];
-  for (let i = 0; i < n - 1; i++) for (let k = 0; k < per; k++) {
-    const t = k / per, t2 = t * t, t3 = t2 * t, p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
-    const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-    out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
-  }
-  out.push(P[n - 1]);
+  const out = catmull(P, per);
+  out.push(P[P.length - 1]);
   return out;
 };
 const WOMB_CLS = smoothCL(WOMB_CL);
@@ -324,7 +295,6 @@ function _penisParts() {
   const ur = [pt(8, 7.4), pt(14, 3.5), pt(24, -3.5), pt(40, -8), pt(80, -8.3), pt(ROOT + 20, -8.3), pt(ROOT + 60, -8.3), pt(ROOT + 104, -8), pt(ROOT + 126, -7), pt(L_PENIS - 0.5, -6.6)];
   return { outline, cav, spongy, glans: gl, urethra: ur };
 }
-export const penTip = (r) => { const s = slideVec(r); return [G[0] + s[0], G[1] + s[1]]; };
 // a point of the man's own frame: a to his back, b toward his feet, from the back of the bulb (he lies prone: his back is up the page, his feet to the right)
 export const mp = (a, b) => [A[0] + b, A[1] - a];
 

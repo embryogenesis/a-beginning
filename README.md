@@ -2,7 +2,7 @@
 
 # A Beginning: Journey to Here
 
-*From conception to the first hour after birth. Until 2026-12-04 the project ran under the working title "Womb Surround", which is the name of Ray Castellino's workshop practice; see [`docs/DECISIONS.md`](docs/DECISIONS.md). The literature corpus keeps its name, Womb Surround Corpus.*
+*From conception to the first hour after birth.*
 
 An interactive atlas of the prenatal journey, from the sperm and the egg to
 birth and the first hour, for people doing pre- and perinatal work with a
@@ -11,19 +11,6 @@ look hand-drawn (nobody draws by hand), on
 a timeline that can be paused and entered at any moment; beside it a register
 of short quotations, insights and citations from the literature of the field,
 each marked with what kind of claim it is and how well it stands.
-
-It is the third prototype in this directory, after `atlas/` and `game/`. It
-shares their `library/` and `models/` and has its own literature corpus in
-[`../womb-surround-corpus/`](../womb-surround-corpus/).
-
-**Status, 2026-12-03: research and planning only.** There is no code and no
-architecture. What exists is a literature survey, a fact base, a technology
-and precedent survey, a scene sheet and storyboard options for the first
-chapter, a fact sheet for the other chapters, and the planning documents
-below. The first thing to be built is the first chapter — the meeting of
-sperm and egg through the first day, with the intercourse scene as its
-skippable chapter 1 — in English first; German follows later
-(`docs/DECISIONS.md`).
 
 ## Documents
 
@@ -44,7 +31,7 @@ skippable chapter 1 — in English first; German follows later
 | [`docs/research/technology-and-precedents.md`](docs/research/technology-and-precedents.md) | WebGPU status, engines, hand-drawn rendering techniques, visual precedents, timeline UI, sound, trauma-informed design |
 
 The reading notes behind the literature review and the fact sheets are in
-`../womb-surround-corpus/notes/`, notes 01–34, with verified quotations
+`../prenatal-psychology-corpus/notes/`, notes 01–34, with verified quotations
 and locators.
 
 ## Licence

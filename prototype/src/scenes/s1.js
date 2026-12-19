@@ -36,12 +36,13 @@
 
 import { grab, put } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, makeRng } from '../draw/rng.js';
-import { tr, trn, fmtNum, breakPieces } from '../i18n/i18n.js';
+import { makeRng } from '../draw/rng.js';
+import { lerp, smoothstep } from '../draw/geom.js';
+import { tr, breakPieces } from '../i18n/i18n.js';
 import { textWidth, wrapText } from '../draw/measure.js';
 import * as FP from './figures-parents.js';
 
-const { A, B, G, D, NUP, L_PENIS, ROOT, BODY, RISE_MM, SHIFT, R_PEN, OS, POOL_AT, WOMB_TOP, pen, ribbon, slideVec, femaleBones, femaleParts, malePartsFinal, penisParts, scrotumParts } = FP;
+const { A, B, G, RISE_MM, SHIFT, OS, POOL_AT, WOMB_TOP, pen, ribbon, slideVec, femaleBones, femaleParts, malePartsFinal, penisParts, scrotumParts } = FP;
 
 // ---- the clocks ----------------------------------------------------------
 const T_RISE0 = 0.5, T_RISE1 = 38; // body time (s): the uterus rises (tempo invented)
@@ -50,7 +51,6 @@ const T_RELEASE = 43; // body time at which the pool appears
 const GEL_SET = 60; // s, "within about a minute" (cited)
 const LOOSE0 = 900, LOOSE1 = 3600; // s: 15 min .. 1 h (sources 15-30 min and 1/2-1 h)
 
-const lerp = (a, b, t) => a + (b - a) * t;
 
 /** Closed outline round a polyline: mitred sides, round ends (used for the thin shapes of the cards). */
 function band(pts, hw0, hw1 = hw0) {
@@ -88,6 +88,7 @@ function breakTwo(text, size) {
   return best < 0 ? [text] : [P.slice(0, best).join('').trimEnd(), P.slice(best).join('').trimEnd()];
 }
 
+const BOXES = new WeakMap(); // bounding boxes of the plate's polylines, by array identity
 const COL_BONE = '#cdb27d'; // the cut bone (as in the birth chapter)
 
 export default {
@@ -203,7 +204,14 @@ export default {
         const P = parts(r);
         const bones = femaleBones();
         const inv = { standing: 'invented', tag: false };
-        const box = (pts) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return { x0, y0, x1, y1 }; };
+        const box = (pts) => {
+          let b = BOXES.get(pts); // the outlines are the same arrays frame after frame (module constants, or the memoised parts(r))
+          if (b) return b;
+          let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+          for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+          BOXES.set(pts, b = { x0, y0, x1, y1 });
+          return b;
+        };
         const wash = (pts, o) => { if (!h.offscreen(box(pts), 24)) h.wash(pts, o); };
         const bone = (key, pts, alpha = 1) => h.contour(pts, { key, standing: 'specimen', tag: false, alpha, weight: 1.4, wash: COL_BONE, washAlpha: 0.675, layers: 2, edge: false });
 

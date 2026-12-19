@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?x=1 size=1280x800 secs=8
 // Keyboard only: Tab / Enter / Space from the arrival screen through the dialog into a
 // scene, then every control, the elements list (In words), a card, the action buttons. No mouse.
 //   node tools/shot.mjs --url "?x=1" --script tools/acts/keys.mjs --out shots/keys-end.png

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c12&nodialog=1&still=1 size=1280x800 secs=57
 // C12: where the time of one frame goes. Wraps the scene's draw parts and the hand's calls (grouped by key) in the page and prints
 // ms per frame, averaged over N frames, for each place on the line and each rung.
 //   XS="0.03,0.2,0.42,0.6,0.9,1" RUNGS="0,1,2,3" N=120 node tools/shot.mjs --url "?scene=c12&nodialog=1&still=1" --script tools/acts/c12-prof.mjs --out shots/c12-prof-end.png
@@ -19,12 +20,12 @@ export default async (page) => {
   if (process.env.STALE) { // resize the window and switch the layer of voices mid-run: the cached layers must follow (compared with the same frame drawn directly)
     const cmp = async (label) => {
       await page.waitForTimeout(700);
-      await page.evaluate(() => { const c = document.getElementById('stage'); window.__a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; window.womb.S.inst.noTile = true; });
+      await page.evaluate(() => { const c = document.getElementById('stage'); window.__a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; window.womb.S.inst.noTile = true; window.__m0 ??= window.womb.env.hand.memo; window.womb.env.hand.memo = false; });
       await page.waitForTimeout(400);
-      const d = await page.evaluate(() => { const c = document.getElementById('stage'), a = window.__a, b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, big = 0, mx = 0; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m) n++; if (m > 40) big++; if (m > mx) mx = m; } window.womb.S.inst.noTile = false; return { n, big, mx, w: c.width, h: c.height, v: !!window.womb.S.layer }; });
+      const d = await page.evaluate(() => { const c = document.getElementById('stage'), a = window.__a, b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, big = 0, mx = 0; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m) n++; if (m > 40) big++; if (m > mx) mx = m; } window.womb.S.inst.noTile = false; window.womb.env.hand.memo = window.__m0 ?? window.womb.env.hand.memo; return { n, big, mx, w: c.width, h: c.height, v: !!window.womb.S.layer }; });
       console.log(label, d.w + 'x' + d.h, 'voices', d.v, 'differing', d.n, 'steps over 40:', d.big, 'largest', d.mx);
     };
-    await page.evaluate(() => { const w = window.womb, i = w.S.inst; i.x = 0.6; i.dragAt = i.life + 1e6; w.view.set(w.S.scene, 1, i, true); });
+    await page.evaluate(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.x = 0.6; i.dragAt = i.life + 1e6; w.view.set(w.S.scene, 1, i, true); });
     await cmp('start');
     await page.setViewportSize({ width: 1100, height: 700 }); await cmp('resized 1100x700');
     await page.click('#t-voices'); await cmp('voices toggled');
@@ -37,18 +38,18 @@ export default async (page) => {
   if (process.env.DIFF) { // the cached layers against the same state drawn directly (inst.noTile): pixels that differ, the largest step, where
     const snap = () => page.evaluate(() => { const c = document.getElementById('stage'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; window.__snap = d; return d.length; });
     for (const x of xs) for (const r of rungs) {
-      await page.evaluate(([r, x, FLOOR]) => { const w = window.womb, i = w.S.inst; i.noTile = FLOOR; i.x = x; i.dragAt = i.life + 1e6; w.view.set(w.S.scene, r, i, true); }, [r, x, FLOOR]);
+      await page.evaluate(([r, x, FLOOR]) => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.noTile = FLOOR; window.__m0 ??= w.env.hand.memo; w.env.hand.memo = FLOOR ? false : window.__m0; i.x = x; i.dragAt = i.life + 1e6; w.view.set(w.S.scene, r, i, true); }, [r, x, FLOOR]);
       await page.waitForTimeout(500);
-      await snap(); await page.evaluate(() => { window.__a = window.__snap; window.womb.S.inst.noTile = true; });
+      await snap(); await page.evaluate(() => { window.__a = window.__snap; window.womb.S.inst.noTile = true; window.__m0 ??= window.womb.env.hand.memo; window.womb.env.hand.memo = false; });
       await page.waitForTimeout(400); await snap();
-      const d = await page.evaluate(() => { const a = window.__a, b = window.__snap; let n = 0, mx = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; const W = document.getElementById('stage').width; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m) { n++; if (m > mx) mx = m; const p = i / 4, px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } } window.womb.S.inst.noTile = false; const cells = {}; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m > 8) { const p = i / 4, k = (((p % W) / 40) | 0) * 40 + ',' + ((((p / W) | 0) / 40) | 0) * 40; cells[k] = (cells[k] || 0) + 1; } } return { n, mx, box: [x0, y0, x1, y1], cells: Object.entries(cells).sort((u, v) => v[1] - u[1]).slice(0, 8).map((c) => c.join(':')).join(' ') }; });
+      const d = await page.evaluate(() => { const a = window.__a, b = window.__snap; let n = 0, mx = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; const W = document.getElementById('stage').width; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m) { n++; if (m > mx) mx = m; const p = i / 4, px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } } window.womb.S.inst.noTile = false; window.womb.env.hand.memo = window.__m0 ?? window.womb.env.hand.memo; const cells = {}; for (let i = 0; i < a.length; i += 4) { const m = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (m > 8) { const p = i / 4, k = (((p % W) / 40) | 0) * 40 + ',' + ((((p / W) | 0) / 40) | 0) * 40; cells[k] = (cells[k] || 0) + 1; } } return { n, mx, box: [x0, y0, x1, y1], cells: Object.entries(cells).sort((u, v) => v[1] - u[1]).slice(0, 8).map((c) => c.join(':')).join(' ') }; });
       console.log('x', x, 'rung', r, 'differing pixels', d.n, 'largest step', d.mx, 'box', d.box.join(','), d.cells ? 'cells>8: ' + d.cells : '');
     }
     return;
   }
   if (process.env.PLAY) { // the line running (no still=1 in the address: the lines re-seed with the boil): frames a second, the slowest frame, the 95th percentile
     for (const x of xs) for (const r of rungs) {
-      await page.evaluate(([r, x]) => { const w = window.womb, i = w.S.inst; i.x = x; i.dragAt = -99; w.view.set(w.S.scene, r, i, true); }, [r, x]);
+      await page.evaluate(([r, x]) => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.x = x; i.dragAt = -99; w.view.set(w.S.scene, r, i, true); }, [r, x]);
       await page.waitForTimeout(400);
       const d = await page.evaluate(() => new Promise((res) => { const dts = []; let last = performance.now(); const t0 = last; const f = () => { const t = performance.now(); dts.push(t - last); last = t; if (t - t0 < 4000) requestAnimationFrame(f); else { const s = dts.slice(1).sort((a, b) => a - b); res({ fps: 1000 / (s.reduce((a, b) => a + b, 0) / s.length), max: s[s.length - 1], p95: s[Math.floor(s.length * 0.95)], x: window.womb.S.inst.x }); } }; requestAnimationFrame(f); }));
       console.log('x', x, 'rung', r, 'running: fps', d.fps.toFixed(1), 'p95', d.p95.toFixed(1), 'max', d.max.toFixed(1), 'ms; now at', d.x.toFixed(3));
@@ -56,7 +57,7 @@ export default async (page) => {
     return;
   }
   for (const x of xs) for (const r of rungs) {
-    await page.evaluate(([r, x, run]) => { const w = window.womb, i = w.S.inst; i.x = x; i.dragAt = run ? -99 : i.life + 1e6; w.view.set(w.S.scene, r, i, true); }, [r, x, !!process.env.RUN]);
+    await page.evaluate(([r, x, run]) => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.x = x; i.dragAt = run ? -99 : i.life + 1e6; w.view.set(w.S.scene, r, i, true); }, [r, x, !!process.env.RUN]);
     await page.waitForTimeout(300);
     const res = await page.evaluate(async ([N, FLUSH]) => {
       const w = window.womb, I = w.S.inst, e = I.e, h = e.hand;

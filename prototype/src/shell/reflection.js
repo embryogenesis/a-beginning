@@ -8,7 +8,7 @@
 
 import { el, crayonMark } from './ui.js';
 import { REFLECTION_UI as T } from './text.js';
-import { tr } from '../i18n/i18n.js';
+import { tr, sentenceStart } from '../i18n/i18n.js';
 import { quoteView } from '../i18n/data.js';
 
 /**
@@ -174,7 +174,7 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
       if (!q.note) bq.lang = q.lang;
       more.appendChild(bq);
       if (q.note) {
-        more.appendChild(el('p', 'rnote', q.note));
+        more.appendChild(el('p', 'rnote', sentenceStart(q.note))); // a line of its own: a sentence
         more.appendChild(el('h4', null, tr('Original, in {language}', { language: T.langName(q.lang) })));
         const o = el('p', 'rorig', q.original);
         o.lang = q.lang;

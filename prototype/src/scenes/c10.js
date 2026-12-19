@@ -64,23 +64,19 @@
 //   The band (what reaches the child): fact sheet band section 1102-1172; note 31 s3d; TIMELINE periphery.
 //   Clock: 28 days is 2.4 x 10^6 s; six minutes on screen is about x 6,700: fact sheet line 683.
 
-import { tr, trn, fmtNum, LANG } from '../i18n/i18n.js';
+import { tr, fmtNum, LANG } from '../i18n/i18n.js';
 import { textWidth, wrapText, thinLabels } from '../draw/measure.js';
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, rngFor } from '../draw/rng.js';
-import { drawLabel } from '../draw/hand.js';
+import { TAU, lerp, clamp, smoothstep } from '../draw/geom.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { placeForces } from '../draw/forces.js';
 import { bodyPlacers } from './forces-body.js';
 import { drawLine, drawFront } from './figures-cord.js';
-import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, CREDIT, DEBAKKER_CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
+import { bodyAt, drawBody, drawFaceFront, drawPlate, handParams, CREDIT, measNote, TRACE_FILES, tracedAt, SOMITES, archCount } from './figures-body.js';
 
-const TAU = Math.PI * 2;
 const U = 10; // world units per millimetre
 const D0 = 28, D1 = 58; // days after fertilisation: stage 11 begins, stage 23 ends (2010 ages)
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = smoothstep;
 
 // ---------------------------------------------------------------- the stages (preserved specimens, 2010 ages)
@@ -117,11 +113,6 @@ const glOf = (D) => {
   if (D <= mids[0][0]) return mids[0][1];
   for (let i = 1; i < mids.length; i++) if (D <= mids[i][0]) return lerp(mids[i - 1][1], mids[i][1], (D - mids[i - 1][0]) / (mids[i][0] - mids[i - 1][0]));
   return mids[mids.length - 1][1];
-};
-const tab = (S, arr, base = 13) => { // arr per stage base..23, linear in between
-  const x = clamp(S - base, 0, arr.length - 1.0001);
-  const i = Math.floor(x);
-  return lerp(arr[i], arr[i + 1], x - i);
 };
 
 // ---------------------------------------------------------------- living women: sac, crown-rump, yolk sac, heart
@@ -316,8 +307,8 @@ const SCENE = {
 
       update(dt, e) {
         this.life += dt;
-        if (this.life - this.dragAt > 0.5) this.D = Math.min(D1, this.D + (dt * e.clock.rate) / 86400);
-        if (this.D >= D1 - 0.01) this.reached = true;
+        if (clockFree(this)) this.D = Math.min(D1, this.D + (dt * e.clock.rate) / 86400);
+        latchReached(this, this.D >= D1 - 0.01);
         if (!this.dent.held) this.dent.depth *= Math.exp(-dt * 3.5);
         this.setSpans(e);
         // label groups fade towards the rung we are on
@@ -483,7 +474,7 @@ const SCENE = {
       },
 
       focus() {
-        const e = this.e, G = this.G(e), r = e.view.rungIndex, B = G.B;
+        const e = this.e, G = this.G(e), r = e.view.rungIndex;
         const L = layoutOf(e);
         const shift = (e.free.cy - L.cy) / (L.base / SCENE.rungs[r].span); // the picture sits in its place
         let c = [0, 0];
@@ -502,81 +493,9 @@ const SCENE = {
         return { x: c[0], y: c[1] + shift };
       },
 
-      // ------------------------------------------------------------ labels kept as pictures (a memo of pictures, not state)
-      // The hand writes a label glyph by glyph, which is what costs in this chapter: the words of the stage, the strip's days, the legend. The hand re-seeds its
-      // lines only when the boil index changes, so a label that stands at the same place from one frame to the next is the same picture in each of them. Such a label
-      // is drawn once into a small picture of its own (device pixels, the very place it has on the canvas) and laid down again while its key stands; the key holds
-      // everything the label draws from: its text and options, the seed, the boil index, the place in device pixels and the canvas's pixel ratio, so that a resize,
-      // a zoom, a switch of the voices, a rung change or a stage step gives a new key and never a stale picture. A label seen for the first time is drawn directly
-      // (a word that moves every frame, like the ones on the swaying body, never pays for a picture); the next boil's pictures are made ahead, a few a frame.
-      lcache() { return this._lc || (this._lc = { ls: new Map(), seen: new Set(), fl: [], boil: -1, pi: 0, built: 0 }); },
-      lkey(e, s, boil) { const o = s.o; return [s.text, o.size, o.align, o.alpha, o.color, o.angle, o.halo, o.key, e.seed, boil, s.D, s.X, s.Y].join('\u0001'); },
-      chand(e, base) {
-        const p = Object.create(base);
-        p.label = (text, x, y, o) => this.clabel(e, base, text, x, y, o);
-        return p;
-      },
-      clabel(e, base, text, x, y, o) {
-        if (this.noLabelMemo || !o || !o.key || !text || o.scale !== undefined || o.angle) return base.label(text, x, y, o);
-        const lc = this.lcache(), g = base.ctx, m = g.getTransform(), dpr = e.dpr || 1;
-        const D = Math.hypot(m.a, m.b) / (Math.abs(Math.hypot(m.a, m.b) / dpr - 1) < 1e-6 ? 1 : e.view.scale); // the hand's scale: 1 in the screen, the view's in the world
-        if (Math.abs(D - dpr) > 1e-6 || m.b !== 0 || m.c !== 0) return base.label(text, x, y, o);
-        const s = { text, o, X: m.a * x + m.c * y + m.e, Y: m.b * x + m.d * y + m.f, D };
-        const key = this.lkey(e, s, e.boil);
-        let c = lc.ls.get(key);
-        if (!c) {
-          if (!lc.seen.has(key) || lc.built >= 12) { lc.seen.add(key); return base.label(text, x, y, o); }
-          c = this.llabel(e, s, e.boil, key); lc.built++;
-        }
-        s.c = c; lc.fl.push(s);
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c.cv, c.ox, c.oy); g.restore();
-        const px = s.X / s.D, py = s.Y / s.D, size = o.size ?? 14, al = o.align ?? 'left';
-        return { x: al === 'center' ? px - c.w / 2 : al === 'right' ? px - c.w : px, y: py - size, w: c.w, h: size * 1.3 };
-      },
-      llabel(e, s, boil, key) {
-        const { text, o, X, Y, D } = s, size = o.size ?? 14, al = o.align ?? 'left';
-        const tw = Math.ceil(Math.max(text.length * size * 0.8, textWidth(text, size) * 1.1) + 30), th = Math.ceil(size * 2.4 + 12);
-        const ax = al === 'center' ? Math.floor(tw / 2) : al === 'right' ? tw - 15 : 15, ay = Math.ceil(size * 1.5) + 4;
-        const ox = Math.floor(X) - Math.ceil(ax * D), oy = Math.floor(Y) - Math.ceil(ay * D);
-        const cv = document.createElement('canvas');
-        cv.width = Math.ceil(tw * D); cv.height = Math.ceil(th * D);
-        const tg = cv.getContext('2d');
-        tg.setTransform(D, 0, 0, D, -ox, -oy);
-        const r = drawLabel(tg, rngFor(e.seed, o.key, 'label', boil), text, X / D, Y / D, { ...o, scale: 1 });
-        const c = { cv, ox, oy, w: r.w, boil, nextOK: -1 };
-        this.lcache().ls.set(key, c);
-        return c;
-      },
-      lbegin(e) {
-        const lc = this.lcache();
-        lc.fl.length = 0; lc.built = 0;
-        if (lc.boil !== e.boil) { lc.boil = e.boil; for (const [k, c] of lc.ls) if (c.boil < e.boil) lc.ls.delete(k); }
-        if (lc.ls.size > 700) lc.ls.clear();
-        if (lc.seen.size > 900) lc.seen.clear();
-      },
-      lahead(e) {
-        if (e.still || e.reduced || this.noLabelMemo || !this._lc) return;
-        const lc = this._lc, nb = e.boil + 1;
-        let n = 0;
-        for (let k = 0; k < lc.fl.length && n < 6; k++) {
-          const s = lc.fl[(lc.pi + k) % lc.fl.length];
-          if (s.c.nextOK === nb) continue;
-          s.c.nextOK = nb;
-          const key = this.lkey(e, s, nb);
-          if (!lc.ls.has(key)) { this.llabel(e, s, nb, key); n++; }
-        }
-        lc.pi = (lc.pi + 6) % Math.max(1, lc.fl.length);
-      },
-
       // ------------------------------------------------------------ draw
+      // The label pictures (a memo of pictures, not state) are kept by the shell's hand (src/draw/hand.js), so nothing is done here for them.
       draw(g, e) {
-        const real = e.hand;
-        this.lbegin(e);
-        e.hand = this.chand(e, real); // the shell's strip draws with e.hand too, so its labels are kept as well
-        try { this.drawNow(g, e); } finally { e.hand = real; this.lahead(e); }
-      },
-
-      drawNow(g, e) {
         const h = e.hand, v = e.view, sc = v.scale;
         const G = this.G(e), { B, D } = G;
         const inv = (n) => n / Math.max(sc, 1e-3);
@@ -590,7 +509,6 @@ const SCENE = {
         };
 
         const Wd = G.W;
-        const detail = clamp(near + faceL + handL + 0.25 * (1 - wide) + 0.0);
         const ph = e.reduced || e.still ? 0 : (this.life * WEEKS[G.wk].bpm) / 60;
         const beat = Math.pow(Math.max(0, Math.sin(TAU * ph)), 6);
 
@@ -630,12 +548,13 @@ const SCENE = {
         if (wide + near > 0.5) drawFront(e, per, { S: B.S });
         g.restore();
         this._marks = marks;
+        this._gl = null; // set below only while the caliper is drawn; the label reads it whenever wide + near > 0.02, so a stale value must not survive the thin band above 0.02 and below the caliper's 0.02 threshold
         { // the greatest length of the stage, measured on preserved specimens: a caliper in the pencil of measured things
           const ga = (wide + near) * 0.5;
           if (ga > 0.02) {
             // on the back of the body, away from the cord (which leaves on the belly side), so that nothing written lies across the cord
             // just outside the amnion's bag, where nothing else is drawn
-            const bx = B.box, ymax = bx[3], x0 = bx[2] + 0.05 * B.glMm, p = Wd([x0, bx[1]]), q = Wd([x0, bx[3]]);
+            const bx = B.box, x0 = bx[2] + 0.05 * B.glMm, p = Wd([x0, bx[1]]), q = Wd([x0, bx[3]]);
             let bagX = -1e9;
             for (const b of per.bag) bagX = Math.max(bagX, b[0]);
             const cx = Math.max(p[0], q[0], bagX) + inv(12);
@@ -644,7 +563,6 @@ const SCENE = {
             h.stroke([pp, qq], { key: 'gl', standing: 'specimen', tag: false, weight: 0.9, alpha: 0.8 * ga, smooth: false });
             for (const c of [pp, qq]) h.stroke([[c[0] - t, c[1]], [c[0] + t, c[1]]], { key: 'glt' + (c === pp ? 'a' : 'b'), standing: 'specimen', tag: false, weight: 0.9, alpha: 0.8 * ga, smooth: false });
             this._gl = [pp[0], (pp[1] + qq[1]) / 2];
-            void ymax;
           }
         }
 
@@ -777,7 +695,7 @@ const SCENE = {
           { const FP = this.facePlan(e, this.b0(D)); placed.push([FP.fx - FP.rf - 4, FP.fy - FP.rf - 22, FP.fx + FP.rf + 4, FP.fy + FP.rf + 4]); } // the front view (drawn below, in screen pixels) is kept clear of by the words
           put('eye', tr('the eye'), m.eye[0], m.eye[1], 16, -14, a0);
           put('mouth', tr('the mouth'), m.mouth[0], m.mouth[1], -16, 16, a0);
-          if (m.nose) put('nose', S < 14.8 ? tr('smell placode') : 'nostril', m.nose[0], m.nose[1], -16, -10, a0);
+          if (m.nose) put('nose', S < 14.8 ? tr('smell placode') : tr('nostril'), m.nose[0], m.nose[1], -16, -10, a0);
           put('ear', S < 13.6 ? tr('ear pit and vesicle') : S < 18.5 ? tr('ear hillocks') : tr('the ear'), m.ear[0], m.ear[1], 16, -12, a0);
           if (m.tel) put('tel', S < 14.2 ? tr('forebrain') : tr('cerebral hemisphere'), (m.hemi ?? m.tel)[0], (m.hemi ?? m.tel)[1], -14, -14, a0);
           if (m.mid) put('mid', tr('midbrain'), m.mid[0], m.mid[1], 14, -16, a0);
@@ -830,12 +748,10 @@ const SCENE = {
         e.screen(() => {
           const f = e.free;
           if (layoutOf(e).port && this._glText && (wide + near) > 0.02) h.label(tr('in life {crl} mm crown to rump; specimens {gl}', { crl: fmtNum(WEEKS[G.wk].crl), gl: this._glText }), f.x1 - 8, f.y1 - 4, { key: 'l.glp', size: 11, align: 'right', alpha: 0.8 * clamp((wide + near) * 0.5 + 0.3) });
-          const ta = clamp(1 - (this.life - this.touchedAt - 2) / 6, 0, 1);
-          const port = layoutOf(e).port;
           let y = WR.y0;
           for (const r of WR.rows) {
             y += (r.gap ?? 0) + 16;
-            h.label(r.t, WR.x, y, { key: 'c.' + y, size: r.size, color: r.c ?? '#4a4239', alpha: (r.a ?? 1) * (ta > 0.02 && port ? 1 : 1), align: WR.align });
+            h.label(r.t, WR.x, y, { key: 'c.' + y, size: r.size, color: r.c ?? '#4a4239', alpha: (r.a ?? 1), align: WR.align });
           }
         });
 
@@ -918,11 +834,9 @@ const SCENE = {
       },
 
       drawStrip(e, G) {
-        const v = e.view;
         const L = layoutOf(e);
         const port = L.port;
         const D = G.D;
-        const y = L.stripY;
         const sx0 = e.width * (port ? 0.07 : 0.06), sx1 = e.width * (port ? 0.93 : 0.94);
         const ticks = (port ? STRIP_TICKS.filter((t) => t.label !== '12') : STRIP_TICKS).map((t) => ({ ...t }));
         // the words over the line (the movements) keep a measured gap; where a longer language would make two touch, the later is left out
@@ -936,11 +850,10 @@ const SCENE = {
           standing: 'specimen', alpha: 1, interactive: true,
           onChange: (x, phase) => {
             this.D = clamp(x, D0, D1);
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
-            if (this.D >= D1 - 0.01) this.reached = true;
+            holdFor(this, phase);
+            latchReached(this, this.D >= D1 - 0.01);
           },
         });
-        void v;
       },
 
       // ------------------------------------------------------- the rest
@@ -1130,16 +1043,16 @@ const SCENE = {
       },
 
       state() {
-        const o = { ...grab(this, ['D']), r: this.reached ? 1 : 0 };
+        const o = { ...grab(this, ['D']), r: reachedBit(this) };
         if (this.dent.depth > 0.01) { o.dentA = this.dent.a; o.dentD = this.dent.depth; o.dentAge = this.life - this.touchedAt; }
         return o;
       },
       restore(s) {
         put(this, s, { D: [D0, D1] });
-        this.dragAt = -99;
+        holdReset(this);
         this.dent = { a: Number.isFinite(s.dentA) ? s.dentA : 0, depth: Number.isFinite(s.dentD) ? Math.max(0, s.dentD) : 0, held: false };
         if (Number.isFinite(s.dentAge)) this.touchedAt = this.life - Math.max(0, s.dentAge);
-        this.reached = !!(s.r | 0) || this.D >= D1 - 0.01;
+        this.reached = reachedFrom(s, this.D >= D1 - 0.01);
       },
 
       // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the body rung and to the
@@ -1252,8 +1165,8 @@ const SCENE = {
         if (id === 'later') this.D = starts.find((x) => x > this.D + 0.05) ?? D1;
         else this.D = [...starts].reverse().find((x) => x < this.D - 0.05) ?? D0;
         this.D = clamp(this.D, D0, D1);
-        this.dragAt = this.life + 1.5;
-        if (this.D >= D1 - 0.01) this.reached = true;
+        holdKey(this);
+        latchReached(this, this.D >= D1 - 0.01);
       },
 
       // a drag across the wall of the sac: the wall dents under the finger; nothing inside answers

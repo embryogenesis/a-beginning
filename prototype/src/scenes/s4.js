@@ -28,15 +28,17 @@
 //     row 19); contested: in mice most fertilisers began before the shell (JIN), in human IVF in the cloud (YAN22)
 
 import { grab, put } from './state.js';
+import { mostlyOn } from './labels.js';
+import { createStir, drawFlecks } from './stir.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, hashStr, makeRng } from '../draw/rng.js';
+import { smoothstep } from '../draw/geom.js';
 import {
   EGG_R, ZONA_T, PERIVITELLINE_GAP, CLOUD_R, SPERM_HEAD_L, SPERM_TAIL_L, SPERM_BEAT_HZ,
 } from './figures.js';
 import { drawEggComplex, eggGeometry } from './figures-egg.js';
-import { drawSpermAtEgg, spermParts } from './figures-egg-meeting.js';
+import { cl } from './figures-egg-way.js';
+import { drawSpermAtEgg } from './figures-egg-meeting.js';
 import { tr } from '../i18n/i18n.js';
-import { textWidth } from '../draw/measure.js';
 
 const V_WATER = 49; // um/s, human sperm in a dish (GON21)
 const V_CLOUD = 4; // um/s INVENTED: slowed so that the passage can be watched
@@ -49,8 +51,7 @@ const LOOSEN_END = 0.55; // INVENTED: how far the cloud and corona have loosened
 const LOOSEN_T = 100; // world seconds over which it loosens
 const PROC0 = 0.55, PROC1 = 0.4; // transzonal processes: S3's value, and S5's (INVENTED)
 
-// ---- the tube (invented; copied from S3 so the framing is the same) -------
-const cl = (x) => [x, 650 * Math.sin(x / 4000) + 220 * Math.sin(x / 1500)];
+// ---- the tube (invented; the middle line is S3's, the walls are its simplified copy so the framing is the same) -------
 const hU = (x) => 860 + 120 * Math.sin(x / 520 + 0.7) + 60 * Math.sin(x / 230 + 2);
 const hL = (x) => 860 + 120 * Math.sin(x / 470 + 2.1) + 60 * Math.sin(x / 260 + 0.4);
 function tubeGeometry() {
@@ -193,7 +194,7 @@ export default {
       life: 0, // wall seconds, for ambient things
       beatPh: 0, // tail phase, cycles
       seed: env.seed >>> 0,
-      stirs: [],
+      stir: createStir(),
 
       update(dt, e) {
         this.t += dt * e.clock.rate;
@@ -205,8 +206,7 @@ export default {
         if (this.fx === undefined) { this.fx = ax; this.fy = ay; }
         const k = Math.min(1, dt * 1.2);
         this.fx += (ax - this.fx) * k; this.fy += (ay - this.fy) * k;
-        for (const s of this.stirs) s.age += dt;
-        this.stirs = this.stirs.filter((s) => s.age < 6);
+        this.stir.age(dt);
       },
 
       // the camera follows the sperm that is furthest on its way (halfway to the egg, so the egg stays in view)
@@ -223,16 +223,6 @@ export default {
         return best ? [best.p.x * 0.5, best.p.y * 0.5] : [0, 0];
       },
 
-      stirAt(x, y) {
-        let dx = 0, dy = 0;
-        for (const s of this.stirs) {
-          const d2 = ((x - s.x) ** 2 + (y - s.y) ** 2) / (s.r * s.r);
-          if (d2 > 9) continue;
-          const f = Math.exp(-d2) * Math.max(0, 1 - s.age / 6);
-          dx += s.vx * f; dy += s.vy * f;
-        }
-        return [dx, dy];
-      },
 
       places() {
         const out = [];
@@ -265,12 +255,12 @@ export default {
           TUBE.crests.forEach((c, i) => h.stroke(c, { key: 'cr' + i, standing: 'invented', alpha: 0.75 }));
         }
 
-        this.drawFlecks(g, e);
+        drawFlecks(g, e, { levels: FLECK_LEVELS, life: this.life, stirAt: this.stir.at });
 
         // cloud, then egg
         const ramp = smoothstep(0, LOOSEN_T, this.t);
         drawEggComplex(e, {
-          x: 0, y: 0, seed: this.seed, life: this.life, stirAt: (x, y) => this.stirAt(x, y), key: 's4',
+          x: 0, y: 0, seed: this.seed, life: this.life, stirAt: this.stir.at, key: 's4',
           tag: nearness > 0.5, spindle: true, pb1: true, granules: 1, release: 0, corona: 1, organelles: 0,
           loosen: LOOSEN_END * ramp, processes: PROC0 + (PROC1 - PROC0) * ramp,
         });
@@ -310,10 +300,8 @@ export default {
         // a word kept inside the free area where most of it is on the picture (its width measured; screen px)
         const lab = (t, x, y, a, o = {}) => {
           if (a <= 0.05) return;
-          const F = e.free, w = textWidth(t, o.size ?? 14), off = o.align === 'right' ? w : o.align === 'center' ? w / 2 : 0;
-          const [sx, sy] = e.toScreen(x, y), l0 = sx - off, seen = Math.min(F.x1, l0 + w) - Math.max(F.x0, l0);
-          const l = seen < w / 2 ? l0 : Math.min(F.x1 - 4 - w, Math.max(F.x0 + 4, l0));
-          h.label(t, l === l0 ? x : e.toWorld(l + off, sy)[0], y, { alpha: a, ...o, key: 'lab' + t });
+          const [sx, sy] = e.toScreen(x, y), m = mostlyOn(e, t, sx, { size: o.size ?? 14, align: o.align });
+          h.label(t, m.kept ? x : e.toWorld(m.x, sy)[0], y, { alpha: a, ...o, key: 'lab' + t });
         };
         lab(tr('the egg, in its cloud'), 0, CLOUD_R * 1.5 + 120, farness, { size: 13, align: 'center' });
         const midness = smoothstep(500, 1100, span) * (1 - smoothstep(2200, 3200, span));
@@ -329,44 +317,6 @@ export default {
           lab(tr('the egg’s spindle'), -4, 28, a, { size: 11, align: 'left' });
           if (wide) { ld([ZR * 0.7, -ZR * 0.56], [ZR + 16, -ZR * 0.8], 'ldc'); lab(tr('corona: cells touching the shell'), ZR + 18, -ZR * 0.8 + 3, a, { size: 11, align: 'left' }); }
         }
-      },
-
-      drawFlecks(g, e) {
-        const v = e.view, sc = v.scale;
-        const halfW = e.width / 2 / sc + 80, halfH = e.height / 2 / sc + 80;
-        g.save();
-        g.fillStyle = PALETTE.graphite;
-        const L = this.life;
-        FLECK_LEVELS.forEach((c, lv) => {
-          const n = v.span / c;
-          const w = smoothstep(1.4, 3, n) * (1 - smoothstep(9, 20, n));
-          if (w < 0.03) return;
-          const i0 = Math.floor((v.x - halfW) / c) - 1, i1 = Math.ceil((v.x + halfW) / c) + 1;
-          const j0 = Math.floor((v.y - halfH) / c) - 1, j1 = Math.ceil((v.y + halfH) / c) + 1;
-          const pts = [[], []];
-          for (let i = i0; i <= i1; i++) {
-            for (let j = j0; j <= j1; j++) {
-              const hh = hashStr(lv + ':' + i + ':' + j + ':' + e.seed);
-              for (let q = 0; q < 2; q++) {
-                const s1 = ((hh >>> (q * 8)) & 255) / 255, s2 = ((hh >>> (q * 8 + 3)) & 255) / 255, s3 = ((hh >>> (q * 5 + 11)) & 255) / 255, s4 = ((hh >>> (q * 7 + 1)) & 255) / 255;
-                const wx = 0.03 + s3 * 0.05, wy = 0.03 + s4 * 0.05;
-                let x = (i + s1) * c + 0.12 * c * Math.sin(L * wx + s2 * 6.28);
-                let y = (j + s2) * c + 0.12 * c * Math.cos(L * wy + s1 * 6.28);
-                const [sx, sy] = this.stirAt(x, y);
-                x += sx; y += sy;
-                pts[q].push(x, y);
-              }
-            }
-          }
-          const r = (1.15 + lv * 0.2) / sc;
-          pts.forEach((arr, q) => {
-            g.globalAlpha = w * (q ? 0.55 : 0.8);
-            g.beginPath();
-            for (let k = 0; k < arr.length; k += 2) { g.moveTo(arr[k] + r, arr[k + 1]); g.arc(arr[k], arr[k + 1], r, 0, 6.2832); }
-            g.fill();
-          });
-        });
-        g.restore();
       },
 
       // ------------------------------------------------------- the rest
@@ -470,7 +420,7 @@ export default {
       restore(s) {
         put(this, { t: s.wt }, { t: [0, 1e9] });
         put(this, s, { beatPh: [0, 1e9], fx: [-1e6, 1e6], fy: [-1e6, 1e6] });
-        this.stirs = [];
+        this.stir.clear();
       },
 
       describe(e) {
@@ -491,16 +441,7 @@ export default {
         return this.arrivedCount() >= 3;
       },
 
-      onDrag(p) {
-        if (p.phase === 'start' || p.phase === 'end') return;
-        const cap = 90;
-        let vx = p.dx * 1.6, vy = p.dy * 1.6;
-        const m = Math.hypot(vx, vy);
-        if (m > cap) { vx = (vx / m) * cap; vy = (vy / m) * cap; }
-        if (m < 0.01) return;
-        this.stirs.push({ x: p.x, y: p.y, vx, vy, r: 40 / Math.max(p.scale, 1e-3) + 40, age: 0 });
-        if (this.stirs.length > 40) this.stirs.shift();
-      },
+      onDrag(p) { this.stir.push(p); },
     };
   },
 };

@@ -11,7 +11,7 @@
 // (drag the strip, drag sideways, the arrow keys, or the two buttons) and sees the cells halve while the outline holds.
 // The body half lets the egg be carried slowly along the tube on a path and a pace that are ours.
 //
-// FIGURES (locators: "note NN" = womb-surround-corpus/notes/NN; "sheet" = the fact sheet named above)
+// FIGURES (locators: "note NN" = prenatal-psychology-corpus/notes/NN; "sheet" = the fact sheet named above)
 //   Dish medians, hours after injection (hpi), human, in a dish (Gomez 2022, annotations as computed in note 20 s2b):
 //     2 cells 27.0 (22.7-34.9, n 689); 4 cells 39.3 (33.5-49.8, n 649); 8 cells 56.8 (47.6-80.1, n 601);
 //     morula, compaction complete 93.8 (80.6-110.3, n 560); cavity starts 101.7 (n 519); full blastocyst 110.3 (n 468);
@@ -50,11 +50,12 @@
 
 // Added from Grossinger 2000 via corpus note 41: story fact.6.named-after-a-mulberry (checked against the dish morula time and the size finding).
 
-import { tr, fmtNum, LANG, midSentence } from '../i18n/i18n.js';
+import { tr, fmtNum, midSentence } from '../i18n/i18n.js';
 import { textWidth, wrapText } from '../draw/measure.js';
-import { grab, put } from './state.js';
+import { grab, put, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
+import { clamp, lerp } from '../draw/geom.js';
 import { ZONA_R } from './figures.js';
 import { drawEarlyConceptus, drawEarlyScaled, ZONA_IN } from './figures-early.js';
 import { hardIdsForChapter } from '../data/hard.js';
@@ -82,8 +83,6 @@ const T_SETTLE = 92; // the egg has come to rest in the uterus (invented)
 
 let ENV = null; // the live env of the running scene
 const PORTRAIT = () => !!ENV && ENV.width < ENV.height * 0.9;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---- layout ------------------------------------------------------------------
 // 'stack': a landscape picture whose free area is nearly square (the voices' column at 1024 wide leaves about 450 px): the dish lies above the
@@ -128,16 +127,7 @@ function eggAt(T, life) {
 
 // the uterus: cavity outline (ours)
 const UT = [[310, -24], [350, -90], [430, -140], [530, -158], [600, -108], [618, 0], [600, 108], [530, 158], [430, 140], [350, 90], [310, 24]];
-const UTW = UT.map(([a, c]) => [a < 330 ? a + 6 : a + (a - 330) * 0.12 + 0, c * 1.0 + Math.sign(c) * 34]);
-
-function stageOf(T) {
-  if (T < T_C2) return 'egg';
-  if (T < T_C4) return 'cells2';
-  if (T < T_C8) return 'cells4';
-  if (T < T_MOR) return 'cells8';
-  if (T < T_BLAST) return 'morula';
-  return 'blastocyst';
-}
+const UTW = UT.map(([a, c]) => [a < 330 ? a + 6 : a + (a - 330) * 0.12, c + Math.sign(c) * 34]);
 
 // lower case for the English sentence that quotes a clock; other languages keep the clock's words as written (their capitals are not a sentence start)
 const lc = midSentence;
@@ -233,8 +223,8 @@ const SCENE = {
 
       update(dt, e) {
         this.life += dt;
-        if (this.life - this.dragAt > 0.5) this.T = Math.min(T_TO, this.T + (dt * e.clock.rate) / 3600);
-        if (this.T >= T_END) this.reached = true;
+        if (clockFree(this)) this.T = Math.min(T_TO, this.T + (dt * e.clock.rate) / 3600);
+        latchReached(this, this.T >= T_END);
       },
 
       G(e) {
@@ -426,8 +416,6 @@ const SCENE = {
         const { L, T, dx, dy } = G;
         const dr = L.portrait ? 100 : 190;
         h.wash(h.blobPoints(dx, dy, dr, dr * 0.98, { key: 'drop', irregular: 0.05, n: 14 }), { key: 'dropw', color: PALETTE.mist, washAlpha: 0.2, layers: 2, edge: false });
-        const stage = stageOf(T);
-        void stage;
         const near = e.view.rungIndex === 2; // 'inside'
         const labA = e.view.rungIndex === 0 || (L.portrait && !near) ? 0 : smoothstep(0.9, 1.3, sc);
         this.eo = drawEarlyConceptus(e, { x: dx, y: dy, key: 'dc', rot: 0.35, tag: L.portrait ? false : undefined, ...earlyParams(T), labels: { main: labA, fine: smoothstep(2.0, 2.4, sc) * labA, short: L.portrait } });
@@ -450,8 +438,7 @@ const SCENE = {
         if (e.view.rungIndex !== 2) h.label(tr('the shell stays the same size'), dx, dy + ZONA_R + inv(40) + inv(16) * (cells.length - 1), { key: 'lab.same', size: 11, align: 'center', alpha: 0.7 });
       },
 
-      stripY(e, L) {
-        void L;
+      stripY(e) {
         return e.regions.strip.line;
       },
 
@@ -461,7 +448,7 @@ const SCENE = {
         const days = Math.round((T / 24) * 10) / 10;
         e.strip({
           key: 'days', from: T_FROM, to: T_TO, value: T, step: 1,
-          x0: e.width * (L.portrait ? 0.08 : 0.1), x1: e.width * (L.portrait ? 0.92 : 0.9), y: this.stripY(e, L),
+          x0: e.width * (L.portrait ? 0.08 : 0.1), x1: e.width * (L.portrait ? 0.92 : 0.9), y: this.stripY(e),
           ticks: [
             { at: T_C2, label: tr('2 cells'), up: false },
             { at: T_C4, label: tr('4 cells'), up: true },
@@ -475,8 +462,8 @@ const SCENE = {
           standing: 'dish', interactive: true,
           onChange: (x, phase) => {
             this.T = clamp(x, T_FROM, T_TO);
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
-            if (this.T >= T_END) this.reached = true;
+            holdFor(this, phase);
+            latchReached(this, this.T >= T_END);
           },
         });
       },
@@ -586,7 +573,7 @@ const SCENE = {
         }
         out.push({
           id: 'clock', label: tr('The days'), standing: 'dish',
-          shape: stripRect(e, L, this, G),
+          shape: stripRect(e, L, this),
           what: tr('The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press the arrow keys.'),
           setting: tr('human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)'),
           how: tr('Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3. Each has a wide spread, up to 30 to 40 hours at the blastocyst. These are hours of an embryo in an incubator; in the body none of them has been seen. Fixed specimens suggest cleavage there is "not much faster than one division per day."'),
@@ -595,8 +582,8 @@ const SCENE = {
         return out;
       },
 
-      state() { return { ...grab(this, ['T']), r: this.reached ? 1 : 0 }; },
-      restore(s) { put(this, s, { T: [T_FROM, T_TO] }); this.dragAt = -99; this.reached = !!(s.r | 0) || this.T >= T_END; },
+      state() { return { ...grab(this, ['T']), r: reachedBit(this) }; },
+      restore(s) { put(this, s, { T: [T_FROM, T_TO] }); holdReset(this); this.reached = reachedFrom(s, this.T >= T_END); },
 
       // The layer of forces (experimental; README, "The layer of forces"): the arrows of src/data/forces.js that belong to the dish rungs and to the
       // hour, placed on the cells the figure has just drawn (this.eo: centres and radii). World units; the shell draws them.
@@ -690,18 +677,18 @@ const SCENE = {
         if (id === 'later') to = stops.find((x) => x > T + 0.05) ?? T_TO;
         else to = [...stops].reverse().find((x) => x < T - 0.05) ?? T_FROM;
         this.T = to;
-        this.dragAt = this.life + 1.5;
-        if (this.T >= T_END) this.reached = true;
+        holdKey(this);
+        latchReached(this, this.T >= T_END);
       },
 
       onDrag(p) {
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         if (p.phase === 'start') return;
         const dpx = p.dx * p.scale;
         const perPx = (T_TO - T_FROM) / (0.8 * this.e.width);
         this.T = clamp(this.T + dpx * perPx, T_FROM, T_TO);
-        if (this.T >= T_END) this.reached = true;
+        latchReached(this, this.T >= T_END);
       },
     };
   },
@@ -715,12 +702,11 @@ function ring2(L) {
   return up.concat(lo.reverse());
 }
 
-function stripRect(e, L, inst, G) {
+function stripRect(e, L, inst) {
   const v = e.view;
-  const sy = inst.stripY(e, L);
+  const sy = inst.stripY(e);
   const ex0 = e.width * (L.portrait ? 0.08 : 0.1) - 12, ex1 = e.width * (L.portrait ? 0.92 : 0.9) + 12;
   const tl = [[ex0, sy - 40], [ex1, sy + 32]].map(([sx, sy2]) => [v.x + (sx - v.cx) / v.scale, v.y + (sy2 - v.cy) / v.scale]);
-  void G;
   return { type: 'rect', x0: tl[0][0], y0: tl[0][1], x1: tl[1][0], y1: tl[1][1] };
 }
 

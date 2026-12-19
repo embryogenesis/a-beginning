@@ -9,7 +9,7 @@ projects, and sentences the project wrote itself. Each entry has a short
 id; the earlier statement and where it stood; what replaced it; its
 standing (measured in women, in a dish, seen in mice, textbook consensus,
 cited, contested, or a lineage's reading); and the note and section where
-the evidence is set out ("note NN §X", in `womb-surround-corpus/notes/`).
+the evidence is set out ("note NN §X", in `prenatal-psychology-corpus/notes/`).
 Where two notes disagree, the later one holds.
 
 Anyone can send a correction: say what is claimed and where, what the source

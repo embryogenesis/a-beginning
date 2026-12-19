@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c0&nodialog=1 size=1280x800 secs=7
 // Frame-rate probe: counts animation frames over 2 s at each rung. Prints to stdout.
 export default async (page) => {
   for (const rung of [0, 1, 2]) {

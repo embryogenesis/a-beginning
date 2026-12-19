@@ -66,7 +66,7 @@ project owner on the same day.
   (`research/prior-work-and-models.md` §2).
 - `library/` (the extracted texts) and `models/` (the mirrored datasets) are
   source material shared by all three prototypes and remain in use.
-- The literature records stay in `../womb-surround-corpus/` as this project's
+- The literature records stay in `../prenatal-psychology-corpus/` as this project's
   own package.
 
 **From 11 — one global language.** *(Revised 2026-11-30: English first; the two-language consequences below apply when German is added.)*
@@ -374,7 +374,7 @@ but don't draw them in imagery."
 
 - The project is renamed from the working title "Womb Surround" to **"A Beginning"**; its directory is `a-beginning/`. This replaces
   decision 1 of 2026-11-29. The subtitle that goes with it: "From conception to the first hour after birth."
-- The literature corpus keeps its name, **Womb Surround Corpus**, and its directory `womb-surround-corpus/`.
+- The literature corpus keeps its name, **Womb Surround Corpus**, and its directory `prenatal-psychology-corpus/`.
 - "Womb surround" in these documents from now on means only Castellino's practice, never this project. Dated research notes written
   before the change have had the project's name replaced; quotations and the outside review of 2026-11-30 are left as written.
 - The question of asking the holders of the lineage for the name falls away. Whether to tell them of the piece, and of the use of

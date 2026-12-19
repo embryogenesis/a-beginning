@@ -13,13 +13,17 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { corpusNote, requireCorpus } from './lib/site.mjs';
+import { corrected } from './lib/corrections.mjs';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = import.meta.dirname;
+if (process.argv.length < 3) requireCorpus({ soft: true }); // the notes are outside the repository; CORPUS_DIR says where
 const NOTES = {
-  40: process.argv[2] ?? path.resolve(here, '../../../womb-surround-corpus/notes/40-regression-statements-by-stage.md'),
-  46: process.argv[3] ?? path.resolve(here, '../../../womb-surround-corpus/notes/46-more-voices-by-stage-and-invented-voices.md'),
+  40: process.argv[2] ?? corpusNote('40-regression-statements-by-stage.md'),
+  46: process.argv[3] ?? corpusNote('46-more-voices-by-stage-and-invented-voices.md'),
 };
-const note = { 40: fs.readFileSync(NOTES[40], 'utf8'), 46: fs.readFileSync(NOTES[46], 'utf8') };
+// the notes as the app quotes them: the few deliberate typesetting corrections of tools/lib/corrections.mjs applied
+const note = { 40: corrected(fs.readFileSync(NOTES[40], 'utf8')), 46: corrected(fs.readFileSync(NOTES[46], 'utf8')) };
 const { VOICES } = await import(path.resolve(here, '../src/data/voices.js'));
 
 let bad = 0;

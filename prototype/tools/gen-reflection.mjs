@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = import.meta.dirname;
 const IN = path.resolve(here, 'data/reflection.json');
 const OUT = path.resolve(here, '../src/data/reflection.js');
 const j = JSON.parse(fs.readFileSync(IN, 'utf8'));

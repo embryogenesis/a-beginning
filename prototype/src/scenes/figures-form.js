@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c8 (importers: c8)
 // Figures for chapter 8 "The first form" (Carnegie stages 6-13, preserved specimens). Four drawings, all new, all built from
 // written descriptions, plus one outline traced from a 3D surface model:
 //   drawDorsalDetail   the structures on and under the disc seen from the back (stage by stage, sheet below)
@@ -12,7 +13,7 @@
 //
 // ---------------------------------------------------------------------------------------------------------------------------
 // DRAWING SHEET (what is there and where; locators: ORM87 = O'Rahilly & Mueller 1987 as quoted in corpus note 18 s3 and note 36 s2;
-// "note" = womb-surround-corpus/notes/N; LAR = Larsen 6e, SAD = Sadler/Langman, MOO = Moore (German), CAR = Carlson, ENG = England)
+// "note" = prenatal-psychology-corpus/notes/N; LAR = Larsen 6e, SAD = Sadler/Langman, MOO = Moore (German), CAR = Carlson, ENG = England)
 // Ages: days from fertilisation; the scene shows both the 1987 and the 2010 table (note 18 s3k), this module only needs the stage.
 //
 // CS6 (13 d 1987; 16-18? 2010; 0.2 mm): ORM87 splits it. 6a: a flat oval disc of two layers, no axial feature described (8672, 8360: disc 0.2 x 0.06 mm;
@@ -69,10 +70,10 @@ import { tr } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep as ss } from '../draw/rng.js';
 import { bodyAt } from './figures-body.js';
+import { TAU, lerp, clamp01, hashSin2, ellipsePoly } from '../draw/geom.js';
+const jit = hashSin2;
+const ell = (cx, cy, rx, ry, n = 16, rot = 0) => ellipsePoly(cx, cy, rx, ry, n, rot);
 
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 // ---- the pen: pencil where a source stands behind it (w = 1), dotted between stages (w = 0) ----------------------------
 function pen(h, pw, alpha = 1, noLabel = false) {
@@ -106,12 +107,6 @@ function cells(ctx, list, fill, alpha, lw = 0.45) {
   ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = fill; ctx.fill();
   ctx.globalAlpha = alpha * 0.8; ctx.strokeStyle = PALETTE.graphite; ctx.lineWidth = lw; ctx.stroke();
   ctx.restore();
-}
-const jit = (i, j) => { const t = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return t - Math.floor(t); };
-function ell(cx, cy, rx, ry, n = 16, rot = 0) {
-  const out = [], c = Math.cos(rot), s = Math.sin(rot);
-  for (let i = 0; i < n; i++) { const t = (i / n) * TAU, x = Math.cos(t) * rx, y = Math.sin(t) * ry; out.push([cx + x * c - y * s, cy + x * s + y * c]); }
-  return out;
 }
 
 // =============================================================================================================================
@@ -357,11 +352,9 @@ export function drawSection(h, o) {
     if (!thumb) {
       const ect = [];
       for (let x = -Hw * 0.97; x <= Hw * 0.97; x += cs * 1.5 / U * 1.0) {
-        const nearTube = tube > 0.6 ? 0 : 1;
         if (tube > 0.5 && Math.abs(x) < 0.01) continue;
         if (Math.abs(x) < foldX * 0.95 && tube < 0.2 && closing < 0.5) continue; // the plate, not ectoderm
         ect.push([X(x), Y(topY(x) + 0.022), cs * 0.62, cs * 0.26, Math.atan2(topY(x + 0.02) - topY(x - 0.02), 0.04)]);
-        void nearTube;
       }
       cellsC(ctx, ect, PALETTE.apricot, 0.9 * bo, o.px);
     }
@@ -496,7 +489,6 @@ export function drawSection(h, o) {
 // blend of 12 and 14). Stages 6 to 10 are a plate of our own (flat, then the head and tail folds curling toward the belly) that is blended
 // into the traced outline between stages 10 and 11; the places of eye, ear and the rest are carried along on the plate by where they lie in
 // the traced body. Everything below is in chord units (the greatest length = 1) and is scaled by the scene.
-const NSEG = 160;
 const sideCache = new Map();
 function paramCentre(s, t) { const c = ss(8.4, 11, s); return { x: 0.2 * c * (1 - Math.pow(2 * t - 1, 2)), y: (t - 0.5) * 0.96 }; }
 function paramThick(s, t) {
@@ -888,12 +880,6 @@ export function drawInnerA(h, g) {
   }
 }
 
-/** Villi of three kinds at angle a on a shell of radius R: primary (cytotrophoblast column with syncytial cover), secondary (core of mesoderm),
- *  tertiary (with small vessels). kind 1..3 and u (length) given by the scene; the stage thresholds are the scene's. */
-export function drawVillus(h, key, cx, cy, R, a, len, kind, alpha, w) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  drawVillusAt(h, key, cx + ca * R, cy + sa * R, ca, sa, len, kind, alpha, w);
-}
 /** The same villus from any base point (bx, by) in the direction (ca, sa) (a unit vector): a shell that is not a circle, or a base inside the wall.
  *  tint is an optional wash colour (the young, unbranched villi are paler). */
 export function drawVillusAt(h, key, bx, by, ca, sa, len, kind, alpha, w, tint) {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act node secs=1
 // C12: does the head fit the traced canal? For each moment of the head's way, the least distance (mm) between the child's head and
 // the cut bones (sacrum with tail bone, pubic joint) in the bones' frame; negative = they overlap. Not a shot act: run with node.
 // trunkSac / trunkSym: the trunk's least distance, or "IN d" with the deepest overlap either way; child: the deepest overlap of any

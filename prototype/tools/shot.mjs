@@ -16,69 +16,40 @@
 // --wait    milliseconds to wait after load before acting (default 300)
 // --script  a module exporting `default async (page, shot) => {}`; `shot(name)`
 //           saves an extra picture to shots/<name>.png (or $SHOTS_DIR/<name>.png)
-// Exit code 1 if the page threw or logged an error.
+// Without --url, the address in the act's header line (`// @act url=...`, see tools/run-acts.mjs) is used.
+// Exit code 1 if the page threw or logged an error, or the script failed (the picture is still written).
 
-import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
-import { existsSync, statSync } from 'node:fs';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT as root, ORIGIN as origin, actHeader, attachSite, collectErrors, launch, parseArgs } from './lib/site.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const args = Object.fromEntries(
-  process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map((s) => {
-    const i = s.indexOf(' ');
-    return i < 0 ? [s, 'true'] : [s.slice(0, i), s.slice(i + 1).trim()];
-  }),
-);
-const [w, h] = (args.size ?? '1280x800').split('x').map(Number);
+const args = parseArgs(process.argv.slice(2));
+const header = args.script ? actHeader(resolve(root, args.script)) : null;
+const [w, h] = (args.size ?? header?.size ?? '1280x800').split('x').map(Number);
 const out = resolve(root, args.out ?? 'shots/out.png');
 // --site <dir>: serve that directory instead of the prototype's own (e.g. the output of tools/build-static.mjs: --site dist)
 const site = args.site ? resolve(root, args.site) : root;
-const origin = 'http://womb.local';
-const types = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2',
-};
 
-const shell = join(root, '.browsers/chrome-headless-shell-mac-arm64/chrome-headless-shell');
-const browser = await chromium.launch(existsSync(shell) ? { executablePath: shell } : {});
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 const errors = [];
-page.on('console', async (m) => {
-  if (m.type() !== 'error') return;
-  // where it happened: the address (the scene and moment) and, for an Error object, the first lines of its stack
-  const stack = await m.args()[0]?.evaluate((e) => (e && e.stack ? e.stack.split('\n').slice(1, 4).join(' | ') : '')).catch(() => '');
-  errors.push('console: ' + m.text() + '  @ ' + page.url().replace(/^.*?\?/, '?') + (stack ? '  ' + stack : ''));
-});
-page.on('pageerror', (e) => errors.push('thrown: ' + (e.stack || e.message)));
-await page.route('**/*', async (route) => {
-  const u = new URL(route.request().url());
-  if (u.origin !== origin) { errors.push('outside request: ' + u.href); return route.abort(); }
-  let p = normalize(decodeURIComponent(u.pathname));
-  if (p.endsWith('/')) p += 'index.html';
-  const file = join(site, p);
-  if (!file.startsWith(site) || !existsSync(file) || statSync(file).isDirectory()) {
-    errors.push('missing file: ' + p);
-    return route.fulfill({ status: 404, body: 'not found' });
-  }
-  return route.fulfill({
-    status: 200, body: await readFile(file),
-    contentType: types[extname(file)] ?? 'application/octet-stream',
-  });
-});
+collectErrors(page, errors);
+await attachSite(page, { site, origin, errors });
 
-let url = args.url ?? '';
+let url = args.url ?? header?.url ?? '';
 if (!url.startsWith('/')) url = '/index.html' + url;
 await page.goto(origin + url, { waitUntil: 'load' });
 await page.waitForTimeout(Number(args.wait ?? 300));
 const shot = async (name) => page.screenshot({ path: resolve(root, process.env.SHOTS_DIR || 'shots', name + '.png') }); // SHOTS_DIR: elsewhere (a walk in another language)
-if (args.script) {
-  const mod = await import(pathToFileURL(resolve(root, args.script)).href);
-  await mod.default(page, shot);
-}
-await page.screenshot({ path: out });
+let failed = null;
+try {
+  if (args.script) {
+    const mod = await import(pathToFileURL(resolve(root, args.script)).href);
+    await mod.default(page, shot);
+  }
+} catch (e) { failed = e; }
+await page.screenshot({ path: out }).catch(() => {}); // also after a failed script: the state at the failure
 await browser.close();
 console.log('wrote ' + out);
+if (failed) errors.unshift('script failed: ' + (failed.stack || failed.message || failed));
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

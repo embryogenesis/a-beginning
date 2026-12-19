@@ -3,14 +3,15 @@
 // The messages of the page and their translations. See src/i18n/i18n.js for how the page uses them and README, "Languages".
 //
 //   node tools/i18n.mjs extract              writes tools/i18n/messages.json: every English message, by group, with where it is used
-//   node tools/i18n.mjs check [lang ...]     per language: missing, stale (no longer in the English), and broken ({x} placeholders,
+//   node tools/i18n.mjs check [lang ...]     (writes nothing) per language: missing, stale (no longer in the English), and broken ({x} placeholders,
 //                                            plural forms); exit 1 on a broken one, or with --strict on a missing one;
 //                                            (#n) after a group: n translations whose numbers differ from the English
 //                                            (--nums lists them: a changed figure, or a translation set against the wrong message)
 //   node tools/i18n.mjs todo <lang> <group> [i/n]  the messages of a group (or its i-th of n parts) still to translate, with
 //                                            their context, as JSON on stdout
-//   node tools/i18n.mjs build                tools/i18n/<lang>/<group>.json -> src/i18n/<lang>/<group>.js and src/i18n/<lang>/index.js
-//                                            (only messages the English still has)
+//   node tools/i18n.mjs build [--check]      tools/i18n/<lang>/<group>.json -> src/i18n/<lang>/<group>.js and src/i18n/<lang>/index.js
+//                                            (only messages the English still has); --check writes nothing and exits 1 if a generated
+//                                            file differs from what build would write (or is missing, or is extra)
 //   node tools/i18n.mjs untranslated [file]  string literals that look like words a viewer reads but are not wrapped; judge each
 //                                            (a line with "i18n-skip" in a comment is left out)
 //
@@ -21,13 +22,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { SCENE_IDS } from './lib/site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const TR_DIR = path.join(ROOT, 'tools/i18n');
 const MSG_FILE = path.join(TR_DIR, 'messages.json');
 
-const SCENE_IDS = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
 const DEV = ['hands.js', 'figuresheet.js'];
 const CALLS = Object.assign(Object.create(null), { tr: 1, trx: 2, trn: 3, N_: 1 });
 
@@ -35,8 +36,11 @@ function groupOf(rel) {
   const b = path.basename(rel, '.js');
   if (rel.startsWith('src/scenes/')) {
     if (SCENE_IDS.includes(b)) return b;
+    // a scene split into parts (c12-plan.js, c12-cards.js …) keeps its scene's group, so its words load with the scene
+    const part = /^([cs]\d+)-/.exec(b);
+    if (part && SCENE_IDS.includes(part[1])) return part[1];
     if (DEV.includes(path.basename(rel))) return 'dev';
-    if (['index.js', 'placeholder.js', 'state.js'].includes(path.basename(rel))) return 'shell';
+    if (['index.js', 'state.js'].includes(path.basename(rel))) return 'shell';
     return 'figures';
   }
   return 'shell';
@@ -145,7 +149,8 @@ function scanHtml(file) {
   return msgs;
 }
 
-async function extract({ quiet = false } = {}) {
+let MSGS = null; // the messages of the last extract, when it was not written to disk
+async function extract({ quiet = false, write = true } = {}) {
   const groups = Object.fromEntries(GROUP_ORDER.map((g) => [g, {}]));
   const seen = new Map();
   const add = (group, key, info) => {
@@ -171,8 +176,11 @@ async function extract({ quiet = false } = {}) {
     });
   }
   for (const g of Object.keys(groups)) if (!Object.keys(groups[g]).length) delete groups[g];
-  fs.mkdirSync(TR_DIR, { recursive: true });
-  fs.writeFileSync(MSG_FILE, JSON.stringify(groups, null, 1) + '\n');
+  MSGS = write ? null : groups;
+  if (write) {
+    fs.mkdirSync(TR_DIR, { recursive: true });
+    fs.writeFileSync(MSG_FILE, JSON.stringify(groups, null, 1) + '\n');
+  }
   if (!quiet) {
     for (const [g, m] of Object.entries(groups)) console.log(g.padEnd(12), String(Object.keys(m).length).padStart(5), 'messages', String(Object.keys(m).reduce((a, k) => a + k.length, 0)).padStart(8), 'chars');
     if (dynamic.length) { console.log(`\n${dynamic.length} calls without literal arguments (not extractable; mark a deliberate one with // i18n-ok):`); for (const d of dynamic) console.log('  ' + d); }
@@ -180,7 +188,7 @@ async function extract({ quiet = false } = {}) {
   return groups;
 }
 
-const loadMsgs = () => JSON.parse(fs.readFileSync(MSG_FILE, 'utf8'));
+const loadMsgs = () => MSGS ?? JSON.parse(fs.readFileSync(MSG_FILE, 'utf8'));
 const langs = () => fs.existsSync(TR_DIR) ? fs.readdirSync(TR_DIR).filter((d) => d !== 'glossary' && !d.startsWith('.') && fs.statSync(path.join(TR_DIR, d)).isDirectory()) : [];
 function loadTr(lang) {
   const dir = path.join(TR_DIR, lang), out = {};
@@ -274,22 +282,34 @@ function todo(lang, group, part) {
   process.stdout.write(JSON.stringify(out, null, 1) + '\n');
 }
 
-function build() {
+function build(check = false) {
   const msgs = loadMsgs();
   const keyGroup = new Map();
   for (const [g, m] of Object.entries(msgs)) for (const k of Object.keys(m)) keyGroup.set(k, g);
+  const stale = [];
   for (const lang of langs()) {
     const tr = loadTr(lang);
     const byGroup = {};
     for (const [k, v] of Object.entries(tr)) { const g = keyGroup.get(k); if (g && g !== 'dev') (byGroup[g] ??= {})[k] = v; }
     const outDir = path.join(SRC, 'i18n', lang);
-    fs.rmSync(outDir, { recursive: true, force: true });
-    fs.mkdirSync(outDir, { recursive: true });
     const head = `// SPDX-License-Identifier: AGPL-3.0-or-later\n// Generated by tools/i18n.mjs build from tools/i18n/${lang}/; do not edit.\n`;
     const names = Object.keys(byGroup).sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b));
-    for (const g of names) fs.writeFileSync(path.join(outDir, `${g}.js`), `${head}export default ${JSON.stringify(byGroup[g], null, 0)};\n`);
-    fs.writeFileSync(path.join(outDir, 'index.js'), `${head}${names.map((g, i) => `import m${i} from './${g}.js';`).join('\n')}\nexport default [${names.map((g, i) => `m${i}`).join(', ')}];\n`);
+    const files = new Map(names.map((g) => [`${g}.js`, `${head}export default ${JSON.stringify(byGroup[g], null, 0)};\n`]));
+    files.set('index.js', `${head}${names.map((g, i) => `import m${i} from './${g}.js';`).join('\n')}\nexport default [${names.map((g, i) => `m${i}`).join(', ')}];\n`);
+    if (check) {
+      const have = fs.existsSync(outDir) ? fs.readdirSync(outDir) : [];
+      for (const [f, text] of files) if (!have.includes(f) || fs.readFileSync(path.join(outDir, f), 'utf8') !== text) stale.push(`src/i18n/${lang}/${f}`);
+      for (const f of have) if (!files.has(f)) stale.push(`src/i18n/${lang}/${f} (extra)`);
+      continue;
+    }
+    fs.rmSync(outDir, { recursive: true, force: true });
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const [f, text] of files) fs.writeFileSync(path.join(outDir, f), text);
     console.log(`${lang}: ${names.length} groups, ${Object.values(byGroup).reduce((a, m) => a + Object.keys(m).length, 0)} messages`);
+  }
+  if (check) {
+    if (stale.length) { console.error('generated translations differ from tools/i18n (run: node tools/i18n.mjs build):\n  ' + stale.join('\n  ')); process.exitCode = 1; }
+    else console.log('i18n build: generated files are current');
   }
 }
 
@@ -325,8 +345,8 @@ function untranslated(files) {
 
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'extract') await extract();
-else if (cmd === 'check') { await extract({ quiet: true }); check(rest.filter((a) => !a.startsWith('--')), rest.includes('--strict')); }
+else if (cmd === 'check') { await extract({ quiet: true, write: false }); check(rest.filter((a) => !a.startsWith('--')), rest.includes('--strict')); }
 else if (cmd === 'todo') { await extract({ quiet: true }); todo(rest[0], rest[1], rest[2]); }
-else if (cmd === 'build') { await extract({ quiet: true }); build(); }
+else if (cmd === 'build') { const chk = rest.includes('--check'); await extract({ quiet: true, write: !chk }); build(chk); }
 else if (cmd === 'untranslated') untranslated(rest);
 else { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(2, 17).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 2; }

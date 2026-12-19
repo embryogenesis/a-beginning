@@ -60,36 +60,17 @@
 // Added from Grossinger 2000 via corpus note 41: one lineage story, fact.13.placenta-into-death (Parvati quoted). The change of the circulation at the
 // first breath was not added: the corpus does not confirm it.
 
-import { grab, put } from './state.js';
-import { tr, trn, fmtNum } from '../i18n/i18n.js';
+import { grab, put, fitRung, clockFree, holdFor, holdKey, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
+import { tr, trn } from '../i18n/i18n.js';
 import { PALETTE } from '../draw/paper.js';
-import { smoothstep, rngFor } from '../draw/rng.js';
-import { crayonTextCanvas, CRAYON_FONT } from '../draw/hand.js';
+import { smoothstep } from '../draw/rng.js';
+import { TAU, lerp, clamp01, smooth01 as ease } from '../draw/geom.js';
+import { crayonWords } from '../draw/hand.js';
 import { textWidth, thinLabels } from '../draw/measure.js';
 import { hardIdsForChapter } from '../data/hard.js';
 import { drawBody, bodyGeometry, drawCord, cordVia, drawPlacentaDisc, POSES, blendPose } from './body.js';
 
 const sm = smoothstep;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
-const ease = (x) => x * x * (3 - 2 * x);
-const TAU = Math.PI * 2;
-// the school's words in crayon, written once per text and size (a memo; draw stays a function of the state)
-const CRAYON_MEMO = new Map();
-function crayonWords(e, key, text, size) {
-  const dpr = e.dpr || 1, k = key + '|' + text + '|' + size + '|' + dpr;
-  let c = CRAYON_MEMO.get(k);
-  if (!c) {
-    if (CRAYON_MEMO.size > 40) CRAYON_MEMO.clear();
-    const m = document.createElement('canvas').getContext('2d');
-    m.font = `${size}px ${CRAYON_FONT}`; // i18n-skip: font
-    const o = { size, lh: size * 1.25, w: Math.ceil(m.measureText(text).width) + 6, h: Math.ceil(size * 1.5), dpr, color: PALETTE.layer };
-    c = { cv: crayonTextCanvas(rngFor(e.seed, 'c13', key), [text], o), w: o.w, h: o.h };
-    CRAYON_MEMO.set(k, c);
-  }
-  return c;
-}
-
 // ---- the hour, in seconds after the birth -----------------------------------
 const E = {
   breath: 14, cry: 28, pulse: 68, cryEnd: 120, flowEnd: 270, eyes: 210, active: 480,
@@ -247,10 +228,10 @@ const SCENE = {
       update(dt, e) {
         this.life += dt;
         const was = this.T;
-        if (this.life - this.dragAt > 0.5) this.T = Math.min(T_MAX, this.T + dt * e.clock.rate);
+        if (clockFree(this)) this.T = Math.min(T_MAX, this.T + dt * e.clock.rate);
         if (was < E.breath && this.T >= E.breath) this.bAt = this.life;
         if (this.T < E.breath) this.bAt = null;
-        if (this.T >= E.sleep) this.reached = true;
+        latchReached(this, this.T >= E.sleep);
       },
 
       updateRungs(e) { this.fitRungs(e); },
@@ -266,15 +247,10 @@ const SCENE = {
           : { x0: f.x0 + 20, x1: f.x1 - 20, y0: f.y0 + 4, y1: f.y1 - 4 };
         const boxes = [[-480, 420, -350, 440], [-300, 200, -280, 190], [-40, 440, -30, 440]];
         const vcx = e.view.cx ?? f.cx, vcy = e.view.cy ?? f.cy;
-        const aw = area.x1 - area.x0, ah = area.y1 - area.y0;
-        boxes.forEach(([x0, x1, y0, y1], i) => {
-          const sc = Math.min(aw / (x1 - x0), ah / (y1 - y0));
+        boxes.forEach((box, i) => {
           const r = SCENE.rungs[i];
-          r.span = Math.min(f.w, f.h) / sc;
-          const acx = (area.x0 + area.x1) / 2, acy = (area.y0 + area.y1) / 2;
-          r.x = (x0 + x1) / 2 - (acx - vcx) / sc;
-          r.y = (y0 + y1) / 2 - (acy - vcy) / sc;
-          r.follow = i === 0 ? 0 : 0;
+          fitRung(r, box, area, f, vcx, vcy);
+          r.follow = 0;
         });
       },
 
@@ -329,8 +305,6 @@ const SCENE = {
         const hand = [lerp(reachH[0], restH[0], armA), lerp(reachH[1], restH[1], armA) + 4 * bre];
         const ik = reach2(S, hand, 285, 255);
         const wr = ik.wrist, el = ik.elbow;
-        const fd = [wr[0] - el[0], wr[1] - el[1]], fl = Math.hypot(...fd) || 1;
-        void fd; void fl;
         // the hand lies along the child's back, its fingers towards her head (the hand goes with the child as it moves up her chest)
         const tip = [wr[0] - DD[0] * 96 + NR[0] * 6, wr[1] - DD[1] * 96 + NR[1] * 6];
         const armPts = [S, [(S[0] + el[0]) / 2, (S[1] + el[1]) / 2], el, [(el[0] + wr[0]) / 2, (el[1] + wr[1]) / 2], wr, tip];
@@ -340,7 +314,7 @@ const SCENE = {
         const look = 0.38 * sm(E.eyes, E.look + 200, T) * (1 - 0.1 * sleepA) + 0.05 * bre;
         // the placenta: inside (white paper) until it comes away and out, then lying beside her
         const away = sm(E.placStart, E.placeBorn + 40, T);
-        const pc = [lerp(P_IN[0], P_OUT[0], away) + 26 * Math.sin(Math.PI * away), lerp(P_IN[1], P_OUT[1], away) + 40 * Math.sin(Math.PI * away) * 0];
+        const pc = [lerp(P_IN[0], P_OUT[0], away) + 26 * Math.sin(Math.PI * away), lerp(P_IN[1], P_OUT[1], away)];
         const rot = lerp(0.1, 0.18, away);
         const seen = sm(E.placStart + 30, E.placeBorn + 20, T);
         const tilt = 0.52;
@@ -397,7 +371,6 @@ const SCENE = {
           h.stroke([a, (a + b) / 2, b].map((t) => tt(t, -1)), { key: 'tht' + i, ...line, alpha: al, weight: 1.4 });
           h.stroke([a, (a + b) / 2, b].map((t) => tt(t, 1)), { key: 'thb' + i, ...line, alpha: al * 0.8, weight: 1.2 });
         });
-        void tt;
         // her head in profile and her neck: a line, hair, no face
         const pv = [-30, 92];
         const hc = [O[0] - 62, O[1] - 168];
@@ -425,8 +398,6 @@ const SCENE = {
         }
 
         // ---- the cord: from the child's belly over her belly and her lap; beyond her body white paper while the placenta is inside
-        const still = 1 - clamp01(G.beat + G.flow * 0.6);
-        void still;
         const cw = 13;
         drawCord(e, G.cordA, { key: 'cordA', width: cw, pitch: 50, beat: G.beat, phase: (this.life / 1.5) % 1 });
         if (inA > 0.02) h.stroke(G.cordB, { key: 'cordBu', standing: 'unseen', alpha: inA, tag: false });
@@ -521,8 +492,8 @@ const SCENE = {
           ticks: S.ticks, unitLabel: tr('after the birth'), readout, standing: 'woman',
           onChange: (u, phase) => {
             this.T = Math.max(0, Math.min(T_MAX, fromU(u)));
-            this.dragAt = phase === 'end' ? this.life - 0.5 : phase === 'key' ? this.life + 1.5 : this.life;
-            if (this.T >= E.sleep) this.reached = true;
+            holdFor(this, phase);
+            latchReached(this, this.T >= E.sleep);
           },
         });
         // the join of the two scales, and what each is counting
@@ -545,7 +516,7 @@ const SCENE = {
           const forms = S.narrow ? [[short, 12, 'right'], [short, 12, 'left']] : [[tr('the school’s step 4 of four goes on through the hour'), 13, 'right'], [short, 13, 'right']];
           let pick = null;
           for (const [text, size, side] of forms) {
-            const w = crayonWords(e, 'st4', text, size), x = side === 'left' ? L.x0 : L.x1 - w.w, yT = L.y - 27 - w.h - (S.narrow ? 22 : 2);
+            const w = crayonWords(e, 'c13', 'st4', text, size), x = side === 'left' ? L.x0 : L.x1 - w.w, yT = L.y - 27 - w.h - (S.narrow ? 22 : 2);
             const r = [x - 6, yT, x + w.w + 6, yT + w.h], clear = !near.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
             if (!pick || clear) pick = { w, x, yT, clear };
             if (clear) break;
@@ -604,7 +575,7 @@ const SCENE = {
             ? tr('The cord still joins the child to the placenta, and still beats. Blood goes to the placenta by two arteries and comes back by one vein.')
             : flowing
               ? tr('The cord no longer beats under the fingers. Where blood still moved on ultrasound, it moved for a few minutes more; here a few dots drift.')
-              : 'The cord, still. Its vessels have narrowed and stopped. It still joins the child to the placenta, which is not yet born or has just been.', // i18n-skip: citation
+              : tr('The cord, still. Its vessels have narrowed and stopped. It still joins the child to the placenta, which is not yet born or has just been.'),
           setting: tr('the beat: felt by hand in 345 births; the flow: ultrasound in 30; the drawing: ours'),
           how: tr('The pulse felt by hand stopped at a median of 68 seconds (range 10 to 403; 345 births). On ultrasound, blood still moved for a median of about 4½ to 5 minutes where it flowed at all (30 births, abstract only); the transfer to the baby is usually complete by 2 minutes (26 babies weighed, abstract only). The two ways of watching do not match. The vessels narrow and stop; the reversals of the first breath are inside the baby, not in the cord. At 40 weeks the median length is 57.5 to 62 cm (797,096 cords in Norway), coiled about one turn every five centimeters. In one trial the cord was cut at a median of 45 seconds in one group and 180 in the other (54 births); nothing of the kind is drawn here. The beat drawn is slower than the real one (a median of 175 a minute at 61 seconds), the dots and the coils are ours.'),
           source: 'corpus note 31 §8a, §6c; corpus note 32 §4, §2e; corpus note 23 §3; corpus note 28 §7b', // i18n-skip: citation
@@ -647,7 +618,7 @@ const SCENE = {
           source: 'corpus note 32 §9; corpus note 28 §5c, §5d; corpus note 31 §8b', // i18n-skip: citation
         });
         // the school's fourth step, carried over the strip (a crayon line and its words)
-        const wd = crayonWords(e, 'st4', S.narrow ? tr('the school’s step 4 goes on') : tr('the school’s step 4 of four goes on through the hour'), S.narrow ? 12 : 13);
+        const wd = crayonWords(e, 'c13', 'st4', S.narrow ? tr('the school’s step 4 goes on') : tr('the school’s step 4 of four goes on through the hour'), S.narrow ? 12 : 13);
         const t4 = [[S.x1 - wd.w, S.y - 27 - wd.h - (S.narrow ? 24 : 4)], [S.x1, S.y - (S.narrow ? 44 : 22)]].map(([sx, sy]) => [v.x + (sx - v.cx) / v.scale, v.y + (sy - v.cy) / v.scale]);
         out.push({
           id: 'school-step-4', label: tr('The school’s fourth step'), standing: 'lineage', standingWords: tr('A school’s division of birth into four steps, shown as theirs'),
@@ -685,15 +656,15 @@ const SCENE = {
 
       // ---------------------------------------------------------- words
       state() {
-        const o = { ...grab(this, ['T']), r: this.reached ? 1 : 0 };
+        const o = { ...grab(this, ['T']), r: reachedBit(this) };
         if (this.bAt != null) o.bAge = this.life - this.bAt;
         return o;
       },
       restore(s) {
         put(this, s, { T: [0, T_MAX] });
-        this.dragAt = -99;
+        holdReset(this);
         this.bAt = this.T >= E.breath && Number.isFinite(s.bAge) ? this.life - Math.max(0, s.bAge) : null;
-        this.reached = !!(s.r | 0) || this.T >= E.sleep;
+        this.reached = reachedFrom(s, this.T >= E.sleep);
       },
 
       describe(e) {
@@ -723,17 +694,17 @@ const SCENE = {
         const T = this.T;
         if (id === 'later') this.T = stops.find((x) => x > T + 1) ?? T_MAX;
         else this.T = [...stops].reverse().find((x) => x < T - 1) ?? 0;
-        this.dragAt = this.life + 1.5;
-        if (this.T >= E.sleep) this.reached = true;
+        holdKey(this);
+        latchReached(this, this.T >= E.sleep);
       },
 
       onDrag(p, e) {
-        if (p.phase === 'end') { this.dragAt = this.life - 0.5; return; }
-        this.dragAt = this.life;
+        holdFor(this, p.phase);
+        if (p.phase === 'end') return;
         if (p.phase === 'start') return;
         const u = toU(this.T) + p.dx * p.scale * (U_MAX / (0.8 * e.width));
         this.T = Math.max(0, Math.min(T_MAX, fromU(Math.max(0, Math.min(U_MAX, u)))));
-        if (this.T >= E.sleep) this.reached = true;
+        latchReached(this, this.T >= E.sleep);
       },
 
       // for the layer of voices: the first breath and the cry, the cord (it stops beating), then the child on her chest

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: dev sheet, no scene (importers: index.js)
 // ?scene=figures - a developer's test sheet for the shared figures
 // (figures.js): the sperm at three sizes and in two wave phases, the egg with
 // its optional extras, the cloud loosened 0, 0.5 and 1; then (figures2.js) the conceptus of days 1-6, the whole

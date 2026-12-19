@@ -40,7 +40,7 @@ function measurer() {
 }
 
 /** Wrap `text` to `width` px at `size` px in the crayon font. The first `cutLines` lines are `cut` px shorter (they pass a corner that is taken). */
-export function wrapText(text, size, width, cut = 0, cutLines = 0) {
+export function wrapVoice(text, size, width, cut = 0, cutLines = 0) {
   const g = measurer();
   g.font = `${size}px ${CRAYON_FONT}`;
   const lines = [];
@@ -67,7 +67,7 @@ export function fitText(text, w, h, sizes, lead = 1.3, notch = null) {
   let last = null;
   for (const size of sizes) {
     const lh = Math.round(size * lead);
-    const lines = wrapText(t, size, w - 4, notch ? notch.w : 0, cutLines(lh));
+    const lines = wrapVoice(t, size, w - 4, notch ? notch.w : 0, cutLines(lh));
     last = { size, lh, lines, cut: false };
     if (lines.length * lh <= h + 2) return last;
   }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=c0&nodialog=1 size=1280x800 secs=76
 // The layer of voices, scene by scene. The layer is on at the start on a wide screen and off on a phone (the switch in the top bar sets it; the note on what
 // the voices are never opens by itself, only from "About these"), walks all sixteen scenes with it on and in each: steps to another voice, opens the card
 // of a voice with a real hold, opens "All voices here" and a voice from it, and saves one picture
@@ -11,6 +12,7 @@
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1" --size 390x844 --script tools/acts/voices.mjs --out shots/voices-phone-end.png
 // VOICES_ONLY=c11,c12 limits the scenes.
 
+import { SCENE_IDS } from '../lib/site.mjs';
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
 // where to look at each scene (seconds into it), as in walk.mjs
@@ -112,7 +114,7 @@ export default async (page, shot) => {
     await page.keyboard.press('Escape');
   }
 
-  const ids = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+  const ids = SCENE_IDS;
   const rects = () => ev(() => {
     const r = (sel) => { const e = document.querySelector(sel); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width ? { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom } : null; };
     const { env, S } = window.womb;

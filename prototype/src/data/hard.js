@@ -153,7 +153,7 @@ export const HARD = [
   "id": "hard.imp.early-loss",
   "stage": "The first week and implantation",
   "name": "loss before or at implantation; early miscarriage",
-  "what": "Many beginnings end before anyone knows. Figures: 31% of pregnancies detected by hormone were lost, 22% before clinical recognition (Wilcox 1988, 198 pregnancies; measured); from fertilization to birth about 40–60% as a modeled range, loss before implantation not measurable (Jarvis). \"70% and more\" and \"only 25% survive to birth\" are unsupported.",
+  "what": "Many beginnings end before anyone knows. Figures: 31% of pregnancies detected by hormone were lost, 22% before clinical recognition (Wilcox 1988, 198 pregnancies; measured); from fertilization to birth about 40–60% as a modeled range, loss before implantation not measurable (Jarvis). \"70 % and more\" and \"only 25 % survive to birth\" are unsupported.",
   "chapters": [7, 9],
   "kind": "event",
   "source": "corpus note 26 §2; corpus note 23 §4"

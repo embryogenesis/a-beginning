@@ -377,7 +377,7 @@ Persistence (`persistence.ts`) — each record splits `residue` (biokinetic: wha
 
 ---
 
-## 4. Conflicts and gaps against `womb-surround-corpus/notes/18–28`
+## 4. Conflicts and gaps against `prenatal-psychology-corpus/notes/18–28`
 
 Read for this section: headings and "Corrections" sections of notes 18–28, plus the sections they point to where a corpus value is at stake (18 §3k; 23 §§2a, 3, 4, 7, 8; 26 §§3, 9; 27 §§2a–b, 10; 21 §§4c, 8; 24 header and §11). `MOMENTS.md` and `TIMELINE.md` read in full. Notes 19, 20, 22, 25 and 28 were read only at heading level plus the zinc lines of 19; their corrections sections were not read in full.
 

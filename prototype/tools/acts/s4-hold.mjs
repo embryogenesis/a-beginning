@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @act url=?scene=s4&nodialog=1 size=1280x800 secs=1
 // Hold on a sperm (card), then rest a finger on empty paper (ring only).
 export default async (page, shot) => {
   const p = await page.evaluate(() => {

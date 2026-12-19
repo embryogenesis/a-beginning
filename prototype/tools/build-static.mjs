@@ -14,17 +14,22 @@
 // index.html for a directory and send /3-the-egg to /3-the-egg/ (most do). No server code, no database, no cookies.
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { ROOT as root } from './lib/site.mjs';
 import { rename } from 'node:fs/promises';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const plain = argv.includes('--plain');
+const unknown = argv.filter((a) => a.startsWith('--') && a !== '--plain');
+if (unknown.length) throw new Error('unknown option: ' + unknown.join(' '));
 const out = resolve(argv.find((a) => !a.startsWith('--')) ?? join(root, 'dist'));
-if (out === root || root.startsWith(out)) throw new Error('refusing to write over the source: ' + out);
+// the out-dir is emptied first: inside the project only dist/ (and below it) may be written; anywhere outside is the caller's business
+const rel = relative(root, out);
+const up = relative(out, root); // out is the project itself or one of its parents
+if (!(up.startsWith('..') || isAbsolute(up))) throw new Error('refusing to write over the source: ' + out);
+if (!(rel.startsWith('..') || isAbsolute(rel)) && !(rel === 'dist' || rel.startsWith('dist/'))) throw new Error('refusing to write inside the project except dist/: ' + out);
 
 execFileSync(process.execPath, [join(root, 'tools/gen-pages.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(root, 'tools/i18n.mjs'), 'build'], { stdio: 'inherit' }); // the catalogs of the languages, from tools/i18n/<lang>/*.json

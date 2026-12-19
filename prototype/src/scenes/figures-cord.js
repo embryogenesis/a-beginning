@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
+// OWNER: c10 (importers: c10, c11)
 // figures-cord.js - the child's line to its placenta in chapter 10 (Carnegie stages 11 to 23): the connecting stalk and the yolk stalk,
 // the amnion closing round them, the cord with its vessels, the loop of gut in its root, the yolk sac on its thread, and the
 // place where it meets the chorionic plate. Also the sac wall, the villi and the placenta side (moved here unchanged in look from
-// figures-body.js, whose drawPeriphery is no longer called by this chapter).
+// figures-body.js, whose old periphery is gone).
 //
 // WHY THE CORD LOOKED CUT OFF (the cause, fixed here for every stage)
 //   The old cord began at `B.cord`, a landmark read by eye from a rendering of each traced mesh and blended between meshes on its own,
@@ -37,7 +38,7 @@
 //
 // DRAWING SHEET (per stage; AGE = days after fertilisation as the scene counts; OM = O'Rahilly & Mueller 1987,
 //   library/extracted/anat/orahilly-mueller-developmental-stages-1987.txt; LAR = Larsen 6e 2021; SAD = Sadler (Langman) 15e; CAR = Carlson;
-//   notes = womb-surround-corpus/notes/; the ids below are those of note 55, section 1: SOF15 = Soffers et al. 2015, BMC Dev Biol 15:31; HIK17 = Hikspoors et al. 2017, J Anat 231;
+//   notes = prenatal-psychology-corpus/notes/; the ids below are those of note 55, section 1: SOF15 = Soffers et al. 2015, BMC Dev Biol 15:31; HIK17 = Hikspoors et al. 2017, J Anat 231;
 //   JIN22 = Jin et al. 2022, Anat Cell Biol 55:356; GOH23 = Goh et al. 2023, Science (yolk sac cell atlas); CIN17 = Cindrova-Davies et al. 2017, PNAS 114; KUB21 = Kurban et al. 2021, J Ultrasound;
 //   OUY = Ouyang 2020 (note 31 s3a); BUR25 = Burton 2025 (note 31 s3b); MOO = Moore/Persaud, Embryologie; JAU91, STA96, TAN12b, DEG21 = abstracts only (note 55 s B2, E, A4))
 //   STRUCTURE                       WHAT IS DRAWN                                                       SOURCE (and register)
@@ -103,12 +104,10 @@
 
 import { PALETTE } from '../draw/paper.js';
 import { smoothstep } from '../draw/rng.js';
-
-const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+import { TAU, lerp, clamp, hashSin, catmull } from '../draw/geom.js';
 const sstep = smoothstep;
-const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const hash = hashSin;
+
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const hyp = Math.hypot;
 const norm = (v) => { const l = hyp(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
@@ -131,18 +130,6 @@ function inside(p, poly) {
   }
   return c;
 }
-function rayExit(s, d, poly) { // distance along the ray from s (inside) to its first crossing of the outline
-  let best = Infinity;
-  const n = poly.length;
-  for (let i = 0; i < n; i++) {
-    const a = poly[i], b = poly[(i + 1) % n];
-    const ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
-    if (Math.abs(den) < 1e-12) continue;
-    const t = ((a[0] - s[0]) * ey - (a[1] - s[1]) * ex) / den, u = ((a[0] - s[0]) * d[1] - (a[1] - s[1]) * d[0]) / den;
-    if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t;
-  }
-  return best;
-}
 const nearestIdx = (p, poly) => { let b = 1e18, bi = 0; for (let i = 0; i < poly.length; i++) { const d = (poly[i][0] - p[0]) ** 2 + (poly[i][1] - p[1]) ** 2; if (d < b) { b = d; bi = i; } } return bi; };
 function outwardNormal(poly, idx, k) { // the skin's normal at a (fractional) index, pointing out of the body
   const n = poly.length, i0 = Math.floor(idx), f = idx - i0;
@@ -159,7 +146,7 @@ function outwardNormal(poly, idx, k) { // the skin's normal at a (fractional) in
 // narrow band. At stages 22 and 23 there is no lobe and the tip is the belly wall itself. The ring is the stump's base (where the skin ends: the
 // middle of the chord between the two outline points where the lobe leaves the skin), or the tip when there is no stump. `at(f)` slides the root of
 // the cord along the skin from the tail end (f = 0) to the tip (f = 1).
-export function cordRoots(B) {
+function cordRoots(B) {
   const k = B.k, poly = B.outline, n = poly.length;
   // the tip: the outline point nearest to the by-eye tip landmark (the landmark itself can lie up to 0.06 of the chord off the outline)
   const tipI = nearestIdx(B.cord, poly);
@@ -266,22 +253,14 @@ function bagMm(B, ring, dirR, margin, w1) {
 function curve(pts, sub = 6) {
   const n = pts.length;
   if (n < 3) return pts.map((p) => [p[0], p[1]]);
-  const out = [];
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
-    for (let q = 0; q < sub; q++) {
-      const t = q / sub, t2 = t * t, t3 = t2 * t;
-      const c = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
-      out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
-    }
-  }
+  const out = catmull(pts, sub);
   out.push([pts[n - 1][0], pts[n - 1][1]]);
   return out;
 }
 
 // ---------------------------------------------------------------- the whole line, in world units
 // P: { R, pa, rWall(a), ax, ay, W(p) (mm to world), U, D, S, B (bodyAt), yolkMm, sc (view scale), thin, mode }
-export function lineGeometry(P) {
+function lineGeometry(P) {
   const { R, pa, rWall, U, D, S, B, W } = P;
   const sc = P.sc || 1;
   const rt = cordRoots(B);
@@ -557,11 +536,6 @@ function ribbon(g, pts, hwPx, sc, color, alpha) {
   g.fill();
   g.restore();
 }
-// a line with its contour: a wider darker ribbon under a narrower one
-function cased(g, pts, hwPx, sc, color, alpha, casing = PALETTE.graphite, casingAlpha = 0.6) {
-  ribbon(g, pts, hwPx + 0.75, sc, casing, casingAlpha * alpha);
-  ribbon(g, pts, hwPx, sc, color, alpha);
-}
 
 // the remnant of week 10: round, then pear-shaped, the narrow end towards the stalk (angle `ang`); the long axis stays the measured diameter
 export function pearPts(c, r, ang, k) {
@@ -748,14 +722,12 @@ export function drawFront(env, G, P) {
   if (G.gut) h.contour(G.gut.band, { key: 'gutb', standing: 'invented', wash: PALETTE.ochre, washAlpha: 0.4 * G.gutA, alpha: G.gutA * 0.95, tag: false, weight: 0.85 });
   // the rim of the covering: paint, and over it the dotted pencil of the amnion's line (ours), from the ring to the plate and on along the wall
   const rimA = G.A.slice(0).concat(I.extA), rimB = G.Bk.slice(0).concat(I.extB);
-  const rw = (t) => 0.9 + 0.3 * Math.sin(Math.PI * t);
   if (cwPx > 1.0) {
     for (const rim of [rimA, rimB]) {
       const c = curve(rim, 2);
       ribbon(g, c, 2.0, sc, PALETTE.graphite, 0.5);
       ribbon(g, c, 1.25, sc, PALETTE.clay, 0.98);
     }
-    void rw;
     h.stroke(curve(rimA.slice(3), 2), { key: 'cordA', standing: 'invented', tag: false, weight: 1.05, alpha: 0.9, smooth: false });
     h.stroke(curve(rimB.slice(3), 2), { key: 'cordB', standing: 'invented', tag: false, weight: 1.05, alpha: 0.9, smooth: false });
   }
@@ -788,9 +760,3 @@ function finish(G, P) {
   return out;
 }
 
-// where the cord's root lies in the body's frame, for the framing of the closer rung: the leftmost x of the root and of the first stretch of the cord
-export function rootExtent(B) {
-  const rt = cordRoots(B);
-  return { ring: rt.ring, tip: rt.tip, dir: rt.dir, tail: rt.tail.p, halfMm: rt.halfMm };
-}
-export { HW, AMN };

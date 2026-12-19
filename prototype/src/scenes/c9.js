@@ -13,7 +13,7 @@
 // no study in the notes measures it (fact sheet ch. 9 "the social event: no source").
 //
 // FIGURES AND LOCATORS (fact sheet = docs/research/journey-fact-sheet-chapters-0-and-6-13.md;
-// "note" = womb-surround-corpus/notes/NN)
+// "note" = prenatal-psychology-corpus/notes/NN)
 //   counting       her count: days from the first day of the last period. Child's count = hers - 14 (the notes' rule
 //                  GA = PF + 2 weeks, a 28-day cycle with ovulation on day 14; off by days for one woman):
 //                  fact sheet section 0 "Age conventions"; note 07 section 4 (via fact.all.counting-weeks)
@@ -44,8 +44,9 @@
 
 import { tr, fmtNum } from '../i18n/i18n.js';
 import { textWidth, wrapText, thinLabels } from '../draw/measure.js';
-import { grab, put } from './state.js';
+import { grab, put, latchReached, reachedBit, reachedFrom } from './state.js';
 import { PALETTE } from '../draw/paper.js';
+import { clamp } from '../draw/geom.js';
 import { drawWholeChild } from './figures2.js';
 import { spanWords } from '../shell/meta.js';
 import { hardIdsForChapter } from '../data/hard.js';
@@ -60,7 +61,6 @@ const STOPS = [21, 26, 28, 35, 42, 49];
 const U = 1000; // world units (micrometres) per millimetre
 
 const nGroup = (n) => fmtNum(n, { useGrouping: true });
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const interpLog = (an, x) => {
   if (x <= an[0][0]) return an[0][1];
   for (let i = 1; i < an.length; i++) {
@@ -187,7 +187,6 @@ export default {
       running: true,
       reached: false,
       life: 0,
-      band: null,
 
       update(dt, e) {
         this.life += dt;
@@ -200,7 +199,7 @@ export default {
       setDay(v, keepRunning = false) {
         this.D = clamp(Math.round(v), D_MIN, D_MAX);
         if (!keepRunning) this.running = false;
-        if (this.D >= D_MAX) this.reached = true;
+        latchReached(this, this.D >= D_MAX);
       },
 
       focus() {
@@ -218,7 +217,6 @@ export default {
         const A = (v) => L.X(v);
 
         // ---- the whole child, true proportion (world units: micrometres) ----
-        const dotted = m.standing === 'invented';
         const whole = drawWholeChild(e, {
           x: 0, y: 0, unit: U, key: 'child',
           sacMm: m.sac, embryoMm: m.emb || undefined,
@@ -235,7 +233,6 @@ export default {
           const rx = (m.disc * U) / 2;
           h.blob(0, 0, rx, rx * 0.42, { key: 'disc', standing: m.discStanding, wash: PALETTE.clay, washAlpha: 0.4, tag: false, irregular: 0.05, n: 12, weight: 0.9 });
         }
-        void dotted;
 
         e.screen(() => {
           const aMark = day - SHIFT;
@@ -302,9 +299,8 @@ export default {
           ticks: [...ups, ...weeks],
           readout: L.portrait ? undefined : tr('her count: {span} (day {day}) from her last period', { span: spanWords(day), day }),
           standing: 'woman',
-          onChange: (v, phase) => {
+          onChange: (v) => {
             this.setDay(v);
-            void phase;
           },
         });
       },
@@ -321,14 +317,13 @@ export default {
 
       // ------------------------------------------------------------ cards
       elements(e) {
-        const L = lay(e), m = model(this.D), v = e.view, day = m.day;
+        const L = lay(e), m = model(this.D), day = m.day;
         const out = [];
         const rect = (sx0, sy0, sx1, sy1) => {
           const [ax, ay] = e.toWorld(sx0, sy0), [bx, by] = e.toWorld(sx1, sy1);
           return { type: 'rect', x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
         };
         const A = (x) => L.X(x);
-        void v;
 
         // her line and what sits on it
         out.push({
@@ -478,12 +473,12 @@ export default {
       },
 
       // ------------------------------------------------------------ words
-      state() { return { ...grab(this, ['D', 'running']), r: this.reached ? 1 : 0 }; },
+      state() { return { ...grab(this, ['D', 'running']), r: reachedBit(this) }; },
       restore(s) {
         put(this, s, { D: [D_MIN, D_MAX] });
         this.running = s.running === 1 && this.D < D_MAX;
         this.acc = undefined;
-        this.reached = !!(s.r | 0) || this.D >= D_MAX - 0.0005;
+        this.reached = reachedFrom(s, this.D >= D_MAX - 0.0005);
       },
 
       describe(e) {

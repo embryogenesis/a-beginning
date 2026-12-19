@@ -3,8 +3,8 @@
 # Literature review
 
 A synthesis of the reading done on 2026-11-28/29. The evidence is in the ten
-reading notes in `../../womb-surround-corpus/notes/`; this document only
-points. Holdings are listed in `../../womb-surround-corpus/catalog/CATALOG.md`,
+reading notes in `../../prenatal-psychology-corpus/notes/`; this document only
+points. Holdings are listed in `../../prenatal-psychology-corpus/catalog/CATALOG.md`,
 gaps in `WANTED.md`.
 
 ## What was read

@@ -4,10 +4,10 @@
 
 What the journey consists of, which moments the literature marks, and what
 makes the timeline hard. This is content planning, not interface design.
-Numbers are from `../../womb-surround-corpus/notes/07-embryology-fact-base.md`
+Numbers are from `../../prenatal-psychology-corpus/notes/07-embryology-fact-base.md`
 unless marked; each carries its setting there (woman, dish, mouse) and must
 keep it. Moment ids are those of
-`../../womb-surround-corpus/catalog/MOMENTS.md`.
+`../../prenatal-psychology-corpus/catalog/MOMENTS.md`.
 
 ## Three difficulties
 
