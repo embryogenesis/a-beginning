@@ -6,8 +6,8 @@ Standing decisions of the project owner, grouped by topic, each with what
 follows from it. Where the owner's words are quoted they are marked; "our
 handling" marks what the sessions added and the owner has not stated.
 
-The texts the viewer reads are in `prototype/src/data/factoids.js` and
-`prototype/src/data/hard.js`; this file holds the rules they follow, not the
+The texts the viewer reads are in `src/data/factoids.js` and
+`src/data/hard.js`; this file holds the rules they follow, not the
 texts.
 
 ## 1. Scope and audience
@@ -113,7 +113,7 @@ What follows:
   imitating watercolour tends to look like one.
 - **The line shows the standing of a claim.** Procedural line styles mark
   measured, inferred, reported, a lineage's reading and our own invention
-  (the seven hands, `prototype/README.md`). Nothing drawn claims more than the
+  (the seven hands, `DEVELOPMENT.md`). Nothing drawn claims more than the
   weakest thing it shows.
 - **The picture shows the ideal case; the hard things are named.** Everything
   drawn or modelled is the undisturbed course: conception in the body, an
@@ -297,7 +297,7 @@ relevant stage of the journeys."
   for everyone, nothing stored, nothing counted. Not gathered on a separate
   page only.
 - Entries come from `CORRECTIONS.md` and the corpus notes. Displayed texts:
-  `prototype/src/data/factoids.js`; difficult material: `prototype/src/data/hard.js`.
+  `src/data/factoids.js`; difficult material: `src/data/hard.js`.
 - **Tone rules.** The story is told kindly, as something people carry, never
   as the viewer's mistake. No new myth goes in the old one's place. Every
   display text says its setting and standing (in a dish, in mice, in ten

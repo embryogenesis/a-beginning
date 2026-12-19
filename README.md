@@ -90,14 +90,15 @@ its name, never as a fact about the child.
 
 ## For developers
 
-The site is plain JavaScript with no build step, in [`prototype/`](prototype/).
-To look at it locally:
+The site is plain JavaScript with no build step: `index.html`, `src/`, the
+generated chapter pages and `tools/` sit at the top of this repository. To look
+at it locally:
 
-    cd prototype && npm run serve     # then open http://localhost:8137/
+    npm run serve     # then open http://localhost:8137/
 
 - [`AGENTS.md`](AGENTS.md) — the rules for changing anything here, for people
   and coding agents alike.
-- [`prototype/README.md`](prototype/README.md) — the developer guide: layout,
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — the developer guide: layout,
   languages, writing a scene, checks.
 - [`docs/`](docs/) — the editorial reference the content is built from:
   [`VISION.md`](docs/VISION.md), [`SAFETY-AND-ETHICS.md`](docs/SAFETY-AND-ETHICS.md),

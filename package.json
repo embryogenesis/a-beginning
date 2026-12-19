@@ -1,0 +1,25 @@
+{
+  "name": "a-beginning",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "A Beginning: Journey to Here. The app itself has no dependencies; the packages here are only for looking at it without a person at the screen.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "shot": "node tools/shot.mjs",
+    "check": "node tools/gen-pages.mjs --check && node tools/i18n.mjs check --strict && node tools/lint-text.mjs && node tools/i18n.mjs build --check",
+    "check:corpus": "node tools/verify-voices.mjs && node tools/verify-reflection.mjs && node tools/verify-grossinger-quotes.mjs",
+    "build": "node tools/build-static.mjs",
+    "golden": "node tools/golden.mjs",
+    "golden:memo": "node tools/golden.mjs --memo --out shots/golden-memo",
+    "walk": "node tools/shot.mjs --script tools/acts/walk.mjs --out shots/walk-end.png",
+    "walk:phone": "node tools/shot.mjs --size 390x844 --script tools/acts/walk.mjs --out shots/walk-phone-end.png",
+    "acts": "node tools/run-acts.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

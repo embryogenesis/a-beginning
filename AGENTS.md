@@ -3,15 +3,16 @@
 # Working on A Beginning
 
 Rules for anyone changing this project, person or coding agent. The how-to for
-the code is [`prototype/README.md`](prototype/README.md); the editorial
+the code is [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md); the editorial
 reference is in [`docs/`](docs/). Read [`docs/SAFETY-AND-ETHICS.md`](docs/SAFETY-AND-ETHICS.md)
 and [`docs/DECISIONS.md`](docs/DECISIONS.md) before changing anything a viewer
 reads or sees.
 
 ## Where things are
 
-- `prototype/` — the site: plain ES modules on one canvas, no build step, no
-  runtime dependencies. `src/scenes/` one module per scene, `src/draw/` the
+- The site, at the top level: `index.html`, plain ES modules on one canvas, no
+  build step, no runtime dependencies. The numbered folders (`0-before/` …) and
+  `reflection/` are generated chapter pages. `src/scenes/` one module per scene, `src/draw/` the
   hands and figures, `src/shell/` the page around the picture, `src/data/`
   facts, hard things, voices, Reflection, `src/i18n/` the language layer and
   built translations, `tools/` checks and the translation workflow.
@@ -70,7 +71,7 @@ reads or sees.
 - Every user-facing string goes through `tr()` / `trx()` / `trn()`; the English
   text is the message id. Translations are informal and accurate, keep the
   field's technical terms, and avoid stock machine phrasing. The corpus, docs
-  and READMEs are not translated. Workflow: `prototype/README.md`, "Languages".
+  and READMEs are not translated. Workflow: `docs/DEVELOPMENT.md`, "Languages".
 - Changing an English string changes its id: carry the change into every
   language (`node tools/i18n.mjs extract`, then `check --stale`) in the same
   change.
@@ -78,7 +79,7 @@ reads or sees.
 
 ## Before calling a change done
 
-From `prototype/`:
+From the top of the repository:
 
     npm run check            # pages, translations, text lint, built catalogues
     npm run check:corpus     # quotations and voices against the corpus

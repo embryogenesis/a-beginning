@@ -100,7 +100,7 @@ again at any time from the pause screen. What it says:
   the same place and nothing resumes by itself. Look up, feet on the floor,
   speak to someone. Crisis numbers by country are on the pause screen.
 
-The words of the dialog are in `prototype/src/shell/text.js` (`DIALOG`); they
+The words of the dialog are in `src/shell/text.js` (`DIALOG`); they
 are the app's, not a draft. They follow the rules above: one dialog, two equal
 answers, plain words, the warning said once. The paragraph on extra care for
 people in crisis, recently bereaved, pregnant after a loss, in fertility
