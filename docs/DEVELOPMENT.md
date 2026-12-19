@@ -703,7 +703,7 @@ last control) in a chapter, and as the last thing on the page "Reflection", afte
 look of the dialog (description, the source code link to github.com/embryogenesis/a-beginning, "report an error" to its
 issues, "Contact and imprint" with the imprint and privacy links, the no-cookies line, "Datasets" with the credit and
 licence of every dataset an outline or measurement is taken from, the version, "Close"). A new dataset gets its entry in
-`ABOUT_UI.datasets`. The version is `VERSION` in `src/version.js`, the release date as `vYYYYMMDD`; set it for each release. The box joins
+`ABOUT_UI.datasets`. The version is `VERSION` in `src/version.js`: `dev` in the working tree; `npm run build` writes the day of the build into its copy as `vYYYYMMDD`. The box joins
 `S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click
 on the backdrop, and returns focus to the link; it changes neither address nor scene. Its links (the repository, the association's site, the
 datasets and their licences) are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act.

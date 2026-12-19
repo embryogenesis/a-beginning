@@ -40,6 +40,17 @@ for (const name of ['index.html', 'favicon.svg', 'favicon.png', 'apple-touch-ico
 await cp(join(root, 'LICENSE'), join(out, 'LICENSE.txt'));
 await writeFile(join(out, 'SOURCE.txt'), 'A Beginning: Journey to Here. Free software under the GNU Affero General Public License, version 3 or later (see LICENSE.txt).\nThese files are the complete, readable source of the site as served: index.html, the scripts and stylesheet (in src/ or assets-<hash>/, unchanged) and one directory per chapter.\nThe repository, with the tools and documentation: https://github.com/embryogenesis/a-beginning/\n');
 
+// the version label: the day of the build, local time, as vYYYYMMDD (src/version.js says 'dev' in the working tree)
+const now = new Date();
+const version = 'v' + [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((x) => String(x).padStart(2, '0')).join('');
+{
+  const f = join(out, 'src/version.js');
+  const js = await readFile(f, 'utf8');
+  const stamped = js.replace(/export const VERSION = '[^']*';/, `export const VERSION = '${version}';`);
+  if (stamped === js) throw new Error('src/version.js: no VERSION line to stamp');
+  await writeFile(f, stamped);
+}
+
 // one folder named after the contents of everything in src/
 let assets = 'src';
 if (!plain) {
@@ -89,4 +100,4 @@ for (const p of pages) { const h = await readFile(join(out, p, 'index.html'), 'u
 let files = 0, bytes = 0;
 const walk = async (dir) => { for (const d of await readdir(dir, { withFileTypes: true })) { const f = join(dir, d.name); if (d.isDirectory()) await walk(f); else { files++; bytes += (await stat(f)).size; } } };
 await walk(out);
-console.log(`wrote ${out}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB; ${seen.size} scripts reached from ${assets}/main.js; ${pages.length} page directories`);
+console.log(`wrote ${out} (${version}): ${files} files, ${(bytes / 1048576).toFixed(1)} MB; ${seen.size} scripts reached from ${assets}/main.js; ${pages.length} page directories`);
