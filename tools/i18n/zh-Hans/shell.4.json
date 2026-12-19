@@ -45,8 +45,6 @@
  "One statement is held for this scene, grouped by what they speak of.|{n} statements are held for this scene, grouped by what they speak of.": {
   "other": "这个场景收录了{n}条陈述，按所讲的内容分组。"
  },
- "Chapter {n}, {title}": "第{n}章，{title}",
- "Chapter {n}, {title} (not built yet)": "第{n}章，{title}（还没有做好）",
  "{title} — not built yet": "{title}——还没有做好",
  "Previous chapter": "上一章",
  "Next chapter": "下一章",
@@ -54,5 +52,16 @@
  "Scene {k} of {n}: {title}": "第{k}个场景，共{n}个：{title}",
  "Scene {k} of {n}: {title} (not built yet)": "第{k}个场景，共{n}个：{title}（还没有做好）",
  "{title} (not built yet)": "{title}（还没有做好）",
- "Something worth knowing here. Open the list.": "这里有值得知道的东西。打开列表。"
+ "Something worth knowing here. Open the list.": "这里有值得知道的东西。打开列表。",
+ "Source code:": "源代码：",
+ "Found a mistake? Please report it:": "发现错误？请在这里告诉我们：",
+ "report an error": "报告错误",
+ "Version {v}": "版本 {v}",
+ "Imprint": "法律信息",
+ "Datasets": "数据集",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "图中的一些轮廓和尺寸取自这些数据集，特此致谢。",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "第8章和第10章中胚胎的轮廓，描自固定胚胎的三维模型",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "第10章中内部器官的位置，在固定胚胎的三维重建上测得",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "第1章和第12章中母亲的骨盆，描自一位女性的CT扫描",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "卵壳的厚度，按人类卵子图像上测得的比例"
 }

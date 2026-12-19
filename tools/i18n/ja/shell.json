@@ -55,7 +55,6 @@
  "Age of the child": "子どもの齢",
  "since conception": "受精から",
  "since the last period": "最終月経から",
- "{size}. Open how this is known.": "{size}。どうやって分かるのかを開く。",
  "The size of the whole child": "子ども全体の大きさ",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "受精卵から育ったものはすべて子どもに数える。胚または胎児と、その胎盤、羊膜の袋、卵膜、へその緒をあわせたものだ。目盛りの線は0.1ミリメートルから1メートルまでで、比率は正確。塗りつぶした印が子ども全体、輪が胚または胎児。",
  "A story you may have arrived with": "ここに来る前から持っていたかもしれない話",
@@ -246,8 +245,6 @@
  "One statement is held for this scene, grouped by what they speak of.|{n} statements are held for this scene, grouped by what they speak of.": {
   "other": "この場面には{n}件の発言を収録している。語っている内容ごとにまとめてある。"
  },
- "Chapter {n}, {title}": "第{n}章、{title}",
- "Chapter {n}, {title} (not built yet)": "第{n}章、{title}（未完成）",
  "{title} — not built yet": "{title}（未完成）",
  "Previous chapter": "前の章",
  "Next chapter": "次の章",
@@ -255,5 +252,17 @@
  "Scene {k} of {n}: {title}": "場面{k}／{n}：{title}",
  "Scene {k} of {n}: {title} (not built yet)": "場面{k}／{n}：{title}（未完成）",
  "{title} (not built yet)": "{title}（未完成）",
- "Something worth knowing here. Open the list.": "ここに知っておくとよいことがある。一覧を開く。"
+ "Something worth knowing here. Open the list.": "ここに知っておくとよいことがある。一覧を開く。",
+ "Source code:": "ソースコード：",
+ "Found a mistake? Please report it:": "間違いを見つけたら、こちらから知らせてください：",
+ "report an error": "誤りを報告する",
+ "Version {v}": "バージョン {v}",
+ "Imprint": "運営者情報",
+ "Datasets": "データセット",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "絵の輪郭や寸法の一部は、これらのデータセットから取っています。感謝します。",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "第8章と第10章の胚の輪郭。固定された胚の3Dモデルからなぞったもの",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "第10章で内部の器官がどこにあるか。固定された胚の3D再構成で測ったもの",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "第1章と第12章の母親の骨盤。ひとりの女性のCTからなぞったもの",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "卵の殻の厚さ。ヒトの卵の画像で測った比率",
+ "Open how this is known.": "どうやって分かるのかを開く。"
 }

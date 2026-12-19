@@ -60,8 +60,6 @@
   "many": "Há {n} de depoimentos guardados para esta cena, agrupados pelo que falam.",
   "other": "Há {n} depoimentos guardados para esta cena, agrupados pelo que falam."
  },
- "Chapter {n}, {title}": "Capítulo {n}, {title}",
- "Chapter {n}, {title} (not built yet)": "Capítulo {n}, {title} (ainda não construído)",
  "{title} — not built yet": "{title} — ainda não construído",
  "Previous chapter": "Capítulo anterior",
  "Next chapter": "Próximo capítulo",
@@ -69,5 +67,16 @@
  "Scene {k} of {n}: {title}": "Cena {k} de {n}: {title}",
  "Scene {k} of {n}: {title} (not built yet)": "Cena {k} de {n}: {title} (ainda não construída)",
  "{title} (not built yet)": "{title} (ainda não construído)",
- "Something worth knowing here. Open the list.": "Aqui há algo que vale a pena saber. Abrir a lista."
+ "Something worth knowing here. Open the list.": "Aqui há algo que vale a pena saber. Abrir a lista.",
+ "Source code:": "Código-fonte:",
+ "Found a mistake? Please report it:": "Achou um erro? Avise aqui:",
+ "report an error": "relatar um erro",
+ "Version {v}": "Versão {v}",
+ "Imprint": "Informações legais",
+ "Datasets": "Conjuntos de dados",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "Alguns contornos e medidas dos desenhos vêm destes conjuntos de dados. Obrigado.",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "O contorno do embrião nos capítulos 8 e 10, decalcado de modelos 3D de embriões preservados",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "Onde ficam as partes internas no capítulo 10, medido em reconstruções 3D de embriões preservados",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "A pelve da mãe nos capítulos 1 e 12, decalcada da tomografia de uma mulher",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "A espessura da casca do óvulo, como proporção medida em imagens de óvulos humanos"
 }

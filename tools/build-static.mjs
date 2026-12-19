@@ -36,9 +36,9 @@ execFileSync(process.execPath, [join(root, 'tools/i18n.mjs'), 'build'], { stdio:
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const pages = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'index.html')) && (/^\d+-/.test(d.name) || d.name === 'reflection')).map((d) => d.name);
-for (const name of ['index.html', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'src', ...pages]) await cp(join(root, name), join(out, name), { recursive: true });
+for (const name of ['index.html', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og-image.jpg', '404.html', '404.css', 'robots.txt', 'src', ...pages]) await cp(join(root, name), join(out, name), { recursive: true });
 await cp(join(root, 'LICENSE'), join(out, 'LICENSE.txt'));
-await writeFile(join(out, 'SOURCE.txt'), 'A Beginning: Journey to Here. Free software under the GNU Affero General Public License, version 3 or later (see LICENSE.txt).\nThese files are the complete, readable source of the site as served: index.html, the scripts and stylesheet (in src/ or assets-<hash>/, unchanged) and one directory per chapter.\n');
+await writeFile(join(out, 'SOURCE.txt'), 'A Beginning: Journey to Here. Free software under the GNU Affero General Public License, version 3 or later (see LICENSE.txt).\nThese files are the complete, readable source of the site as served: index.html, the scripts and stylesheet (in src/ or assets-<hash>/, unchanged) and one directory per chapter.\nThe repository, with the tools and documentation: https://github.com/embryogenesis/a-beginning/\n');
 
 // one folder named after the contents of everything in src/
 let assets = 'src';
@@ -58,8 +58,19 @@ if (!plain) {
     html = html.replace(/(href|src)="src\//g, `$1="${assets}/`);
     await writeFile(f, html);
   }
-  await writeFile(join(out, '_headers'), `/${assets}/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  Cache-Control: no-cache\n`);
-  await writeFile(join(out, '.htaccess'), `<IfModule mod_headers.c>\n  Header set Cache-Control "no-cache"\n  <If "%{REQUEST_URI} =~ m#/assets-[0-9a-f]+/#">\n    Header set Cache-Control "public, max-age=31536000, immutable"\n  </If>\n</IfModule>\n`);
+  // Security headers on every response. The policy allows only the site's own files: it keeps the promise in the About box
+  // ("loads nothing from other sites"). Scripts set style properties (CSSOM), which style-src does not restrict; no inline
+  // script, inline style attribute, eval, fetch, worker or data: URL is used.
+  const SECURITY = [
+    ['Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"],
+    ['X-Content-Type-Options', 'nosniff'],
+    ['Referrer-Policy', 'no-referrer'],
+    ['Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()'],
+  ];
+  const netlify = SECURITY.map(([k, v]) => `  ${k}: ${v}\n`).join('');
+  const apache = SECURITY.map(([k, v]) => `  Header set ${k} "${v.replace(/"/g, '\\"')}"\n`).join('');
+  await writeFile(join(out, '_headers'), `/${assets}/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  Cache-Control: no-cache\n${netlify}`);
+  await writeFile(join(out, '.htaccess'), `ErrorDocument 404 /404.html\n<IfModule mod_headers.c>\n  Header set Cache-Control "no-cache"\n${apache}  <If "%{REQUEST_URI} =~ m#/assets-[0-9a-f]+/#">\n    Header set Cache-Control "public, max-age=31536000, immutable"\n  </If>\n</IfModule>\n`);
 }
 
 // every file the pages load must be there: follow the imports from the entry script, and the stylesheet

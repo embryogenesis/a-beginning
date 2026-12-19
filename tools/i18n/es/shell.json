@@ -81,7 +81,6 @@
  "Age of the child": "Edad de la criatura",
  "since conception": "desde la concepción",
  "since the last period": "desde la última menstruación",
- "{size}. Open how this is known.": "{size}. Abrir cómo se sabe esto.",
  "The size of the whole child": "El tamaño de la criatura entera",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "Todo lo que creció del óvulo fecundado cuenta como la criatura: el embrión o el feto junto con su placenta, su bolsa, sus membranas y su cordón. La línea de escala va de 0,1 milímetros a 1 metro, fiel en proporción; la marca rellena es la criatura entera, el anillo, el embrión o el feto.",
  "A story you may have arrived with": "Una historia con la que quizá llegaste",
@@ -254,8 +253,6 @@
   "many": "Hay {n} testimonios recogidos para esta escena, agrupados según de qué hablan.",
   "other": "Hay {n} testimonios recogidos para esta escena, agrupados según de qué hablan."
  },
- "Chapter {n}, {title}": "Capítulo {n}, {title}",
- "Chapter {n}, {title} (not built yet)": "Capítulo {n}, {title} (todavía no está hecho)",
  "{title} — not built yet": "{title}: todavía no está hecho",
  "Previous chapter": "Capítulo anterior",
  "Next chapter": "Capítulo siguiente",
@@ -263,5 +260,17 @@
  "Scene {k} of {n}: {title}": "Escena {k} de {n}: {title}",
  "Scene {k} of {n}: {title} (not built yet)": "Escena {k} de {n}: {title} (todavía no está hecha)",
  "{title} (not built yet)": "{title} (todavía no está hecho)",
- "Something worth knowing here. Open the list.": "Aquí hay algo que vale la pena saber. Abrir la lista."
+ "Something worth knowing here. Open the list.": "Aquí hay algo que vale la pena saber. Abrir la lista.",
+ "Source code:": "Código fuente:",
+ "Found a mistake? Please report it:": "¿Encontraste un error? Avísanos aquí:",
+ "report an error": "informar de un error",
+ "Version {v}": "Versión {v}",
+ "Imprint": "Aviso legal",
+ "Datasets": "Conjuntos de datos",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "Algunos contornos y medidas de los dibujos vienen de estos conjuntos de datos. Gracias.",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "El contorno del embrión en los capítulos 8 y 10, calcado de modelos 3D de embriones conservados",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "Dónde están las partes internas en el capítulo 10, medido en reconstrucciones 3D de embriones conservados",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "La pelvis de la madre en los capítulos 1 y 12, calcada de la tomografía (TC) de una mujer",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "El grosor de la cáscara del óvulo, como proporción medida en imágenes de óvulos humanos",
+ "Open how this is known.": "Abrir cómo se sabe esto."
 }

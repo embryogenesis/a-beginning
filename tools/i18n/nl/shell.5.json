@@ -1,3 +1,14 @@
 {
- "[voice] About": "Waarover"
+ "[voice] About": "Waarover",
+ "Source code:": "Broncode:",
+ "Found a mistake? Please report it:": "Een fout gevonden? Meld het hier:",
+ "report an error": "fout melden",
+ "Version {v}": "Versie {v}",
+ "Imprint": "Colofon",
+ "Datasets": "Datasets",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "Sommige omtrekken en maten in de tekeningen komen uit deze datasets. Dank daarvoor.",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "De omtrek van het embryo in hoofdstuk 8 en 10, overgetrokken van 3D-modellen van geconserveerde embryo’s",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "Waar de inwendige delen in hoofdstuk 10 liggen, gemeten aan 3D-reconstructies van geconserveerde embryo’s",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "Het bekken van de moeder in hoofdstuk 1 en 12, overgetrokken van de CT-scan van één vrouw",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "De dikte van de schaal van de eicel, als verhouding gemeten op beelden van menselijke eicellen"
 }

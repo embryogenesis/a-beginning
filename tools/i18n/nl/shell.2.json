@@ -17,7 +17,6 @@
  "Age of the child": "Leeftijd van het kind",
  "since conception": "sinds de bevruchting",
  "since the last period": "sinds de laatste menstruatie",
- "{size}. Open how this is known.": "{size}. Open hoe we dit weten.",
  "The size of the whole child": "De grootte van het hele kind",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "Alles wat uit de bevruchte eicel is gegroeid, telt als het kind: het embryo of de foetus samen met zijn placenta, vruchtzak, vliezen en navelstreng. De schaallijn loopt van 0,1 millimeter tot 1 meter, in de juiste verhouding; het gevulde teken is het hele kind, de ring het embryo of de foetus.",
  "A story you may have arrived with": "Een verhaal waarmee je misschien bent gekomen",
@@ -66,5 +65,6 @@
  "Return to the journey": "Terug naar de reis",
  "Return": "Terug",
  "The text of the meditation; scroll to read on": "De tekst van de meditatie; scrol om verder te lezen",
- "If something came up, write it down.": "Als er iets bovenkwam, schrijf het op."
+ "If something came up, write it down.": "Als er iets bovenkwam, schrijf het op.",
+ "Open how this is known.": "Open hoe we dit weten."
 }

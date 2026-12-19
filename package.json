@@ -14,9 +14,11 @@
     "golden:memo": "node tools/golden.mjs --memo --out shots/golden-memo",
     "walk": "node tools/shot.mjs --script tools/acts/walk.mjs --out shots/walk-end.png",
     "walk:phone": "node tools/shot.mjs --size 390x844 --script tools/acts/walk.mjs --out shots/walk-phone-end.png",
-    "acts": "node tools/run-acts.mjs"
+    "acts": "node tools/run-acts.mjs",
+    "a11y": "node tools/shot.mjs --url \"?x=1\" --script tools/acts/a11y.mjs --out shots/a11y.png"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "playwright": "^1.65.2"
   },
   "engines": {

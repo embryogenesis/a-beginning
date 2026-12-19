@@ -15,7 +15,6 @@
  "Age of the child": "孩子的年龄",
  "since conception": "受精后",
  "since the last period": "末次月经后",
- "{size}. Open how this is known.": "{size}。打开：我们如何知道这一点。",
  "The size of the whole child": "整个孩子的大小",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "从受精卵长出来的一切都算作孩子：胚胎或胎儿，连同它的胎盘、羊膜囊、胎膜和脐带。比例尺从0.1毫米到1米，比例真实；实心标记是整个孩子，圆环是胚胎或胎儿。",
  "A story you may have arrived with": "你来时可能带着的说法",
@@ -82,5 +81,6 @@
  "None of the statements held belongs to this scene.": "收录的陈述中没有一条属于这个场景。",
  "Said by": "说话者",
  "Hold it, or press Enter, for the whole statement.": "按住它，或者按回车键，查看完整的陈述。",
- "Hold it, or press Enter, for the passage it rests on.": "按住它，或者按回车键，查看它所依据的段落。"
+ "Hold it, or press Enter, for the passage it rests on.": "按住它，或者按回车键，查看它所依据的段落。",
+ "Open how this is known.": "打开：我们如何知道这一点。"
 }

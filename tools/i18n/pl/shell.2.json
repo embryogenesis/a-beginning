@@ -17,7 +17,6 @@
  "Age of the child": "Wiek dziecka",
  "since conception": "od poczęcia",
  "since the last period": "od ostatniej miesiączki",
- "{size}. Open how this is known.": "{size}. Otwórz: skąd to wiemy.",
  "The size of the whole child": "Rozmiar całego dziecka",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "Za dziecko liczy się wszystko, co wyrosło z zapłodnionej komórki jajowej: zarodek lub płód razem z łożyskiem, workiem owodniowym, błonami płodowymi i pępowiną. Skala biegnie od 0,1 milimetra do 1 metra, z zachowaniem proporcji; wypełniony znak to całe dziecko, kółko to zarodek lub płód.",
  "A story you may have arrived with": "Opowieść, z którą być może tu przychodzisz",
@@ -62,5 +61,6 @@
  "Keep a notebook and a pen nearby, and write down what comes up as you go: which emotions arise, which memories, which images. You can talk them through later with your therapist.": "Miej pod ręką notes i długopis i zapisuj po drodze, co się pojawia: jakie emocje, jakie wspomnienia, jakie obrazy. Możesz o nich porozmawiać później ze swoim terapeutą lub terapeutką.",
  "If you can, do not make it alone: look at it with someone — a practitioner, a partner, a friend — or at least with someone reachable today. You can pause at any moment, and nothing will go on without you. If it becomes too much: pause, look up, feet on the floor, speak to someone.": "Jeśli możesz, nie przechodź jej w pojedynkę: oglądaj ją z kimś – z praktykiem, z partnerem, z przyjacielem – albo przynajmniej z kimś, z kim możesz się dziś skontaktować. W każdej chwili możesz zatrzymać, a bez ciebie nic nie pójdzie dalej. Jeśli zrobi się za dużo: zatrzymaj, podnieś wzrok, stopy na podłodze, porozmawiaj z kimś.",
  "A Beginning: Journey to Here": "Początek. Podróż aż dotąd",
- "A Beginning": "Początek"
+ "A Beginning": "Początek",
+ "Open how this is known.": "Otwórz: skąd to wiemy."
 }

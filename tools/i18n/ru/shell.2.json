@@ -4,7 +4,6 @@
  "Age of the child": "Возраст ребёнка",
  "since conception": "с зачатия",
  "since the last period": "с последней менструации",
- "{size}. Open how this is known.": "{size}. Открыть: откуда это известно.",
  "The size of the whole child": "Размер всего ребёнка",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "Ребёнком считается всё, что выросло из оплодотворённой яйцеклетки: эмбрион или плод вместе с плацентой, плодным пузырём, плодными оболочками и пуповиной. Шкала идёт от 0,1 миллиметра до 1 метра, с верными пропорциями; закрашенная отметка — весь ребёнок, кольцо — эмбрион или плод.",
  "A story you may have arrived with": "История, которая у тебя, возможно, уже была",
@@ -97,5 +96,6 @@
  "The names and the arrows are the authors’; each card says whether the author drew the arrow for this stage and view, only described it in words, or whether we placed it from a neighboring stage. Where exactly an arrow sits on our drawing is our placing.": "Названия и стрелки принадлежат авторам; на каждой карточке сказано, нарисовал ли автор стрелку для этой стадии и этого ракурса, только описал её словами или же мы перенесли её с соседней стадии. Где именно стрелка стоит на нашем рисунке — это наше размещение.",
  "A line without a head marks a force the author names but gives no direction. A thin line marks a part that this drawing does not show, placed roughly where it lies.": "Линия без наконечника обозначает силу, которую автор называет, но направления не указывает. Тонкая линия обозначает часть, которой на этом рисунке нет, и стоит примерно там, где эта часть находится.",
  "Turn the arrows off": "Выключить стрелки",
- "The signs": "Обозначения"
+ "The signs": "Обозначения",
+ "Open how this is known.": "Открыть: откуда это известно."
 }

@@ -409,8 +409,8 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
     b.type = 'button';
     b.dataset.chapter = String(c.n);
     b.appendChild(el('span', 'n', String(c.n)));
+    b.appendChild(document.createTextNode(' ')); // the name is what the chip shows, "0 Before"; the full title is its description
     b.appendChild(el('span', 'nm', c.short));
-    b.setAttribute('aria-label', built(c) ? tr('Chapter {n}, {title}', { n: c.n, title: c.title }) : tr('Chapter {n}, {title} (not built yet)', { n: c.n, title: c.title }));
     b.title = built(c) ? c.title : tr('{title} — not built yet', { title: c.title });
     b.addEventListener('click', () => onJump(first(c)));
     chips.appendChild(b);

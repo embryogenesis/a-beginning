@@ -852,10 +852,29 @@ export function start() {
     ad.innerHTML = '';
     ABOUT_UI.address.forEach((line) => { ad.appendChild(document.createTextNode(line)); ad.appendChild(document.createElement('br')); });
     ad.appendChild(ext(ABOUT_UI.site));
+    const lead = (id, spec) => { const p = $(id); p.innerHTML = ''; p.append(spec.lead + ' '); p.appendChild(ext(spec)); };
+    lead('about-source', ABOUT_UI.source);
+    lead('about-report', ABOUT_UI.report);
     const pv = $('about-privacy');
     pv.innerHTML = '';
+    pv.appendChild(ext(ABOUT_UI.imprint));
+    pv.append(' · ');
     pv.appendChild(ext(ABOUT_UI.privacy));
     $('about-cookies').textContent = ABOUT_UI.noCookies;
+    $('about-datasets-title').textContent = ABOUT_UI.datasetsTitle;
+    $('about-datasets-lede').textContent = ABOUT_UI.datasetsLede;
+    const dl = $('about-datasets');
+    dl.innerHTML = '';
+    for (const d of ABOUT_UI.datasets) {
+      const li = ui.el('li', null);
+      li.append(d.what + ': ');
+      li.appendChild(ext({ label: d.cite, href: d.href }));
+      li.append('. ');
+      li.appendChild(ext(d.licence));
+      li.append('.');
+      dl.appendChild(li);
+    }
+    $('about-version').textContent = ABOUT_UI.version;
     $('about-close').textContent = ABOUT_UI.close;
   }
   aboutFill();
@@ -925,10 +944,10 @@ export function start() {
     if (sw) {
       const b = ui.el('button', 'size');
       b.type = 'button';
-      b.setAttribute('aria-label', tr('{size}. Open how this is known.', { size: [sw[0], sw[1], sw[2]].filter(Boolean).join('. ') }));
-      b.appendChild(ui.el('div', 's1', sw[0]));
+      b.appendChild(ui.el('div', 's1', sw[0])); // the button's name is its visible lines, then the hidden line of what it does
       if (sw[1]) b.appendChild(ui.el('div', 's2', sw[1]));
       if (sw[2]) b.appendChild(ui.el('div', 's3', sw[2]));
+      b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));
       b.appendChild(sizeStrip(size));
       b.addEventListener('click', () => {
         const e = {

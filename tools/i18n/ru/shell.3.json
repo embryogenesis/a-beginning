@@ -83,8 +83,6 @@
   "many": "Для этой сцены собрано {n} высказываний; они сгруппированы по тому, о чём говорят.",
   "other": "Для этой сцены собрано {n} высказывания; они сгруппированы по тому, о чём говорят."
  },
- "Chapter {n}, {title}": "Глава {n}, {title}",
- "Chapter {n}, {title} (not built yet)": "Глава {n}, {title} (ещё не готова)",
  "{title} — not built yet": "{title} — глава ещё не готова",
  "Previous chapter": "Предыдущая глава",
  "Next chapter": "Следующая глава",
@@ -92,5 +90,16 @@
  "Scene {k} of {n}: {title}": "Сцена {k} из {n}: {title}",
  "Scene {k} of {n}: {title} (not built yet)": "Сцена {k} из {n}: {title} (ещё не готова)",
  "{title} (not built yet)": "{title} (глава ещё не готова)",
- "Something worth knowing here. Open the list.": "Здесь есть кое-что, что стоит знать. Открыть список."
+ "Something worth knowing here. Open the list.": "Здесь есть кое-что, что стоит знать. Открыть список.",
+ "Source code:": "Исходный код:",
+ "Found a mistake? Please report it:": "Нашли ошибку? Сообщите о ней здесь:",
+ "report an error": "сообщить об ошибке",
+ "Version {v}": "Версия {v}",
+ "Imprint": "Выходные данные",
+ "Datasets": "Наборы данных",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "Некоторые контуры и размеры на рисунках взяты из этих наборов данных. Спасибо им.",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "Контур эмбриона в главах 8 и 10, обведён по 3D-моделям фиксированных эмбрионов",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "Где лежат внутренние части в главе 10, измерено на 3D-реконструкциях фиксированных эмбрионов",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "Таз матери в главах 1 и 12, обведён по КТ одной женщины",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "Толщина оболочки яйцеклетки, как пропорция, измеренная на изображениях человеческих яйцеклеток"
 }

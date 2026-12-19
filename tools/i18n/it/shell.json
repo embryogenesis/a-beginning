@@ -55,7 +55,6 @@
  "Age of the child": "Età del bambino",
  "since conception": "dal concepimento",
  "since the last period": "dall’ultima mestruazione",
- "{size}. Open how this is known.": "{size}. Apri: come lo sappiamo.",
  "The size of the whole child": "La grandezza del bambino intero",
  "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": "Tutto ciò che è cresciuto dall’ovulo fecondato conta come il bambino: l’embrione o il feto insieme alla sua placenta, al sacco, alle membrane e al cordone. La linea della scala va da 0,1 millimetri a 1 metro, in proporzione esatta; il segno pieno è il bambino intero, l’anello l’embrione o il feto.",
  "A story you may have arrived with": "Una storia con cui forse sei arrivato",
@@ -227,8 +226,6 @@
   "many": "Per questa scena sono raccolte {n} affermazioni, raggruppate per ciò di cui parlano.",
   "other": "Per questa scena sono raccolte {n} affermazioni, raggruppate per ciò di cui parlano."
  },
- "Chapter {n}, {title}": "Capitolo {n}, {title}",
- "Chapter {n}, {title} (not built yet)": "Capitolo {n}, {title} (non ancora costruito)",
  "{title} — not built yet": "{title} — non ancora costruito",
  "Previous chapter": "Capitolo precedente",
  "Next chapter": "Capitolo successivo",
@@ -263,5 +260,17 @@
  "[chapter] Birth": "Nascita",
  "[chapter] Arrival": "Arrivo",
  "As it happens": "In tempo reale",
- "our own drawing; no source": "un nostro disegno; nessuna fonte"
+ "our own drawing; no source": "un nostro disegno; nessuna fonte",
+ "Source code:": "Codice sorgente:",
+ "Found a mistake? Please report it:": "Hai trovato un errore? Segnalalo qui:",
+ "report an error": "segnala un errore",
+ "Version {v}": "Versione {v}",
+ "Imprint": "Note legali",
+ "Datasets": "Dataset",
+ "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": "Alcuni contorni e alcune misure dei disegni vengono da questi dataset. Grazie.",
+ "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": "Il contorno dell’embrione nei capitoli 8 e 10, ricalcato da modelli 3D di embrioni conservati",
+ "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": "Dove stanno le parti interne nel capitolo 10, misurato su ricostruzioni 3D di embrioni conservati",
+ "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": "Il bacino della madre nei capitoli 1 e 12, ricalcato dalla TC di una donna",
+ "The thickness of the egg’s shell, as a proportion measured on images of human eggs": "Lo spessore del guscio dell’ovulo, come proporzione misurata su immagini di ovuli umani",
+ "Open how this is known.": "Apri: come lo sappiamo."
 }

@@ -31,6 +31,10 @@ it does not start inside a sandbox.
     npm run walk                  # the whole passage, one picture per scene; npm run walk:phone at 390x844
     npm run acts [-- --all]       # the kept probe scripts in tools/acts
     npm run build                 # the deployable copy in dist/
+    npm run a11y                  # axe-core audit of front page, dialog, a scene, "In words", About, Reflection
+
+`BROWSER=webkit` or `BROWSER=firefox` runs any shot.mjs script (the walk too) in Safari's engine or Firefox instead of
+Chromium; install them once with `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox`.
 
 Before a refactor make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture. Golden
 pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the label
@@ -281,8 +285,12 @@ the tree): `index.html`, the chapter directories, `reflection/`, and the scripts
 hash of their contents (`assets-<hash>/`; nothing inside it is renamed or rewritten). The pages point at that folder, so it
 can be cached for good and a browser never mixes scripts of two versions; `_headers` and `.htaccess` carry the two cache
 rules (the hashed folder immutable for a year, everything else revalidated; `_headers` assumes the site sits at the web
-root). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs any check against
-the copy.
+root). They also carry the security headers on every response: a Content-Security-Policy that allows only the site's own
+files (no inline script or style attribute, no eval, no data: URL; keep it so), `X-Content-Type-Options`,
+`Referrer-Policy: no-referrer` and a `Permissions-Policy`. The copy also holds `404.html` (with `404.css`; links are
+root-absolute, so it assumes the web root), `robots.txt` and `og-image.jpg`, the link preview (1200x630, the arrival screen
+without its controls). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs
+any check against the copy.
 
 **Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and
 `reflection/index.html`: `index.html` with `<base href="../">` and a comment saying it is generated;
@@ -692,10 +700,13 @@ show: their age is kept), the ring of a tap (never kept), the viewer's open pane
 One link, "About", small type in `--soft`, stands at the bottom of every view and `placeAbout()` (called from `layout()`)
 moves the one element: under "Begin" on the arrival screen, at the end of the clock group in the control bar (Pause stays the
 last control) in a chapter, and as the last thing on the page "Reflection", after the list of works. It opens a box in the
-look of the dialog (description, "Contact and imprint", the privacy policy, the no-cookies line, "Close"). The box joins
+look of the dialog (description, the source code link to github.com/embryogenesis/a-beginning, "report an error" to its
+issues, "Contact and imprint" with the imprint and privacy links, the no-cookies line, "Datasets" with the credit and
+licence of every dataset an outline or measurement is taken from, the version, "Close"). A new dataset gets its entry in
+`ABOUT_UI.datasets`. The version is `VERSION` in `src/version.js`, the release date as `vYYYYMMDD`; set it for each release. The box joins
 `S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click
-on the backdrop, and returns focus to the link; it changes neither address nor scene. Its two links to the association's site
-are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act.
+on the backdrop, and returns focus to the link; it changes neither address nor scene. Its links (the repository, the association's site, the
+datasets and their licences) are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act.
 `tools/acts/about.mjs` checks all of it (also `--size 390x844`). On a phone, where the clock row is full (c12, s5), the link
 takes a line of its own under the controls (about 26 px).
 

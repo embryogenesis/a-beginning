@@ -52,9 +52,20 @@ export function resolveRequest(site, pathname, { redirectDirs = false } = {}) {
   return { file, type: TYPES[extname(file)] ?? 'application/octet-stream', path: asked };
 }
 
-/** Starts Chromium: $CHROME_PATH, else the headless shell in .browsers/ if there is one, else Playwright's own. */
+/** Starts the browser: $BROWSER=webkit or firefox (Playwright's own, installed with
+ *  PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox); otherwise Chromium: $CHROME_PATH, else the
+ *  headless shell in .browsers/ if there is one, else Playwright's own. */
 export async function launch() {
-  const { chromium } = await import('playwright');
+  const pw = await import('playwright');
+  const engine = process.env.BROWSER;
+  if (engine === 'webkit' || engine === 'firefox') {
+    // Playwright fixes its browser folder when it is loaded, so the path into .browsers/ is given here
+    const def = pw[engine].executablePath();
+    const m = /[\\/](webkit|firefox)-\d+[\\/].*$/.exec(def);
+    const local = m ? join(ROOT, '.browsers', m[0].slice(1)) : null;
+    return pw[engine].launch(local && existsSync(local) ? { executablePath: local } : {});
+  }
+  const { chromium } = pw;
   let executablePath = process.env.CHROME_PATH;
   if (!executablePath) {
     const dir = join(ROOT, '.browsers');
