@@ -30,6 +30,10 @@
 //               122 x 88                                                                         note 18 s2d table
 //  3 cells      about an hour in the dish medians (t2 -> t3 11.5 h, t3 -> t4 1.0 h)              c6 header; note 20 s2b
 //  4 cells      39.3 h; 5 cells 12.0 h later; 8 cells 56.8 h; (6 and 7: between, interpolated)   note 20 s2b
+//  odd counts   unequal: the undivided cells about twice the volume (3: 1 large + 2 small; 5: 3 + 2; 6: 2 + 4;
+//               7: 1 + 6); 4 cells normally a tetrahedron (drawn from above: three, one on them); fragments very
+//               frequent, < 10 % of the volume of no consequence; blastocysts collapse and refill in regular
+//               cycles (no period given)                                MAG pp. 52, 59, 80 (ESHRE atlas 2012); note 66
 //  8-12 cells   8904, in the uterine cavity, 3 d, 12 cells: "one large central blastomere presumably embryonic, 11
 //               smaller peripheral", spherical in a clear shell, fresh 172.8 um                  note 18 s2d (HRA)
 //  compaction   begins "at the 12- to 14-cell stage over 6 to 10 hours", at least one cell already inside; inner cells
@@ -95,7 +99,8 @@
 // Public-domain plates looked at: none (no web access used; written descriptions and figure legends only).
 //
 // WHAT WE MADE UP (kept in step with the `invented` arrays of c6 and c7): the number of drawn cells at each moment and
-// the arrangement in the section (equal-spread points, cut as a Voronoi mosaic), the look of a nucleus, the exact
+// the arrangement in the section (spread points, cut as a Voronoi mosaic, weighted for odd counts; which cells are the
+// large ones), the fragments (number, place, size), when and how far the blastocyst collapses, the look of a nucleus, the exact
 // outline of every cell; the way compaction is drawn; the thinning of the shell and how much; the cavity forming from
 // small spaces (the sources say "coalescing spaces"); the size of the ICM and cavity from one fixed specimen; the number,
 // place and shape of the lacunae, cells of the epiblast and hypoblast, mesoblast web, villi and cysts; the shape of
@@ -148,15 +153,16 @@ function clipConvex(subject, clip) {
   }
   return out;
 }
-// Voronoi mosaic of `seeds` inside the convex polygon `region`, every shared edge pulled back by gap/2
-function voronoi(seeds, region, gap = 0) {
+// Voronoi mosaic of `seeds` inside the convex polygon `region`, every shared edge pulled back by gap/2; with weights `w`
+// (squared lengths) a power diagram: a cell with a larger weight pushes its edges out
+function voronoi(seeds, region, gap = 0, w = null) {
   return seeds.map((s, i) => {
     let poly = region;
     for (let j = 0; j < seeds.length && poly.length; j++) {
       if (j === i) continue;
       const nx = seeds[j][0] - s[0], ny = seeds[j][1] - s[1];
       const len = Math.hypot(nx, ny) || 1;
-      const c = nx * (s[0] + seeds[j][0]) / 2 + ny * (s[1] + seeds[j][1]) / 2 - (gap / 2) * len;
+      const c = nx * (s[0] + seeds[j][0]) / 2 + ny * (s[1] + seeds[j][1]) / 2 - (gap / 2) * len + (w ? (w[i] - w[j]) / 2 : 0);
       poly = clipHalf(poly, nx, ny, c);
     }
     return poly;
@@ -247,6 +253,36 @@ function cleavageSeeds(n, R) {
   }
   seedCache.set(k, pts);
   return pts;
+}
+
+// Odd counts are unequal in the dish: the cells that have not yet divided are about twice the volume of those that have
+// (3: one large, two small; 5: three large, two small; 6: two large, four small; 7: one large, six small; MAG pp. 52, 59,
+// corpus note 66). Volumes in the order of cleavageSeeds (the ring, then the inner cell); which ones are large is ours.
+const CELL_VOL = { 3: [2, 1, 1], 5: [2, 1, 2, 1, 2], 6: [2, 1, 1, 1, 1, 2], 7: [1, 1, 1, 1, 1, 1, 2] };
+const sizedCache = new Map();
+// seeds and power weights so that each cell's area in the section is as its volume asks (area as volume^(2/3))
+function sizedCells(n, R) {
+  const k = n + '|' + R.toFixed(1);
+  if (sizedCache.has(k)) return sizedCache.get(k);
+  const vol = CELL_VOL[n];
+  let seeds = cleavageSeeds(n, R).map((p) => [p[0], p[1]]);
+  const region = discPoly(0, 0, R, 44);
+  if (!vol) { const r = { seeds, w: null }; sizedCache.set(k, r); return r; }
+  const share = vol.map((v) => v ** (2 / 3)), sum = share.reduce((a, b) => a + b, 0);
+  const total = Math.PI * R * R;
+  const w = seeds.map(() => 0);
+  for (let it = 0; it < 60; it++) {
+    const cells = voronoi(seeds, region, 0, w);
+    cells.forEach((c, i) => {
+      if (c.length < 3) return;
+      const { c: cen, area } = polyCentroid(c);
+      w[i] += (0.9 * ((total * share[i]) / sum - Math.abs(area))) / Math.PI;
+      seeds[i] = [lerp(seeds[i][0], cen[0], 0.5), lerp(seeds[i][1], cen[1], 0.5)];
+    });
+  }
+  const r = { seeds, w };
+  sizedCache.set(k, r);
+  return r;
 }
 
 const icmCache = new Map();
@@ -344,15 +380,19 @@ export function drawEarlyConceptus(env, o = {}) {
       polar(Rc);
       out.cells.push({ c: [x, y], r: Rc });
     } else {
-      const seeds = cleavageSeeds(n, Rc);
+      // four cells lie as a pyramid in the shell (MAG p. 52, corpus note 66): seen from above, three below and one on them
+      const tetra = n === 4;
+      const { seeds, w } = sizedCells(tetra ? 3 : n, Rc);
       const region = discPoly(0, 0, Rc, 44);
       const gapC = lerp(n <= 4 ? 4.2 : n <= 7 ? 3.0 : 2.6, 0.7, comp);
-      const polys = voronoi(seeds, region, gapC);
+      const polys = voronoi(seeds, region, gapC, w);
       const cs = Math.cos(rot), sn = Math.sin(rot);
       polys.forEach((poly, i) => {
         if (poly.length < 3) return;
         const P0 = poly.map((p) => rotP(p, cs, sn, x, y));
-        const { c, area } = polyCentroid(P0);
+        const { c: c0, area } = polyCentroid(P0);
+        // under the pyramid's top cell the lower cells show only at their outer part: their nuclei sit out there
+        const c = tetra ? [x + (c0[0] - x) * 1.28, y + (c0[1] - y) * 1.28] : c0;
         const P = comp > 0.75 ? P0 : chaikin(P0, comp > 0.3 ? 1 : 2);
         // the cell pulls into a rounded shape: corners of the mosaic are rounded by the hand's spline
         h.contour(P, { key: key('c' + n + '_' + i), standing: st, wash: PALETTE.apricot, washAlpha: (0.3 + 0.08 * comp) * wa, tag: false, weight: lerp(1, 0.75, comp), alpha: lerp(1, 0.78, comp) });
@@ -362,8 +402,30 @@ export function drawEarlyConceptus(env, o = {}) {
         out.cells.push({ c, r: Math.sqrt(area / Math.PI) });
         out.nuclei.push([c[0], c[1], rn]);
       });
-      if (n >= 3) polar(Rc);
-      else polar(Rc);
+      if (tetra) {
+        // the fourth cell, on the three: a round cell over the middle, the same volume as each of the others
+        const r4 = Rc * 0.5;
+        const c4 = rotP([-Rc * 0.04, Rc * 0.03], cs, sn, x, y);
+        // it hides what lies under it
+        g.save(); g.beginPath(); g.arc(c4[0], c4[1], r4 * 0.99, 0, TAU); g.globalAlpha = wa; g.fillStyle = '#f6e9d6'; g.fill(); g.restore();
+        h.blob(c4[0], c4[1], r4, r4 * 0.97, { key: key('c4top'), standing: st, wash: PALETTE.apricot, washAlpha: 0.42 * wa, irregular: 0.02, n: 16, tag: false, weight: 1 });
+        const rn = Math.min(11, r4 * 0.34);
+        nucleus(g, c4[0], c4[1], rn, rn * 0.92, 0, st, wa);
+        out.cells.push({ c: c4, r: r4 });
+        out.nuclei.push([c4[0], c4[1], rn]);
+      }
+      // fragments: small pieces without a nucleus between the cells, common in the dish and under a tenth of the volume
+      // here (MAG p. 52, corpus note 66); how many, where and how big is ours. They go as the cells press together.
+      const fa = (1 - smoothstep(0.2, 0.6, comp)) * wa;
+      if (n >= 3 && n <= 16 && fa > 0.02) {
+        const NF = n <= 4 ? 2 : 3;
+        for (let i = 0; i < NF; i++) {
+          const a = 0.9 + i * 2.1 + hash(i, n) * 0.5, rr = Rc * (0.86 + 0.05 * hash(i, 7)), fr = 2.0 + 1.4 * hash(i, 11);
+          const fp = rotP([Math.cos(a) * rr, Math.sin(a) * rr], cs, sn, x, y);
+          h.blob(fp[0], fp[1], fr, fr * 0.85, { key: key('frag' + n + '_' + i), standing: st, wash: PALETTE.apricot, washAlpha: 0.3 * fa, alpha: 0.8 * fa, irregular: 0.08, n: 9, tag: false, weight: 0.6 });
+        }
+      }
+      polar(Rc);
     }
     out.R = Rc;
     drawEarlyLabels(env, o, out, { x, y, st, n, cavity: 0 });
@@ -373,7 +435,9 @@ export function drawEarlyConceptus(env, o = {}) {
   // ------------------------------------------------------------- cavity forming, blastocyst, hatching
   const f = clamp01(cavity);
   const EL = o.ellipse; // {a, b}: a flattened blastocyst lying on a wall
-  const Rb = EL ? Math.sqrt(EL.a * EL.b) : hatching ? lerp(ZONA_IN - 1.2, ZONA_IN + 4.5, 0.6) : lerp(ZONA_IN - 1.5, zin - 0.8, ex);
+  // collapse (0..1): the blastocyst pulls in from the shell and fills again; regular cycles are normal in films (MAG p. 80)
+  const col = clamp01(o.collapse ?? 0);
+  const Rb = (EL ? Math.sqrt(EL.a * EL.b) : hatching ? lerp(ZONA_IN - 1.2, ZONA_IN + 4.5, 0.6) : lerp(ZONA_IN - 1.5, zin - 0.8, ex)) * (1 - 0.3 * col);
   const bulge = hatching ? clamp01(o.hatch) : 0;
   const rAt = (a) => (EL ? (EL.a * EL.b) / Math.hypot(EL.b * Math.cos(a), EL.a * Math.sin(a)) : Rb);
   const sig = 0.62;
@@ -387,7 +451,7 @@ export function drawEarlyConceptus(env, o = {}) {
     outer.push([x + Math.cos(a) * (rAt(a) + bl - wst), y + Math.sin(a) * (rAt(a) + bl - wst)]);
   }
   const pole = o.icmAngle ?? (hatching ? ha + Math.PI : rot - 0.4);
-  const wallBase = lerp(11, 7, ex) * lerp(1.15, 1, f); // flatter as it expands (ours)
+  const wallBase = lerp(11, 7, ex) * lerp(1.15, 1, f) * (1 + 0.9 * col); // flatter as it expands, thicker collapsed (ours)
   // wall thickness: thicker over the inner cell mass (polar trophectoderm), thin elsewhere
   const wallAt = (a) => { const d = Math.atan2(Math.sin(a - pole), Math.cos(a - pole)); return wallBase * (1 + 0.5 * Math.exp(-(d * d) / (2 * 0.45 * 0.45))) * (1 - 0.15 * f * 0); };
   const inner = outer.map((p, i) => {

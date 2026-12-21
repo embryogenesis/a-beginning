@@ -59,6 +59,14 @@ const T_MAX = 28.9;
 
 const PN_R_MALE = 28.1 / 2; // um (cited, MIO24)
 const PN_R_FEMALE = 26.4 / 2;
+// How big the nuclei are, as a share of the sizes above: they keep growing "by close to 50% from abuttal to 17 h
+// post-ICSI" (MAG p. 28, citing Payne 1997; corpus note 66), and "until shortly before breakdown" (note 20 §3c).
+// The cited sizes carry no hour; they are drawn as the size at 17 h, so the nuclei touch at two thirds of it.
+// The 50 % is read as across, not volume; their size on appearing (0.35) and the shape of the curves are ours.
+const T_PN_FULL = 17;
+const pnSize = (T) =>
+  0.35 + (1 / 1.5 - 0.35) * ease(clamp01((T - T_PN) / (T_JUX - T_PN))) +
+  (1 - 1 / 1.5) * (1 - (1 - clamp01((T - T_JUX) / (T_PN_FULL - T_JUX))) ** 2);
 const PHI = 0.35; // direction in which the two cells part (invented plane)
 
 const ease = smooth01; // unclamped, as drawn
@@ -106,7 +114,7 @@ export default {
 
   invented: [
     tr('the nuclei\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)'),
-    tr('how fast the two nuclei grow: drawn at full size within an hour of appearing, though in films they go on growing by close to half between lying together and 17 hours'),
+    tr('how big the two nuclei are when they appear, and the shape of their growth: they are drawn growing by half between lying together and 17 hours, as films show, reaching the cited sizes then'),
     tr('how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)'),
     tr("the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them"),
     tr("the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibers over the hours; the fibers themselves (number and place); that the egg is drawn 110 um across and does not shrink"),
@@ -153,10 +161,11 @@ export default {
         // the nuclei: local to the dish egg (screen axes)
         const s = ease(clamp01((T - T_PN) / (T_JUX - T_PN)));
         const bow = Math.sin(Math.PI * s);
-        const male = [lerp(-34, -PN_R_MALE + 0.4, s), lerp(-6, 2, s) - 9 * bow];
-        const female = [lerp(27, PN_R_FEMALE - 0.2, s), lerp(-28, 2, s) + 9 * bow];
-        const grow = ease(clamp01((T - T_PN) / 0.9));
         const gone = smoothstep(24.2, 24.9, T);
+        const grow = pnSize(T) * (1 + 0.08 * gone); // share of the cited size; they swell a little as they fade
+        // they come to touch and stay touching as they grow
+        const male = [lerp(-34, -PN_R_MALE * grow + 0.4, s), lerp(-6, 2, s) - 9 * bow];
+        const female = [lerp(27, PN_R_FEMALE * grow - 0.2, s), lerp(-28, 2, s) + 9 * bow];
         const halo = smoothstep(9.1, 11.0, T) * (1 - smoothstep(22.6, 23.6, T));
         const rodsA = smoothstep(24.5, 25.3, T) * (1 - smoothstep(26.1, 26.4, T));
         const qD = ease(clamp01((T - T_CUT0) / CUT_H));
@@ -288,8 +297,7 @@ export default {
 
         // the egg: the shared egg (figures-egg.js), set for the hour; the cut clips it to the cells
         const nA = clamp01((T - T_PN) / 0.4) * (1 - G.gone);
-        const expand = 1 + 0.08 * G.gone;
-        const rM = PN_R_MALE * (0.35 + 0.65 * G.grow) * expand, rF = PN_R_FEMALE * (0.35 + 0.65 * G.grow) * expand;
+        const rM = PN_R_MALE * G.grow, rF = PN_R_FEMALE * G.grow;
         const spP = clamp01((T - (T_PB2 - 0.7)) / 0.9); // the last division of the egg, around 3.4 h (placing of the stages INVENTED)
         const pn = nA > 0.01 && T < 25.2
           ? {
@@ -330,8 +338,8 @@ export default {
                 const t = (i / 10) * G.s;
                 const b = Math.sin(Math.PI * ease(t));
                 const [x, y] = grp === 0
-                  ? [lerp(-34, -PN_R_MALE + 0.4, ease(t)), lerp(-6, 2, ease(t)) - 9 * b]
-                  : [lerp(27, PN_R_FEMALE - 0.2, ease(t)), lerp(-28, 2, ease(t)) + 9 * b];
+                  ? [lerp(-34, -PN_R_MALE * G.grow + 0.4, ease(t)), lerp(-6, 2, ease(t)) - 9 * b]
+                  : [lerp(27, PN_R_FEMALE * G.grow - 0.2, ease(t)), lerp(-28, 2, ease(t)) + 9 * b];
                 pts.push([dx + x, dy + y]);
               }
               return pts;
@@ -495,13 +503,13 @@ export default {
             out.push({
               id: 'nuclei', label: tr('The two nuclei'), standing: 'dish',
               shape: { type: 'poly', polys: [
-                h2c(G.dx + G.male[0], G.dy + G.male[1], PN_R_MALE + 2),
-                h2c(G.dx + G.female[0], G.dy + G.female[1], PN_R_FEMALE + 2),
+                h2c(G.dx + G.male[0], G.dy + G.male[1], PN_R_MALE * G.grow + 2),
+                h2c(G.dx + G.female[0], G.dy + G.female[1], PN_R_FEMALE * G.grow + 2),
               ] },
               what: tr('Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.'),
               setting: tr('human eggs in a dish (ICSI)'),
-              how: tr('Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometers; the male one is normally a little larger (one textbook says they cannot be told apart). No source gives their path or speed: the dotted trail is ours.'),
-              source: 'corpus note 20 §2b, §3a-c; corpus note 29 §4, §13; corpus note 12 §2.12',
+              how: tr('Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometers, with no hour given; the male one is normally a little larger (one textbook says they cannot be told apart). In films they grow by close to half between lying together and 17 hours: they are drawn reaching the cited sizes at 17 hours. No source gives their path or speed: the dotted trail is ours.'),
+              source: 'corpus note 20 §2b, §3a-c; corpus note 29 §4, §13; corpus note 12 §2.12; corpus note 66 (MAG p. 28)',
             });
           } else if (G.rodsA > 0.1) {
             out.push({

@@ -150,7 +150,7 @@
    "kind": "text",
    "where": [
     "src/draw/hand.js:46  dish: { name: tr('Measured in human cells in a dish'), manner: tr('the same ink, with \"in a dish\" beside it') },",
-    "src/scenes/c6.js:663  standingWords: tr('Measured in human cells in a dish'),"
+    "src/scenes/c6.js:670  standingWords: tr('Measured in human cells in a dish'),"
    ]
   },
   "the same ink, with \"in a dish\" beside it": {
@@ -235,9 +235,9 @@
    "kind": "text",
    "where": [
     "src/draw/hand.js:514  unseen: () => tr('nobody has seen this'),",
-    "src/scenes/s7.js:205  const ns = tr('nobody has seen this');",
-    "src/scenes/s7.js:215  h.label(tr('nobody has seen this'), tx, ty + ZONA_OUTER_R + 26 + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });",
-    "src/scenes/s7.js:431  setting: tr('nobody has seen this'),"
+    "src/scenes/s7.js:214  const ns = tr('nobody has seen this');",
+    "src/scenes/s7.js:224  h.label(tr('nobody has seen this'), tx, ty + ZONA_OUTER_R + 26 + inv(18), { key: 'lab.unseen', size: 12, align: 'center', alpha: 0.9, color: '#6f675c' });",
+    "src/scenes/s7.js:439  setting: tr('nobody has seen this'),"
    ]
   },
   "seen in {species}": {
@@ -333,14 +333,14 @@
    "kind": "text",
    "where": [
     "src/scenes/index.js:22  ['s7', tr('The first day, and rest'), () => import('./s7.js')],",
-    "src/scenes/s7.js:76  title: tr('The first day, and rest'),"
+    "src/scenes/s7.js:84  title: tr('The first day, and rest'),"
    ]
   },
   "Down the tube": {
    "kind": "text",
    "where": [
     "src/scenes/index.js:23  ['c6', tr('Down the tube'), () => import('./c6.js')],",
-    "src/scenes/c6.js:167  title: tr('Down the tube'),",
+    "src/scenes/c6.js:172  title: tr('Down the tube'),",
     "s-6 title"
    ]
   },
@@ -1743,7 +1743,7 @@
   "the shell (zona)": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:474  items.push({ t: T(tr('the shell (zona)'), tr('shell')), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });",
+    "src/scenes/figures-early.js:538  items.push({ t: T(tr('the shell (zona)'), tr('shell')), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });",
     "src/scenes/s3.js:843  fit(tr('the shell (zona)'), ex - ZONA_OUTER_R - 12 * k1, ey + 6 * k1, eggRung, { size: 12, align: 'right' });",
     "src/scenes/s4.js:309  lab(tr('the shell (zona)'), -ZR - 12 / sc, 6 / sc, nearness > 0.5 ? nearness : 0, { size: 12, align: 'right' });",
     "src/scenes/s5.js:315  h.label(tr('the shell (zona)'), 6, -47, { key: 'zl1', size: 12, align: 'center', alpha: la });"
@@ -1752,27 +1752,27 @@
   "shell": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:474  items.push({ t: T(tr('the shell (zona)'), tr('shell')), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });",
+    "src/scenes/figures-early.js:538  items.push({ t: T(tr('the shell (zona)'), tr('shell')), p: rA(Math.PI * 0.2, ZONA_OUT - ZONA_TH / 2), a: main });",
     "src/scenes/c7.js:272  wa(SHELL_AT.x, SHELL_AT.y - (sg.zin + sg.th / 2), hatching ? tr('the shell (zona)') : tr('the empty shell'), hatching ? tr('shell') : tr('empty shell'), 2);"
    ]
   },
   "a cell": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:476  if (c.n >= 2) items.push({ t: T(tr('a cell'), tr('a cell')), p: out.cells[0].c, a: main });",
-    "src/scenes/figures-early.js:476  if (c.n >= 2) items.push({ t: T(tr('a cell'), tr('a cell')), p: out.cells[0].c, a: main });"
+    "src/scenes/figures-early.js:540  if (c.n >= 2) items.push({ t: T(tr('a cell'), tr('a cell')), p: out.cells[0].c, a: main });",
+    "src/scenes/figures-early.js:540  if (c.n >= 2) items.push({ t: T(tr('a cell'), tr('a cell')), p: out.cells[0].c, a: main });"
    ]
   },
   "the egg: one cell": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:477  else items.push({ t: T(tr('the egg: one cell'), tr('the egg')), p: [x + 6, y - 14], a: main });"
+    "src/scenes/figures-early.js:541  else items.push({ t: T(tr('the egg: one cell'), tr('the egg')), p: [x + 6, y - 14], a: main });"
    ]
   },
   "the egg": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:477  else items.push({ t: T(tr('the egg: one cell'), tr('the egg')), p: [x + 6, y - 14], a: main });",
+    "src/scenes/figures-early.js:541  else items.push({ t: T(tr('the egg: one cell'), tr('the egg')), p: [x + 6, y - 14], a: main });",
     "src/scenes/s3.js:464  lab(tr('the egg'), ex, ey - ZONA_OUTER_R - 14 * k1, nearness > 0.5 ? 0 : midness * 0.9, { size: 12, align: 'center' });",
     "src/scenes/s3.js:803  fit(tr('the egg'), ex, ey + 24 * k1, wide, { size: 13 });",
     "src/scenes/s3.js:844  lab(tr('the egg'), ex, ey + 4 * k1, eggRung, { size: 13, align: 'center' });"
@@ -1781,22 +1781,22 @@
   "polar bodies": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:478  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
-    "src/scenes/figures-early.js:478  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
-    "src/scenes/figures-early.js:485  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
-    "src/scenes/figures-early.js:485  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });"
+    "src/scenes/figures-early.js:542  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
+    "src/scenes/figures-early.js:542  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
+    "src/scenes/figures-early.js:549  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });",
+    "src/scenes/figures-early.js:549  if (out.polar.length) items.push({ t: T(tr('polar bodies'), tr('polar bodies')), p: out.polar[0], a: fine });"
    ]
   },
   "a nucleus": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:479  if (out.nuclei.length) items.push({ t: T(tr('a nucleus'), tr('nucleus')), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });"
+    "src/scenes/figures-early.js:543  if (out.nuclei.length) items.push({ t: T(tr('a nucleus'), tr('nucleus')), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });"
    ]
   },
   "nucleus": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:479  if (out.nuclei.length) items.push({ t: T(tr('a nucleus'), tr('nucleus')), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });",
+    "src/scenes/figures-early.js:543  if (out.nuclei.length) items.push({ t: T(tr('a nucleus'), tr('nucleus')), p: [out.nuclei[0][0], out.nuclei[0][1]], a: fine });",
     "src/scenes/s2.js:1199  lab('head', tr('nucleus'), Q('head'), -R * 0.2, R * 1.05 + 4, 'center');",
     "src/scenes/s2.js:1205  lab('head', tr('nucleus'), Q('head'), R * 0.3, R + 5, 'center');"
    ]
@@ -1804,38 +1804,38 @@
   "an inner cell": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:480  if (c.n >= 8) items.push({ t: T(tr('an inner cell'), tr('inner cell')), p: out.cells[out.cells.length - 1].c, a: fine });"
+    "src/scenes/figures-early.js:544  if (c.n >= 8) items.push({ t: T(tr('an inner cell'), tr('inner cell')), p: out.cells[out.cells.length - 1].c, a: fine });"
    ]
   },
   "inner cell": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:480  if (c.n >= 8) items.push({ t: T(tr('an inner cell'), tr('inner cell')), p: out.cells[out.cells.length - 1].c, a: fine });"
+    "src/scenes/figures-early.js:544  if (c.n >= 8) items.push({ t: T(tr('an inner cell'), tr('inner cell')), p: out.cells[out.cells.length - 1].c, a: fine });"
    ]
   },
   "outer cells (the future placenta)": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:482  if (out.te.length) items.push({ t: T(tr('outer cells (the future placenta)'), tr('outer cells')), p: out.te[Math.round(out.te.length * 0.3)], a: main });"
+    "src/scenes/figures-early.js:546  if (out.te.length) items.push({ t: T(tr('outer cells (the future placenta)'), tr('outer cells')), p: out.te[Math.round(out.te.length * 0.3)], a: main });"
    ]
   },
   "outer cells": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:482  if (out.te.length) items.push({ t: T(tr('outer cells (the future placenta)'), tr('outer cells')), p: out.te[Math.round(out.te.length * 0.3)], a: main });",
+    "src/scenes/figures-early.js:546  if (out.te.length) items.push({ t: T(tr('outer cells (the future placenta)'), tr('outer cells')), p: out.te[Math.round(out.te.length * 0.3)], a: main });",
     "src/scenes/c7.js:275  wa(l[0], l[1], tr('outer cells: one flat layer'), tr('outer cells'), 1);"
    ]
   },
   "inner cell mass (the future body)": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:483  if (out.icm) items.push({ t: T(tr('inner cell mass (the future body)'), tr('inner cells')), p: out.icm.c, a: main });"
+    "src/scenes/figures-early.js:547  if (out.icm) items.push({ t: T(tr('inner cell mass (the future body)'), tr('inner cells')), p: out.icm.c, a: main });"
    ]
   },
   "inner cells": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:483  if (out.icm) items.push({ t: T(tr('inner cell mass (the future body)'), tr('inner cells')), p: out.icm.c, a: main });",
+    "src/scenes/figures-early.js:547  if (out.icm) items.push({ t: T(tr('inner cell mass (the future body)'), tr('inner cells')), p: out.icm.c, a: main });",
     "src/scenes/c7.js:276  wa(W.center[0], W.center[1], tr('inner cells'), tr('inner cells'), 3);",
     "src/scenes/c7.js:276  wa(W.center[0], W.center[1], tr('inner cells'), tr('inner cells'), 3);"
    ]
@@ -1843,21 +1843,21 @@
   "the cavity, forming": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:484  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });"
+    "src/scenes/figures-early.js:548  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });"
    ]
   },
   "the cavity (fluid)": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:484  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });"
+    "src/scenes/figures-early.js:548  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });"
    ]
   },
   "cavity": {
    "kind": "text",
    "where": [
-    "src/scenes/figures-early.js:484  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });",
+    "src/scenes/figures-early.js:548  items.push({ t: T(c.cavity < 0.95 ? tr('the cavity, forming') : tr('the cavity (fluid)'), tr('cavity')), p: out.cavity.c, a: main });",
     "src/scenes/s2.js:318  { id: 'cavity', n: null, narrow: [tr('cavity'), tr('not'), tr('counted')], wide: [tr('in the cavity'), tr('not counted')], w: 0.7, at: [pathAt(48000, 1)[0], pathAt(48000, 1)[1]] },",
-    "src/scenes/c6.js:462  { at: T_CAV0, label: tr('cavity'), up: false },",
+    "src/scenes/c6.js:469  { at: T_CAV0, label: tr('cavity'), up: false },",
     "src/scenes/c7.js:278  if (!(hatching && sg.u > 0.1)) wa(mx - (D >= 6.4 ? S.a * 0.45 : 0), my - (S.b * 0.3), tr('the cavity, full of fluid'), tr('cavity'), 4);"
    ]
   },
@@ -2354,8 +2354,8 @@
    "kind": "text",
    "where": [
     "src/scenes/s2.js:1455  id: 'tube', label: tr('The tube'), standing: 'invented',",
-    "src/scenes/s7.js:400  id: 'tube', label: tr('The tube'), standing: 'invented',",
-    "src/scenes/c6.js:484  id: 'tube', label: tr('The tube'), standing: 'invented',"
+    "src/scenes/s7.js:408  id: 'tube', label: tr('The tube'), standing: 'invented',",
+    "src/scenes/c6.js:491  id: 'tube', label: tr('The tube'), standing: 'invented',"
    ]
   },
   "A sperm": {
@@ -2371,7 +2371,7 @@
     "src/scenes/s2.js:1534  const speed = e.clock.rate !== 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: lc(e.clock.label), sentence: lc(e.clock.sentence) }) : '';",
     "src/scenes/s3.js:1137  const speed = rate > 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: lc(e.clock.label), sentence: lc(e.clock.sentence) }) : '';",
     "src/scenes/s6.js:631  const speed = e.clock.rate !== 1 ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';",
-    "src/scenes/s7.js:555  const sp = e.clock.rate > 1 && e.clock.id !== 'hours' ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';"
+    "src/scenes/s7.js:563  const sp = e.clock.rate > 1 && e.clock.id !== 'hours' ? ' ' + tr('The clock is set to {label}: {sentence}', { label: midSentence(e.clock.label), sentence: midSentence(e.clock.sentence) }) : '';"
    ]
   },
   "The way in": {
@@ -2411,7 +2411,7 @@
    "where": [
     "src/scenes/s3.js:918  setting: tr('nothing here is measured'),",
     "src/scenes/s4.js:329  setting: tr('nothing here is measured'),",
-    "src/scenes/s7.js:403  setting: tr('nothing here is measured'),"
+    "src/scenes/s7.js:411  setting: tr('nothing here is measured'),"
    ]
   },
   "The fluid, and the specks in it": {
@@ -2426,7 +2426,7 @@
    "where": [
     "src/scenes/s3.js:1013  setting: tr('no measurement in a woman'),",
     "src/scenes/s4.js:337  setting: tr('no measurement in a woman'),",
-    "src/scenes/s7.js:422  setting: tr('no measurement in a woman'),"
+    "src/scenes/s7.js:430  setting: tr('no measurement in a woman'),"
    ]
   },
   "The cloud of cells": {
@@ -2507,7 +2507,7 @@
    "where": [
     "src/scenes/s3.js:1113  id: 'spindle', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),",
     "src/scenes/s6.js:600  id: 'spindle', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),",
-    "src/scenes/s7.js:468  id: 'spindle2', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),"
+    "src/scenes/s7.js:476  id: 'spindle2', label: tr('The spindle with the chromosomes'), standing: 'animal', standingWords: tr('Textbook drawing'),"
    ]
   },
   "The shell": {
@@ -2635,8 +2635,8 @@
    "kind": "text",
    "where": [
     "src/scenes/s5.js:488  T(tr('what was filmed'), x0, fr.y + 28, { size: 15, key: 'h1' });",
-    "src/scenes/s7.js:355  h.label(tr('what was filmed'), dx, dy - ZONA_OUTER_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });",
-    "src/scenes/c6.js:440  h.label(tr('what was filmed'), dx, dy - ZONA_R - inv(18), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 });",
+    "src/scenes/s7.js:363  h.label(tr('what was filmed'), dx, dy - ZONA_OUTER_R - inv(16), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 * A });",
+    "src/scenes/c6.js:447  h.label(tr('what was filmed'), dx, dy - ZONA_R - inv(18), { key: 'lab.dish', size: 13, align: 'center', alpha: 0.9 });",
     "src/scenes/c7.js:546  h.label(tr('what was filmed'), dish.x, dish.y - 108, { key: 'lab.film', size: 13, align: 'center', alpha: 0.9 * fa });"
    ]
   },
@@ -2652,64 +2652,64 @@
    "where": [
     "src/scenes/s5.js:537  id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',",
     "src/scenes/s6.js:488  id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',",
-    "src/scenes/s7.js:419  id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',"
+    "src/scenes/s7.js:427  id: 'cloud', label: tr('What is left of the cloud'), standing: 'invented',"
    ]
   },
   "The polar bodies": {
    "kind": "text",
    "where": [
     "src/scenes/s6.js:592  id: 'pb', label: tr('The polar bodies'), standing: 'invented',",
-    "src/scenes/s7.js:459  id: 'pb', label: tr('The polar bodies'), standing: 'invented',",
-    "src/scenes/c6.js:537  id: 'polar', label: tr('The polar bodies'), standing: 'dish',"
+    "src/scenes/s7.js:467  id: 'pb', label: tr('The polar bodies'), standing: 'invented',",
+    "src/scenes/c6.js:544  id: 'polar', label: tr('The polar bodies'), standing: 'dish',"
    ]
   },
   "The dish and the tube": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:91  { id: 'both', label: tr('The dish and the tube'), x: 0, y: 0, span: 780, spanUm: null },",
-    "src/scenes/c6.js:182  { id: 'both', label: tr('The dish and the tube'), x: 0, y: -30, span: 780, spanUm: null },"
+    "src/scenes/s7.js:99  { id: 'both', label: tr('The dish and the tube'), x: 0, y: 0, span: 780, spanUm: null },",
+    "src/scenes/c6.js:187  { id: 'both', label: tr('The dish and the tube'), x: 0, y: -30, span: 780, spanUm: null },"
    ]
   },
   "The egg in the tube": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:93  { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },",
-    "src/scenes/c6.js:185  { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },"
+    "src/scenes/s7.js:101  { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },",
+    "src/scenes/c6.js:190  { id: 'tube', label: tr('The egg in the tube'), x: 0, y: 0, span: 300, follow: 1, spanUm: null },"
    ]
   },
   "hours after the injection, in a dish": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:380  unitLabel: tr('hours after the injection, in a dish'),",
-    "src/scenes/c6.js:465  unitLabel: tr('hours after the injection, in a dish'),"
+    "src/scenes/s7.js:388  unitLabel: tr('hours after the injection, in a dish'),",
+    "src/scenes/c6.js:472  unitLabel: tr('hours after the injection, in a dish'),"
    ]
   },
   "The dish": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:409  id: 'dish', label: tr('The dish'), standing: 'invented',",
-    "src/scenes/c6.js:519  id: 'dish', label: tr('The dish'), standing: 'invented',"
+    "src/scenes/s7.js:417  id: 'dish', label: tr('The dish'), standing: 'invented',",
+    "src/scenes/c6.js:526  id: 'dish', label: tr('The dish'), standing: 'invented',"
    ]
   },
   "The shell (zona)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:438  id: 'zona', label: tr('The shell (zona)'), standing: 'dish',",
-    "src/scenes/c6.js:527  id: 'zona', label: tr('The shell (zona)'), standing: 'dish',"
+    "src/scenes/s7.js:446  id: 'zona', label: tr('The shell (zona)'), standing: 'dish',",
+    "src/scenes/c6.js:534  id: 'zona', label: tr('The shell (zona)'), standing: 'dish',"
    ]
   },
   " You are close to the egg in the tube.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:554  const ex = r === 1 ? tr(' You are close to the dish egg; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are close to the egg in the tube.') : '';",
-    "src/scenes/c6.js:647  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
+    "src/scenes/s7.js:562  const ex = r === 1 ? tr(' You are close to the dish egg; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are close to the egg in the tube.') : '';",
+    "src/scenes/c6.js:654  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
    ]
   },
   "The days": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:175  { id: 'days', label: tr('The days'), rate: 1320, sentence: tr('One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.') },",
-    "src/scenes/c6.js:580  id: 'clock', label: tr('The days'), standing: 'dish',",
+    "src/scenes/c6.js:180  { id: 'days', label: tr('The days'), rate: 1320, sentence: tr('One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.') },",
+    "src/scenes/c6.js:587  id: 'clock', label: tr('The days'), standing: 'dish',",
     "src/scenes/c7.js:134  { id: 'week', label: tr('The days'), rate: 1260, sentence: tr('One second here is about twenty minutes there. The eight days pass in about nine minutes.') },",
     "src/scenes/c8.js:311  { id: 'days', label: tr('The days'), rate: 14400, sentence: tr('One second here is four hours there. The three weeks pass in about two minutes. The stages are drawn in equal steps.') },"
    ]
@@ -2717,7 +2717,7 @@
   "The inner cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:555  id: 'icm', label: tr('The inner cells'), standing: 'dish',",
+    "src/scenes/c6.js:562  id: 'icm', label: tr('The inner cells'), standing: 'dish',",
     "src/scenes/c7.js:790  id: 'icm', label: tr('The inner cells'), ...SH,"
    ]
   },
@@ -9008,517 +9008,517 @@
   "A day passes. Two nuclei, then two cells. Then rest.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:77  blurb: tr('A day passes. Two nuclei, then two cells. Then rest.'),"
+    "src/scenes/s7.js:85  blurb: tr('A day passes. Two nuclei, then two cells. Then rest.'),"
    ]
   },
   "Let the day pass, or drag sideways through it. Hold anything to ask how we know.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:80  hint: tr('Let the day pass, or drag sideways through it. Hold anything to ask how we know.'),"
+    "src/scenes/s7.js:88  hint: tr('Let the day pass, or drag sideways through it. Hold anything to ask how we know.'),"
    ]
   },
   "This is where the first chapter rests. The way on goes down the tube.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:81  thresholdText: tr('This is where the first chapter rests. The way on goes down the tube.'),"
+    "src/scenes/s7.js:89  thresholdText: tr('This is where the first chapter rests. The way on goes down the tube.'),"
    ]
   },
   "One second here is ten minutes there. The day passes in about three minutes.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:84  { id: 'hours', label: tr('The hours'), rate: 600, sentence: tr('One second here is ten minutes there. The day passes in about three minutes.') },"
+    "src/scenes/s7.js:92  { id: 'hours', label: tr('The hours'), rate: 600, sentence: tr('One second here is ten minutes there. The day passes in about three minutes.') },"
    ]
   },
   "The cut": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:85  { id: 'cut', label: tr('The cut'), rate: 7, sentence: tr('One second here is seven seconds there. The cut itself takes about two minutes.') },"
+    "src/scenes/s7.js:93  { id: 'cut', label: tr('The cut'), rate: 7, sentence: tr('One second here is seven seconds there. The cut itself takes about two minutes.') },"
    ]
   },
   "One second here is seven seconds there. The cut itself takes about two minutes.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:85  { id: 'cut', label: tr('The cut'), rate: 7, sentence: tr('One second here is seven seconds there. The cut itself takes about two minutes.') },"
+    "src/scenes/s7.js:93  { id: 'cut', label: tr('The cut'), rate: 7, sentence: tr('One second here is seven seconds there. The cut itself takes about two minutes.') },"
    ]
   },
   "One second here is one second there. The cut itself takes fourteen minutes.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:86  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The cut itself takes fourteen minutes.') },"
+    "src/scenes/s7.js:94  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The cut itself takes fourteen minutes.') },"
    ]
   },
   "The egg in the dish": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:92  { id: 'dish', label: tr('The egg in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },"
+    "src/scenes/s7.js:100  { id: 'dish', label: tr('The egg in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },"
    ]
   },
   "the nuclei's paths and speeds, and where each starts (no source gives them; the dotted trail is ours)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:108  tr('the nuclei\\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)'),"
+    "src/scenes/s7.js:116  tr('the nuclei\\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)'),"
    ]
   },
-  "how fast the two nuclei grow: drawn at full size within an hour of appearing, though in films they go on growing by close to half between lying together and 17 hours": {
+  "how big the two nuclei are when they appear, and the shape of their growth: they are drawn growing by half between lying together and 17 hours, as films show, reaching the cited sizes then": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:109  tr('how fast the two nuclei grow: drawn at full size within an hour of appearing, though in films they go on growing by close to half between lying together and 17 hours'),"
+    "src/scenes/s7.js:117  tr('how big the two nuclei are when they appear, and the shape of their growth: they are drawn growing by half between lying together and 17 hours, as films show, reaching the cited sizes then'),"
    ]
   },
   "how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:110  tr('how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)'),"
+    "src/scenes/s7.js:118  tr('how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)'),"
    ]
   },
   "the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:111  tr(\"the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is "
+    "src/scenes/s7.js:119  tr(\"the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is "
    ]
   },
   "the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibers over the hours; the fibers themselves (number and place); that the egg is drawn 110 um across and does not shrink": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:112  tr(\"the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they em"
+    "src/scenes/s7.js:120  tr(\"the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they em"
    ]
   },
   "how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow forms": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:113  tr('how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow fo"
+    "src/scenes/s7.js:121  tr('how the nuclei fade without suggesting they fuse, the small spindle (44 by 20 um), the little rods where the chromosomes meet (how many, how drawn) and the parting of the two sets as the furrow fo"
    ]
   },
   "the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:114  tr(\"the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)\"),"
+    "src/scenes/s7.js:122  tr(\"the furrow's shape and speed within its 14 minutes, the plane the two cells part in, and drawing the two cells equal (the books disagree)\"),"
    ]
   },
   "the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the slow rocking (amplitude 6-12 um, period 20 s)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:115  tr('the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the"
+    "src/scenes/s7.js:123  tr('the whole tube half: the tube, its walls, the fluid and its specks, the loosening cloud of cells (330 drawn) and the ring of cells at the shell (44 drawn, in outline only) and their speed, and the"
    ]
   },
   "when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:116  tr('when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds'),"
+    "src/scenes/s7.js:124  tr('when the egg divides in the tube: drawn about an hour and a half after the dish, only so that the two cells arrive after the film has folded away; nobody knows if the dish timing holds'),"
    ]
   },
   "the dish: the drop, the colors, the light": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:117  tr('the dish: the drop, the colors, the light'),"
+    "src/scenes/s7.js:125  tr('the dish: the drop, the colors, the light'),"
    ]
   },
   "the fold, the side-by-side layout, the camera, and the moment the dish half folds away": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:118  tr('the fold, the side-by-side layout, the camera, and the moment the dish half folds away'),"
+    "src/scenes/s7.js:126  tr('the fold, the side-by-side layout, the camera, and the moment the dish half folds away'),"
    ]
   },
   "the closing view: the two cells at rest in the tube, and its one line of words": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:119  tr('the closing view: the two cells at rest in the tube, and its one line of words'),"
+    "src/scenes/s7.js:127  tr('the closing view: the two cells at rest in the tube, and its one line of words'),"
    ]
   },
   "the speeds: x600, x7 for the cut, x1": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:120  tr('the speeds: x600, x7 for the cut, x1'),"
+    "src/scenes/s7.js:128  tr('the speeds: x600, x7 for the cut, x1'),"
    ]
   },
   "in the tube": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:199  h.label(tr('in the tube'), tx, ty - ZONA_OUTER_R - 24 - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });"
+    "src/scenes/s7.js:208  h.label(tr('in the tube'), tx, ty - ZONA_OUTER_R - 24 - inv(16), { key: 'lab.tube', size: 13, align: 'center', alpha: 0.9 });"
    ]
   },
   "Two cells, in the same shell, still in the tube.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:228  const mw = e.free.x1 - e.free.x0 - 16, l2 = wrapText(tr('Two cells, in the same shell, still in the tube.'), mw, 14), up = inv(18 * (l2.length - 1));"
+    "src/scenes/s7.js:237  const mw = e.free.x1 - e.free.x0 - 16, l2 = wrapText(tr('Two cells, in the same shell, still in the tube.'), mw, 14), up = inv(18 * (l2.length - 1));"
    ]
   },
   "The end of the first day.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:229  const l1 = wrapText(tr('The end of the first day.'), mw, 15), up1 = up + inv(19 * (l1.length - 1));"
+    "src/scenes/s7.js:238  const l1 = wrapText(tr('The end of the first day.'), mw, 15), up1 = up + inv(19 * (l1.length - 1));"
    ]
   },
   "second polar body": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:375  { at: T_PB2, label: tr('second polar body'), up: true },"
+    "src/scenes/s7.js:383  { at: T_PB2, label: tr('second polar body'), up: true },"
    ]
   },
   "two nuclei": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:376  { at: T_PN, label: tr('two nuclei'), up: false },"
+    "src/scenes/s7.js:384  { at: T_PN, label: tr('two nuclei'), up: false },"
    ]
   },
   "they fade": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:377  { at: T_FADE, label: tr('they fade'), up: true },"
+    "src/scenes/s7.js:385  { at: T_FADE, label: tr('they fade'), up: true },"
    ]
   },
   "two cells": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:378  { at: T_T2, label: tr('two cells'), up: false },"
+    "src/scenes/s7.js:386  { at: T_T2, label: tr('two cells'), up: false },"
    ]
   },
   "hours after the injection, in a dish: about {n}": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:381  readout: tr('hours after the injection, in a dish: about {n}', { n: fmtNum(hrs) }),"
+    "src/scenes/s7.js:389  readout: tr('hours after the injection, in a dish: about {n}', { n: fmtNum(hrs) }),"
    ]
   },
   "The tube, where the egg is. Its walls, its fluid and its specks are drawn from imagination, and they rock a little, slowly.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:402  what: tr('The tube, where the egg is. Its walls, its fluid and its specks are drawn from imagination, and they rock a little, slowly.'),"
+    "src/scenes/s7.js:410  what: tr('The tube, where the egg is. Its walls, its fluid and its specks are drawn from imagination, and they rock a little, slowly.'),"
    ]
   },
   "Nothing of the inside of a woman's tube has been drawn from measurement. A slow rocking has been seen in the tubes of living mice (a swing every 10-30 seconds); how much and how fast it would be in a woman nobody has measured. The rocking here is drawn at 20 seconds, our own number.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:404  how: tr(\"Nothing of the inside of a woman's tube has been drawn from measurement. A slow rocking has been seen in the tubes of living mice (a swing every 10-30 seconds); how much and how fast it would"
+    "src/scenes/s7.js:412  how: tr(\"Nothing of the inside of a woman's tube has been drawn from measurement. A slow rocking has been seen in the tubes of living mice (a swing every 10-30 seconds); how much and how fast it would"
    ]
   },
   "The dish this was filmed in. A drop of culture medium, drawn pale.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:411  what: tr('The dish this was filmed in. A drop of culture medium, drawn pale.'),"
+    "src/scenes/s7.js:419  what: tr('The dish this was filmed in. A drop of culture medium, drawn pale.'),"
    ]
   },
   "laboratory film of human eggs, injected with a sperm (ICSI)": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:412  setting: tr('laboratory film of human eggs, injected with a sperm (ICSI)'),"
+    "src/scenes/s7.js:420  setting: tr('laboratory film of human eggs, injected with a sperm (ICSI)'),"
    ]
   },
   "The films of human eggs through their first day are real and have been made thousands of times, in a laboratory, from eggs fertilized there. The cloud of cells is removed before injection. Color, light and the drop are drawn from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:413  how: tr('The films of human eggs through their first day are real and have been made thousands of times, in a laboratory, from eggs fertilized there. The cloud of cells is removed before injection. Co"
+    "src/scenes/s7.js:421  how: tr('The films of human eggs through their first day are real and have been made thousands of times, in a laboratory, from eggs fertilized there. The cloud of cells is removed before injection. Co"
    ]
   },
   "The cloud of cells the egg was carried in, loosening and thinning around the shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:421  what: tr('The cloud of cells the egg was carried in, loosening and thinning around the shell.'),"
+    "src/scenes/s7.js:429  what: tr('The cloud of cells the egg was carried in, loosening and thinning around the shell.'),"
    ]
   },
   "Textbooks say only that the cloud expands several-fold over a few hours; how large it is, and how long it lasts around the egg, nobody has measured. How it looks here, and how fast it loosens, is invented.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:423  how: tr('Textbooks say only that the cloud expands several-fold over a few hours; how large it is, and how long it lasts around the egg, nobody has measured. How it looks here, and how fast it loosens"
+    "src/scenes/s7.js:431  how: tr('Textbooks say only that the cloud expands several-fold over a few hours; how large it is, and how long it lasts around the egg, nobody has measured. How it looks here, and how fast it loosens"
    ]
   },
   "The two cells, in the tube": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:428  id: 'tube-egg', label: cut ? tr('The two cells, in the tube') : tr('The egg, in the tube'), standing: 'unseen',"
+    "src/scenes/s7.js:436  id: 'tube-egg', label: cut ? tr('The two cells, in the tube') : tr('The egg, in the tube'), standing: 'unseen',"
    ]
   },
   "The egg, in the tube": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:428  id: 'tube-egg', label: cut ? tr('The two cells, in the tube') : tr('The egg, in the tube'), standing: 'unseen',"
+    "src/scenes/s7.js:436  id: 'tube-egg', label: cut ? tr('The two cells, in the tube') : tr('The egg, in the tube'), standing: 'unseen',"
    ]
   },
   "The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:430  what: cut ? tr('The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.') : tr('The egg inside its shell, in the tube. Only its outline is"
+    "src/scenes/s7.js:438  what: cut ? tr('The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.') : tr('The egg inside its shell, in the tube. Only its outline is"
    ]
   },
   "The egg inside its shell, in the tube. Only its outline is drawn.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:430  what: cut ? tr('The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.') : tr('The egg inside its shell, in the tube. Only its outline is"
+    "src/scenes/s7.js:438  what: cut ? tr('The two cells, inside the same shell, in the tube. Whether the first two cells are equal in size, the books disagree.') : tr('The egg inside its shell, in the tube. Only its outline is"
    ]
   },
   "The first division of a human egg has been filmed many times in a dish. In a woman's tube nobody has ever seen it: not the egg's place in the tube, not what is around it, not when it divides. Textbooks say only that the embryo is still within the tube at this stage. The picture is drawn to follow the dish by an hour and a half so that it can arrive after the film has folded away; that gap is ours. The ring of cells at the shell is drawn in outline only, loosening, and its cells are ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:432  how: tr('The first division of a human egg has been filmed many times in a dish. In a woman\\'s tube nobody has ever seen it: not the egg\\'s place in the tube, not what is around it, not when it divide"
+    "src/scenes/s7.js:440  how: tr('The first division of a human egg has been filmed many times in a dish. In a woman\\'s tube nobody has ever seen it: not the egg\\'s place in the tube, not what is around it, not when it divide"
    ]
   },
   "The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:440  what: tr('The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.'),"
+    "src/scenes/s7.js:448  what: tr('The clear shell. It stays whole through the day: two cells now fill the same shell, and the embryo does not grow.'),"
    ]
   },
   "The egg with its shell measures 135-180 micrometers, the shell itself 19.5 micrometers thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays enclosed in the shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:442  how: tr('The egg with its shell measures 135-180 micrometers, the shell itself 19.5 micrometers thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays en"
+    "src/scenes/s7.js:450  how: tr('The egg with its shell measures 135-180 micrometers, the shell itself 19.5 micrometers thick (33 eggs). Textbooks: the embryo as a whole does not increase in size during cleavage and stays en"
    ]
   },
   "The two cells": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:446  id: 'egg', label: G.qD > 0.3 ? tr('The two cells') : tr('The egg'), standing: 'dish',"
+    "src/scenes/s7.js:454  id: 'egg', label: G.qD > 0.3 ? tr('The two cells') : tr('The egg'), standing: 'dish',"
    ]
   },
   "A furrow cuts into the egg's surface and divides it in two. Filmed thousands of times in a dish; in a woman's tube nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:449  ? tr('A furrow cuts into the egg\\'s surface and divides it in two. Filmed thousands of times in a dish; in a woman\\'s tube nobody has seen it.')"
+    "src/scenes/s7.js:457  ? tr('A furrow cuts into the egg\\'s surface and divides it in two. Filmed thousands of times in a dish; in a woman\\'s tube nobody has seen it.')"
    ]
   },
   "The egg, in its shell. Over the day its body shrinks slightly, from about 112 to 106 micrometers across.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:450  : tr('The egg, in its shell. Over the day its body shrinks slightly, from about 112 to 106 micrometers across.'),"
+    "src/scenes/s7.js:458  : tr('The egg, in its shell. Over the day its body shrinks slightly, from about 112 to 106 micrometers across.'),"
    ]
   },
   "The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow's shape, the plane, and the sizes of the two cells are invented; no source gives them, and the books disagree whether the two are equal.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:453  ? tr('The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow\\'s shape, the plane, and the sizes o"
+    "src/scenes/s7.js:461  ? tr('The two cells appear at a median 27.0 hours after injection (22.7-34.9; 689 embryos); the cutting itself takes about 14 minutes (plus or minus 6). The furrow\\'s shape, the plane, and the sizes o"
    ]
   },
   "Ooplasm 112 falling to 106 micrometers over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so is its gathering toward the middle.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:454  : tr('Ooplasm 112 falling to 106 micrometers over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so i"
+    "src/scenes/s7.js:462  : tr('Ooplasm 112 falling to 106 micrometers over 17-20 hours after injection (50 eggs; abstract only); it is drawn 110 across and does not shrink. The grain inside is drawn from imagination, and so i"
    ]
   },
   "The first small polar body, in the space under the shell. A second is about to be pushed out.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:461  what: T < T_PB2 ? tr('The first small polar body, in the space under the shell. A second is about to be pushed out.') : tr('The egg has pushed out its second small polar body. Two remain in the space "
+    "src/scenes/s7.js:469  what: T < T_PB2 ? tr('The first small polar body, in the space under the shell. A second is about to be pushed out.') : tr('The egg has pushed out its second small polar body. Two remain in the space "
    ]
   },
   "The egg has pushed out its second small polar body. Two remain in the space under the shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:461  what: T < T_PB2 ? tr('The first small polar body, in the space under the shell. A second is about to be pushed out.') : tr('The egg has pushed out its second small polar body. Two remain in the space "
+    "src/scenes/s7.js:469  what: T < T_PB2 ? tr('The first small polar body, in the space under the shell. A second is about to be pushed out.') : tr('The egg has pushed out its second small polar body. Two remain in the space "
    ]
   },
   "timing: human eggs in a dish; size and shape: invented": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:462  setting: tr('timing: human eggs in a dish; size and shape: invented'),"
+    "src/scenes/s7.js:470  setting: tr('timing: human eggs in a dish; size and shape: invented'),"
    ]
   },
   "Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say \"immediately after entry\"; time-lapse contradicts that. Size and shape: no source, drawn about 5 micrometers; the space is a little wider round them, ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:463  how: tr('Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say \"immediately after entry"
+    "src/scenes/s7.js:471  how: tr('Time-lapse after injection: median 3.4 hours (2.1-5.8; 604 embryos) and 3.5 hours (2.3-4.7; 340). In ordinary IVF about 2.5 hours after sperm are added. Textbooks say \"immediately after entry"
    ]
   },
   "The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:470  what: T < T_PB2 - 0.7 ? tr('The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.') : tr('The egg f"
+    "src/scenes/s7.js:478  what: T < T_PB2 - 0.7 ? tr('The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.') : tr('The egg f"
    ]
   },
   "The egg finishes its last division. The barrel turns toward the skin, one set of chromosomes goes into the second polar body and the other stays in the egg.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:470  what: T < T_PB2 - 0.7 ? tr('The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.') : tr('The egg f"
+    "src/scenes/s7.js:478  what: T < T_PB2 - 0.7 ? tr('The egg is still stopped half way through its last division: its chromosomes sit on a small barrel of fibers under the skin, next to the first polar body.') : tr('The egg f"
    ]
   },
   "textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:471  setting: tr('textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish'),"
+    "src/scenes/s7.js:479  setting: tr('textbook drawing and fluorescence picture; the way the spindle moves is from mice; timing: human eggs in a dish'),"
    ]
   },
   "The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the turn are ours, from textbook drawings that are not human photographs.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:472  how: tr('The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the "
+    "src/scenes/s7.js:480  how: tr('The giving-off of the second polar body is seen in the films at a median 3.4 hours after injection. The spindle itself is not seen in them: its size, the count of chromosome bars (9) and the "
    ]
   },
   "The egg’s skin, its fingers and granules": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:478  id: 'skin', label: tr('The egg’s skin, its fingers and granules'), standing: 'specimen',"
+    "src/scenes/s7.js:486  id: 'skin', label: tr('The egg’s skin, its fingers and granules'), standing: 'specimen',"
    ]
   },
   "The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:480  what: tr('The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.'),"
+    "src/scenes/s7.js:488  what: tr('The egg’s own skin, covered with tiny finger-like folds, and a layer of granules under it that empty into the space after the sperm is in.'),"
    ]
   },
   "electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:481  setting: tr('electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg'),"
+    "src/scenes/s7.js:489  setting: tr('electron microscopy of fixed human eggs; the emptying: cited, not seen in a human egg'),"
    ]
   },
   "In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long and a layer of granules about 0.3 micrometers across lies just under it; thousands in the egg, about 300 drawn, larger than true size so that they show. When they empty and how fast, after the injection, is not known from films; the minutes drawn are ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:482  how: tr('In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long and a layer of granules about 0.3 micrometers across lies just under it; thousands in the egg, about 300 drawn"
+    "src/scenes/s7.js:490  how: tr('In fixed human eggs the skin is evenly covered with fingers 1–3 micrometers long and a layer of granules about 0.3 micrometers across lies just under it; thousands in the egg, about 300 drawn"
    ]
   },
   "The clearer zone": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:488  id: 'halo', label: tr('The clearer zone'), standing: 'invented',"
+    "src/scenes/s7.js:496  id: 'halo', label: tr('The clearer zone'), standing: 'invented',"
    ]
   },
   "A clearer zone gathers around the two nuclei, with less grain in it.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:490  what: tr('A clearer zone gathers around the two nuclei, with less grain in it.'),"
+    "src/scenes/s7.js:498  what: tr('A clearer zone gathers around the two nuclei, with less grain in it.'),"
    ]
   },
   "timing: human eggs in a dish; look: invented": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:491  setting: tr('timing: human eggs in a dish; look: invented'),"
+    "src/scenes/s7.js:499  setting: tr('timing: human eggs in a dish; look: invented'),"
    ]
   },
   "In time-lapse a halo forms 2-4 hours after the nuclei appear and is gone about an hour before they break down; seen in 82-98% of eggs. Described as a cortical zone of reduced granularity, probably mitochondria and organelles drawn toward the nuclei. How it looks here is invented.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:492  how: tr('In time-lapse a halo forms 2-4 hours after the nuclei appear and is gone about an hour before they break down; seen in 82-98% of eggs. Described as a cortical zone of reduced granularity, pro"
+    "src/scenes/s7.js:500  how: tr('In time-lapse a halo forms 2-4 hours after the nuclei appear and is gone about an hour before they break down; seen in 82-98% of eggs. Described as a cortical zone of reduced granularity, pro"
    ]
   },
   "The two nuclei": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:496  id: 'nuclei', label: tr('The two nuclei'), standing: 'dish',"
+    "src/scenes/s7.js:504  id: 'nuclei', label: tr('The two nuclei'), standing: 'dish',"
    ]
   },
   "Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:501  what: tr('Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.'),"
+    "src/scenes/s7.js:509  what: tr('Two round nuclei, one from the sperm and one from the egg. They come to the middle, lie against each other, and never fuse.'),"
    ]
   },
-  "Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometers; the male one is normally a little larger (one textbook says they cannot be told apart). No source gives their path or speed: the dotted trail is ours.": {
+  "Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromosomes meet on the first spindle. Sizes cited: male 28.1 plus or minus 2.0, female 26.4 plus or minus 2.0 micrometers, with no hour given; the male one is normally a little larger (one textbook says they cannot be told apart). In films they grow by close to half between lying together and 17 hours: they are drawn reaching the cited sizes at 17 hours. No source gives their path or speed: the dotted trail is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:503  how: tr('Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromoso"
+    "src/scenes/s7.js:511  how: tr('Seen in human eggs in a dish: they appear at a median 7.1 hours (5.0-11.1; 644 eggs), lie together at 8-9 hours, are visible for about 17 hours, then their envelopes dissolve and the chromoso"
    ]
   },
   "Where the chromosomes meet": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:508  id: 'spindle', label: tr('Where the chromosomes meet'), standing: 'invented',"
+    "src/scenes/s7.js:516  id: 'spindle', label: tr('Where the chromosomes meet'), standing: 'invented',"
    ]
   },
   "The nuclei's envelopes have dissolved and the chromosomes of both meet on the first spindle. Two sets, side by side. They do not merge into one nucleus.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:510  what: tr('The nuclei\\'s envelopes have dissolved and the chromosomes of both meet on the first spindle. Two sets, side by side. They do not merge into one nucleus.'),"
+    "src/scenes/s7.js:518  what: tr('The nuclei\\'s envelopes have dissolved and the chromosomes of both meet on the first spindle. Two sets, side by side. They do not merge into one nucleus.'),"
    ]
   },
   "timing: human eggs in a dish; the drawing: invented": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:511  setting: tr('timing: human eggs in a dish; the drawing: invented'),"
+    "src/scenes/s7.js:519  setting: tr('timing: human eggs in a dish; the drawing: invented'),"
    ]
   },
   "Nuclei fade at a median 24.6 hours (20.4-31.8; 2025 registry: 23 hours after injection, 24 after IVF). The film shows the nuclei vanish; the rods, their number and the spindle are drawn from imagination, and drawn so that they do not look fused.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:512  how: tr('Nuclei fade at a median 24.6 hours (20.4-31.8; 2025 registry: 23 hours after injection, 24 after IVF). The film shows the nuclei vanish; the rods, their number and the spindle are drawn from "
+    "src/scenes/s7.js:520  how: tr('Nuclei fade at a median 24.6 hours (20.4-31.8; 2025 registry: 23 hours after injection, 24 after IVF). The film shows the nuclei vanish; the rods, their number and the spindle are drawn from "
    ]
   },
   "The hours of the day": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:520  id: 'clock', label: tr('The hours of the day'), standing: 'dish',"
+    "src/scenes/s7.js:528  id: 'clock', label: tr('The hours of the day'), standing: 'dish',"
    ]
   },
   "The day, in hours after the injection, with four marks: the second polar body, the two nuclei, their fading, and two cells.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:522  what: tr('The day, in hours after the injection, with four marks: the second polar body, the two nuclei, their fading, and two cells.'),"
+    "src/scenes/s7.js:530  what: tr('The day, in hours after the injection, with four marks: the second polar body, the two nuclei, their fading, and two cells.'),"
    ]
   },
   "human eggs in a dish (ICSI), medians": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:523  setting: tr('human eggs in a dish (ICSI), medians'),"
+    "src/scenes/s7.js:531  setting: tr('human eggs in a dish (ICSI), medians'),"
    ]
   },
   "Medians of one dataset of time-lapse films (604-689 embryos): 3.4, 7.1, 24.6 and 27.0 hours. They do not add up exactly: the nuclei are visible for about 17 hours by another count of the same films. In a woman's tube none of these times has been seen. Drag sideways to move through the day.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:524  how: tr('Medians of one dataset of time-lapse films (604-689 embryos): 3.4, 7.1, 24.6 and 27.0 hours. They do not add up exactly: the nuclei are visible for about 17 hours by another count of the same"
+    "src/scenes/s7.js:532  how: tr('Medians of one dataset of time-lapse films (604-689 embryos): 3.4, 7.1, 24.6 and 27.0 hours. They do not add up exactly: the nuclei are visible for about 17 hours by another count of the same"
    ]
   },
   "The day has come to rest. On white paper, in the tube, two cells lie inside one shell, with what is left of the cloud of cells loosened around them. Fluid specks drift and the tube rocks slowly. Nobody has seen this; it is drawn from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:538  s = tr('The day has come to rest. On white paper, in the tube, two cells lie inside one shell, with what is left of the cloud of cells loosened around them. Fluid specks drift and the tube rocks slowl"
+    "src/scenes/s7.js:546  s = tr('The day has come to rest. On white paper, in the tube, two cells lie inside one shell, with what is left of the cloud of cells loosened around them. Fluid specks drift and the tube rocks slowl"
    ]
   },
   "The picture of the dish is folding away and the picture of the tube stays. The tube side is on white paper: nobody has seen what happens there.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:540  s = tr('The picture of the dish is folding away and the picture of the tube stays. The tube side is on white paper: nobody has seen what happens there.');"
+    "src/scenes/s7.js:548  s = tr('The picture of the dish is folding away and the picture of the tube stays. The tube side is on white paper: nobody has seen what happens there.');"
    ]
   },
   "In the dish film the egg has become two cells inside the same shell. On the other side, on white paper, the egg in the tube is drawn as an empty outline: nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:542  s = tr('In the dish film the egg has become two cells inside the same shell. On the other side, on white paper, the egg in the tube is drawn as an empty outline: nobody has seen it.');"
+    "src/scenes/s7.js:550  s = tr('In the dish film the egg has become two cells inside the same shell. On the other side, on white paper, the egg in the tube is drawn as an empty outline: nobody has seen it.');"
    ]
   },
   "In the dish film a furrow is cutting the egg in two; the cut takes about fourteen minutes. On white paper beside it, the egg in the tube is only an outline.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:544  s = tr('In the dish film a furrow is cutting the egg in two; the cut takes about fourteen minutes. On white paper beside it, the egg in the tube is only an outline.');"
+    "src/scenes/s7.js:552  s = tr('In the dish film a furrow is cutting the egg in two; the cut takes about fourteen minutes. On white paper beside it, the egg in the tube is only an outline.');"
    ]
   },
   "In the dish film the two nuclei have dissolved and their chromosomes meet on a small spindle, two sets side by side. In the tube, an empty outline on white paper.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:546  s = tr('In the dish film the two nuclei have dissolved and their chromosomes meet on a small spindle, two sets side by side. In the tube, an empty outline on white paper.');"
+    "src/scenes/s7.js:554  s = tr('In the dish film the two nuclei have dissolved and their chromosomes meet on a small spindle, two sets side by side. In the tube, an empty outline on white paper.');"
    ]
   },
   "In the dish film two round nuclei have appeared. They come to the middle and lie against each other with a clearer zone around them. They do not merge. Beside it, on white paper, the egg in the tube is only an outline: nobody has seen inside it.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:548  s = tr('In the dish film two round nuclei have appeared. They come to the middle and lie against each other with a clearer zone around them. They do not merge. Beside it, on white paper, the egg in th"
+    "src/scenes/s7.js:556  s = tr('In the dish film two round nuclei have appeared. They come to the middle and lie against each other with a clearer zone around them. They do not merge. Beside it, on white paper, the egg in th"
    ]
   },
   "In the dish film the egg has pushed out its second small polar body. On white paper beside it, the egg in the tube is drawn as an empty outline, in a cloud of cells that is slowly loosening.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:550  s = tr('In the dish film the egg has pushed out its second small polar body. On white paper beside it, the egg in the tube is drawn as an empty outline, in a cloud of cells that is slowly loosening.')"
+    "src/scenes/s7.js:558  s = tr('In the dish film the egg has pushed out its second small polar body. On white paper beside it, the egg in the tube is drawn as an empty outline, in a cloud of cells that is slowly loosening.')"
    ]
   },
   "Two pictures side by side, both real, in different places. On the left, in ink, a human egg filmed in a dish. On the right, on white paper, the same kind of egg in the tube, as an outline: nobody has seen it. The hours are passing.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:552  s = tr('Two pictures side by side, both real, in different places. On the left, in ink, a human egg filmed in a dish. On the right, on white paper, the same kind of egg in the tube, as an outline: nob"
+    "src/scenes/s7.js:560  s = tr('Two pictures side by side, both real, in different places. On the left, in ink, a human egg filmed in a dish. On the right, on white paper, the same kind of egg in the tube, as an outline: nob"
    ]
   },
   " You are close to the dish egg; a scale bar shows 50 micrometers.": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:554  const ex = r === 1 ? tr(' You are close to the dish egg; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are close to the egg in the tube.') : '';"
+    "src/scenes/s7.js:562  const ex = r === 1 ? tr(' You are close to the dish egg; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are close to the egg in the tube.') : '';"
    ]
   },
   "Earlier in the day": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:566  { id: 'earlier', label: tr('Earlier in the day'), disabled: this.T <= 0.01 },"
+    "src/scenes/s7.js:574  { id: 'earlier', label: tr('Earlier in the day'), disabled: this.T <= 0.01 },"
    ]
   },
   "Later in the day": {
    "kind": "text",
    "where": [
-    "src/scenes/s7.js:567  { id: 'later', label: tr('Later in the day'), disabled: this.T >= T_MAX - 0.01 },"
+    "src/scenes/s7.js:575  { id: 'later', label: tr('Later in the day'), disabled: this.T >= T_MAX - 0.01 },"
    ]
   }
  },
@@ -9526,720 +9526,732 @@
   "one cell: the egg": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:153  if (T < T_C2) return tr('one cell: the egg');"
+    "src/scenes/c6.js:158  if (T < T_C2) return tr('one cell: the egg');"
    ]
   },
   "2 cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:154  if (T < T_C3) return tr('2 cells');",
-    "src/scenes/c6.js:458  { at: T_C2, label: tr('2 cells'), up: false },"
+    "src/scenes/c6.js:159  if (T < T_C3) return tr('2 cells');",
+    "src/scenes/c6.js:465  { at: T_C2, label: tr('2 cells'), up: false },"
    ]
   },
   "3 cells, for about an hour": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:155  if (T < T_C4) return tr('3 cells, for about an hour');"
+    "src/scenes/c6.js:160  if (T < T_C4) return tr('3 cells, for about an hour');"
    ]
   },
   "4 cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:156  if (T < T_C5) return tr('4 cells');",
-    "src/scenes/c6.js:459  { at: T_C4, label: tr('4 cells'), up: true },"
+    "src/scenes/c6.js:161  if (T < T_C5) return tr('4 cells');",
+    "src/scenes/c6.js:466  { at: T_C4, label: tr('4 cells'), up: true },"
    ]
   },
   "five to eight cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:157  if (T < T_C8) return tr('five to eight cells');"
+    "src/scenes/c6.js:162  if (T < T_C8) return tr('five to eight cells');"
    ]
   },
   "more than 8 cells, pressing together": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:158  if (T < T_MOR) return tr('more than 8 cells, pressing together');"
+    "src/scenes/c6.js:163  if (T < T_MOR) return tr('more than 8 cells, pressing together');"
    ]
   },
   "the morula": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:159  if (T < T_CAV0) return tr('the morula');"
+    "src/scenes/c6.js:164  if (T < T_CAV0) return tr('the morula');"
    ]
   },
   "a cavity opens": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:160  if (T < T_BLAST) return tr('a cavity opens');"
+    "src/scenes/c6.js:165  if (T < T_BLAST) return tr('a cavity opens');"
    ]
   },
   "the blastocyst": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:161  return tr('the blastocyst');"
+    "src/scenes/c6.js:166  return tr('the blastocyst');"
    ]
   },
   "cleavage, compaction, the cavity, arrival in the uterus (days 1 to 5)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:168  blurb: tr('cleavage, compaction, the cavity, arrival in the uterus (days 1 to 5)'),"
+    "src/scenes/c6.js:173  blurb: tr('cleavage, compaction, the cavity, arrival in the uterus (days 1 to 5)'),"
    ]
   },
   "Move through the days by dragging sideways. Hold anything to ask how we know.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:171  hint: tr('Move through the days by dragging sideways. Hold anything to ask how we know.'),"
+    "src/scenes/c6.js:176  hint: tr('Move through the days by dragging sideways. Hold anything to ask how we know.'),"
    ]
   },
   "Next: the shell opens, and the child attaches to the wall of the uterus.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:172  thresholdText: tr('Next: the shell opens, and the child attaches to the wall of the uterus.'),"
+    "src/scenes/c6.js:177  thresholdText: tr('Next: the shell opens, and the child attaches to the wall of the uterus.'),"
    ]
   },
   "One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:175  { id: 'days', label: tr('The days'), rate: 1320, sentence: tr('One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.') },"
+    "src/scenes/c6.js:180  { id: 'days', label: tr('The days'), rate: 1320, sentence: tr('One second here is about twenty-two minutes there. The days pass in about four minutes; a division comes every half minute or so.') },"
    ]
   },
   "Slower": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:176  { id: 'slow', label: tr('Slower'), rate: 330, sentence: tr('One second here is five and a half minutes there. A division takes a minute or two.') },"
+    "src/scenes/c6.js:181  { id: 'slow', label: tr('Slower'), rate: 330, sentence: tr('One second here is five and a half minutes there. A division takes a minute or two.') },"
    ]
   },
   "One second here is five and a half minutes there. A division takes a minute or two.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:176  { id: 'slow', label: tr('Slower'), rate: 330, sentence: tr('One second here is five and a half minutes there. A division takes a minute or two.') },"
+    "src/scenes/c6.js:181  { id: 'slow', label: tr('Slower'), rate: 330, sentence: tr('One second here is five and a half minutes there. A division takes a minute or two.') },"
    ]
   },
   "One second here is one second there. Five days take five days.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:177  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. Five days take five days.') },"
+    "src/scenes/c6.js:182  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. Five days take five days.') },"
    ]
   },
   "The cells in the dish": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:183  { id: 'dish', label: tr('The cells in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },"
+    "src/scenes/c6.js:188  { id: 'dish', label: tr('The cells in the dish'), x: 0, y: 0, span: 300, follow: 1, spanUm: 300 },"
    ]
   },
   "Inside the shell": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:184  { id: 'inside', label: tr('Inside the shell'), x: 0, y: 0, follow: 1, get span() { return PORTRAIT() ? 270 : 190; }, get spanUm() { return this.span; } },"
+    "src/scenes/c6.js:189  { id: 'inside', label: tr('Inside the shell'), x: 0, y: 0, follow: 1, get span() { return PORTRAIT() ? 270 : 190; }, get spanUm() { return this.span; } },"
    ]
   },
   "the whole body half: the shape of the tube and the uterus, the walls, the little hairs and how they sway (the real beat is many times a second)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:204  tr('the whole body half: the shape of the tube and the uterus, the walls, the little hairs and how they sway (the real beat is many times a second)'),"
+    "src/scenes/c6.js:209  tr('the whole body half: the shape of the tube and the uterus, the walls, the little hairs and how they sway (the real beat is many times a second)'),"
    ]
   },
   "the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day after ovulation are the sources'": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:205  tr(\"the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day a"
+    "src/scenes/c6.js:210  tr(\"the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day a"
    ]
   },
   "how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:206  tr('how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero'),"
+    "src/scenes/c6.js:211  tr('how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero'),"
    ]
   },
   "the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:207  tr('the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter'),"
+    "src/scenes/c6.js:212  tr('the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter'),"
    ]
   },
-  "the number of cells drawn at each moment and how they lie in the section (spread evenly and cut into a mosaic); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)": {
+  "the number of cells drawn at each moment and how they lie in the section (spread and cut into a mosaic; with an odd count, which cells are the large ones; four cells drawn as a pyramid seen from above); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:208  tr('the number of cells drawn at each moment and how they lie in the section (spread evenly and cut into a mosaic); five, six and seven cells between the medians for five and eight; nine to sixteen ce"
+    "src/scenes/c6.js:213  tr('the number of cells drawn at each moment and how they lie in the section (spread and cut into a mosaic; with an odd count, which cells are the large ones; four cells drawn as a pyramid seen from a"
+   ]
+  },
+  "the small pieces without a nucleus among the cells: how many, where and how big": {
+   "kind": "text",
+   "where": [
+    "src/scenes/c6.js:214  tr('the small pieces without a nucleus among the cells: how many, where and how big'),"
+   ]
+  },
+  "when the blastocyst pulls in from its shell and fills again, how fast and how far: the films show it happening regularly but give no period": {
+   "kind": "text",
+   "where": [
+    "src/scenes/c6.js:215  tr('when the blastocyst pulls in from its shell and fills again, how fast and how far: the films show it happening regularly but give no period'),"
    ]
   },
   "how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:209  tr('how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula'),"
+    "src/scenes/c6.js:216  tr('how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula'),"
    ]
   },
   "the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved embryo of about four and a half days); how many cells are drawn in the outer wall (22) and the inner mass (8) in a section": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:210  tr('the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved"
+    "src/scenes/c6.js:217  tr('the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved"
    ]
   },
   "living form: the preserved embryos are fixed (a morula of about 175 micrometers fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fresh figures, a narrow space under the shell, and a full, expanded blastocyst; the preserved ones give only proportions (inner mass about two fifths of the width, cell counts)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:211  tr('living form: the preserved embryos are fixed (a morula of about 175 micrometers fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fr"
+    "src/scenes/c6.js:218  tr('living form: the preserved embryos are fixed (a morula of about 175 micrometers fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fr"
    ]
   },
   "how far the shell thins as the blastocyst expands, and the hair-fine lines in it": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:212  tr('how far the shell thins as the blastocyst expands, and the hair-fine lines in it'),"
+    "src/scenes/c6.js:219  tr('how far the shell thins as the blastocyst expands, and the hair-fine lines in it'),"
    ]
   },
   "the drop in the dish, the colors, the light, and where “An earlier stage” and “The next stage” stop on the strip": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:213  tr('the drop in the dish, the colors, the light, and where “An earlier stage” and “The next stage” stop on the strip'),"
+    "src/scenes/c6.js:220  tr('the drop in the dish, the colors, the light, and where “An earlier stage” and “The next stage” stop on the strip'),"
    ]
   },
   "the speeds of the clocks, and the moment the camera draws back": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:214  tr('the speeds of the clocks, and the moment the camera draws back'),"
+    "src/scenes/c6.js:221  tr('the speeds of the clocks, and the moment the camera draws back'),"
    ]
   },
   "the egg in the tube and the uterus: the same staged cells drawn dotted and small, from imagination (nobody has seen it there), in a shell far larger than the tube would allow": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:215  tr('the egg in the tube and the uterus: the same staged cells drawn dotted and small, from imagination (nobody has seen it there), in a shell far larger than the tube would allow'),"
+    "src/scenes/c6.js:222  tr('the egg in the tube and the uterus: the same staged cells drawn dotted and small, from imagination (nobody has seen it there), in a shell far larger than the tube would allow'),"
    ]
   },
   "the lining of the uterus in the body half: the glands drawn as short straight tubes at an even spacing": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:216  tr('the lining of the uterus in the body half: the glands drawn as short straight tubes at an even spacing'),"
+    "src/scenes/c6.js:223  tr('the lining of the uterus in the body half: the glands drawn as short straight tubes at an even spacing'),"
    ]
   },
   "the faint gel round the egg in the first hours (a hint of the cloud the last scene ended with; how long it stays is not known)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:217  tr('the faint gel round the egg in the first hours (a hint of the cloud the last scene ended with; how long it stays is not known)'),"
+    "src/scenes/c6.js:224  tr('the faint gel round the egg in the first hours (a hint of the cloud the last scene ended with; how long it stays is not known)'),"
    ]
   },
   "A blastocyst, still inside its shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:295  h.label(tr('A blastocyst, still inside its shell.'), x1, y1, { key: 'end1', size: 15, align: 'center', alpha: endA });"
+    "src/scenes/c6.js:302  h.label(tr('A blastocyst, still inside its shell.'), x1, y1, { key: 'end1', size: 15, align: 'center', alpha: endA });"
    ]
   },
   "In the dish, about five days. In a woman, in the uterus: nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:296  h.label(tr('In the dish, about five days. In a woman, in the uterus: nobody has seen it.'), x2, y2, { key: 'end2', size: 13, align: 'center', alpha: endA });"
+    "src/scenes/c6.js:303  h.label(tr('In the dish, about five days. In a woman, in the uterus: nobody has seen it.'), x2, y2, { key: 'end2', size: 13, align: 'center', alpha: endA });"
    ]
   },
   "in the body, unseen:": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:400  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];"
+    "src/scenes/c6.js:407  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];"
    ]
   },
   "the wide part, about 3 days": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:400  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];"
+    "src/scenes/c6.js:407  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];"
    ]
   },
   "the narrow part:": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:400  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];",
-    "src/scenes/c6.js:414  lab([tr('the narrow part:'), tr('about 8 hours')], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows"
+    "src/scenes/c6.js:407  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];",
+    "src/scenes/c6.js:421  lab([tr('the narrow part:'), tr('about 8 hours')], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows"
    ]
   },
   "about 8 hours": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:400  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];",
-    "src/scenes/c6.js:414  lab([tr('the narrow part:'), tr('about 8 hours')], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows"
+    "src/scenes/c6.js:407  const wl = [tr('in the body, unseen:'), tr('the wide part, about 3 days')], nl = [tr('the narrow part:'), tr('about 8 hours')];",
+    "src/scenes/c6.js:421  lab([tr('the narrow part:'), tr('about 8 hours')], L.stack ? 262 : 215, L.stack ? -122 : -80, { key: 'n' }); // stacked and small, the egg would meet it at the narrows"
    ]
   },
   "in the body: nobody has seen this": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:411  if (fade(bx, by) > 0.02) h.label(tr('in the body: nobody has seen this'), bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 * fade(bx, by) });"
+    "src/scenes/c6.js:418  if (fade(bx, by) > 0.02) h.label(tr('in the body: nobody has seen this'), bx, by, { key: 'lab.body', size: 13, align: 'center', alpha: 0.9 * fade(bx, by) });"
    ]
   },
   "the wide part: about 3 days": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:413  lab([tr('the wide part: about 3 days')], -75, -140, { key: 'w', align: 405 * sc < 130 ? 'left' : 'center' });"
+    "src/scenes/c6.js:420  lab([tr('the wide part: about 3 days')], -75, -140, { key: 'w', align: 405 * sc < 130 ? 'left' : 'center' });"
    ]
   },
   "the uterus": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:415  lab([tr('the uterus')], 470, 95, { key: 'u' });"
+    "src/scenes/c6.js:422  lab([tr('the uterus')], 470, 95, { key: 'u' });"
    ]
   },
   "what was filmed, in a dish": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:433  const top = fit(tr('what was filmed, in a dish'), 12, room), cells = fit(dishWords(T), 14, room);"
+    "src/scenes/c6.js:440  const top = fit(tr('what was filmed, in a dish'), 12, room), cells = fit(dishWords(T), 14, room);"
    ]
   },
   "the shell stays the same size": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:436  fit(tr('the shell stays the same size'), 11, room).forEach((t, i) => h.label(t, lx, dy + inv(24) + inv(16) * (cells.length - 1) + inv(13) * i, { key: 'lab.same' + (i || ''), size: 11, align: 'left', a",
-    "src/scenes/c6.js:443  if (e.view.rungIndex !== 2) h.label(tr('the shell stays the same size'), dx, dy + ZONA_R + inv(40) + inv(16) * (cells.length - 1), { key: 'lab.same', size: 11, align: 'center', alpha: 0.7 });"
+    "src/scenes/c6.js:443  fit(tr('the shell stays the same size'), 11, room).forEach((t, i) => h.label(t, lx, dy + inv(24) + inv(16) * (cells.length - 1) + inv(13) * i, { key: 'lab.same' + (i || ''), size: 11, align: 'left', a",
+    "src/scenes/c6.js:450  if (e.view.rungIndex !== 2) h.label(tr('the shell stays the same size'), dx, dy + ZONA_R + inv(40) + inv(16) * (cells.length - 1), { key: 'lab.same', size: 11, align: 'center', alpha: 0.7 });"
    ]
   },
   "8 cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:460  { at: T_C8, label: tr('8 cells'), up: false },"
+    "src/scenes/c6.js:467  { at: T_C8, label: tr('8 cells'), up: false },"
    ]
   },
   "morula": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:461  { at: T_MOR, label: tr('morula'), up: true },"
+    "src/scenes/c6.js:468  { at: T_MOR, label: tr('morula'), up: true },"
    ]
   },
   "blastocyst": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:463  { at: T_BLAST, label: tr('blastocyst'), up: true },"
+    "src/scenes/c6.js:470  { at: T_BLAST, label: tr('blastocyst'), up: true },"
    ]
   },
   "hours after the injection, in a dish: {hrs}, about {days} days": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:466  readout: tr('hours after the injection, in a dish: {hrs}, about {days} days', { hrs, days: fmtNum(days) }),"
+    "src/scenes/c6.js:473  readout: tr('hours after the injection, in a dish: {hrs}, about {days} days', { hrs, days: fmtNum(days) }),"
    ]
   },
   "The tube that carries the egg to the uterus. It carries it by the squeeze of its muscle and by the beating of the fine hairs that line it. The egg does not steer. An egg that was never joined by a sperm travels the same way in the same three to four days.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:486  what: tr('The tube that carries the egg to the uterus. It carries it by the squeeze of its muscle and by the beating of the fine hairs that line it. The egg does not steer. An egg that was never joine"
+    "src/scenes/c6.js:493  what: tr('The tube that carries the egg to the uterus. It carries it by the squeeze of its muscle and by the beating of the fine hairs that line it. The egg does not steer. An egg that was never joine"
    ]
   },
   "textbook; its picture here is ours": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:487  setting: tr('textbook; its picture here is ours'),"
+    "src/scenes/c6.js:494  setting: tr('textbook; its picture here is ours'),"
    ]
   },
   "Textbooks say the way \"usually takes 3 to 4 days, whether or not fertilization occurs\": about 72 hours in the wide part and about 8 in the narrow part. In a woman nobody has seen an egg or an embryo in the tube, so where it is, hour by hour, is drawn from imagination. The tube is 10 to 12 centimeters long in a woman (textbook); it is drawn far shorter here, and the egg far larger than it would be beside it, so that both can be seen.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:488  how: tr('Textbooks say the way \"usually takes 3 to 4 days, whether or not fertilization occurs\": about 72 hours in the wide part and about 8 in the narrow part. In a woman nobody has seen an egg or an"
+    "src/scenes/c6.js:495  how: tr('Textbooks say the way \"usually takes 3 to 4 days, whether or not fertilization occurs\": about 72 hours in the wide part and about 8 in the narrow part. In a woman nobody has seen an egg or an"
    ]
   },
   "The fine hairs": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:492  id: 'hairs', label: tr('The fine hairs'), standing: 'invented',"
+    "src/scenes/c6.js:499  id: 'hairs', label: tr('The fine hairs'), standing: 'invented',"
    ]
   },
   "The tube is lined with fine hairs, cilia, that beat and move the fluid along. Here they sway slowly so that they can be seen.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:494  what: tr('The tube is lined with fine hairs, cilia, that beat and move the fluid along. Here they sway slowly so that they can be seen.'),"
+    "src/scenes/c6.js:501  what: tr('The tube is lined with fine hairs, cilia, that beat and move the fluid along. Here they sway slowly so that they can be seen.'),"
    ]
   },
   "pieces of human tube kept alive in the laboratory (2 + 2 samples)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:495  setting: tr('pieces of human tube kept alive in the laboratory (2 + 2 samples)'),"
+    "src/scenes/c6.js:502  setting: tr('pieces of human tube kept alive in the laboratory (2 + 2 samples)'),"
    ]
   },
   "The beat has been filmed at 16 to 19 times a second, and measured by light at about 5.3 times a second: the two methods differ about threefold. How they carry an egg along in a living woman has not been seen. The swaying drawn here is far slower than the real beat and is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:496  how: tr('The beat has been filmed at 16 to 19 times a second, and measured by light at about 5.3 times a second: the two methods differ about threefold. How they carry an egg along in a living woman h"
+    "src/scenes/c6.js:503  how: tr('The beat has been filmed at 16 to 19 times a second, and measured by light at about 5.3 times a second: the two methods differ about threefold. How they carry an egg along in a living woman h"
    ]
   },
   "The uterus": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:501  id: 'uterus', label: tr('The uterus'), standing: 'invented',"
+    "src/scenes/c6.js:508  id: 'uterus', label: tr('The uterus'), standing: 'invented',"
    ]
   },
   "The uterus, where the embryo arrives on the third or fourth day after ovulation, with probably 8 to 12 cells. One embryo found there, about three days old, had 12 cells.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:503  what: tr('The uterus, where the embryo arrives on the third or fourth day after ovulation, with probably 8 to 12 cells. One embryo found there, about three days old, had 12 cells.'),"
+    "src/scenes/c6.js:510  what: tr('The uterus, where the embryo arrives on the third or fourth day after ovulation, with probably 8 to 12 cells. One embryo found there, about three days old, had 12 cells.'),"
    ]
   },
   "preserved specimens and textbooks; the picture is ours": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:504  setting: tr('preserved specimens and textbooks; the picture is ours'),"
+    "src/scenes/c6.js:511  setting: tr('preserved specimens and textbooks; the picture is ours'),"
    ]
   },
   "O'Rahilly and Müller 1987: arrival \"during the third or fourth day after ovulation, when probably 8-12 cells are present\"; textbooks say about 3 days (Moore) to about 4 days (Sadler). The 12-cell specimen is one of four embryos of these days kept from women after hysterectomy; they were preserved, and preserving shrinks them. No one has watched an embryo cross into the uterus.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:505  how: tr('O\\'Rahilly and Müller 1987: arrival \"during the third or fourth day after ovulation, when probably 8-12 cells are present\"; textbooks say about 3 days (Moore) to about 4 days (Sadler). The 12"
+    "src/scenes/c6.js:512  how: tr('O\\'Rahilly and Müller 1987: arrival \"during the third or fourth day after ovulation, when probably 8-12 cells are present\"; textbooks say about 3 days (Moore) to about 4 days (Sadler). The 12"
    ]
   },
   "The egg in the body": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:510  id: 'body-egg', label: tr('The egg in the body'), standing: 'unseen',"
+    "src/scenes/c6.js:517  id: 'body-egg', label: tr('The egg in the body'), standing: 'unseen',"
    ]
   },
   "The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:512  what: T < T_ARR ? tr('The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.') : tr('The embryo in the uterus, in its shell. Drawn dot"
+    "src/scenes/c6.js:519  what: T < T_ARR ? tr('The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.') : tr('The embryo in the uterus, in its shell. Drawn dot"
    ]
   },
   "The embryo in the uterus, in its shell. Drawn dotted, with the cells of the dish picture: nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:512  what: T < T_ARR ? tr('The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.') : tr('The embryo in the uterus, in its shell. Drawn dot"
+    "src/scenes/c6.js:519  what: T < T_ARR ? tr('The egg in its shell, being carried down the tube. Drawn dotted, with the cells of the dish picture: nobody has seen it.') : tr('The embryo in the uterus, in its shell. Drawn dot"
    ]
   },
   "No living embryo has been seen in a woman's tube. Its look, its place and its pace down the tube are not known. One preserved embryo of two cells was found in a tube, thought to be one and a half to two and a half days after ovulation (fresh 178.5 micrometers across; shrunk to 122 by 88 when preserved). Its shell is drawn with the dish picture's size; the cells inside are drawn dotted as they are in the dish picture, from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:514  how: tr('No living embryo has been seen in a woman\\'s tube. Its look, its place and its pace down the tube are not known. One preserved embryo of two cells was found in a tube, thought to be one and a"
+    "src/scenes/c6.js:521  how: tr('No living embryo has been seen in a woman\\'s tube. Its look, its place and its pace down the tube are not known. One preserved embryo of two cells was found in a tube, thought to be one and a"
    ]
   },
   "The dish these days were filmed in: a drop of culture medium in an incubator. These are the only living pictures of the first days.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:521  what: tr('The dish these days were filmed in: a drop of culture medium in an incubator. These are the only living pictures of the first days.'),"
+    "src/scenes/c6.js:528  what: tr('The dish these days were filmed in: a drop of culture medium in an incubator. These are the only living pictures of the first days.'),"
    ]
   },
   "laboratory films of human embryos (704 embryos; some were not used for treatment)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:522  setting: tr('laboratory films of human embryos (704 embryos; some were not used for treatment)'),"
+    "src/scenes/c6.js:529  setting: tr('laboratory films of human embryos (704 embryos; some were not used for treatment)'),"
    ]
   },
   "Time-lapse films of embryos after sperm were injected into eggs, made in a laboratory. Every hour on the strip belongs to an embryo in an incubator; none of the times has been seen in a woman's tube. The colors, the light and the drop are drawn from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:523  how: tr('Time-lapse films of embryos after sperm were injected into eggs, made in a laboratory. Every hour on the strip belongs to an embryo in an incubator; none of the times has been seen in a woman"
+    "src/scenes/c6.js:530  how: tr('Time-lapse films of embryos after sperm were injected into eggs, made in a laboratory. Every hour on the strip belongs to an embryo in an incubator; none of the times has been seen in a woman"
    ]
   },
   "The clear shell, a coat of sugary protein with fine fibers. The cells divide inside it and it stays whole: the whole child stays the size of the egg for the first five or six days, about 0.15 millimeters. Once the cavity swells, the shell is stretched thin.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:529  what: tr('The clear shell, a coat of sugary protein with fine fibers. The cells divide inside it and it stays whole: the whole child stays the size of the egg for the first five or six days, about 0.1"
+    "src/scenes/c6.js:536  what: tr('The clear shell, a coat of sugary protein with fine fibers. The cells divide inside it and it stays whole: the whole child stays the size of the egg for the first five or six days, about 0.1"
    ]
   },
   "human eggs and embryos in a dish": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:530  setting: tr('human eggs and embryos in a dish'),"
+    "src/scenes/c6.js:537  setting: tr('human eggs and embryos in a dish'),"
    ]
   },
   "Egg with its shell 135 to 180 micrometers across; the shell 19.5 micrometers thick on the mature egg (33 eggs), 15.2 on day 3 in one study (that thinning is contested). On living human eggs the shell is about 11 percent of the outer width, the middle of 66 outlines marked by hand on pictures of eggs during ripening and just after fertilization; the picture uses that proportion (16 micrometers on 149). At day 5 a living blastocyst is about 155 to 158 micrometers (378, donor eggs). Preserved embryos are smaller, 30 to 50 percent, because preserving shrinks them. How far the shell thins as the blastocyst swells, and its fibers, are drawn from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:531  how: tr('Egg with its shell 135 to 180 micrometers across; the shell 19.5 micrometers thick on the mature egg (33 eggs), 15.2 on day 3 in one study (that thinning is contested). On living human eggs t"
+    "src/scenes/c6.js:538  how: tr('Egg with its shell 135 to 180 micrometers across; the shell 19.5 micrometers thick on the mature egg (33 eggs), 15.2 on day 3 in one study (that thinning is contested). On living human eggs t"
    ]
   },
   "Two tiny cells that lie in the space between the cells and the shell. They are what is left over from the egg's two last divisions, around fertilization, and they stay there through all these days.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:539  what: tr('Two tiny cells that lie in the space between the cells and the shell. They are what is left over from the egg\\'s two last divisions, around fertilization, and they stay there through all the"
+    "src/scenes/c6.js:546  what: tr('Two tiny cells that lie in the space between the cells and the shell. They are what is left over from the egg\\'s two last divisions, around fertilization, and they stay there through all the"
    ]
   },
   "preserved embryos (specimens of about 1.5 to 2.5 days, 4 days and 5 days, each with two); drawn as in a dish film": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:540  setting: tr('preserved embryos (specimens of about 1.5 to 2.5 days, 4 days and 5 days, each with two); drawn as in a dish film'),"
+    "src/scenes/c6.js:547  setting: tr('preserved embryos (specimens of about 1.5 to 2.5 days, 4 days and 5 days, each with two); drawn as in a dish film'),"
    ]
   },
   "The preserved two-cell embryo found in a tube, the one of four days and the one of five days all showed two polar bodies in the space under the shell. In fixed embryos the space under the shell is widened by the fixing; the living space is drawn narrow. Their size and exact place are drawn from imagination.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:541  how: tr('The preserved two-cell embryo found in a tube, the one of four days and the one of five days all showed two polar bodies in the space under the shell. In fixed embryos the space under the she"
+    "src/scenes/c6.js:548  how: tr('The preserved two-cell embryo found in a tube, the one of four days and the one of five days all showed two polar bodies in the space under the shell. In fixed embryos the space under the she"
    ]
   },
   "human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:549  setting: T < T_BLAST ? tr('human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures') : tr('human embryos in a dish, medians'),"
+    "src/scenes/c6.js:556  setting: T < T_BLAST ? tr('human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures') : tr('human embryos in a dish, medians'),"
    ]
   },
   "human embryos in a dish, medians": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:549  setting: T < T_BLAST ? tr('human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures') : tr('human embryos in a dish, medians'),"
+    "src/scenes/c6.js:556  setting: T < T_BLAST ? tr('human embryos in a dish, medians; preserved embryos for the 2-cell and 12-cell pictures') : tr('human embryos in a dish, medians'),"
    ]
   },
   "The inner cells, gathered at one pole against the wall. They will make the body, and also the yolk sac. The outer cells will make the placenta and the membranes. By every count the outer cells and the cells that become the periphery outnumber the body's own from the start.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:557  what: tr('The inner cells, gathered at one pole against the wall. They will make the body, and also the yolk sac. The outer cells will make the placenta and the membranes. By every count the outer cel"
+    "src/scenes/c6.js:564  what: tr('The inner cells, gathered at one pole against the wall. They will make the body, and also the yolk sac. The outer cells will make the placenta and the membranes. By every count the outer cel"
    ]
   },
   "human embryos in a dish (counts); two preserved embryos (the proportions)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:558  setting: tr('human embryos in a dish (counts); two preserved embryos (the proportions)'),"
+    "src/scenes/c6.js:565  setting: tr('human embryos in a dish (counts); two preserved embryos (the proportions)'),"
    ]
   },
   "Counted after labeling the two groups in dish embryos: on day 5 about 58 cells, 38 outer and 20 inner (181 embryos cultured); on day 6, 40 outer and 42 inner. In the two preserved embryos of about 4 and 4.5 days only 5 of 58 and 8 of 107 cells were inner cells; the two methods disagree by a factor of about 4 and are not reconciled. The width of the mass (about two fifths of the whole) comes from the 107-cell specimen; the eight cells drawn in the section are ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:559  how: tr('Counted after labeling the two groups in dish embryos: on day 5 about 58 cells, 38 outer and 20 inner (181 embryos cultured); on day 6, 40 outer and 42 inner. In the two preserved embryos of "
+    "src/scenes/c6.js:566  how: tr('Counted after labeling the two groups in dish embryos: on day 5 about 58 cells, 38 outer and 20 inner (181 embryos cultured); on day 6, 40 outer and 42 inner. In the two preserved embryos of "
    ]
   },
   "The outer cells": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:563  id: 'te', label: tr('The outer cells'), standing: 'dish',"
+    "src/scenes/c6.js:570  id: 'te', label: tr('The outer cells'), standing: 'dish',"
    ]
   },
   "The outer cells, a single thin wall of flat cells with long flat nuclei, thicker over the inner mass and thin elsewhere. Their fluid pumping fills the cavity. They become the child's surround: the placenta and the membranes.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:565  what: tr('The outer cells, a single thin wall of flat cells with long flat nuclei, thicker over the inner mass and thin elsewhere. Their fluid pumping fills the cavity. They become the child\\'s surrou"
+    "src/scenes/c6.js:572  what: tr('The outer cells, a single thin wall of flat cells with long flat nuclei, thicker over the inner mass and thin elsewhere. Their fluid pumping fills the cavity. They become the child\\'s surrou"
    ]
   },
   "preserved embryos (cell counts and wall); human embryos in a dish (counts and timing)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:566  setting: tr('preserved embryos (cell counts and wall); human embryos in a dish (counts and timing)'),"
+    "src/scenes/c6.js:573  setting: tr('preserved embryos (cell counts and wall); human embryos in a dish (counts and timing)'),"
    ]
   },
   "In the 107-cell preserved embryo of about 4 and a half days, 99 cells were outer cells, 69 of them on the wall away from the inner mass and 30 over it; the wall was 8 to 18 micrometers thick and had a pebbly look. The count of 22 cells drawn in the section is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:567  how: tr('In the 107-cell preserved embryo of about 4 and a half days, 99 cells were outer cells, 69 of them on the wall away from the inner mass and 30 over it; the wall was 8 to 18 micrometers thick "
+    "src/scenes/c6.js:574  how: tr('In the 107-cell preserved embryo of about 4 and a half days, 99 cells were outer cells, 69 of them on the wall away from the inner mass and 30 over it; the wall was 8 to 18 micrometers thick "
    ]
   },
   "The cavity, forming": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:571  id: 'cavity', label: T < T_BLAST ? tr('The cavity, forming') : tr('The cavity'), standing: 'dish',"
+    "src/scenes/c6.js:578  id: 'cavity', label: T < T_BLAST ? tr('The cavity, forming') : tr('The cavity'), standing: 'dish',"
    ]
   },
   "The cavity": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:571  id: 'cavity', label: T < T_BLAST ? tr('The cavity, forming') : tr('The cavity'), standing: 'dish',"
+    "src/scenes/c6.js:578  id: 'cavity', label: T < T_BLAST ? tr('The cavity, forming') : tr('The cavity'), standing: 'dish',"
    ]
   },
   "The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:573  what: T < T_BLAST ? tr('The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.') : tr('The cavity, full of fluid. It swells, stretche"
+    "src/scenes/c6.js:580  what: T < T_BLAST ? tr('The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.') : tr('The cavity, full of fluid. It swells, stretche"
    ]
   },
   "The cavity, full of fluid. It swells, stretches the shell thin, and later the child pushes out through it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:573  what: T < T_BLAST ? tr('The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.') : tr('The cavity, full of fluid. It swells, stretche"
+    "src/scenes/c6.js:580  what: T < T_BLAST ? tr('The cavity is opening. It starts as a few small fluid spaces among the cells that run together into one, off to one side.') : tr('The cavity, full of fluid. It swells, stretche"
    ]
   },
   "human embryos in a dish (times); preserved embryos (the first cavity); the way it forms is drawn from imagination": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:574  setting: tr('human embryos in a dish (times); preserved embryos (the first cavity); the way it forms is drawn from imagination'),"
+    "src/scenes/c6.js:581  setting: tr('human embryos in a dish (times); preserved embryos (the first cavity); the way it forms is drawn from imagination'),"
    ]
   },
   "Dish medians: the cavity starts at 101.7 hours (519 embryos), full at 110.3 (468), expanded at 113.3 (386). The first cavity seen under the microscope comes from \"coalescing spaces\" at about 32 cells; the 58-cell preserved embryo had it just forming, off to one side. The small spaces drawn, and their number, are ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:575  how: tr('Dish medians: the cavity starts at 101.7 hours (519 embryos), full at 110.3 (468), expanded at 113.3 (386). The first cavity seen under the microscope comes from \"coalescing spaces\" at about "
+    "src/scenes/c6.js:582  how: tr('Dish medians: the cavity starts at 101.7 hours (519 embryos), full at 110.3 (468), expanded at 113.3 (386). The first cavity seen under the microscope comes from \"coalescing spaces\" at about "
    ]
   },
   "The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press the arrow keys.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:582  what: tr('The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press "
+    "src/scenes/c6.js:589  what: tr('The days, in hours after the injection, with the medians at which each stage was reached in the dish: two cells, four, eight, the morula, the cavity, the blastocyst. Drag along it, or press "
    ]
   },
   "human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:583  setting: tr('human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)'),"
+    "src/scenes/c6.js:590  setting: tr('human embryos in a dish (Gomez 2022 films; 424 to 689 embryos per stage)'),"
    ]
   },
   "Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3. Each has a wide spread, up to 30 to 40 hours at the blastocyst. These are hours of an embryo in an incubator; in the body none of them has been seen. Fixed specimens suggest cleavage there is \"not much faster than one division per day.\"": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:584  how: tr('Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3."
+    "src/scenes/c6.js:591  how: tr('Medians of time-lapse films: 2 cells at 27.0 hours, 4 cells at 39.3, 8 cells at 56.8, morula (cells pressed together) at 93.8, the cavity beginning at 101.7, full at 110.3, expanded at 113.3."
    ]
   },
   "In the dish film the cells have made a blastocyst: a thin wall of cells round a clear cavity, the inner cells gathered at one pole, all inside the same shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:640  if (T >= T_BLAST) s = tr('In the dish film the cells have made a blastocyst: a thin wall of cells round a clear cavity, the inner cells gathered at one pole, all inside the same shell.');"
+    "src/scenes/c6.js:647  if (T >= T_BLAST) s = tr('In the dish film the cells have made a blastocyst: a thin wall of cells round a clear cavity, the inner cells gathered at one pole, all inside the same shell.');"
    ]
   },
   "In the dish film a clear cavity is opening among the pressed-together cells, still inside the same shell.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:641  else if (T >= T_CAV0) s = tr('In the dish film a clear cavity is opening among the pressed-together cells, still inside the same shell.');"
+    "src/scenes/c6.js:648  else if (T >= T_CAV0) s = tr('In the dish film a clear cavity is opening among the pressed-together cells, still inside the same shell.');"
    ]
   },
   "In the dish film the cells have pressed together into a morula, their outlines melting into one another. The shell is the same size.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:642  else if (T >= T_MOR) s = tr('In the dish film the cells have pressed together into a morula, their outlines melting into one another. The shell is the same size.');"
+    "src/scenes/c6.js:649  else if (T >= T_MOR) s = tr('In the dish film the cells have pressed together into a morula, their outlines melting into one another. The shell is the same size.');"
    ]
   },
   "In the dish film there are eight cells and they begin to flatten against one another. The shell is the same size.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:643  else if (T >= T_C8) s = tr('In the dish film there are eight cells and they begin to flatten against one another. The shell is the same size.');"
+    "src/scenes/c6.js:650  else if (T >= T_C8) s = tr('In the dish film there are eight cells and they begin to flatten against one another. The shell is the same size.');"
    ]
   },
   "In the dish film there are four cells. Each is smaller than the egg was; the shell is the same size.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:644  else if (T >= T_C4) s = tr('In the dish film there are four cells. Each is smaller than the egg was; the shell is the same size.');"
+    "src/scenes/c6.js:651  else if (T >= T_C4) s = tr('In the dish film there are four cells. Each is smaller than the egg was; the shell is the same size.');"
    ]
   },
   "In the dish film there are two cells in the shell, each half the egg. The shell is the same size.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:645  else s = tr('In the dish film there are two cells in the shell, each half the egg. The shell is the same size.');"
+    "src/scenes/c6.js:652  else s = tr('In the dish film there are two cells in the shell, each half the egg. The shell is the same size.');"
    ]
   },
   " On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:646  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
+    "src/scenes/c6.js:653  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
    ]
   },
   " The outline passes into the narrow part of the tube.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:646  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
+    "src/scenes/c6.js:653  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
    ]
   },
   " The outline has come into the uterus; nobody has seen it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:646  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
+    "src/scenes/c6.js:653  const b = T < T_AMP ? tr(' On the other side, in the body, an outline of an egg is carried slowly along the wide part of the tube; nobody has seen it.') : T < T_ARR ? tr(' The outline passes into the "
    ]
   },
   " You are close to the dish; a scale bar shows 50 micrometers.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:647  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
+    "src/scenes/c6.js:654  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
    ]
   },
   " You are inside the shell, with the cells large enough to see their nuclei.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:647  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
+    "src/scenes/c6.js:654  const ex = r === 1 ? tr(' You are close to the dish; a scale bar shows 50 micrometers.') : r === 2 ? tr(' You are inside the shell, with the cells large enough to see their nuclei.') : r === 3 ? tr(' "
    ]
   },
   "human eggs with their shell, and embryos, in a dish; the whole child stays about this size for days": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:660  setting: tr('human eggs with their shell, and embryos, in a dish; the whole child stays about this size for days'),"
+    "src/scenes/c6.js:667  setting: tr('human eggs with their shell, and embryos, in a dish; the whole child stays about this size for days'),"
    ]
   },
   "The egg with its shell measures 135 to 180 micrometers; a living blastocyst on day 5 about 155 to 158. Preserved embryos are 30 to 50 percent smaller.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:664  how: tr('The egg with its shell measures 135 to 180 micrometers; a living blastocyst on day 5 about 155 to 158. Preserved embryos are 30 to 50 percent smaller.'),"
+    "src/scenes/c6.js:671  how: tr('The egg with its shell measures 135 to 180 micrometers; a living blastocyst on day 5 about 155 to 158. Preserved embryos are 30 to 50 percent smaller.'),"
    ]
   },
   "An earlier stage": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:674  { id: 'earlier', label: tr('An earlier stage'), disabled: this.T <= T_FROM + 0.01 },"
+    "src/scenes/c6.js:681  { id: 'earlier', label: tr('An earlier stage'), disabled: this.T <= T_FROM + 0.01 },"
    ]
   },
   "The next stage": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:675  { id: 'later', label: tr('The next stage'), disabled: this.T >= T_TO - 0.01 },"
+    "src/scenes/c6.js:682  { id: 'later', label: tr('The next stage'), disabled: this.T >= T_TO - 0.01 },"
    ]
   },
   "The egg, one cell, inside its shell, with the two polar bodies beside it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:719  if (T < T_C2) return tr('The egg, one cell, inside its shell, with the two polar bodies beside it.');"
+    "src/scenes/c6.js:726  if (T < T_C2) return tr('The egg, one cell, inside its shell, with the two polar bodies beside it.');"
    ]
   },
   "Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an upper cell a little smaller; drawn so.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:720  if (T < T_C3) return tr('Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an u"
+    "src/scenes/c6.js:727  if (T < T_C3) return tr('Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an u"
    ]
   },
-  "Three cells: one of the two has divided before the other. In the films this lasts about an hour.": {
+  "Three cells: one of the two has divided before the other, so one cell is large and two are small. In the films this lasts about an hour.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:721  if (T < T_C4) return tr('Three cells: one of the two has divided before the other. In the films this lasts about an hour.');"
+    "src/scenes/c6.js:728  if (T < T_C4) return tr('Three cells: one of the two has divided before the other, so one cell is large and two are small. In the films this lasts about an hour.');"
    ]
   },
-  "Four cells. Each is smaller than the one before it: the whole stays the size of the egg.": {
+  "Four cells, lying as a small pyramid in the shell: seen from above, three below and one on them. Each is smaller than the one before it: the whole stays the size of the egg.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:722  if (T < T_C5) return tr('Four cells. Each is smaller than the one before it: the whole stays the size of the egg.');"
+    "src/scenes/c6.js:729  if (T < T_C5) return tr('Four cells, lying as a small pyramid in the shell: seen from above, three below and one on them. Each is smaller than the one before it: the whole stays the size of the egg.')"
    ]
   },
-  "Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them.": {
+  "Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them. With an odd count the cells are unequal: those not yet divided are larger. Small pieces without a nucleus often lie among the cells.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:723  if (T < T_C8) return tr('Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them.');"
+    "src/scenes/c6.js:730  if (T < T_C8) return tr('Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them. With an odd count the c"
    ]
   },
   "Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of about three days, found in the uterus, had twelve cells: one large one in the middle and eleven smaller round it. The number of cells at each moment between the medians is drawn evenly; the arrangement is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:724  if (T < T_MOR) return tr('Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of "
+    "src/scenes/c6.js:731  if (T < T_MOR) return tr('Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of "
    ]
   },
   "The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:725  if (T < T_CAV0) return tr('The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.');"
+    "src/scenes/c6.js:732  if (T < T_CAV0) return tr('The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.');"
    ]
   },
   "The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:726  if (T < T_BLAST) return tr('The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.');"
+    "src/scenes/c6.js:733  if (T < T_BLAST) return tr('The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.');"
    ]
   },
-  "The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin.": {
+  "The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin. In the films it pulls in from the shell now and then and fills again.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:727  return tr('The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same "
+    "src/scenes/c6.js:734  return tr('The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same "
    ]
   },
   "Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:731  if (T < T_C2) return tr('Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).');"
+    "src/scenes/c6.js:738  if (T < T_C2) return tr('Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).');"
    ]
   },
   "Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body, fixed specimens suggest cleavage is \"not much faster than one division per day.\"": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:732  if (T < T_C4) return tr('Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body,"
+    "src/scenes/c6.js:739  if (T < T_C4) return tr('Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body,"
    ]
   },
-  "Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.": {
+  "Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. An embryology atlas gives the sizes for odd counts (five: three large, two small; six: two large, four small; seven: one large, six small) and has four cells normally lying as a tetrahedron; fragments are very frequent, and under a tenth of the volume they make no difference. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:733  if (T < T_C8) return tr('Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body no"
+    "src/scenes/c6.js:740  if (T < T_C8) return tr('Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body no"
    ]
   },
   "Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 cell stage and takes 6 to 10 hours. 3D films of living human embryos at 8 to 16 cells exist; they were made in a dish. The 12-cell preserved embryo (fresh 173 micrometers across, about 120 after fixing, about 3 days) was found in the uterine cavity; the picture shows the living, fresh size.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:734  if (T < T_MOR) return tr('Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 ce"
+    "src/scenes/c6.js:741  if (T < T_MOR) return tr('Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 ce"
    ]
   },
   "Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:735  if (T < T_BLAST) return tr('Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is"
+    "src/scenes/c6.js:742  if (T < T_BLAST) return tr('Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is"
    ]
   },
   "Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386 embryos). Of blastocysts later frozen, 64 percent had formed on day 5 and 34 percent on day 6 (9,609 embryos). One film of a living human blastocyst in 3D exists, in a dish.": {
    "kind": "text",
    "where": [
-    "src/scenes/c6.js:736  return tr('Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386"
+    "src/scenes/c6.js:743  return tr('Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386"
    ]
   }
  },

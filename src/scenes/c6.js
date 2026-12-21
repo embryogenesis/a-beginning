@@ -17,10 +17,10 @@
 //     morula, compaction complete 93.8 (80.6-110.3, n 560); cavity starts 101.7 (n 519); full blastocyst 110.3 (n 468);
 //     expanded 113.3 (n 386)                                                   sheet line 249-253; note 20 s2b
 //   Intervals: t2->t3 11.5 h, t3->t4 1.0 h, t4->t5 12.0 h, t4->t8 16.5 h, t8->morula 35.5 h (n 424-641)  sheet line 251
-//   Interval dish picture: "three cells, about an hour" is said in words and not drawn (drawConceptus has no 3-cell
-//     figure); 5, 6, 7 cells likewise. In the dish odd counts are common and their cells unequal (3: one large, two small;
-//     5: three large, two small; 6: two large, four small; 7: one large, six small), four cells lie as a tetrahedron
-//     (ESHRE atlas 2012, corpus note 66; fact.6.odd-cell-counts). The drawing does not yet show this.
+//   Odd counts: in the dish common, and their cells unequal (3: one large, two small; 5: three large, two small;
+//     6: two large, four small; 7: one large, six small); four cells lie as a tetrahedron; fragments are common, under a
+//     tenth of the volume of no consequence; the blastocyst collapses and refills in regular cycles (ESHRE atlas 2012,
+//     MAG pp. 52, 59, 80; corpus note 66; fact.6.odd-cell-counts, fact.7.collapse-and-refill). Drawn so in figures-early.js.
 //   Whole child stays the size of the egg: 0.135-0.18 mm with the shell (egg with zona; note 29 s6); about 0.155-0.158 mm
 //     living at day 5, dish, donor eggs, 378 (note 29 s9; TEN24)             sheet line 267; fact.6.divides-without-growing
 //   Preserved specimens (Hertig-Rock, hysterectomy; note 18 s2d): 8698, 2 cells, in the tube, 1.5-2.5 d after ovulation,
@@ -145,8 +145,13 @@ function earlyParams(T) {
     const u = clamp((T - T_C8) / (T_MOR - T_C8), 0, 1);
     return { cells: Math.round(8 + 8 * u), compact: smoothstep(T_MOR - 10, T_MOR, T) * 0.97 + (T >= T_MOR ? 0.03 : 0) };
   }
-  return { cavity: clamp((T - T_CAV0) / (T_BLAST - T_CAV0), 0.02, 1), expand: smoothstep(T_BLAST, T_EXP + 6, T) };
+  return { cavity: clamp((T - T_CAV0) / (T_BLAST - T_CAV0), 0.02, 1), expand: smoothstep(T_BLAST, T_EXP + 6, T), collapse: collapseAt(T) };
 }
+
+// the blastocyst pulls in from the shell and fills again: regular in films (MAG p. 80, corpus note 66); no period is given,
+// so when, how fast and how far are ours: one full collapse after the chapter's resting picture, then a smaller one
+const pulse = (T, t0, k) => k * smoothstep(t0, t0 + 0.25, T) * (1 - smoothstep(t0 + 0.6, t0 + 3, T));
+const collapseAt = (T) => pulse(T, 115.2, 1) + pulse(T, 118.6, 0.55);
 
 // words under the dish picture, by hour
 function dishWords(T) {
@@ -205,7 +210,9 @@ const SCENE = {
     tr("the egg's place in the tube hour by hour, its path and its pace; only the textbook totals (about 72 hours in the wide part, about 8 in the narrow part) and the arrival on the third or fourth day after ovulation are the sources'"),
     tr('how the egg is set against the dish hours: the sources count the body in days after ovulation and the dish in hours after the injection, which are not the same zero'),
     tr('the egg drawn far larger than it would be beside a tube of this size, and the tube drawn far shorter'),
-    tr('the number of cells drawn at each moment and how they lie in the section (spread evenly and cut into a mosaic); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)'),
+    tr('the number of cells drawn at each moment and how they lie in the section (spread and cut into a mosaic; with an odd count, which cells are the large ones; four cells drawn as a pyramid seen from above); five, six and seven cells between the medians for five and eight; nine to sixteen cells between eight and the morula; the shapes of the cells, the nuclei and the polar bodies (their size and place)'),
+    tr('the small pieces without a nucleus among the cells: how many, where and how big'),
+    tr('when the blastocyst pulls in from its shell and fills again, how fast and how far: the films show it happening regularly but give no period'),
     tr('how compaction is drawn: round cells with gaps, pressing together over the last ten hours before the morula'),
     tr('the cavity forming from a few small spaces that run together, off to one side, with the inner cells pushed to the other; the size of the inner cell mass and of the cavity (taken from one preserved embryo of about four and a half days); how many cells are drawn in the outer wall (22) and the inner mass (8) in a section'),
     tr('living form: the preserved embryos are fixed (a morula of about 175 micrometers fresh was about 120 fixed; shrinkage up to 50 percent), so the drawing uses the living size from the dish and the fresh figures, a narrow space under the shell, and a full, expanded blastocyst; the preserved ones give only proportions (inner mass about two fifths of the width, cell counts)'),
@@ -718,19 +725,19 @@ function stripRect(e, L, inst) {
 function cellsWhat(T) {
   if (T < T_C2) return tr('The egg, one cell, inside its shell, with the two polar bodies beside it.');
   if (T < T_C3) return tr('Two cells inside the shell, each half the egg. The division cut the egg in two without any growing. The preserved two-cell embryo found in a tube had two polar bodies and an upper cell a little smaller; drawn so.');
-  if (T < T_C4) return tr('Three cells: one of the two has divided before the other. In the films this lasts about an hour.');
-  if (T < T_C5) return tr('Four cells. Each is smaller than the one before it: the whole stays the size of the egg.');
-  if (T < T_C8) return tr('Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them.');
+  if (T < T_C4) return tr('Three cells: one of the two has divided before the other, so one cell is large and two are small. In the films this lasts about an hour.');
+  if (T < T_C5) return tr('Four cells, lying as a small pyramid in the shell: seen from above, three below and one on them. Each is smaller than the one before it: the whole stays the size of the egg.');
+  if (T < T_C8) return tr('Five, six, seven cells, one division after another. The films give five cells and eight cells; the six and seven between are drawn evenly between them. With an odd count the cells are unequal: those not yet divided are larger. Small pieces without a nucleus often lie among the cells.');
   if (T < T_MOR) return tr('Eight cells and more. Near twelve the cells flatten against each other and their outlines melt away (compaction); one or more cells already lie inside. A preserved embryo of about three days, found in the uterus, had twelve cells: one large one in the middle and eleven smaller round it. The number of cells at each moment between the medians is drawn evenly; the arrangement is ours.');
   if (T < T_CAV0) return tr('The morula, a mulberry: the cells have pressed together into a ball with some cells inside. A cavity opens within hours of this and fills with fluid.');
   if (T < T_BLAST) return tr('The cavity is opening among the cells. The outer cells close into a thin wall, the inner cells are pushed to one side.');
-  return tr('The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin.');
+  return tr('The blastocyst: a thin wall of outer cells, which will become the placenta, round a cavity, and the inner cells gathered at one pole, which will become the embryo. Both are inside the same shell, which is being stretched thin. In the films it pulls in from the shell now and then and fills again.');
 }
 
 function cellsHow(T) {
   if (T < T_C2) return tr('Human eggs injected with a sperm, filmed in a dish; the median time to two cells is 27.0 hours after the injection (22.7 to 34.9; 689 embryos).');
   if (T < T_C4) return tr('Dish medians: two cells at 27.0 hours (689 embryos), three cells about 11.5 hours later and lasting about an hour, four cells at 39.3 (33.5 to 49.8; 649 embryos). In the body, fixed specimens suggest cleavage is "not much faster than one division per day."');
-  if (T < T_C8) return tr('Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.');
+  if (T < T_C8) return tr('Dish medians: four cells at 39.3 hours, five cells about 12 hours after that, eight at 56.8 hours (47.6 to 80.1; 601 embryos). Divisions are not neat doublings. In the body nobody knows the pace. An embryology atlas gives the sizes for odd counts (five: three large, two small; six: two large, four small; seven: one large, six small) and has four cells normally lying as a tetrahedron; fragments are very frequent, and under a tenth of the volume they make no difference. The cells are drawn rounded, with gaps; the number and arrangement in the section are ours.');
   if (T < T_MOR) return tr('Eight cells at a median of 56.8 hours; compaction is complete at 93.8 hours (80.6 to 110.3; 560 embryos), 35.5 hours later. In dish films compaction begins at the 12 to 14 cell stage and takes 6 to 10 hours. 3D films of living human embryos at 8 to 16 cells exist; they were made in a dish. The 12-cell preserved embryo (fresh 173 micrometers across, about 120 after fixing, about 3 days) was found in the uterine cavity; the picture shows the living, fresh size.');
   if (T < T_BLAST) return tr('Morula at 93.8 hours, cavity starting at 101.7 (519 embryos), full at 110.3 (468). The cavity forms from small spaces that run together; how it looks between those hours is ours.');
   return tr('Cells: on day 5 in a dish about 58, 38 outer and 20 inner; in the preserved embryos 58 (4 days) and 107 (4.5 days: 99 outer, 8 inner). Full blastocyst at 110.3 hours, expanded at 113.3 (386 embryos). Of blastocysts later frozen, 64 percent had formed on day 5 and 34 percent on day 6 (9,609 embryos). One film of a living human blastocyst in 3D exists, in a dish.');
