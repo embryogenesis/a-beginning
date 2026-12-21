@@ -16367,10 +16367,10 @@
     "src/scenes/c11-cards.js:107  id: 'tightening', label: tr('A tightening of the womb'),"
    ]
   },
-  "The womb tightens for a few seconds and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.": {
+  "The womb tightens and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11-cards.js:109  what: tr('The womb tightens for a few seconds and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.'),"
+    "src/scenes/c11-cards.js:109  what: tr('The womb tightens and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.'),"
    ]
   },
   "recorded at home from 20 weeks (abstract); the tightening drawn is ours": {
@@ -16379,7 +16379,7 @@
     "src/scenes/c11-cards.js:110  setting: tr('recorded at home from 20 weeks (abstract); the tightening drawn is ours'),"
    ]
   },
-  "Braxton Hicks tightenings, recorded in pregnant women at home from 20 weeks: none at all in 73% of the hours, fewer than 4 an hour in 96%; in the busiest hours (the 95th centile) 1.3 an hour at 21 to 24 weeks, rising to 4.9 at 38 to 40, two thirds of them at night from 24 weeks (abstracts). Textbooks say they may begin much earlier and are usually not felt until the second or third trimester. In women at term who felt them, the child’s heart rate was 135 against 128 a minute in 50 women; nothing before 20 weeks was found. What it does to the child is not drawn.": {
+  "Braxton Hicks tightenings, recorded in pregnant women at home from 20 weeks: none at all in 73% of the hours, fewer than 4 an hour in 96%; in the busiest hours (the 95th centile) 1.3 an hour at 21 to 24 weeks, rising to 4.9 at 38 to 40, two thirds of them at night from 24 weeks (abstracts). Textbooks say they may begin much earlier and are usually not felt until the second or third trimester. In women at term who felt them, the child’s heart rate was 135 against 128 a minute in 50 women; nothing before 20 weeks was found. How long one lasts in a woman is not held; in pregnant sheep such tightenings last three to fifteen minutes and narrow the lamb’s chest by up to a third. What it does to the child is not drawn.": {
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:111  how: tr('Braxton Hicks tightenings, recorded in pregnant women at home from 20 weeks: none at all in 73% of the hours, fewer than 4 an hour in 96%; in the busiest hours (the 95th centile) 1.3 an hour "
@@ -21093,7 +21093,7 @@
     "fact.0.egg-older-than-mother story",
     "fact.0.sperm-made-new story",
     "fact.1.mri-shape story",
-    "fact.3.cloud-circles-in-mice story"
+    "fact.2.in-the-tube-in-minutes story"
    ]
   },
   "The egg a person comes from was formed while the woman who released it was herself unborn, a fetus inside her own mother. It then waited, paused in mid-division, for twelve to fifty years. Textbooks agree on this sequence; their counts disagree.": {
@@ -21244,6 +21244,24 @@
    "kind": "text",
    "where": [
     "fact.2.hundreds-not-millions notKnown"
+   ]
+  },
+  "Some sperm arrive fast. In women inseminated at the cervix before a planned sterilization, sperm were in the tubes of two women within five minutes, and in every woman later. They were few: between 15 and 45 minutes, about one for every 14 million put in.": {
+   "kind": "text",
+   "where": [
+    "fact.2.in-the-tube-in-minutes display"
+   ]
+  },
+  "Settlage 1973: volunteers about to be sterilized, semen placed at the cervix with a syringe, tubes removed at timed intervals from 2 to 45 minutes; none at 2 minutes; measured in women, insemination not intercourse.": {
+   "kind": "text",
+   "where": [
+    "fact.2.in-the-tube-in-minutes how"
+   ]
+  },
+  "How sperm move after intercourse itself; how many of the early ones can fertilize.": {
+   "kind": "text",
+   "where": [
+    "fact.2.in-the-tube-in-minutes notKnown"
    ]
   },
   "The egg waits for the sperm to come to it.": {
@@ -22020,13 +22038,13 @@
     "fact.11.never-quiet story"
    ]
   },
-  "The womb is never quiet. Measured in labor, in eight women, its background sound was about 65 dBA, almost all of it deep, below 100 hertz. Outside voices arrive muffled.": {
+  "The womb is never quiet. Measured in labor, in eight women, its background sound was about 65 dBA, almost all of it deep, below 100 hertz. Another team, away from the placenta, measured 28 dBA. Outside voices arrive muffled.": {
    "kind": "text",
    "where": [
     "fact.11.never-quiet display"
    ]
   },
-  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); other labor series of 9 and 10 women (abstracts); measured in women (labor only).": {
+  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); other labor series of 9 and 10 women (abstracts); Querleu 1988: 28 dBA away from the placenta, the loud values of the 1970s lying below 32 hertz; measured in women (labor only). The two figures are far apart and neither settles the other.": {
    "kind": "text",
    "where": [
     "fact.11.never-quiet how"
@@ -22078,6 +22096,60 @@
    "kind": "text",
    "where": [
     "fact.11.her-voice-loudest notKnown"
+   ]
+  },
+  "In the last six weeks of pregnancy, 16 mothers read one children's story aloud twice a day. After birth, 13 of the 16 babies sucked so as to hear that story rather than a new one, even when another woman read it.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-story-read-aloud display"
+   ]
+  },
+  "DeCasper & Spence 1986: 16 newborns tested with a sucking task; babies who had heard no story before birth showed no preference; measured in women and their newborns. What they knew was the story's sound, not who read it.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-story-read-aloud how"
+   ]
+  },
+  "Whether the child knew the story before birth, or learned something in it that the test happened to reach.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-story-read-aloud notKnown"
+   ]
+  },
+  "Mothers watched one television serial through their pregnancy. At 36 to 37 weeks their unborn children moved more when its theme tune was played, at 29 to 30 weeks not. Two to four days after birth the tune calmed them. At three weeks old, without hearing it since, they no longer responded.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-tune-heard-daily display"
+   ]
+  },
+  "Hepper 1991: groups of 10 to 15 fetuses and newborns, and 8 babies at 21 days; no comparison group at 29 to 30 weeks; measured in women and their children. What was learned before birth was real, and it faded within weeks.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-tune-heard-daily how"
+   ]
+  },
+  "How long other things heard before birth are kept.": {
+   "kind": "text",
+   "where": [
+    "fact.11.a-tune-heard-daily notKnown"
+   ]
+  },
+  "When a recording of the mother reading was played above the belly, the child's heart began to quicken in about half of the fetuses at 32 to 34 weeks, and in 83% at term.": {
+   "kind": "text",
+   "where": [
+    "fact.11.her-recorded-voice display"
+   ]
+  },
+  "Kisilevsky & Hains 2011: 143 fetuses from 29 to 40 weeks, her recorded voice at 95 dBA 10 cm above the belly; 6 of 13 at 32 to 34 weeks; measured in women. No other woman's voice was played, so the study shows a response, not recognition.": {
+   "kind": "text",
+   "where": [
+    "fact.11.her-recorded-voice how"
+   ]
+  },
+  "Whether the child tells her voice from another's before birth.": {
+   "kind": "text",
+   "where": [
+    "fact.11.her-recorded-voice notKnown"
    ]
   },
   "The unborn child knows whose hand or voice it is, and seeks the father's hands (haptonomy, prenatal psychology).": {
@@ -22308,10 +22380,28 @@
     "fact.12.what-starts-labour display"
    ]
   },
-  "Mouse experiments (surfactant protein A); human evidence indirect (a heritable fetal component, 77,452 parent–child pairs, abstract; one week longer in her other pregnancies ↔ about 2.5 days longer, 94 women); seen in mice, contested in humans. The version in which the child's own signal starts labor is still found in books as recent as 2000.": {
+  "Mouse experiments (surfactant protein A); human evidence indirect (a heritable fetal component, 77,452 parent–child pairs, abstract; one week longer in her other pregnancies ↔ about 2.5 days longer, 94 women); seen in mice, contested in humans. The version in which the child's own signal starts labor is still found in books as recent as 2000. In sheep the lamb's own stress hormone does start it; in monkeys and women the mother's progesterone does not fall at the end, and the route is a different one (Nathanielsz 1999).": {
    "kind": "text",
    "where": [
     "fact.12.what-starts-labour how"
+   ]
+  },
+  "In monkeys and baboons, labor begins at nightfall: for a few hours, then it stops by day, and again on several nights, stronger, before the birth. The mother's brain sets the hour with more oxytocin at night. In women, the tightenings of pregnancy come twice as often at night.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-nights-before display"
+   ]
+  },
+  "Nathanielsz 1999, from recordings in pregnant monkeys and baboons; measured in monkeys. In women: home recordings from 24 weeks (abstract). That a woman's labor starts in the same way is his inference.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-nights-before how"
+   ]
+  },
+  "Whether labor in women is set to the hour in this way.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-nights-before notKnown"
    ]
   },
   "A first labor takes about twelve hours (textbooks).": {
@@ -23750,7 +23840,7 @@
     "hard.fet.procedures what"
    ]
   },
-  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain, via Renggli, says the fetus withdraws and strikes the needle. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.": {
+  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of one report from 1978 of a fetus at 22 weeks that struck the needle, and of stories from mothers and doctors of babies batting at it at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.": {
    "kind": "text",
    "where": [
     "hard.fet.procedures reading"

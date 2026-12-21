@@ -106,10 +106,10 @@ export function cards(inst, e) {
     add({
       id: 'tightening', label: tr('A tightening of the womb'),
       shape: { type: 'poly', pts: sy(ring) },
-      what: tr('The womb tightens for a few seconds and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.'),
+      what: tr('The womb tightens and lets go. They are most often not felt. Most hours have none; here one comes about every minute and a half so that you can see it.'),
       setting: tr('recorded at home from 20 weeks (abstract); the tightening drawn is ours'),
-      how: tr('Braxton Hicks tightenings, recorded in pregnant women at home from 20 weeks: none at all in 73% of the hours, fewer than 4 an hour in 96%; in the busiest hours (the 95th centile) 1.3 an hour at 21 to 24 weeks, rising to 4.9 at 38 to 40, two thirds of them at night from 24 weeks (abstracts). Textbooks say they may begin much earlier and are usually not felt until the second or third trimester. In women at term who felt them, the child’s heart rate was 135 against 128 a minute in 50 women; nothing before 20 weeks was found. What it does to the child is not drawn.'),
-      source: 'corpus note 32 §6; corpus note 54 §C (MOO94, RAI23, LAV22, ABA22)', // i18n-skip: citation
+      how: tr('Braxton Hicks tightenings, recorded in pregnant women at home from 20 weeks: none at all in 73% of the hours, fewer than 4 an hour in 96%; in the busiest hours (the 95th centile) 1.3 an hour at 21 to 24 weeks, rising to 4.9 at 38 to 40, two thirds of them at night from 24 weeks (abstracts). Textbooks say they may begin much earlier and are usually not felt until the second or third trimester. In women at term who felt them, the child’s heart rate was 135 against 128 a minute in 50 women; nothing before 20 weeks was found. How long one lasts in a woman is not held; in pregnant sheep such tightenings last three to fifteen minutes and narrow the lamb’s chest by up to a third. What it does to the child is not drawn.'),
+      source: 'corpus note 32 §6; corpus note 54 §C (MOO94, RAI23, LAV22, ABA22); corpus note 69 (NAT)', // i18n-skip: citation
     });
   }
   // the membranes: two sacs, then one

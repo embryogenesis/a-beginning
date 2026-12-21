@@ -255,10 +255,10 @@ export const HARD = [
   "stage": "The months in the womb",
   "name": "prenatal tests and procedures: ultrasound, amniocentesis, chorionic villus sampling, fetal needling",
   "what": "A needle through the mother's abdomen into the sac, the placenta or the fetal vessels. Held: a needle through the fetal trunk raised fetal noradrenaline more than one into the cord insertion, which has no nerves (0.67 against 0.36 nmol/L, 41 pairs, 18 to 37 weeks); fentanyl reduced the rise of beta-endorphin (16 fetuses) (abstracts only). A hormonal or blood-flow stress response is not evidence of felt pain; it is also not evidence of its absence. Fetal pain is contested. One review dates processing in the cortex from about 26 weeks, when the connections from the thalamus are complete, and calls the reactions of head, hands and legs seen at 7½ to 14 weeks spinal cord reflexes (Rokyta). Amniocentesis itself was not read in a primary study. Diagnostic ultrasound is considered safe at standard exposures.",
-  "reading": "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain, via Renggli, says the fetus withdraws and strikes the needle. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.",
+  "reading": "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of one report from 1978 of a fetus at 22 weeks that struck the needle, and of stories from mothers and doctors of babies batting at it at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 34 §10; corpus notes 02, 06, 08, 09, 10, 62"
+  "source": "corpus note 34 §10; corpus notes 02, 06, 08, 09, 10, 62, 68"
  },
  {
   "id": "hard.onset.induction",
