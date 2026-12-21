@@ -308,12 +308,15 @@ are). `layer=voices` / `layer=none` turn the layer of voices on / off (without i
 the tree): `index.html`, the chapter directories, `reflection/`, and the scripts and stylesheet in one folder named after a
 hash of their contents (`assets-<hash>/`; nothing inside it is renamed or rewritten). The pages point at that folder, so it
 can be cached for good and a browser never mixes scripts of two versions; `_headers` and `.htaccess` carry the two cache
-rules (the hashed folder immutable for a year, everything else revalidated; `_headers` assumes the site sits at the web
-root). They also carry the security headers on every response: a Content-Security-Policy that allows only the site's own
+rules (the hashed folder immutable for a year, everything else revalidated). They also carry the security headers on every response: a Content-Security-Policy that allows only the site's own
 files (no inline script or style attribute, no eval, no data: URL; keep it so), `X-Content-Type-Options`,
-`Referrer-Policy: no-referrer` and a `Permissions-Policy`. The copy also holds `404.html` (with `404.css`; links are
-root-absolute, so it assumes the web root), `robots.txt` and `og-image.jpg`, the link preview (1200x630, the arrival screen
-without its controls). `--plain` keeps the folder as `src/` and writes no rules. `node tools/shot.mjs --site dist …` runs
+`Referrer-Policy: no-referrer` and a `Permissions-Policy`. The copy also holds `404.html` (with `404.css`; its links are
+root-absolute, since it is shown at any address), `robots.txt` and `og-image.jpg`, the link preview (1200x630, the arrival screen
+without its controls). `--plain` keeps the folder as `src/` and writes no rules. `--base /a-beginning/` builds for a
+sub-folder of the host (default `/`): the pages need nothing, their addresses being relative, but the 404 page's links,
+`ErrorDocument` in `.htaccess` and the paths in `_headers` are read from the domain root and get the prefix. The live copy
+at berührungen.com sits at `/a-beginning/`: `npm run build -- --base /a-beginning/`. `robots.txt` counts only at the
+domain root, so in a sub-folder it does nothing. `node tools/shot.mjs --site dist …` runs
 any check against the copy.
 
 **Static hosting.** `node tools/gen-pages.mjs` writes one directory per chapter (`0-before/index.html` …) and
