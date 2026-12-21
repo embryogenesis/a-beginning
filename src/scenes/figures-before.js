@@ -187,9 +187,9 @@ function poseAt(t) {
   return POSES[POSES.length - 1].slice(1);
 }
 
-/** The daughter from the side; `B` 0..1 is the stretch of the line at birth. The ovary (the egg) is at the origin. */
-export function drawChildSide(e, Y, B, o = {}) {
-  const h = e.hand, a = o.alpha ?? 1, G = growth(Y), H = G.hgt, p = G.p, W = weekOf(Y), RAD = Math.PI / 180;
+/** The daughter from the side, as outlines only (nothing drawn); `B` 0..1 is the stretch of the line at birth. The ovary (the egg) is at the origin. */
+function childSide(Y, B) {
+  const G = growth(Y), H = G.hgt, p = G.p, W = weekOf(Y), RAD = Math.PI / 180;
   const [phi, c, hf, kf, af, ef] = poseAt(Y > 0 ? Y : B - 1);
   const limb = Y < 0 ? tab([4, 6, 8, 12, 20], [0.12, 0.3, 0.55, 0.85, 1], W) : 1; // limbs bud and lengthen (the pace is ours)
   const big = Y < 0 ? tab([4, 8, 12, 20, 38], [1.35, 1.5, 1.35, 1.15, 1], W) : 1; // the head's larger share early on
@@ -213,16 +213,25 @@ export function drawChildSide(e, Y, B, o = {}) {
   const toe = go(ank, hf - kf + 78, 0.1 * limb), heel = go(ank, hf - kf - 100, 0.018 * limb);
   const sh = [up[6][0] + 0.01, up[6][1]], elb = go(sh, af, 0.15 * limb), wr = go(elb, af + ef, 0.125 * limb), hnd = go(wr, af + ef, 0.04 * limb);
   const rb = (pts, ws) => ribbon(pts.map((q) => w(q[0], q[1])), ws.map((v) => v * H * (0.45 + 0.55 * limb)));
+  const limbs = {
+    th: rb([hip, knee], [0.058, 0.038]), sh: rb([knee, ank], [0.037, 0.022]), ft: rb([heel, toe], [0.022, 0.013]),
+    ua: rb([sh, elb], [0.03, 0.024]), fa: rb([elb, wr, hnd], [0.024, 0.017, 0.013]),
+  };
+  return { trunk, head, limbs, box: extent(trunk.concat(head, [w(...knee), w(...ank), w(...toe), w(...heel)])) };
+}
+
+/** The daughter from the side; `B` 0..1 is the stretch of the line at birth. The ovary (the egg) is at the origin. */
+export function drawChildSide(e, Y, B, o = {}) {
+  const h = e.hand, a = o.alpha ?? 1, { trunk, head, limbs: L, box } = childSide(Y, B);
   const st = { standing: 'invented', tag: false, wash: PALETTE.blush }, deep = o.deep ?? 0; // deep: a little more colour in the womb
   const wa = 0.24 + 0.3 * deep, lw = lerp(1, 0.5, deep), la = a * lerp(1, 0.75, deep); // small in the womb: lighter lines for the limbs, so that head and back read first
   h.contour(trunk, { ...st, key: 'cs.t', washAlpha: wa, alpha: a });
-  h.contour(rb([hip, knee], [0.058, 0.038]), { ...st, key: 'cs.th', washAlpha: wa * 0.8, alpha: la, weight: 1 * lw });
-  h.contour(rb([knee, ank], [0.037, 0.022]), { ...st, key: 'cs.sh', washAlpha: wa * 0.8, alpha: la, weight: 1 * lw });
-  h.contour(rb([heel, toe], [0.022, 0.013]), { ...st, key: 'cs.ft', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
-  h.contour(rb([sh, elb], [0.03, 0.024]), { ...st, key: 'cs.ua', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
-  h.contour(rb([elb, wr, hnd], [0.024, 0.017, 0.013]), { ...st, key: 'cs.fa', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
+  h.contour(L.th, { ...st, key: 'cs.th', washAlpha: wa * 0.8, alpha: la, weight: 1 * lw });
+  h.contour(L.sh, { ...st, key: 'cs.sh', washAlpha: wa * 0.8, alpha: la, weight: 1 * lw });
+  h.contour(L.ft, { ...st, key: 'cs.ft', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
+  h.contour(L.ua, { ...st, key: 'cs.ua', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
+  h.contour(L.fa, { ...st, key: 'cs.fa', washAlpha: wa * 0.8, alpha: la, weight: 0.9 * lw });
   h.contour(head, { ...st, key: 'cs.h', washAlpha: wa, alpha: a });
-  const all = trunk.concat(head, [w(...knee), w(...ank), w(...toe), w(...heel)]), box = extent(all);
   const gl = smoothstep(-0.12, 0, Y > 0 ? 0 : B - 1) * (o.ground ?? 1);
   if (gl > 0.01) groundLine(h, (box.x0 + box.x1) / 2, box.y1 + 5, 0.5 * (box.x1 - box.x0) + 22, 'gl.c', a * gl);
   return { box };
@@ -246,13 +255,51 @@ function seat(W) {
 /** The extent of the mother's mother above and below the origin at week `W`. */
 export const pregnantReach = (W) => { const { at } = seat(W); return [at(0, 0)[1], at(1, 0)[1]]; };
 export const ASIDE = 0.43 * H0; // how far to the right she has moved when the daughter is born
+const WALL = 0.07, BELLY_WALL = 12; // room between the daughter and the womb's wall (a share of its radii); between the womb and the skin of the belly
+/**
+ * The womb at age `Y`: centred on the daughter as she lies there, never smaller than the table says, and always large enough
+ * to hold her whole, limbs and head included, with a little room to the wall. In world units, before the mother's mother moves aside.
+ */
+function wombAt(Y) {
+  const [r0, h0] = wombSize(weekOf(Y)), { trunk, head, limbs, box } = childSide(Y, 0); // as she lies there, before the stretch of the birth
+  const x = (box.x0 + box.x1) / 2, y = (box.y0 + box.y1) / 2;
+  let k = 0;
+  for (const [px, py] of trunk.concat(head, ...Object.values(limbs))) k = Math.max(k, Math.hypot((px - x) / r0, (py - y) / h0));
+  const f = Math.max(1, k * (1 + WALL));
+  return { x, y, rx: r0 * f, ry: h0 * f };
+}
+/** The front of the belly at height `y` pushed out so that it covers the womb `u` (an ellipse) with the belly's wall in front of it. */
+const coverFront = (x, y, u) => {
+  const rx = u.rx + BELLY_WALL, ry = u.ry + BELLY_WALL, t = (y - u.y) / ry;
+  return Math.abs(t) >= 1 ? x : Math.min(x, u.x - rx * Math.sqrt(1 - t * t));
+};
 
 /** The mother's mother, and her womb. `B` 0..1: she moves aside, the womb empties and fades and her belly goes back; the daughter stays at the origin. */
 export function drawPregnant(e, Y, B, o = {}) {
   const h = e.hand, a = o.alpha ?? 1, st = { standing: 'invented', tag: false }, W = weekOf(Y);
-  const mv = smoothstep(0, 0.8, B), b = belly(W) * (1 - 0.8 * mv), S = seat(W), dx = ASIDE * mv;
+  const mv = smoothstep(0, 0.8, B), b = belly(W) * (1 - 0.8 * mv), S = seat(W), dx0 = ASIDE * mv;
+  let dx = dx0; // grows by the push to her back, below
   const at = (s, x) => { const q = S.at(s, x); return [q[0] + dx, q[1]]; };
-  const body = FRONT.map(([s, x0, x1]) => at(s, lerp(x0, x1, b))).concat(LEGB.map(([s, x]) => at(s, x)));
+  // the womb, and the front of her trunk round it: the table's front, pushed out wherever the womb would reach past it (sampled finely, so that
+  // the drawn curve follows the womb and does not cut across it); the push goes as the womb empties
+  const full = 1 - smoothstep(0.1, 0.6, B), wa = a * full, u = wombAt(Y);
+  // her back stays behind the womb: where the womb would reach through it, she stands that much further back (her place round the egg is free)
+  const back = LEGB.filter(([, x]) => x > 0).sort((p, q) => p[0] - q[0]), backX = (y) => {
+    const s0 = S.at(0, 0)[1], sy = (y - s0) / H0;
+    let i = 1; while (i < back.length - 1 && back[i][0] < sy) i++;
+    const A = back[i - 1], C = back[i], q = clamp((sy - A[0]) / (C[0] - A[0]), 0, 1);
+    return S.at(0, lerp(A[1], C[1], q))[0];
+  };
+  let push = 0;
+  for (let t = 0; t < 48; t++) { const g = (t / 48) * TAU, y = u.y + (u.ry + BELLY_WALL) * Math.sin(g); push = Math.max(push, u.x + (u.rx + BELLY_WALL) * Math.cos(g) - backX(y)); }
+  dx = dx0 + push;
+  const fs = (s) => { let i = 1; while (i < FRONT.length - 1 && FRONT[i][0] < s) i++; const A = FRONT[i - 1], C = FRONT[i], q = clamp((s - A[0]) / (C[0] - A[0]), 0, 1); return lerp(lerp(A[1], A[2], b), lerp(C[1], C[2], b), q); };
+  const front = [];
+  for (let s = FRONT[0][0]; s < FRONT[FRONT.length - 1][0] + 1e-9; s += 0.01) {
+    const q = at(s, fs(s));
+    front.push([lerp(q[0], coverFront(q[0], q[1], { ...u, x: u.x + dx0 }), full), q[1]]);
+  }
+  const body = front.concat(LEGB.map(([s, x]) => at(s, x)));
   const [hx, hy] = at(0.062, -0.008), head = ellipsePts(hx, hy, 0.046 * H0, 0.06 * H0);
   const hair = [[0.05, -0.048], [0.012, -0.034], [-0.006, 0], [0.008, 0.036], [0.045, 0.052], [0.075, 0.07], [0.105, 0.066], [0.118, 0.04], [0.09, 0.022], [0.055, 0.008], [0.032, -0.02]].map(([s, x]) => at(s, x));
   h.contour(body, { ...st, key: 'b.g', wash: PALETTE.rose, washAlpha: 0.2, alpha: a });
@@ -260,11 +307,10 @@ export function drawPregnant(e, Y, B, o = {}) {
   h.contour(hair, { ...st, key: 'hr.g', wash: '#8f6d4e', washAlpha: 0.5, alpha: a, weight: 0.8 });
   const arm = ribbon([at(0.2, 0.012), at(0.32, 0.035), at(0.39, lerp(0.0, -0.03, b)), at(0.43, lerp(-0.04, -0.13, b))], [0.026, 0.022, 0.018, 0.013].map((v) => v * H0));
   h.contour(arm, { ...st, key: 'a.g', wash: PALETTE.rose, washAlpha: 0.14, alpha: 0.7 * a * (1 - smoothstep(0, 0.3, B)), weight: 0.8 });
-  const [wr, wh] = wombSize(W), wa = a * (1 - smoothstep(0.1, 0.6, B));
-  if (wa > 0.01) h.blob(S.wx + dx, S.wy, wr, wh, { key: 'ut', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.34, irregular: 0.03, n: 14, tag: false, alpha: wa });
+  if (wa > 0.01) h.blob(u.x + dx0, u.y, u.rx, u.ry, { key: 'ut', standing: 'invented', wash: PALETTE.apricot, washAlpha: 0.34, irregular: 0.03, n: 14, tag: false, alpha: wa });
   const gy = at(1, 0)[1];
   groundLine(h, at(0, -0.03)[0], gy + 3, 0.2 * H0, 'gl.g', a);
-  return { box: extent(body.concat(head)), groundY: gy, name: at(0.16, 0.06), womb: { x: S.wx + dx, y: S.wy, rx: wr, ry: wh } };
+  return { box: extent(body.concat(head)), groundY: gy, name: at(0.16, 0.06), womb: { x: u.x + dx0, y: u.y, rx: u.rx, ry: u.ry } };
 }
 
 /** The father: a quiet outline with the place where sperm are made, feet on the line `groundY`. */
