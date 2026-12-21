@@ -42,11 +42,11 @@ export const HARD = [
   "id": "hard.pre.previous-loss",
   "stage": "Before conception: the parents and what came before",
   "name": "the \"haunted womb\": a loss before this child",
-  "what": "A pregnancy that follows an earlier loss. We have no figure for this as such.",
+  "what": "A pregnancy that follows an earlier loss. We have no figure for this as such. After three or more unexplained miscarriages, three clinics followed women into the next pregnancy: with regular visits to the same people, scans they could watch and somewhere to turn on the hard days, 74 to 86% carried a baby to birth; without such care, 33 to 49% did (Stray-Pedersen 1984, Liddell 1991, Clifford 1997). None was a randomized trial, and the women chose or were assigned by circumstance.",
   "reading": "Clinicians in Rome (Nesci and colleagues) describe a common way of holding back after the death of an earlier child: the mother acknowledges the pregnancy but keeps her dreams and plans for the baby to herself. A woman in therapy after repeated miscarriages said: \"If I could be unaware of being pregnant, then, perhaps, I could deliver a baby!\" What helps, in one Danish hospital's account (Odense, 300 parents seen after a baby's death around birth, 1979 to 1989): support groups for both parents, with fathers encouraged to mourn too. The staff observed much more favorable conditions for the next pregnancy; there was no comparison group.",
   "chapters": [0],
   "kind": "event",
-  "source": "corpus note 60"
+  "source": "corpus note 60; corpus note 70 (SP84, LID91, CLI97)"
  },
  {
   "id": "hard.pre.leaving",
@@ -224,11 +224,11 @@ export const HARD = [
   "id": "hard.fet.stress-grief",
   "stage": "The months in the womb",
   "name": "the mother's stress, fear, grief; violence against her; a death in the family",
-  "what": "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). In Venice, while 15 first-time mothers at about 30 weeks looked at frightening or calming pictures for 20 seconds each, the mother's heart rate and the child's rose and fell together within those seconds (Righetti; one small study). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief, violence and famine no figure is held. Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).",
+  "what": "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). In Venice, while 15 first-time mothers at about 30 weeks looked at frightening or calming pictures for 20 seconds each, the mother's heart rate and the child's rose and fell together within those seconds (Righetti; one small study). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief and famine no figure is held. For violence there is one: among 38 women pregnant near the World Trade Center on 11 September 2001, those who developed PTSD had babies with lower cortisol at about a year, most clearly when the attack came in the last third of pregnancy (about ten babies). The authors leave open whether this came before birth, after it, or through genes (Yehuda 2005). Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).",
   "reading": "Renggli holds that the unborn is bathed in or soaked through by its parents' unfinished fears, and Castellino that the baby in the womb is having the mother's experience (after van der Wal). Both are claims of their schools. What they say helps: telling the baby that this is a tough day and that it is not causing it; rest for a tired mother; a parent who explains and apologizes after an outburst. Randomized trials of treating anxiety and depression in pregnancy report better infant self-regulation and stress reactivity (Milgrom 2015, cited).",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 34 §5; corpus note 24 §8, §9; corpus notes 02, 06, 08, 10, 62"
+  "source": "corpus note 34 §5; corpus note 24 §8, §9; corpus note 70 (YEH05); corpus notes 02, 06, 08, 10, 62"
  },
  {
   "id": "hard.fet.substances",
@@ -264,11 +264,11 @@ export const HARD = [
   "id": "hard.onset.induction",
   "stage": "The onset of labor",
   "name": "induction; the date; being \"held back\" or taken before ready",
-  "what": "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.",
+  "what": "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. In one US hospital, 5 of 34 babies suckled within the first hour after induced labor, against 18 of 50 after labor that began by itself; induced babies were also more often taken from the chest at birth. The study did not separate induction from what came with it (Cadwell 2018). The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.",
   "reading": "Janov held that the timing is set by the doctor and the child held back until the doctor is ready; Emerson that induction shock is identical in its first features to anesthesia shock; Castellino that synthetic oxytocin upsets the rhythm. Menzam-Sills: birth interventions, however well meant, interrupt a movement sequence the baby began. Van der Wal pictures the pregnancy running on until either the mother reclaims the space or the child decides to withdraw. These are readings, none tested. Reported cases put the timing with the institution: a woman learned from her parents, after her analyst had suggested it, that her birth was induced in mid-December so that the hospital's Christmas routine would not be disturbed, on a miscalculated date, six weeks early (Volz-Boers); Leni Schwartz's mother, in the second stage at noon, was asked by the obstetrician to cross her legs and wait while he and the nurse went for lunch (Grof); another mother told her daughter that a nurse held her legs together until the doctor came, because the hospital had blamed another nurse for a stillbirth the day before (Carman). What these writers say helps: being allowed one's own time; speaking to the baby beforehand; silence, dim light and privacy (Odent).",
   "chapters": [12],
   "kind": "event",
-  "source": "corpus note 30; corpus notes 04, 05, 08, 10, 62, 64, 66"
+  "source": "corpus note 30; corpus note 71 (CAD18); corpus notes 04, 05, 08, 10, 62, 64, 66"
  },
  {
   "id": "hard.stage1.long",
@@ -284,11 +284,11 @@ export const HARD = [
   "id": "hard.stage1.drugs",
   "stage": "The first stage",
   "name": "drugs in labor: opioids, synthetic oxytocin, epidural, general anesthesia",
-  "what": "Opioids (pethidine) cross the placenta; the half-life is 3 to 4.5 hours in the mother and 13 to 23 hours in the infant (cited). Of 26 babies who did not suck within 2 hours, 25 had been exposed to pethidine (72 babies, not randomized). Epidural fentanyl crosses the placenta by about 90% (cited). In a US group of spontaneous labors 71 to 84% had an epidural and 45 to 47% oxytocin. The second stage took a median 1.1 hours with an epidural against 0.6 without in first births. A review asserts that medicated babies can go through the nine stages after birth and attach on their own.",
+  "what": "Opioids (pethidine) cross the placenta; the half-life is 3 to 4.5 hours in the mother and 13 to 23 hours in the infant (cited). Of 26 babies who did not suck within 2 hours, 25 had been exposed to pethidine (72 babies, not randomized). Epidural fentanyl crosses the placenta by about 90% (cited). In a US group of spontaneous labors 71 to 84% had an epidural and 45 to 47% oxytocin. The second stage took a median 1.1 hours with an epidural against 0.6 without in first births. A review asserts that medicated babies can go through the nine stages after birth and attach on their own. In 63 low-risk births at one US hospital, babies whose mothers had received more epidural fentanyl, or more synthetic oxytocin, were less likely to suckle within the first hour; the drop began at about 150 micrograms of fentanyl. The women chose their pain relief, the two drugs went together, and the study cannot tell them apart (Brimdyr 2015). The doses are set by hospital routine, not by the mother alone.",
   "reading": "Janov held that in a drugged birth the child is squeezed and suffocated at once, close to drowning; Grof, that the time after a drugged birth might feel like a slow recovery from a crippling disease; Emerson called it anesthesia shock; Renggli, that through an epidural the baby loses contact with its mother. Winnicott held that unconsciousness is not remembered and the anesthetic unlikely to prove significant. These are claims of schools; Janov's figures are dated and Renggli's twentyfold overdose is unsourced. Blasco says that it does not mean the child will be much more likely to be an addict.",
   "chapters": [12],
   "kind": "event",
-  "source": "corpus note 28 §4; corpus note 24 §2, §7b; corpus notes 02, 04, 05, 06, 08, 16"
+  "source": "corpus note 28 §4; corpus note 24 §2, §7b; corpus note 71 (BRI15); corpus notes 02, 04, 05, 06, 08, 16"
  },
  {
   "id": "hard.stage1.monitoring",
@@ -344,11 +344,11 @@ export const HARD = [
   "id": "hard.stage2.breech",
   "stage": "The second stage",
   "name": "breech",
-  "what": "Bottom or feet first. Held: only associations, such as a short cord with breech (odds ratio 1.74). Assel (in Ruppert's volume) says about 5% of German births are breech and nearly all go to cesarean (reported). No measured rate is held.",
+  "what": "Bottom or feet first. Held: only associations, such as a short cord with breech (odds ratio 1.74). Assel (in Ruppert's volume) says about 5% of German births are breech and nearly all go to cesarean (reported). In Norway's birth registry, 2.5 to 3.5% of births were breech (1967 to 2004). Women and men who were themselves born breech at term had about twice the chance of a breech first child (8.5% against 4.1%), as much through fathers as through mothers; among those born early it did not run in families. The parents' own birth position accounts for about 6% of breech births (Nordtveit 2008).",
   "reading": "Janov held that a breech child born by cesarean comes into the world disoriented, not knowing which way is up; Renggli reads breech as protest against being born. These are claims, none tested. What is said to help: inviting the baby to change position (Saltuari); telling the baby and waiting 15 to 20 minutes (Jackson).",
   "chapters": [12],
   "kind": "event",
-  "source": "corpus note 23 §3; corpus notes 05, 08, 09, 11, 15"
+  "source": "corpus note 23 §3; corpus note 70 (NOR08); corpus notes 05, 08, 09, 11, 15"
  },
  {
   "id": "hard.stage2.fast",
@@ -404,11 +404,11 @@ export const HARD = [
   "id": "hard.post.reception",
   "stage": "Emergence and arrival",
   "name": "the routine reception: suctioning, slapping, cold, light, washing, weighing, eye drops, heel sticks, vaccination",
-  "what": "Suctioning may disrupt the inborn sequential behaviors (cited, Widström 1987); Widström recommends that checks and vitamin K be done on the mother's chest and the baby not be washed. No frequency is held for any routine procedure. Strauss describes the routine of the 1950s: held by the feet, slapped, cord cut at once, examined away from the mother, then the nursery (reported). Janov: a delivery room at 20 degrees after a womb at 37.8 (claimed). In a trial, Leboyer's method showed no advantage over a gentle conventional delivery; crying in the first hour was 6 against 7.5 minutes, not significant (Nelson 1980).",
+  "what": "Suctioning may disrupt the inborn sequential behaviors (cited, Widström 1987); Widström recommends that checks and vitamin K be done on the mother's chest and the baby not be washed. Babies washed before being laid on the mother seldom brought hand to mouth (12 of 30, against 27 of 30 unwashed babies in the same group's earlier study; Varendi 1996). No frequency is held for any routine procedure. Strauss describes the routine of the 1950s: held by the feet, slapped, cord cut at once, examined away from the mother, then the nursery (reported). Janov: a delivery room at 20 degrees after a womb at 37.8 (claimed). In a trial, Leboyer's method showed no advantage over a gentle conventional delivery; crying in the first hour was 6 against 7.5 minutes, not significant (Nelson 1980).",
   "reading": "Castellino's list of early betrayals: scalp monitors, anesthesia, forceps, vacuum, cesarean, cord cut too soon, eye drops, bathing, heel sticks, vaccinations, circumcision. He thinks it possible that a child's head movement was an imprint of how he was suctioned (inferred). Renggli: how a baby first sees the light of the world is an essential first imprint. Rank: the first reaction is the cry. What is said to help: telling the baby beforehand what will be done; warm air from a hair dryer, often the only thing that calms the child (Braasch).",
   "chapters": [13],
   "kind": "event",
-  "source": "corpus note 24 §7; corpus note 28 §7; corpus notes 01, 02, 05, 08, 10, 15, 17"
+  "source": "corpus note 24 §7; corpus note 28 §7; corpus note 70 (VAR96); corpus notes 01, 02, 05, 08, 10, 15, 17"
  },
  {
   "id": "hard.post.resuscitation",
@@ -455,11 +455,11 @@ export const HARD = [
   "id": "hard.post.separation",
   "stage": "The first hour and after",
   "name": "separation after birth; the nursery; no skin contact",
-  "what": "On the mother's chest, Widström's 28 babies began crawling at a median 36 minutes (21 of 28) and suckling at 62 minutes (15 of 28). In Righard and Alade, babies separated for about 20 minutes sucked correctly within 2 hours in 7 of 34, against 24 of 38 left in contact; pethidine was the larger factor; not randomized. The study shows an association, not that the separation itself disturbed the sequence. The sequence is common, not a rule, and medicated babies can attach on their own. Babies who miss the first hours may attach weeks later (second-hand). A golden hour as a norm is not supported. A midwife reports that in many large German perinatal centers every child is first examined by the pediatricians and so does not come to its mother's chest, although, when all is well, these checks can be done much later.",
+  "what": "On the mother's chest, Widström's 28 babies began crawling at a median 36 minutes (21 of 28) and suckling at 62 minutes (15 of 28). In Righard and Alade, babies separated for about 20 minutes sucked correctly within 2 hours in 7 of 34, against 24 of 38 left in contact; pethidine was the larger factor; not randomized. The study shows an association, not that the separation itself disturbed the sequence. The sequence is common, not a rule, and medicated babies can attach on their own. Babies who miss the first hours may attach weeks later (second-hand). A golden hour as a norm is not supported. A midwife reports that in many large German perinatal centers every child is first examined by the pediatricians and so does not come to its mother's chest, although, when all is well, these checks can be done much later. In a US hospital trained in skin to skin, 31 of 84 babies of planned vaginal births did not go straight to the mother's chest, mostly for urgent care of mother or child, and 23 of 84 suckled within the hour (Cadwell 2018).",
   "reading": "Janov called the separation of the newborn from its mother straight after birth the basic trauma; Renggli says the baby feels directly threatened with death without body contact; Winnicott calls trauma a break in life's continuity. Odent: the first hour following birth might be one such sensitive period in humans; strong critical-period claims have been softened to sensitive, and Klaus and Kennell's mother-side imprinting is contested. What is said to help: skin to skin, rooming-in; Castellino: it is never too late; Ikegawa: with kangaroo care almost all crying babies stopped (her own count, uncontrolled).",
   "chapters": [13],
   "kind": "event",
-  "source": "corpus note 28 §4, §5c, §9; corpus note 24 §11; corpus notes 02, 04, 05, 08, 09, 16, 17, 63"
+  "source": "corpus note 28 §4, §5c, §9; corpus note 24 §11; corpus note 71 (CAD18); corpus notes 02, 04, 05, 08, 09, 16, 17, 63"
  },
  {
   "id": "hard.post.clock-feeding",

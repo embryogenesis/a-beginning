@@ -269,9 +269,9 @@ export function cards(inst, e) {
       setting: tr('ultrasound watching of 20 women for 24 hours (30 to 31 and 38 to 39 weeks) and 31 women for 24 hours (31 to 40 weeks), abstracts; the clock and the meal times are ours'),
       how: (w >= 37 ? tr('At 38 to 39 weeks movement was greatest between 21 h and 1 h, and the longest rest was 75 minutes; breathing was least between 19 h and 24 h and rose between 4 h and 7 h while the mothers slept, not tied to their blood sugar. Meals made no difference to gross movement')
         : w >= 30 ? tr('Breathing rose in the second and third hour after a meal, after her blood sugar rose (30 to 31 weeks, 20 women); gross body movement was not changed by meals. At 38 to 39 weeks that link was gone')
-          : tr('Before about 30 weeks no daily pattern was found in the sources read: at 13 weeks movement at 8, 13 and 22 h did not differ (10 fetuses); a review cites a daily rhythm of movement and breathing “as early as 20 weeks,” and another observer found no daily rhythm; the picture draws none'))
-        + ' ' + tr('Her sleep: one observer saw no effect of it on the child; another study found the child’s heart rate slowest in the middle of the night. The hours of her meals (8 h, 13 h, 19 h) are ours.'),
-      source: 'corpus note 54 §A, §B (PAT80, PAT81, PAT82, DV85, DVF06, DIP10)', // i18n-skip: citation
+          : tr('At 13 weeks movement at 8, 13 and 22 h did not differ (10 fetuses). At 20 to 22 weeks the child moved least in the morning and most in the evening, its share of moving time rising from about a fifth to a third, mostly as breathing movements, and its heart was slowest at night (7 fetuses watched through the day, 10 for 24 hours); the swing is about a third of what it is near term. The picture draws none'))
+        + ' ' + tr('Her sleep: one group thought it unlikely to matter, because the child’s changes begin before she falls asleep (reasoned, not measured); another study found the child’s heart rate slowest in the middle of the night. The hours of her meals (8 h, 13 h, 19 h) are ours.'),
+      source: 'corpus note 54 §A, §B (PAT80, PAT81, PAT82, DV85, DVF06, DIP10); corpus note 70 (DV87)', // i18n-skip: citation
     });
   }
   // voices
