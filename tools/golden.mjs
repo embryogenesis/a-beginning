@@ -15,7 +15,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ROOT as root, ORIGIN as origin, SCENE_IDS, attachSite, collectErrors, launch, parseArgs } from './lib/site.mjs';
+import { ROOT as root, ORIGIN as origin, SCENE_IDS, attachSite, collectErrors, launch, parseArgs, ready } from './lib/site.mjs';
 
 const args = parseArgs(process.argv.slice(2), { flags: ['perf', 'memo'] });
 const arg = (k) => args[k] ?? null;
@@ -41,7 +41,7 @@ const errors = [], differ = [], timing = [], memoRows = [];
 // frames for the shell to settle (it draws 8 frames after a change), read the main canvas
 const settle = (page) => page.evaluate(() => new Promise((done) => { let n = 0; const f = () => (++n < 20 ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }));
 async function memoCheck(page, c, s, r) {
-  await page.goto(`${origin}/index.html?lang=${c.lang}&scene=${s}&rung=${r}&t=12&seed=1&still=1&nodialog=1&memo=1`, { waitUntil: 'load' });
+  await page.goto(`${origin}/index.html?lang=${c.lang}&scene=${s}&rung=${r}&t=12&seed=1&still=1&nodialog=1&memo=1`, { waitUntil: 'load' }); await ready(page);
   await page.evaluate(() => document.fonts.ready);
   await settle(page);
   // a change marks the frame dirty: the second round of frames draws every label seen in the first from its picture
@@ -74,7 +74,7 @@ for (const c of CONFIGS) {
     }
     for (const r of RUNGS) {
       const name = `${c.name}-${s}-r${r}.png`;
-      await page.goto(`${origin}/index.html?lang=${c.lang}&scene=${s}&rung=${r}&t=12&seed=1&still=1&nodialog=1`, { waitUntil: 'load' });
+      await page.goto(`${origin}/index.html?lang=${c.lang}&scene=${s}&rung=${r}&t=12&seed=1&still=1&nodialog=1`, { waitUntil: 'load' }); await ready(page);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
       const png = await page.screenshot();
@@ -86,7 +86,7 @@ for (const c of CONFIGS) {
       }
     }
     if (perf && c.name === 'en-wide') {
-      await page.goto(`${origin}/index.html?lang=en&scene=${s}&seed=1&nodialog=1`, { waitUntil: 'load' });
+      await page.goto(`${origin}/index.html?lang=en&scene=${s}&seed=1&nodialog=1`, { waitUntil: 'load' }); await ready(page);
       await page.waitForTimeout(500);
       const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));

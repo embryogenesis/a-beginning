@@ -10,4 +10,4 @@ import { localizeData } from './i18n/data.js';
 await loadLang(detectLang().code);
 await localizeData();
 const { start } = await import('./shell/app.js');
-start();
+await start();

@@ -5,12 +5,28 @@
 // the viewer's language. For a quotation the original stays in its field; see quoteView().
 
 import { DATA, strings } from './data-fields.js';
-import { LANG, tr, hasTr, langName } from './i18n.js';
+import { LANG, tr, hasTr, langName, loadGroups } from './i18n.js';
 
+const localized = new Set(); // the groups whose words are in (a module namespace takes no marks of its own)
+
+/** Puts the viewer's language into the data the page needs at once (the groups not marked lazy). */
 export async function localizeData() {
-  if (LANG === 'en') return;
-  await Promise.all(DATA.map(async (d) => {
-    const m = await d.load();
+  await Promise.all(DATA.filter((d) => !d.lazy).map((d) => localizeGroup(d)));
+}
+
+const loaded = new Map();
+/** A lazy data module (voices, Reflection), with its words in the viewer's language; loaded once. */
+export function loadData(group) {
+  const d = DATA.find((x) => x.group === group);
+  if (!loaded.has(group)) loaded.set(group, loadGroups([group]).then(() => localizeGroup(d)).catch((e) => { loaded.delete(group); throw e; }));
+  return loaded.get(group);
+}
+
+async function localizeGroup(d) {
+  const m = await d.load();
+  if (LANG === 'en' || localized.has(d.group)) return m;
+  localized.add(d.group);
+  {
     d.walk(m, (obj, key, kind) => {
       const v = obj[key];
       if (kind === 'text') {
@@ -20,7 +36,8 @@ export async function localizeData() {
         obj[key + 'Tr'] = Array.isArray(v) ? v.map(tl) : tl(v);
       }
     });
-  }));
+  }
+  return m;
 }
 
 /**

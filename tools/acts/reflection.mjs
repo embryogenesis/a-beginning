@@ -10,6 +10,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { ready } from '../lib/site.mjs';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
@@ -143,8 +144,8 @@ export default async (page, shot) => {
     assert(s.chapter == null ? got.link === null : got.link === `to chapter ${s.chapter}`, `${s.id}: link to its chapter: ${got.link}`);
     nItems += s.items.length;
   }
-  assert(nItems === 146, '146 items');
-  assert(nNeeds === 42 && nNeeds + REFLECTION.needs.length === 62, '42 needs by stage and 20 in general');
+  assert(nItems === 154, '154 items');
+  assert(nNeeds === 44 && nNeeds + REFLECTION.needs.length === 64, '44 needs by stage and 20 in general');
   const lastKinds = await ev(() => [...document.querySelectorAll('.rsec')].every((sec) => { const kids = [...sec.querySelectorAll('.claims:not(.needs), .reslab')].map((e) => e.className); const i = kids.indexOf('reslab'); return i < 0 || kids.slice(i + 1).every((c) => c === 'claims res'); }));
   assert(lastKinds, 'the resources come last, under their label');
   const nres = await ev(() => document.querySelectorAll('.reslab').length);
@@ -356,7 +357,7 @@ export default async (page, shot) => {
   console.log('keyboard: first item reached after', n, 'Tab presses');
 
   // ---- by address: the dialog first, then the page at the section
-  await page.goto(origin + '/reflection/#s-12-2', { waitUntil: 'load' });
+  await page.goto(origin + '/reflection/#s-12-2', { waitUntil: 'load' }); await ready(page);
   await settle(600);
   assert(await page.isVisible('#dialog'), 'by its address the dialog "Before you begin" comes first');
   assert((await page.textContent('#dlg-title')) === 'Before you begin', 'the same dialog');
@@ -371,7 +372,7 @@ export default async (page, shot) => {
   await shot(name('anchor'));
 
   // ---- the old query form
-  await page.goto(origin + '/index.html?scene=reflection#s-9', { waitUntil: 'load' });
+  await page.goto(origin + '/index.html?scene=reflection#s-9', { waitUntil: 'load' }); await ready(page);
   await settle(600);
   assert(await page.isVisible('#dialog'), '?scene=reflection also shows the dialog first');
   await page.click('#dlg-begin');
@@ -381,7 +382,7 @@ export default async (page, shot) => {
   await ev(() => { document.getElementById('reflection').scrollTop = 0; });
   await settle(500);
   assert((await ev(() => location.search)) === '?scene=reflection', 'the query form stays as it is: ' + (await ev(() => location.search)));
-  await page.goto(origin + '/index.html?scene=reflection&nodialog=1', { waitUntil: 'load' });
+  await page.goto(origin + '/index.html?scene=reflection&nodialog=1', { waitUntil: 'load' }); await ready(page);
   await settle(400);
   assert(!(await page.isVisible('#dialog')) && (await mode()) === 'reflection', 'nodialog=1 skips the dialog (developer flag)');
   await chip(5);

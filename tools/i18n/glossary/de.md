@@ -242,3 +242,4 @@ unten, oben, darunter, darüber, hinten, vorne, rechts, links, innen, außen.
 | nidation, implantation | Nidation (Evertz), Einnistung |
 | the practitioner (Kalef, Castellino) | der Praktizierende, die Praktizierende |
 | Not taken (table) | Nicht übernommen |
+| the holdings (the collected sources; not Lake/Sills' "holding") | die gesammelten Quellen |

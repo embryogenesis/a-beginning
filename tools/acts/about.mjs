@@ -45,18 +45,26 @@ export default async (page, shot) => {
     assert((await ev(() => getComputedStyle(document.getElementById('about-address')).fontStyle)) === 'normal', where + ': the address is not italic');
     assert((await ev(() => document.getElementById('about-address').tagName)) === 'ADDRESS', where + ': <address>');
     const links = await ev(() => [...document.querySelectorAll('#about a')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]));
-    assert(JSON.stringify(links) === JSON.stringify([
-      ['www.traum-und-verantwortung.de', 'https://www.traum-und-verantwortung.de/', '_blank', 'noopener noreferrer'],
-      ['Privacy policy', 'https://www.traum-und-verantwortung.de/datenschutz/', '_blank', 'noopener noreferrer'],
-    ]), where + ': the two links and their rel ' + JSON.stringify(links));
+    // the links in the order of the box: source, report, the dedication, the association's site, imprint, privacy; then the datasets and their licences
+    const head = [
+      ['github.com/embryogenesis/a-beginning', 'https://github.com/embryogenesis/a-beginning/'],
+      ['report an error', 'https://github.com/embryogenesis/a-beginning/issues'],
+      ['Für Alina', 'https://www.youtube.com/watch?v=Zj0sd4i_2AE'],
+      ['www.traum-und-verantwortung.de', 'https://www.traum-und-verantwortung.de/'],
+      ['Imprint', 'https://www.traum-und-verantwortung.de/kontakt/'],
+      ['Privacy policy', 'https://www.traum-und-verantwortung.de/datenschutz/'],
+    ];
+    assert(JSON.stringify(links.slice(0, head.length).map((l) => l.slice(0, 2))) === JSON.stringify(head), where + ': the links ' + JSON.stringify(links));
+    assert(links.every((l) => l[2] === '_blank' && l[3] === 'noopener noreferrer'), where + ': every link opens apart, without referrer');
     const text = await page.textContent('#about');
     for (const s of ['free software under the GNU Affero General Public License, version 3 or later', 'told from the child’s side', 'This site sets no cookies and loads nothing from other sites.']) assert(text.includes(s), where + ': text has "' + s + '"');
     await shot(`about-${where}${sfx}-open`);
 
-    // Tab stays inside: link, link, Close, and round again; Shift+Tab goes back
+    // Tab stays inside: every link, Close, and round again; Shift+Tab goes back
     const seq = [];
-    for (let i = 0; i < 4; i++) { await key('Tab'); seq.push(await ev(() => document.activeElement.id || document.activeElement.textContent)); }
-    assert(JSON.stringify(seq) === JSON.stringify(['www.traum-und-verantwortung.de', 'Privacy policy', 'about-close', 'www.traum-und-verantwortung.de']), where + ': Tab stays in the box ' + JSON.stringify(seq));
+    for (let i = 0; i < links.length + 2; i++) { await key('Tab'); seq.push(await ev(() => document.activeElement.id || document.activeElement.textContent)); }
+    const want = [...links.map((l) => l[0]), 'about-close', links[0][0]];
+    assert(JSON.stringify(seq) === JSON.stringify(want), where + ': Tab stays in the box ' + JSON.stringify(seq));
     await key('Shift+Tab');
     assert((await ev(() => document.activeElement.id)) === 'about-close', where + ': Shift+Tab wraps back');
 

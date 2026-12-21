@@ -45,6 +45,7 @@ export const ABOUT_UI = {
   source: { lead: tr('Source code:'), label: 'github.com/embryogenesis/a-beginning', href: 'https://github.com/embryogenesis/a-beginning/' },
   report: { lead: tr('Found a mistake? Please report it:'), label: tr('report an error'), href: 'https://github.com/embryogenesis/a-beginning/issues' },
   version: tr('Version {v}', { v: VERSION }),
+  alina: { label: 'Für Alina', href: 'https://www.youtube.com/watch?v=Zj0sd4i_2AE' }, // i18n-skip: a dedication, the same in every language
   contactTitle: tr('Contact and imprint'),
   address: ['Moritz Bartl', 'Traum und Verantwortung e.V.', 'Postfach 81 02 43', '81902 München'], // i18n-skip: a postal address
   site: { label: 'www.traum-und-verantwortung.de', href: 'https://www.traum-und-verantwortung.de/' },

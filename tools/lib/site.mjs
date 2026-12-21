@@ -80,6 +80,15 @@ export async function launch() {
 export const ORIGIN = 'http://womb.local';
 
 /**
+ * Waits until the page has started (window.womb is set once the first scene is in; scenes load when entered). With
+ * `all`, every scene's code is loaded too, so that a check can go from scene to scene without waiting on the network.
+ */
+export async function ready(page, { all = false } = {}) {
+  await page.waitForFunction(() => !!window.womb, null, { timeout: 30000 });
+  if (all) await page.evaluate(() => window.womb.loadAll());
+}
+
+/**
  * Hands the files of `site` to the page under a made-up address; a request for a file that is not there, or to another
  * origin, is recorded in `errors` and refused.
  */

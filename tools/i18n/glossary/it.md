@@ -241,3 +241,4 @@ Il titolo «Journey» resta «viaggio» solo qui, nel nome dell’opera e dove l
 | Schreikind | «Schreikind» (lasciato in tedesco) |
 | surrogate (constellation) | sostituto/a |
 | rebirthing / play-womb | rebirthing / grembo di gioco |
+| the holdings (the collected sources; not Lake/Sills' "holding") | le fonti raccolte |

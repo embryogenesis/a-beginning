@@ -4,7 +4,7 @@
 // statement is set in the margin (wrapped, and in the largest handwriting that still fits). The statements are in
 // src/data/voices.js; the crayon handwriting itself is in src/draw/hand.js (crayonTextCanvas).
 
-import { voicesForScene } from '../data/voices.js';
+import { voicesForScene } from './voice-data.js';
 import { CRAYON_FONT } from '../draw/hand.js';
 import { LANG, breakPieces } from '../i18n/i18n.js';
 import { quoteView } from '../i18n/data.js';

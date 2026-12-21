@@ -29,7 +29,8 @@
 //                                                                                corpus note 38 s2b (TEM22, YAM21)
 //   fluid in the cavity: 37 C, pH 6.8 (53 women), oxygen about 2.5 % (21 women)   corpus note 38 s2d
 //   glands' secretions and plasma feed the child before the placenta               corpus note 38 s5; corpus note 18 s3 stage 5
-//   blastocyst about 155-160 um (dish), 58 cells on day 5: 38 outer, 20 inner (dish); 5 of 58 inner in a fixed
+//   blastocyst about 155-160 um (dish), 58 cells on day 5: 38 outer, 20 inner (dish); the range across blastocysts is
+//     24-322 cells (Hardarson 2003, cited in the ESHRE atlas; corpus note 66, fact.6.cells-vary); 5 of 58 inner in a fixed
 //     specimen of about 4 days; 8 of 107 in one of 4.5 days                       corpus note 38 s10, s12; fact sheet table
 //   hatching: day 5 still hatching, hatched with an empty shell by day 6 (dish); one film took 7 h 25 min;
 //     no human specimen between 4.5 and 7 days                                    fact sheet table; corpus note 29 s9; note 18 s5
@@ -146,6 +147,7 @@ const SCENE = {
 
   factoids: [
     { id: 'fact.7.hatching-seen-only-in-a-dish', at: 14 },
+    { id: 'fact.7.collapse-and-refill', at: 28 },
     { id: 'fact.all.the-child', at: 40 },
     { id: 'fact.7.back-first', at: 80 },
     { id: 'fact.7.never-watched', at: 130 },

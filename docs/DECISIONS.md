@@ -371,6 +371,17 @@ relevant stage of the journeys."
   each section has a link "to chapter N".
 - From Ruppert (note 51) and Kafkalides (note 52) only what was substantially
   new was taken, on the owner's word.
+- The same bar for the notes read in December 2026 (60 to 66), 2026-12-21:
+  eight patterns (Boadella, Brekhman, Grof three times, Jane English, Somé,
+  Alberti) and two needs (Somé, Leboyer). Grof's later-life picture of the
+  planned cesarean is shown with his own words that it rests on "first
+  clinical impressions that require further validation". Grof's link between
+  forceps and needing help for the "final push" was not taken (the piece
+  already says this of the third step and of forceps); nor his reading that a
+  pregnancy replays the mother's own beginning (no Reflection kind fits it, and
+  Renggli's line on parents' openness through a pregnancy stands already).
+  Somé's cosmology of a soul's "contract", her predictions of violence and
+  illness, and Leboyer's and Grof's predictions of later fate stay out.
 
 ## 8. Name and chapters
 

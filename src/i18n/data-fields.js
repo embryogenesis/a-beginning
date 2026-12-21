@@ -49,6 +49,7 @@ export const DATA = [
   },
   {
     group: 'reflection',
+    lazy: true, // loaded with the page Reflection (src/i18n/data.js, loadData)
     load: () => import('../data/reflection.js'),
     walk: (m, visit) => {
       const R = m.REFLECTION;
@@ -67,6 +68,7 @@ export const DATA = [
   },
   {
     group: 'voices',
+    lazy: true, // loaded with the first scene, after the front page (src/shell/voice-data.js)
     load: () => import('../data/voices.js'),
     walk: (m, visit) => {
       for (const v of m.VOICES) {
@@ -76,6 +78,8 @@ export const DATA = [
         else visit(v, 'text', 'quote', { id: v.id, lang: v.lang ?? 'en', gloss: v.gloss, who: v.who });
         if (v.basis) visit(v, 'basis', 'quote', { id: v.id, lang: v.basisLang ?? 'en', who: v.who });
       }
+      // what "All voices here" says in a scene with few voices: our words
+      for (const k of Object.keys(m.VOICE_THIN ?? {})) visit(m.VOICE_THIN, k, 'text', { id: 'thin.' + k });
     },
   },
 ];

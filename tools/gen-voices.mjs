@@ -6,6 +6,10 @@
 // first, in the note's order, and keep their ids; note 46's entries follow and continue the numbering per chapter. The
 // check that every text, gloss and basis occurs in the notes is tools/verify-voices.mjs.
 //
+// Voices taken from later reading notes (52 Kafkalides; 57, 58 Makichen and Newton; 60 to 66 the IJPPPM full texts, the video
+// transcripts, Grof, Adzema/Somé/Graf and the new books) are held in note 46 under their own source ids, in its block format, and
+// come through here like the rest; the sources table of note 46 names the reading note of each (verify-voices checks them there).
+//
 //   node tools/gen-voices.mjs [path-to-note-40 [path-to-note-46]]      writes src/data/voices.js
 //
 // The notes are outside this folder (the corpus, a sibling of the repository: tools/lib/site.mjs CORPUS_DIR, or $CORPUS_DIR).
@@ -13,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { corpusNote, requireCorpus } from './lib/site.mjs';
+import { corrected } from './lib/corrections.mjs';
 
 const here = import.meta.dirname;
 if (process.argv.length < 3) requireCorpus(); // the notes are outside the repository; CORPUS_DIR says where
@@ -40,7 +45,31 @@ const DEFAULT_ASSIGNED = {
   'GROF-PF': 'Grof, who assigns his subjects’ accounts to the stages',
   'J2:Sahlberg': 'The client is taught Grof’s map of the stages before the sessions',
 };
-const lines = fs.readFileSync(NOTE, 'utf8').split('\n');
+// The notes as the app quotes them: the few deliberate typesetting corrections of tools/lib/corrections.mjs applied (the
+// same ones tools/verify-voices.mjs applies before it checks).
+const lines = corrected(fs.readFileSync(NOTE, 'utf8')).split('\n');
+
+// Our own words around the quotations (moment, who speaks, setting, assigned by, quality) are American English in the app,
+// while the notes are British: the spellings below, double quotation marks for our quotes, and a comma or full stop that
+// follows a closing quotation mark set inside it. The quotations themselves (text, gloss, basis) and the source lines are
+// never touched.
+const AMERICAN = [
+  ['labour', 'labor'], ['caesarean', 'cesarean'], ['caesareans', 'cesareans'], ['anaesthesia', 'anesthesia'], ['afterwards', 'afterward'],
+  ['recognised', 'recognized'], ['recognising', 'recognizing'], ['cancelled', 'canceled'], ['holiday', 'vacation'],
+  ['tumour', 'tumor'], ['humour', 'humor'], ['colour', 'color'], ['practised', 'practiced'], ['practising', 'practicing'],
+  ['visualisation', 'visualization'], ['summarises', 'summarizes'], ['centre', 'center'], ['labelled', 'labeled'],
+];
+function american(s) {
+  if (s == null) return s;
+  for (const [gb, us] of AMERICAN) s = s.replace(new RegExp(`\\b${gb}\\b`, 'g'), us);
+  // ‘quoted words’ (ours) -> “quoted words”; an apostrophe (a letter on both sides) is left alone
+  s = s.replace(/(^|[\s(:;,])‘([^‘’]*(?:’\p{L}[^‘’]*)*)’(?!\p{L})/gu, '$1“$2”');
+  // a comma or full stop after a closing quotation mark goes inside it
+  s = s.replace(/”([,.])/g, '$1”').replace(/([^\s(])"([,.])/g, '$1$2"');
+  return s;
+}
+const OURS = ['moment', 'speakerWords', 'setting', 'assignedBy', 'quality'];
+const americanise = (v) => { for (const k of OURS) if (typeof v[k] === 'string') v[k] = american(v[k]); return v; };
 
 // ---------------------------------------------------------------- sources (for display)
 // id -> short name for `who`, and the citation that opens the `source` line. Years are those the note's table gives;
@@ -302,7 +331,7 @@ for (const r of raw) {
     who,
     source,
   };
-  voices.push(v);
+  voices.push(americanise(v));
   lastBySrc[src] = { chapter: r.chapter, _setting: settingRes, _assigned: assignedRes, _place: place, notRegression };
 }
 
@@ -324,7 +353,7 @@ const M46 = {
     ["being delivered to the mother’s womb", "before", "c0", "Before long I knew I wou"],
     ["forgetting where one comes from", "before", "c0", "“Tell me about God. I’m "],
     ["never having asked to be born", "before", "c0", "Why was I born when I ne"],
-    ["cloud seven before conception", "before", "c0", "I was on “Cloud Seven”, "],
+    ["cloud seven before conception", "before", "c0", "I was on “Cloud Seven,” "],
     ["cloud seven before conception", "before", "c0", "The whole time it is fun"],
     ["deciding for life", "before", "c0", "„So könnte ich ins Leben"],
     ["a voice says it is time", "before", "c0", "A soft voice comes into "],
@@ -345,6 +374,8 @@ const M46 = {
     ["a father cannot wait", "before", "c0", "We’ve only been trying f"],
     ["asked to wait before conceiving", "before", "c0", "One night while we were "],
     ["a girl says she knew a grandmother she never met", "before", "c0", "She always talks about h"],
+    ["the mother, as an egg inside her own mother", "before", "c0", "Sie ist in ihrer Mutter,"],
+    ["born after a brother was lost", "before", "c0", "Wäre er am Leben geblieb"],
   ],
   1: [
     ["the mother’s reason for conceiving", "intercourse", "s1", "I had the keen sense tha"],
@@ -359,6 +390,7 @@ const M46 = {
     ["recognising oneself as a sperm", "way", "s2", "After some time I was ab"],
     ["the sperm race", "way", "s2", "I was swimming against a"],
     ["racing toward the egg", "way", "s2", "I’ve gotta get there fas"],
+    ["tired, nearly giving up on the way", "way", "s2", "The sperm was weak and e"],
   ],
   3: [
     ["the egg rolling down the tube", "tube", "s3", "I am having fun, rolling"],
@@ -389,6 +421,8 @@ const M46 = {
     ["multiplying", "tube", "c6", "I begin to multiply, fee"],
     ["dividing", "tube", "c6", "I head right towards it "],
     ["frozen embryos as siblings", "tube", "c6", "Ich habe fünf Brüder und"],
+    ["a sphere with no front or back", "tube", "c6", "I do not feel myself to "],
+    ["the eggs taken out, days in the dish", "tube", "c6", "wie wenn ein Angehöriger"],
   ],
   7: [
     ["the lining, a grave", "wall", "c7", "I went along this trail "],
@@ -402,12 +436,15 @@ const M46 = {
     ["implantation, pressing for space", "implanting", "c7", "Ich will da heraus, ich "],
     ["implantation, smothered", "implanting", "c7", "But when I hit implantat"],
     ["implantation, clinging to the wall, a twin lost", "implanting", "c7", "Panic, fear. My twin bro"],
+    ["implantation, scorched ground, then roots", "implanting", "c7", "Had problems getting anc"],
+    ["a twin lost, a boy’s thanks", "implanting", "c7", "Thank you for keeping me"],
   ],
   8: [
     ["tissues and organs forming", "form", "c8", "There were numerous task"],
     ["first light and sound", "form", "c8", "Als ich erst drei oder v"],
     ["pressure in the fluid", "form", "c8", "Die Druckveränderungen d"],
     ["the stages of one’s own life, looked at later", "form", "c8", "When I look at the embryol"],
+    ["a little worm, weightless in a cave", "form", "c8", "Ich war ein kleiner Wurm,"],
   ],
   9: [
     ["being unwanted from the beginning", "discovery", "c9", "From the beginning of my"],
@@ -434,6 +471,8 @@ const M46 = {
   ],
   10: [
     ["fear in the toes, an attempt to end the pregnancy", "attempt", "c10", "Meine eingewachsenen Näg"],
+    ["already hands, tiny, see-through", "body", "c10", "Heute war das nicht mehr"],
+    ["a big head, a tiny body", "body", "c10", "ein großer Kopf, ein win"],
   ],
   11: [
     ["dark, warm, floating", "floating", "c11", "It was dark. Warm. Float"],
@@ -481,6 +520,8 @@ const M46 = {
     ["dreaming of the baby’s name", "mother", "c11", "I just feel like the bab"],
     ["talking to the baby, being comforted", "mother", "c11", "I feel kind of guilty be"],
     ["a feeling that the baby wants her attention", "mother", "c11", "It’s just a feeling … I’"],
+    ["the placenta, felt from inside", "cord", "c11", "I was aware of the place"],
+    ["music heard before birth", "mother", "c11", "this may sound strange, b"],
   ],
   12: [
     ["a calm start, then pressure", "onset", "c12", "I experienced at first a"],
@@ -520,6 +561,8 @@ const M46 = {
     ["in labour, afraid, finding she can", "opening", "c12", "During labor I would sud"],
     ["exhausted from pushing, then together", "emergence", "c12", "I was so exhausted from "],
     ["a father at the hospital door", "opening", "c12", "We are at the hospital …"],
+    ["narrower, then going home", "emergence", "c12", "es wird immer enger - wi"],
+    ["a mother stays with her child in labor", "canal", "c12", "du bist verzweifelt und "],
   ],
   13: [
     ["the shock of being struck", "breath", "c13", "I dreamt that I was a sm"],
@@ -553,10 +596,15 @@ const M46 = {
     ["born alive after four siblings died in the womb", "breath", "c13", "Ich bin nicht, wie vier m"],
     ["comfort that fades; locked inside", "held", "c13", "It does have parts of th"],
     ["daydreams and imaginary friends", "held", "c13", "we daydream ... the way "],
+    ["the incubator: fear, then strength", "held", "c13", "I’m terribly lonely and "],
+    ["a mother’s voice for the incubator", "held", "c13", "I felt useful having lef"],
+    ["a mother’s love, there and not felt", "held", "c13", "And I experienced my mom"],
+    ["arms that were not hers", "held", "c13", "And I think I'm angry to"],
+    ["words at the cutting of the cord", "cord", "c13", "Hold still now, honey ba"],
   ],
 };
 
-const lines46 = fs.readFileSync(NOTE46, 'utf8').split('\n');
+const lines46 = corrected(fs.readFileSync(NOTE46, 'utf8')).split('\n');
 // the sources table: id -> the name shown for the source
 const SRC46 = {};
 {
@@ -637,7 +685,7 @@ for (const r of raw46) {
     who: SRC46[r.sid].who,
     source: `${r.source}; corpus note 46`,
   };
-  voices.push(v);
+  voices.push(americanise(v));
 }
 for (const [c, list] of Object.entries(M46)) if (list.length !== (n46[c] ?? 0)) throw new Error(`note 46 chapter ${c}: the table has ${list.length} entries, the note ${n46[c] ?? 0}`);
 
@@ -699,11 +747,11 @@ export const VOICE_THIN = {
   s1: '${W(cnt.s1)} are held. Two are of forced sex; one is a small child’s remark, not from a regression; one is a woman’s inference about a drunken father; one is a sentence we invented from a workshop account.',
   s3: '${W(cnt.s3)} are held: two a client’s own words, two a therapist’s retellings, one a seven-year-old’s words in a play session, and one sentence we invented from a therapist’s report.',
   s7: 'None of the statements held speaks of this scene. The ${w(cnt.s6)} of this chapter speak of the joining, in the scene before.',
-  c6: '${W(cnt.c6)} are held. One is a physician’s own regression, told second-hand, and one a retelling of the same; the others are a client’s own words, an LSD account, a boy’s words in a play session, a small boy’s words after a dream, and two sentences we invented from retellings.',
+  c6: '${W(cnt.c6)} are held. One is a physician’s own regression, told second-hand, and one a retelling of the same; the others are a client’s own words, an LSD account, a boy’s words in a play session, a small boy’s words after a dream, R. D. Laing’s first-person summary of what adults say or dream, a woman’s words at the retrieval of her eggs in IVF, and two sentences we invented from retellings.',
   c7: '${W(cnt.c7)} are held. They differ: some are painful, some safe, fed or easy. Four are sentences we invented from case reports.',
-  c8: '${W(cnt.c8)} are held: two from one psychiatrist’s LSD session, two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression, and one from R. D. Laing, writing about himself, as Sills quotes him.',
+  c8: '${W(cnt.c8)} are held: two from one psychiatrist’s LSD session, two from one psychoanalyst’s own reconstruction of his beginning, which is not a regression, one from R. D. Laing, writing about himself, as Sills quotes him, and one from a woman in psychoanalysis, after an image her analyst offered.',
   c9: '${W(cnt.c9)} are held, almost all painful; two, from one woman’s written testimony, are of making peace with a mother who tried to end the pregnancy. Four are sentences we invented from case reports.',
-  c10: '${W(cnt.c10)} are held: two from one woman’s regression and one from a woman’s written report after constellation sessions.',
+  c10: '${W(cnt.c10)} are held: two from one woman’s regression, one from a woman’s written report after constellation sessions, and two from women in therapy, one in psychoanalysis and one in imaginative body therapy.',
   c13: '${W(cnt.c13)} are held. Many arrivals are cold, rough or lonely; some are warm: being held, being welcomed, the joy of being alive. Five are sentences we invented from case reports.',
 };
 `;

@@ -5,30 +5,67 @@
 // `?scene=hands`, `?scene=figures`) but not in ORDER. A new scene is imported here and added to ORDER and to its chapter in CHAPTERS.
 // CHAPTERS says which scenes make up each chapter (chapters 1-5 are the first chapter's seven scenes).
 
-import c0 from './c0.js';
-import s1 from './s1.js';
-import s2 from './s2.js';
-import s3 from './s3.js';
-import s4 from './s4.js';
-import s5 from './s5.js';
-import s6 from './s6.js';
-import s7 from './s7.js';
-import c6 from './c6.js';
-import c7 from './c7.js';
-import c8 from './c8.js';
-import c9 from './c9.js';
-import c10 from './c10.js';
-import c11 from './c11.js';
-import c12 from './c12.js';
-import c13 from './c13.js';
-import hands from './hands.js';
-import figuresheet from './figuresheet.js';
-import { tr, trx } from '../i18n/i18n.js';
+import { tr, trx, loadGroups } from '../i18n/i18n.js';
 
-export const ORDER = [c0, s1, s2, s3, s4, s5, s6, s7, c6, c7, c8, c9, c10, c11, c12, c13];
-export const SCENES = Object.fromEntries([...ORDER, hands, figuresheet].map((s) => [s.id, s]));
-export const getScene = (id) => SCENES[id];
+// What the page knows about every scene before its code is loaded: its id and its name (the ribbon names the scenes of a
+// chapter with two). The code of a scene, with the figures it draws and its words in the viewer's language, is loaded the
+// first time the scene is entered (loadScene), so that the page comes up with the one scene it shows. The name here must be
+// the module's own `title`: loadScene says so in the console when they differ.
+const META = [
+  ['c0', tr('Before'), () => import('./c0.js')],
+  ['s1', tr("The parents' meeting"), () => import('./s1.js')],
+  ['s2', tr('Carried, then waiting'), () => import('./s2.js')],
+  ['s3', tr("The egg's own way"), () => import('./s3.js')],
+  ['s4', tr('A few arrive'), () => import('./s4.js')],
+  ['s5', tr('Through the shell'), () => import('./s5.js')],
+  ['s6', tr('The touch, the joining, the first pulse, the closing'), () => import('./s6.js')],
+  ['s7', tr('The first day, and rest'), () => import('./s7.js')],
+  ['c6', tr('Down the tube'), () => import('./c6.js')],
+  ['c7', tr('Hatching and implantation'), () => import('./c7.js')],
+  ['c8', tr('The first form'), () => import('./c8.js')],
+  ['c9', tr('Being found'), () => import('./c9.js')],
+  ['c10', tr('Becoming a body'), () => import('./c10.js')],
+  ['c11', tr('In the womb'), () => import('./c11.js')],
+  ['c12', tr('Birth'), () => import('./c12.js')],
+  ['c13', tr('Arrival'), () => import('./c13.js')],
+  ['hands', 'The seven hands', () => import('./hands.js'), 'dev'], // i18n-skip: developer sheet
+  ['figures', 'The shared figures', () => import('./figuresheet.js'), 'dev'], // i18n-skip: developer sheet
+].map(([id, title, load, group]) => ({ id, title, built: true, load, group: group ?? id }));
+const META_BY_ID = Object.fromEntries(META.map((m) => [m.id, m]));
+
+/** The journey, as what is known before loading: [{id, title, built}]. */
+export const ORDER = META.filter((m) => m.group !== 'dev');
+/** The scenes loaded so far, by id. */
+export const SCENES = {};
+/** A scene that is loaded (else null: loadScene first). */
+export const getScene = (id) => SCENES[id] ?? null;
+/** What is known of a scene before it is loaded (id, title, built), or null for an unknown id. */
+export const sceneInfo = (id) => SCENES[id] ?? META_BY_ID[id] ?? null;
+export const isScene = (id) => id in META_BY_ID;
 export const nextScene = (id) => ORDER[ORDER.findIndex((s) => s.id === id) + 1] ?? null;
+
+const pending = {};
+/**
+ * Loads a scene (its words in the viewer's language first, so that the module's words are translated while it is evaluated)
+ * and returns it; a second call returns the same promise. Rejects for an unknown id.
+ */
+export function loadScene(id) {
+  if (SCENES[id]) return Promise.resolve(SCENES[id]);
+  const m = META_BY_ID[id];
+  if (!m) return Promise.reject(new Error('unknown scene ' + id));
+  return (pending[id] ??= (async () => {
+    await loadGroups([m.group]);
+    const scene = (await m.load()).default;
+    if (scene.id !== id) throw new Error(`scene module ${id} says it is ${scene.id}`);
+    if (scene.title !== m.title) console.error(`scene ${id}: the name in scenes/index.js (${m.title}) differs from the module's (${scene.title})`);
+    const ch = CHAPTERS.find((c) => c.scenes.includes(id));
+    if (ch && scene.chapter == null) scene.chapter = ch.n;
+    SCENES[id] = scene;
+    return scene;
+  })().catch((e) => { delete pending[id]; throw e; }));
+}
+/** Every scene (the checks, which walk through all of them without waiting). */
+export const loadAllScenes = () => Promise.all(META.map((m) => loadScene(m.id)));
 
 /**
  * The chapters of the journey (titles from the chapter table). `short` is the name on the ribbon; `slug` is the chapter's
@@ -51,10 +88,9 @@ export const CHAPTERS = [
   { n: 12, short: trx('chapter', 'Birth'), slug: 'birth', title: trx('chapter', 'Birth'), scenes: ['c12'] },
   { n: 13, short: trx('chapter', 'Arrival'), slug: 'arrival', title: trx('chapter', 'Arrival'), scenes: ['c13'] },
 ];
-for (const c of CHAPTERS) for (const id of c.scenes) { const s = SCENES[id]; if (s && s.chapter == null) s.chapter = c.n; }
 export const chapterOf = (id) => CHAPTERS.find((c) => c.scenes.includes(id)) ?? null;
 /** A chapter counts as built when any of its scenes is. */
-export const chapterBuilt = (c) => c.scenes.some((id) => SCENES[id] && SCENES[id].built);
+export const chapterBuilt = (c) => c.scenes.some((id) => sceneInfo(id)?.built);
 
 /**
  * The page after the journey: "Reflection", a chapter without a number (what schools of prenatal psychology say can repeat later in

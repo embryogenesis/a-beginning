@@ -273,3 +273,4 @@ Rule: wherever the English has an ASCII ";", keep an ASCII ";" (no space) at the
 | not a regression | 退行ではない |
 | incubator / breech / forceps / cesarean | 保育器 / 骨盤位 / 鉗子 / 帝王切開 |
 | child speech (boys "ぼく," girls "わたし" or none), mothers' reported speech plain, spoken | ぼく / ママ |
+| "the holdings" (the piece's sources on file; not Lake/Sills' "holding" 抱え) | 集めた資料 |

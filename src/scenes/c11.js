@@ -179,13 +179,16 @@ const scene = {
     { id: 'fact.11.eyes-closed', at: 75 },
     { id: 'fact.11.two-sacs', at: 110 },
     { id: 'fact.11.her-voice-loudest', at: 170 },
+    { id: 'fact.11.felt-then-seen', at: 190 },
     { id: 'fact.11.one-set-two-ways', at: 200 },
     { id: 'fact.11.a-hand-on-the-belly', at: 235 },
+    { id: 'fact.11.talking-to-the-child-tested', at: 250 },
     { id: 'fact.11.room-runs-out', at: 290 },
     { id: 'fact.11.white-coat', at: 330 },
     { id: 'fact.11.testes-travel', at: 380 },
     { id: 'fact.11.fluid-renewed', at: 430 },
     { id: 'fact.11.placenta-sibling', at: 470 },
+    { id: 'fact.11.a-smell-met-before-birth', at: 520 },
   ],
 
   hard: hardIdsForChapter(11),
@@ -209,7 +212,7 @@ const scene = {
     tr('the child’s hand, face, eye and mouth, and every movement as a movement: first dates and rates exist for some, not how they look; the wide yawn, the lip corners drawn up, the eye opening for a moment'),
     tr('the tempo of the hand to the face (a cycle of 34 seconds), the sucking, and the arm, head and mouth movements at the measured rates before 21 weeks, where no rate is held'),
     tr('the finger, how far the belly gives under it, the rings of a voice, their speed and fading, and the beam of light and how far it reaches'),
-    tr('how often the child answers a sound before 27 weeks (one time in three from 19 weeks) and from 27 weeks (every time); the answer drawn is the one measured to a low tone, except for her live voice at 36 weeks'),
+    tr('how often the child answers a sound before 27 weeks (one time in three from 19 weeks, though first answers were reported from 16) and from 27 weeks (every time); the answer drawn is the one measured to a low tone, except for her live voice at 36 weeks'),
     tr('the hours of the day and of her meals (breakfast at 8, lunch at 13, dinner at 19), and the speed of the day (48 seconds for 24 hours)'),
     tr('the order of the four states in their 60-second round (the shares are cited; the order and the round are ours)'),
     tr('the speed of the months: ten minutes for thirty weeks'),
@@ -955,7 +958,8 @@ const scene = {
         this.presses++;
         const w = this.w;
         const live = w >= 35.5 && w <= 37.5;
-        // sound: nothing measured before 19 weeks; a low tone answered by single children from 19 weeks, by 96 % by 27 weeks (a tone, not a voice);
+        // sound: the earliest answers reported are at 16 weeks (250-500 Hz, graph only, no counts per week; corpus note 60, SHA 1992);
+        // the drawing answers from 19 weeks, the first single child in the 1994 series (note 27 s5e), and by 96 % by 27 weeks (a tone, not a voice);
         // her live voice at 36 weeks: still after talking, a startle after silence
         let mode = 'tone';
         if (live && id === 'her') mode = 'talk';

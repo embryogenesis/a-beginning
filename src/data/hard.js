@@ -43,8 +43,10 @@ export const HARD = [
   "stage": "Before conception: the parents and what came before",
   "name": "the \"haunted womb\": a loss before this child",
   "what": "A pregnancy that follows an earlier loss. We have no figure for this as such.",
+  "reading": "Clinicians in Rome (Nesci and colleagues) describe a common way of holding back after the death of an earlier child: the mother acknowledges the pregnancy but keeps her dreams and plans for the baby to herself. A woman in therapy after repeated miscarriages said: \"If I could be unaware of being pregnant, then, perhaps, I could deliver a baby!\" What helps, in one Danish hospital's account (Odense, 300 parents seen after a baby's death around birth, 1979 to 1989): support groups for both parents, with fathers encouraged to mourn too. The staff observed much more favorable conditions for the next pregnancy; there was no comparison group.",
   "chapters": [0],
-  "kind": "event"
+  "kind": "event",
+  "source": "corpus note 60"
  },
  {
   "id": "hard.pre.leaving",
@@ -154,9 +156,10 @@ export const HARD = [
   "stage": "The first week and implantation",
   "name": "loss before or at implantation; early miscarriage",
   "what": "Many beginnings end before anyone knows. Figures: 31% of pregnancies detected by hormone were lost, 22% before clinical recognition (Wilcox 1988, 198 pregnancies; measured); from fertilization to birth about 40–60% as a modeled range, loss before implantation not measurable (Jarvis). \"70 % and more\" and \"only 25 % survive to birth\" are unsupported.",
+  "reading": "In the Dagara tradition of Burkina Faso, as Sobonfu Somé tells it, the answer to a miscarriage is grief, and it is shared: the women of the village surround the woman, in a grieving ritual that can last 72 hours. Somé writes against telling her not to worry because she can have another child, which leaves a woman feeling she must have done something to cause it.",
   "chapters": [7, 9],
   "kind": "event",
-  "source": "corpus note 26 §2; corpus note 23 §4"
+  "source": "corpus note 26 §2; corpus note 23 §4; corpus note 65"
  },
  {
   "id": "hard.imp.twin-loss",
@@ -201,11 +204,11 @@ export const HARD = [
   "id": "hard.fet.unwanted",
   "stage": "The months in the womb",
   "name": "not being wanted during the pregnancy",
-  "what": "A pregnancy carried by a parent who does not want it. Unintended pregnancies are counted as for a child not wished for (a WHO estimate of 41%, cited at second hand). Janov cites Blomberg's study of 1,263 women refused an abortion, whose children had more malformations; this is known only at second hand.",
-  "reading": "Janov wrote that there is probably no heavier stress for a fetus than being unwanted by its mother, and that the cushion of the womb can become a prison of lifelong trauma. Käppeli holds that the child's question is whether it is wished for. These are claims of their schools. Käppeli also says there is no if-then relation between a parent's state and the child's life, and Menzam-Sills that it has never occurred to her that prenatal or birth trauma is the fault of parents. Käppeli suggests telling the child: I love you even if you are different; you do not need to be afraid, we will manage.",
+  "what": "A pregnancy carried by a parent who does not want it. Unintended pregnancies are counted as for a child not wished for (a WHO estimate of 41%, cited at second hand). Janov cites Blomberg's study of 1,263 women refused an abortion, whose children had more malformations; this is known only at second hand. In 121 women at the 20-week scan in Salzburg, of the burdens asked about, the woman's own feeling of isolation went most closely with an ambivalent or avoiding bond to the child (one survey at one time).",
+  "reading": "Janov wrote that there is probably no heavier stress for a fetus than being unwanted by its mother, and that the cushion of the womb can become a prison of lifelong trauma. Käppeli holds that the child's question is whether it is wished for. These are claims of their schools. Clinicians in Toronto (Doan and Zimerman) describe a first-time mother who at 32 weeks felt no closeness to the child and expected to feel indifferent if she lost it, and who at the birth felt an \"unexpected closeness\"; another, who hated every moment of her pregnancy, related to her baby warmly as soon as it was born. Käppeli also says there is no if-then relation between a parent's state and the child's life, and Menzam-Sills that it has never occurred to her that prenatal or birth trauma is the fault of parents. Käppeli suggests telling the child: I love you even if you are different; you do not need to be afraid, we will manage.",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus notes 04, 05, 06, 10"
+  "source": "corpus notes 04, 05, 06, 10, 62"
  },
  {
   "id": "hard.fet.toxic-womb",
@@ -221,51 +224,51 @@ export const HARD = [
   "id": "hard.fet.stress-grief",
   "stage": "The months in the womb",
   "name": "the mother's stress, fear, grief; violence against her; a death in the family",
-  "what": "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief, violence and famine no figure is held. Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).",
+  "what": "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). In Venice, while 15 first-time mothers at about 30 weeks looked at frightening or calming pictures for 20 seconds each, the mother's heart rate and the child's rose and fell together within those seconds (Righetti; one small study). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief, violence and famine no figure is held. Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).",
   "reading": "Renggli holds that the unborn is bathed in or soaked through by its parents' unfinished fears, and Castellino that the baby in the womb is having the mother's experience (after van der Wal). Both are claims of their schools. What they say helps: telling the baby that this is a tough day and that it is not causing it; rest for a tired mother; a parent who explains and apologizes after an outburst. Randomized trials of treating anxiety and depression in pregnancy report better infant self-regulation and stress reactivity (Milgrom 2015, cited).",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 34 §5; corpus note 24 §8, §9; corpus notes 02, 06, 08, 10"
+  "source": "corpus note 34 §5; corpus note 24 §8, §9; corpus notes 02, 06, 08, 10, 62"
  },
  {
   "id": "hard.fet.substances",
   "stage": "The months in the womb",
   "name": "alcohol, smoking, drugs, medication in pregnancy",
-  "what": "Substances reach the fetus through the placenta. Held: flavors of the mother's food, alcohol included, reach the amniotic fluid (limited but consistent evidence; abstract only); nicotine, alcohol, methadone, barbiturates and benzodiazepines decrease fetal movement (a review, no figures). No prevalence or effect size is held. Sibling and IVF-donor designs suggest that the observed association between smoking and ADHD is spurious (cited).",
+  "what": "Substances reach the fetus through the placenta. Held: flavors of the mother's food, alcohol included, reach the amniotic fluid (limited but consistent evidence; abstract only); nicotine, alcohol, methadone, barbiturates and benzodiazepines decrease fetal movement (a review, no figures). How many smoke: in Warsaw in the late 1990s, of 609 women asked at their first antenatal visit and 553 asked again three months later, nonsmokers rose from 68.2% at the start of pregnancy to 80.7% after the first trimester; smoking in the first trimester went with education, civil status and stress in the family (self-report, one city). In Belfast, the fetuses of 9 women who smoked a cigarette during the scan had moved about 14 times in 5 minutes beforehand, against about 35 for 9 nonsmokers, and startles rose in the fetuses of 9 other smokers while their mothers only went through the motions with an unlit cigarette (one small study; the week of pregnancy not given). Sibling and IVF-donor designs suggest that the observed association between smoking and ADHD is spurious (cited).",
   "reading": "Castellino reports, of his own mother's three packs of cigarettes a day, that the nicotine sped up his nervous system; his school lists drugs, alcohol, medication, smoke and caffeine among early stresses. Emerson's reply to him: all the skills you have, you have because of that sensitivity. A claim that prenates breathe less when parents drink comes from ultrasound literature that is not cited.",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 34 §5; corpus note 27 §3c; corpus note 24 §9; corpus notes 01, 02, 08"
+  "source": "corpus note 34 §5; corpus note 27 §3c; corpus note 24 §9; corpus notes 01, 02, 08, 61"
  },
  {
   "id": "hard.fet.threat",
   "stage": "The months in the womb",
   "name": "a pregnancy under threat: bleeding, illness, bed rest, hospital",
-  "what": "Bleeding, pre-eclampsia, a high-risk pregnancy, bed rest, a hospital stay. Held: bleeding in weeks 4 to 7 from the last period in the hormone records of early losses. No separate figure is held for threatened miscarriage, pre-eclampsia or a hospital stay.",
+  "what": "Bleeding, pre-eclampsia, a high-risk pregnancy, bed rest, a hospital stay. Held: bleeding in weeks 4 to 7 from the last period in the hormone records of early losses. Pre-eclampsia (blood pressure over 140/90 on two days) was found in 27 of 261 women in a first pregnancy at one Prague center in the 1990s, 10.3%. In Heidelberg in 1992, 50 women who had been admitted for preterm labor alone were interviewed afterward: they came in at 29 weeks of pregnancy on average (20 to 36) and stayed 18 days on average (3 to 79). What they said helped: regular contact with the partner, a room with one or two beds, a telephone by the bed, support from the medical staff, and a social worker's weekly hour. No separate figure is held for threatened miscarriage.",
   "reading": "Saltuari lists the mother's fear of miscarriage, guilt and powerlessness at bed rest, and notes that a hospital gives little or no time for the mind. Other writers read pre-eclampsia as psychodynamics tied to implantation, or premature contractions as coming in the same week the mother herself experienced as a fetus (Raffai, about 900 mothers, no controls); these are claims. What Saltuari says helps: art therapy, functional relaxation, inviting the baby to make room.",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 26 §2c; corpus notes 02, 06, 15"
+  "source": "corpus note 26 §2c; corpus notes 02, 06, 15, 61"
  },
  {
   "id": "hard.fet.procedures",
   "stage": "The months in the womb",
   "name": "prenatal tests and procedures: ultrasound, amniocentesis, chorionic villus sampling, fetal needling",
-  "what": "A needle through the mother's abdomen into the sac, the placenta or the fetal vessels. Held: a needle through the fetal trunk raised fetal noradrenaline more than one into the cord insertion, which has no nerves (0.67 against 0.36 nmol/L, 41 pairs, 18 to 37 weeks); fentanyl reduced the rise of beta-endorphin (16 fetuses) (abstracts only). A hormonal or blood-flow stress response is not evidence of felt pain; it is also not evidence of its absence. Fetal pain is contested. Amniocentesis itself was not read in a primary study. Diagnostic ultrasound is considered safe at standard exposures.",
+  "what": "A needle through the mother's abdomen into the sac, the placenta or the fetal vessels. Held: a needle through the fetal trunk raised fetal noradrenaline more than one into the cord insertion, which has no nerves (0.67 against 0.36 nmol/L, 41 pairs, 18 to 37 weeks); fentanyl reduced the rise of beta-endorphin (16 fetuses) (abstracts only). A hormonal or blood-flow stress response is not evidence of felt pain; it is also not evidence of its absence. Fetal pain is contested. One review dates processing in the cortex from about 26 weeks, when the connections from the thalamus are complete, and calls the reactions of head, hands and legs seen at 7½ to 14 weeks spinal cord reflexes (Rokyta). Amniocentesis itself was not read in a primary study. Diagnostic ultrasound is considered safe at standard exposures.",
   "reading": "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain, via Renggli, says the fetus withdraws and strikes the needle. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.",
   "chapters": [11],
   "kind": "event",
-  "source": "corpus note 34 §10; corpus notes 02, 06, 08, 09, 10"
+  "source": "corpus note 34 §10; corpus notes 02, 06, 08, 09, 10, 62"
  },
  {
   "id": "hard.onset.induction",
   "stage": "The onset of labor",
   "name": "induction; the date; being \"held back\" or taken before ready",
   "what": "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.",
-  "reading": "Janov held that the timing is set by the doctor and the child held back until the doctor is ready; Emerson that induction shock is identical in its first features to anesthesia shock; Castellino that synthetic oxytocin upsets the rhythm. Menzam-Sills: birth interventions, however well meant, interrupt a movement sequence the baby began. Van der Wal pictures the pregnancy running on until either the mother reclaims the space or the child decides to withdraw. These are readings, none tested. What these writers say helps: being allowed one's own time; speaking to the baby beforehand; silence, dim light and privacy (Odent).",
+  "reading": "Janov held that the timing is set by the doctor and the child held back until the doctor is ready; Emerson that induction shock is identical in its first features to anesthesia shock; Castellino that synthetic oxytocin upsets the rhythm. Menzam-Sills: birth interventions, however well meant, interrupt a movement sequence the baby began. Van der Wal pictures the pregnancy running on until either the mother reclaims the space or the child decides to withdraw. These are readings, none tested. Reported cases put the timing with the institution: a woman learned from her parents, after her analyst had suggested it, that her birth was induced in mid-December so that the hospital's Christmas routine would not be disturbed, on a miscalculated date, six weeks early (Volz-Boers); Leni Schwartz's mother, in the second stage at noon, was asked by the obstetrician to cross her legs and wait while he and the nurse went for lunch (Grof); another mother told her daughter that a nurse held her legs together until the doctor came, because the hospital had blamed another nurse for a stillbirth the day before (Carman). What these writers say helps: being allowed one's own time; speaking to the baby beforehand; silence, dim light and privacy (Odent).",
   "chapters": [12],
   "kind": "event",
-  "source": "corpus note 30; corpus notes 04, 05, 08, 10"
+  "source": "corpus note 30; corpus notes 04, 05, 08, 10, 62, 64, 66"
  },
  {
   "id": "hard.stage1.long",
@@ -371,11 +374,11 @@ export const HARD = [
   "id": "hard.stage2.caesarean",
   "stage": "The second stage",
   "name": "cesarean, planned or in labor; general anesthesia",
-  "what": "Birth through an incision in the abdomen and uterus, before labor (planned) or during it. In one Paris referral group, not representative, 21.7% were scheduled and 41.1% cesarean in all; a German source gives 32% in 2010 against 18% in 1995. Elective cesarean before 39 weeks brings more breathing trouble (odds ratio 3.9 at 37 weeks, 1.9 at 39; abstract only). The first breath came at a median 19 seconds after cesarean against 14 after vaginal birth. No timings for the first hour after cesarean are held.",
+  "what": "Birth through an incision in the abdomen and uterus, before labor (planned) or during it. In one Paris referral group, not representative, 21.7% were scheduled and 41.1% cesarean in all; a German source gives 32% in 2010 against 18% in 1995. Elective cesarean before 39 weeks brings more breathing trouble (odds ratio 3.9 at 37 weeks, 1.9 at 39; abstract only). The first breath came at a median 19 seconds after cesarean against 14 after vaginal birth. No measured timings for the first hour after cesarean are held. A midwife with 25 years in German delivery rooms (Franzmann) describes the room as seven to nine strangers, unfamiliar voices and sounds, bright light and cold, and the common course in many clinics: the mother can look at the child for perhaps five minutes, maybe has it briefly on her chest, and then the operation goes on for 30 to 40 minutes while the child leaves with the father and she stays behind on her back, alone. In her own unit the light is turned away from the child as it is born, the child goes straight onto the mother's chest for the rest of the operation, and the checks, weighing and measuring are done later.",
   "reading": "Janov held that without labor the child misses the contraction process and that no later stimulation can make up for it; Renggli, that the idea that a cesarean avoids birth trauma is a myth; Käppeli, that a planned-cesarean child is broken into; Menzam-Sills, that it missed the chance to initiate labor. Castellino: a cesarean is a perfectly good way to be born, and there is always a gift in it. None of these imprint claims is supported by a citation, and Winnicott and the kangaroo-care evidence on repair speak against the claim that nothing can make up. Ruppert's volume: a cesarean can be life-saving; the harm lies in routine, speed and not being spoken to. What is said to help: telling the baby beforehand, skin to skin behind the drape, body contact straight after; Käppeli: guilt has no place, and grief can become a resource.",
   "chapters": [12],
   "kind": "event",
-  "source": "corpus note 24 §4; corpus note 30; corpus note 32 §9; corpus notes 02, 04, 05, 06, 08, 10"
+  "source": "corpus note 24 §4; corpus note 30; corpus note 32 §9; corpus notes 02, 04, 05, 06, 08, 10, 63"
  },
  {
   "id": "hard.stage2.episiotomy",
@@ -392,10 +395,10 @@ export const HARD = [
   "stage": "Emergence and arrival",
   "name": "the cord cut early",
   "what": "Clamping and cutting within seconds of birth. The pulse felt by hand stops at a median 68 seconds (345 births); flow on Doppler goes on for about 4½ to 5 minutes where present (abstract only); transfer to the baby is usually complete by 2 minutes (abstract only). In the one trial read, clamping at a median 45 seconds against 180 seconds made no difference to hemoglobin at 24 hours. Delayed clamping (WHO: 1 to 3 minutes) is measured as a benefit for the blood count only.",
-  "reading": "Sills calls it umbilical implosion; Menzam-Sills says the first breath is designed to be relatively relaxed because the cord goes on supplying oxygen; Castellino lists the cord cut too soon among the early betrayals; van der Wal, as his reading, says that with the cutting we die out of this body of envelopes; Käppeli calls it an abrupt separation. Terry's claim that early cutting makes the baby swallow stress hormones is not taken as fact. What is said to help: waiting until the cord dries and stops pulsing; Leboyer's cutting some minutes after birth.",
+  "reading": "Leboyer wrote that cutting the cord the moment a baby has emerged is an act of extreme cruelty, and that the cord goes on beating strongly for several minutes, four or five, sometimes even longer. Sills calls it umbilical implosion; Menzam-Sills says the first breath is designed to be relatively relaxed because the cord goes on supplying oxygen; Castellino lists the cord cut too soon among the early betrayals; van der Wal, as his reading, says that with the cutting we die out of this body of envelopes; Käppeli calls it an abrupt separation. Terry's claim that early cutting makes the baby swallow stress hormones is not taken as fact. What is said to help: waiting until the cord dries and stops pulsing; Leboyer's cutting some minutes after birth.",
   "chapters": [13],
   "kind": "event",
-  "source": "corpus note 32 §4; corpus note 31 §8a; corpus note 28 §7; corpus notes 03, 04, 05, 08, 15"
+  "source": "corpus note 32 §4; corpus note 31 §8a; corpus note 28 §7; corpus notes 03, 04, 05, 08, 15, 66"
  },
  {
   "id": "hard.post.reception",
@@ -418,6 +421,16 @@ export const HARD = [
   "source": "corpus notes 02, 05, 10, 16"
  },
  {
+  "id": "hard.post.mother-death",
+  "stage": "Emergence and arrival",
+  "name": "the mother's death at the birth",
+  "what": "A mother who dies in labor or soon after it. No worldwide figure is held. In Yemen, where Kempe interviewed 250 women in five districts, she gives a maternal mortality of 1,000 per 100,000 live births. Most of the women had been told something about their own birth, and death was by far the most common theme.",
+  "reading": "Kempe places the responsibility for these deaths with health services and development policy, not with the women.",
+  "chapters": [12, 13],
+  "kind": "event",
+  "source": "corpus note 60"
+ },
+ {
   "id": "hard.post.not-received",
   "stage": "Emergence and arrival",
   "name": "not being received; shock in the newborn",
@@ -432,21 +445,21 @@ export const HARD = [
   "id": "hard.post.premature",
   "stage": "Emergence and arrival",
   "name": "born too early; the incubator; neonatal intensive care",
-  "what": "Birth before 37 weeks. In England in 2019 to 2020, 7.7% of spontaneous labors began before 37 weeks (sum of two rows); rupture of the membranes before labor and before 37 weeks happens in about 3% (cited). No figure is held for the incubator, the stay in intensive care or kangaroo care. Piontelli: extremely premature infants are not equivalent to fetuses of the same gestational age.",
-  "reading": "Linderkamp: the premature infant is a competent fetus living in the wrong place. Winnicott: a premature infant is not experiencing much that is vital until the age at which he should have been born (claimed). Harms: preterm babies' hands and feet are places that were pricked. Menzam-Sills: always looking through glass after an incubator. What helps, best supported: kangaroo care, the baby unclothed on the bare chest of mother or father, with trial evidence for temperature, heart rate and breathing regulation. Harms: touch begins where the baby chooses. Janus (1991): the outcome depends strongly on the parents' situation, and early support helps.",
+  "what": "Birth before 37 weeks. In England in 2019 to 2020, 7.7% of spontaneous labors began before 37 weeks (sum of two rows); rupture of the membranes before labor and before 37 weeks happens in about 3% (cited). No figure is held for the incubator or the stay in intensive care. Kangaroo care in one Vienna unit (Marcovich; 42 consecutive infants under 1,500 g, at 30 weeks on average; her own series, without controls): from the delivery room on, parents held their babies naked on the chest for many hours a day, and infusion, oxygen and even ventilation were no obstacle; 20% of the infants were ventilated and 5 died. Piontelli: extremely premature infants are not equivalent to fetuses of the same gestational age.",
+  "reading": "Linderkamp: the premature infant is a competent fetus living in the wrong place. Winnicott: a premature infant is not experiencing much that is vital until the age at which he should have been born (claimed). Harms: preterm babies' hands and feet are places that were pricked. Menzam-Sills: always looking through glass after an incubator. What helps, best supported: kangaroo care, the baby unclothed on the bare chest of mother or father, with trial evidence for temperature, heart rate and breathing regulation. Harms: touch begins where the baby chooses. Szejer and Barbier, from maternity and neonatal units in France, advise leaving a piece of cloth with the smell of the mother's body in the incubator for when she is away, telling the baby its name, its family and why it is being cared for, and giving the mother a photograph of her baby (practice advice, not measured). In Glasgow, mothers of babies born at 23 to 30 weeks recorded their voices to be played while they were away (McVey); the mothers' anxiety fell, and the effect on the babies was not measured. Janus (1991): the outcome depends strongly on the parents' situation, and early support helps.",
   "chapters": [13],
   "kind": "event",
-  "source": "corpus note 30 §4; corpus note 31 §5; corpus notes 02, 04, 05, 06, 09, 15, 16, 17"
+  "source": "corpus note 30 §4; corpus note 31 §5; corpus notes 02, 04, 05, 06, 09, 15, 16, 17, 61, 62"
  },
  {
   "id": "hard.post.separation",
   "stage": "The first hour and after",
   "name": "separation after birth; the nursery; no skin contact",
-  "what": "On the mother's chest, Widström's 28 babies began crawling at a median 36 minutes (21 of 28) and suckling at 62 minutes (15 of 28). In Righard and Alade, babies separated for about 20 minutes sucked correctly within 2 hours in 7 of 34, against 24 of 38 left in contact; pethidine was the larger factor; not randomized. The study shows an association, not that the separation itself disturbed the sequence. The sequence is common, not a rule, and medicated babies can attach on their own. Babies who miss the first hours may attach weeks later (second-hand). A golden hour as a norm is not supported.",
+  "what": "On the mother's chest, Widström's 28 babies began crawling at a median 36 minutes (21 of 28) and suckling at 62 minutes (15 of 28). In Righard and Alade, babies separated for about 20 minutes sucked correctly within 2 hours in 7 of 34, against 24 of 38 left in contact; pethidine was the larger factor; not randomized. The study shows an association, not that the separation itself disturbed the sequence. The sequence is common, not a rule, and medicated babies can attach on their own. Babies who miss the first hours may attach weeks later (second-hand). A golden hour as a norm is not supported. A midwife reports that in many large German perinatal centers every child is first examined by the pediatricians and so does not come to its mother's chest, although, when all is well, these checks can be done much later.",
   "reading": "Janov called the separation of the newborn from its mother straight after birth the basic trauma; Renggli says the baby feels directly threatened with death without body contact; Winnicott calls trauma a break in life's continuity. Odent: the first hour following birth might be one such sensitive period in humans; strong critical-period claims have been softened to sensitive, and Klaus and Kennell's mother-side imprinting is contested. What is said to help: skin to skin, rooming-in; Castellino: it is never too late; Ikegawa: with kangaroo care almost all crying babies stopped (her own count, uncontrolled).",
   "chapters": [13],
   "kind": "event",
-  "source": "corpus note 28 §4, §5c, §9; corpus note 24 §11; corpus notes 02, 04, 05, 08, 09, 16, 17"
+  "source": "corpus note 28 §4, §5c, §9; corpus note 24 §11; corpus notes 02, 04, 05, 08, 09, 16, 17, 63"
  },
  {
   "id": "hard.post.clock-feeding",

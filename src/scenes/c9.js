@@ -10,7 +10,8 @@
 // The scene starts where chapter 8 ends (day 42 of her count: a curved body of a few millimetres in its sac) and
 // lets the days pass towards day 49; any touch on the mark stops the clock until "Let the days pass".
 // No day is called early or late; nothing about wanted or not, who is told, or how it is received is drawn or said:
-// no study in the notes measures it (fact sheet ch. 9 "the social event: no source").
+// no study in the notes measures it (fact sheet ch. 9 "the social event: no source"). One culture's practice of
+// receiving the news is a lineage card, not a measurement: fact.9.received-by-a-village (Somé; corpus note 65).
 //
 // FIGURES AND LOCATORS (fact sheet = docs/research/journey-fact-sheet-chapters-0-and-6-13.md;
 // "note" = prenatal-psychology-corpus/notes/NN)
@@ -166,6 +167,7 @@ export default {
   factoids: [
     { id: 'fact.9.no-single-day', at: 22 },
     { id: 'fact.all.counting-weeks', at: 55 },
+    { id: 'fact.9.received-by-a-village', at: 90 },
   ],
 
   hard: hardIdsForChapter(9),

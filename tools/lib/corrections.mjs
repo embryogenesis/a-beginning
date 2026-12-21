@@ -10,6 +10,9 @@ export const CORRECTIONS = [
   { note: 'like ifI get', app: 'like if I get', why: 'OCR: missing space (Linn et al., note 40)' },
   { note: 'experi- ences', app: 'experiences', why: 'OCR: line-break hyphen (note 46)' },
   { note: 'comm.on', app: 'common', why: 'OCR: stray full stop (Winnicott, note 48)' },
+  // a running head of the printed page that the extraction places inside a sentence, marked […] in the notes (not words left out)
+  { note: 'geblieben, […] wäre', app: 'geblieben, wäre', why: 'running head inside the sentence (Blazy 1994, notes 60 and 46)' },
+  { note: 'stayed alive, […] I would', app: 'stayed alive, I would', why: 'the same, in the note’s gloss' },
   // quotation marks broken in the printed English editions themselves; the marks are set right, the words unchanged
   { note: 'she said “I’m tired so I’m going back.', app: 'she said ‘I’m tired so I’m going back.', why: 'Ikegawa 2006 p. 90: inner quotation opened with a double mark, closed with a single' },
   { note: 'always made ’shh, shh.”’', app: 'always made ‘shh, shh.’', why: 'Janus 2001 ch. 7: quotation marks swapped' },

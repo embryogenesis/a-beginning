@@ -215,7 +215,7 @@ export default async (page, shot) => {
     await settle(500);
     assert((await ev(() => window.womb.S.mode)) === 'reflection', 'reflection: the chip opens the page');
     assert(await page.isVisible('#reflection .rhow'), 'reflection: How to read this shows');
-    assert((await ev(() => document.querySelectorAll('#reflection .claim:not(.need)').length)) === 146, 'reflection: 146 lines');
+    assert((await ev(() => document.querySelectorAll('#reflection .claim:not(.need)').length)) === 154, 'reflection: 154 lines');
     await shot(name('reflection'));
     // and back into the journey
     await ev(() => window.womb.goScene('c13'));

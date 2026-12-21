@@ -71,6 +71,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 /* frame */
 #frame { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 #frame > * { pointer-events: auto; }
+#picture-words { display: block; } /* only a named region round the words over the picture (the age, the hint, the line of years for the keyboard); its children place themselves */
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 12px; background: linear-gradient(to bottom, rgba(241, 232, 215, 0.94) 70%, rgba(241, 232, 215, 0)); }
 #scene-title { font-style: italic; font-size: 16px; flex: 0 1 auto; min-width: 0; }
 /* the title takes what its words need and the tools the rest: a growing title used to take half the spare room and push the tools onto a second line */

@@ -16,7 +16,7 @@
 //   PERMALINK_ONLY=c8,c9 limits (b) to some scenes; PERMALINK_SKIP_A=1 skips (a)
 // (run with the sandbox off: the headless browser cannot start inside it)
 
-import { SCENE_IDS } from '../lib/site.mjs';
+import { SCENE_IDS, ready } from '../lib/site.mjs';
 import { createHash } from 'node:crypto';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
@@ -40,7 +40,7 @@ export default async (page, shot) => {
     await page.click('#ribbon .chip.cur');
     await page.click(`#chapter-list .row[data-chapter="${n}"]`);
   };
-  const load = async (url) => { await page.goto(origin + url, { waitUntil: 'load' }); await settle(500); };
+  const load = async (url) => { await page.goto(origin + url, { waitUntil: 'load' }); await ready(page); await settle(500); };
 
   // ---------------------------------------------------------------- (a)
   if (!process.env.PERMALINK_SKIP_A) {

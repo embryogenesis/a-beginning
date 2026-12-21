@@ -18,7 +18,9 @@
 //     expanded 113.3 (n 386)                                                   sheet line 249-253; note 20 s2b
 //   Intervals: t2->t3 11.5 h, t3->t4 1.0 h, t4->t5 12.0 h, t4->t8 16.5 h, t8->morula 35.5 h (n 424-641)  sheet line 251
 //   Interval dish picture: "three cells, about an hour" is said in words and not drawn (drawConceptus has no 3-cell
-//     figure); 5, 6, 7 cells likewise.
+//     figure); 5, 6, 7 cells likewise. In the dish odd counts are common and their cells unequal (3: one large, two small;
+//     5: three large, two small; 6: two large, four small; 7: one large, six small), four cells lie as a tetrahedron
+//     (ESHRE atlas 2012, corpus note 66; fact.6.odd-cell-counts). The drawing does not yet show this.
 //   Whole child stays the size of the egg: 0.135-0.18 mm with the shell (egg with zona; note 29 s6); about 0.155-0.158 mm
 //     living at day 5, dish, donor eggs, 378 (note 29 s9; TEN24)             sheet line 267; fact.6.divides-without-growing
 //   Preserved specimens (Hertig-Rock, hysterectomy; note 18 s2d): 8698, 2 cells, in the tube, 1.5-2.5 d after ovulation,
@@ -187,9 +189,12 @@ const SCENE = {
 
   factoids: [
     { id: 'fact.6.divides-without-growing', at: 40 },
+    { id: 'fact.6.odd-cell-counts', at: 60 },
     { id: 'fact.6.does-not-steer', at: 80 },
     { id: 'fact.6.named-after-a-mulberry', at: 100 },
+    { id: 'fact.6.fragments', at: 110 },
     { id: 'fact.all.first-two-weeks-unseen', at: 125 },
+    { id: 'fact.6.cells-vary', at: 145 },
     { id: 'fact.6.arrival', at: 160 },
   ],
 

@@ -21,7 +21,7 @@
 
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT as root, ORIGIN as origin, actHeader, attachSite, collectErrors, launch, parseArgs } from './lib/site.mjs';
+import { ROOT as root, ORIGIN as origin, actHeader, attachSite, collectErrors, launch, parseArgs, ready } from './lib/site.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const header = args.script ? actHeader(resolve(root, args.script)) : null;
@@ -39,6 +39,7 @@ await attachSite(page, { site, origin, errors });
 let url = args.url ?? header?.url ?? '';
 if (!url.startsWith('/')) url = '/index.html' + url;
 await page.goto(origin + url, { waitUntil: 'load' });
+await ready(page, { all: !args.lazy }); // --lazy: leave the scenes to load as they are entered, as on the site
 await page.waitForTimeout(Number(args.wait ?? 300));
 const shot = async (name) => page.screenshot({ path: resolve(root, process.env.SHOTS_DIR || 'shots', name + '.png') }); // SHOTS_DIR: elsewhere (a walk in another language)
 let failed = null;

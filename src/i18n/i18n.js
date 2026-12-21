@@ -17,6 +17,7 @@
 // its words.
 
 import { LOCALES, LOCALE_BY_CODE, SOURCE_LANG, matchLocale } from './locales.js';
+import { DATA } from './data-fields.js';
 
 export { LOCALES };
 export let LANG = SOURCE_LANG;
@@ -117,14 +118,24 @@ export function detectLang() {
   return { code: matchLocale(navigator.languages?.length ? navigator.languages : [navigator.language]) ?? SOURCE_LANG, chosen: false };
 }
 
-/** Loads the catalog of a language. Missing messages fall back to English. */
+// The catalog comes in groups (tools/i18n.mjs): these load with the page; each scene's own group loads with the scene
+// (loadGroups, called by loadScene in src/scenes/index.js before the scene's module is evaluated).
+export const START_GROUPS = ['shell', 'figures', ...DATA.filter((d) => !d.lazy).map((d) => d.group)]; // with the data the page needs at once (the cards, hard things, forces, the meditation)
+let GROUP_LOADERS = null;
+const groupsIn = new Map(); // group -> promise of its messages merged into CAT
+
+/** Loads the catalog of a language (the start groups). Missing messages fall back to English. */
 export async function loadLang(code) {
   let lang = LOCALE_BY_CODE[code] ? code : SOURCE_LANG;
   const cat = new Map();
+  GROUP_LOADERS = null; groupsIn.clear();
   if (lang !== SOURCE_LANG) {
     try {
-      const mod = await import(`./${lang}/index.js`);
-      for (const part of mod.default) for (const [k, v] of Object.entries(part)) cat.set(k, v);
+      const { GROUPS } = await import(`./${lang}/index.js`);
+      const parts = await Promise.all(START_GROUPS.filter((g) => GROUPS[g]).map((g) => GROUPS[g]()));
+      for (const part of parts) for (const [k, v] of Object.entries(part.default)) cat.set(k, v);
+      GROUP_LOADERS = GROUPS;
+      for (const g of START_GROUPS) groupsIn.set(g, Promise.resolve());
     } catch (e) {
       // LANG is set only once the catalog is in: a failed import leaves English, not English words under a CJK font stack
       console.warn(`No catalog for ${lang}; showing English.`, e);
@@ -138,6 +149,19 @@ export async function loadLang(code) {
   document.documentElement.dir = 'ltr';
   translateDom(document);
   return LANG;
+}
+
+/** Loads more groups of the current language's catalog (a scene's words); nothing to do in English. Resolves when they are in. */
+export function loadGroups(names) {
+  if (!GROUP_LOADERS) return Promise.resolve();
+  const L = GROUP_LOADERS;
+  return Promise.all(names.filter((g) => L[g]).map((g) => {
+    if (!groupsIn.has(g)) {
+      groupsIn.set(g, L[g]().then((m) => { if (GROUP_LOADERS === L) for (const [k, v] of Object.entries(m.default)) CAT.set(k, v); })
+        .catch((e) => { groupsIn.delete(g); console.warn(`The ${g} words in ${LANG} did not load; showing English.`, e); }));
+    }
+    return groupsIn.get(g);
+  }));
 }
 
 /**

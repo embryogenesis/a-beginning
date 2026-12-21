@@ -141,3 +141,5 @@ median = médiane ; caesarean = césarienne ; epidural = péridurale ; stillbirt
 ## Réflexion et voix (ajouts)
 
 holding / holding field = portage / champ de portage ; "womb of spirit" = « matrice de l’esprit » (« womb of spirit ») ; the schools = les écoles ; a reading = une lecture ; ignition = ignition ; umbilical affect = affect ombilical ; hatching (as pattern) = éclosion ; birth lie = position de naissance ; birth canal = canal de naissance ; pethidine = péthidine ; forceps and vacuum = forceps et ventouse ; caesarean = césarienne ; incubator = couveuse ; "Cloud Seven" (Wolke Sieben) = « Nuage sept » ; awe = crainte révérencielle ; ruthless = sans scrupules ; primal (session) = un primal ; regression group / bonding analysis = groupe de régression / analyse du lien ; Authentic Movement = Mouvement authentique ; "who" lines : « Sills, d’après Lake », « dans Harms (dir.) », « (un cas) ». Les mots allemands cités dans une phrase anglaise restent en allemand entre « ».
+
+"The holdings" (the collected sources, not Lake/Sills' holding) = les sources réunies (not « portages »).

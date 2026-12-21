@@ -195,10 +195,13 @@ const SCENE = {
     { id: 'fact.13.first-breath', at: 6 },
     { id: 'fact.13.cord-two-answers', at: 30 },
     { id: 'fact.13.placenta-born', at: 80 },
+    { id: 'fact.13.dagara-welcome', at: 95 },
     { id: 'fact.band.placenta-is-the-childs', at: 120 },
     { id: 'fact.13.breast-before-face', at: 190 },
+    { id: 'fact.13.how-she-speaks', at: 210 },
     { id: 'fact.13.placenta-into-death', at: 230 },
     { id: 'fact.13.golden-hour', at: 280 },
+    { id: 'fact.13.birth-memory-tested', at: 300 },
   ],
 
   hard: hardIdsForChapter(13),

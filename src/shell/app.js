@@ -10,13 +10,13 @@ import { View } from './view.js';
 import * as ui from './ui.js';
 import { DIALOG, ARRIVAL, ABOUT_UI, VOICES_UI, CENTRE_UI, FORCES_UI, REFLECTION_UI } from './text.js';
 import { buildReflection } from './reflection.js';
-import { REFLECTION } from '../data/reflection.js';
+import { loadData } from '../i18n/data.js';
 import { forceElements, forcesOnShow } from '../draw/forces.js';
 import { MEDITATION } from '../data/meditation.js';
 import { createHand } from '../draw/hand.js';
 import { PALETTE } from '../draw/paper.js';
 import { makeRng, hashStr } from '../draw/rng.js';
-import { getScene, nextScene, CHAPTERS, chapterBuilt, chapterOf, REFLECTION_PAGE } from '../scenes/index.js';
+import { getScene, nextScene, sceneInfo, isScene, loadScene, loadAllScenes, CHAPTERS, chapterBuilt, chapterOf, REFLECTION_PAGE } from '../scenes/index.js';
 import { ANCHOR_KEYS, chapterAtLocation, parseAnchor, addressOf, keptSearch, reflectionAtLocation, sectionOfHash } from './address.js';
 import { fitTop } from './topfit.js';
 import { createRenderer } from './draw.js';
@@ -25,7 +25,7 @@ import { createSheet } from './modals.js';
 import { layoutStrip, drawStrip, stripValue, stripReadout } from './strip.js';
 import { ageWords, sizeWords, sizeStrip, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
-import { voicesForScene, VOICE_BY_ID, VOICE_THIN } from '../data/voices.js';
+import { voicesForScene, VOICE_BY_ID, VOICE_THIN, loadVoices } from './voice-data.js';
 import { orderVoices, fitText, shownText, voiceQuote, SIZES } from './voices.js';
 import { tr, trx, onBeforeLangSwitch, consumeLangSwitch, translateDom } from '../i18n/i18n.js';
 import { mountLangPickers } from '../i18n/picker.js';
@@ -37,7 +37,7 @@ const BOIL = 1.2; // seconds between re-seeds of the line ("a few per breath")
 const BREATH = 4.5; // seconds
 const HOLD_MS = 500;
 
-export function start() {
+export async function start() {
   const P = readParams();
   const canvas = $('stage');
   const ctx = canvas.getContext('2d');
@@ -371,17 +371,35 @@ export function start() {
     layout();
   }
 
+  // A scene's code loads the first time it is entered (src/scenes/index.js): until it is in, the picture on screen stays as
+  // it is. Only the latest request counts (a second click while the first scene is still loading wins). Once a scene is up,
+  // the next one on the journey loads in the background, so that "Go on" never waits.
+  let wanted = 0, voicesIn = false; // the voices come with the first scene entered (voice-data.js)
+  const whenLoaded = (id, then) => {
+    const ticket = ++wanted;
+    const go = () => { if (ticket === wanted) { then(); prefetchAfter(id); } };
+    if (getScene(id) && voicesIn) { go(); return Promise.resolve(); }
+    return Promise.all([loadScene(id), loadVoices()]).then(() => { voicesIn = true; go(); }, (e) => console.error(`scene ${id} did not load`, e));
+  };
+  const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
+  function prefetchAfter(id) {
+    const nx = nextScene(id);
+    if (nx && !getScene(nx.id)) idle(() => loadScene(nx.id).catch(() => { /* tried again when entered */ }));
+  }
+
   /** The viewer goes to a scene (ribbon, "Go on", Begin): the address gets a new history entry, so Back returns. */
   function goScene(id, opts = {}) {
-    if (id === REFLECTION_PAGE.id) return goReflection();
-    $('arrival').hidden = true;
-    showFrame(true);
-    enter(id, opts);
-    pushAddress();
+    if (id === REFLECTION_PAGE.id) { wanted++; return Promise.resolve(goReflection()); }
+    return whenLoaded(id, () => {
+      $('arrival').hidden = true;
+      showFrame(true);
+      enter(id, opts);
+      pushAddress();
+    });
   }
 
   function backdrop(mode) {
-    enter('c0', { rung: 0, clock: 'decades', mode });
+    whenLoaded('c0', () => { if (!$('arrival').hidden) enter('c0', { rung: 0, clock: 'decades', mode }); });
   }
 
   // Deterministic seek: whole fixed steps, then the exact remainder as one last step, so the
@@ -848,6 +866,7 @@ export function start() {
     ABOUT_UI.paragraphs.forEach((p) => t.appendChild(ui.el('p', null, p)));
     $('about-contact').textContent = ABOUT_UI.contactTitle;
     const ext = (spec) => { const a = ui.el('a', null, spec.label); a.href = spec.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+    const al = $('about-alina'); al.innerHTML = ''; al.appendChild(ext(ABOUT_UI.alina)); al.lang = 'de';
     const ad = $('about-address');
     ad.innerHTML = '';
     ABOUT_UI.address.forEach((line) => { ad.appendChild(document.createTextNode(line)); ad.appendChild(document.createElement('br')); });
@@ -884,7 +903,7 @@ export function start() {
   $('about').addEventListener('click', (e) => { if (e.target === $('about')) closeAbout(); }); // a click on the backdrop
 
   const ribbon = ui.buildRibbon($('ribbon'), {
-    chapters: CHAPTERS, scenes: getScene, built: chapterBuilt, onJump: (id) => goScene(id),
+    chapters: CHAPTERS, scenes: sceneInfo, built: chapterBuilt, onJump: (id) => goScene(id),
     extra: { id: REFLECTION_PAGE.id, short: REFLECTION_UI.chip, title: REFLECTION_UI.title, label: REFLECTION_UI.chipLabel }, // after chapter 13, no number
   });
 
@@ -1348,9 +1367,16 @@ export function start() {
   }
   /** The viewer goes to the page by hand (the chip, the list on a phone): a new history entry, opened at the top. */
   function goReflection() {
-    showReflection(null, { focus: true });
-    writeReflection(null, true);
+    const ticket = ++wanted;
+    return loadReflection().then(() => {
+      if (ticket !== wanted) return;
+      showReflection(null, { focus: true });
+      writeReflection(null, true);
+    });
   }
+  // the text of the page Reflection is loaded the first time the page is shown
+  let REFLECTION = null;
+  const loadReflection = () => loadData('reflection').then((m) => { REFLECTION = m.REFLECTION; }, (e) => console.error('Reflection did not load', e));
   // an anchor edited by hand, in the old query form (the pretty form's own listeners are in applyLocation)
   window.addEventListener('hashchange', () => {
     if (A.pretty || S.mode !== 'reflection' || !page) return;
@@ -1362,10 +1388,12 @@ export function start() {
   const flushAddress = () => addr.flush();
   const pushAddress = () => addr.push();
 
-  /** Open the scene a pretty address names, in the state its anchor says (the page load, Back/Forward, an edited anchor). */
-  function openLinked(ch, a, { pause = false } = {}) {
-    const part = Math.max(1, Math.min(ch.scenes.length, Math.floor(Number(a.part)) || 1));
-    const sc = getScene(ch.scenes[part - 1]);
+  /** The scene a chapter's address names (its part). openLinked loads it, then openLinkedNow opens it in the state its
+   *  anchor says (the page load, Back/Forward, an edited anchor). */
+  const linkedPart = (ch, a) => ch.scenes[Math.max(1, Math.min(ch.scenes.length, Math.floor(Number(a.part)) || 1)) - 1];
+  const openLinked = (ch, a, o) => whenLoaded(linkedPart(ch, a), () => openLinkedNow(ch, a, o));
+  function openLinkedNow(ch, a, { pause = false } = {}) {
+    const sc = getScene(linkedPart(ch, a));
     const t = Math.max(0, Number(a.t) || 0);
     const clock = sc.clocks.some((c) => c.id === a.clock) ? a.clock : undefined;
     const zoom = a.zoom != null && a.zoom !== '' && Number.isInteger(Number(a.zoom)) ? Math.max(0, Number(a.zoom)) : undefined;
@@ -1397,8 +1425,12 @@ export function start() {
     if (reflectionAtLocation()) { // Back or Forward to the page "Reflection", or its anchor edited by hand
       $('dialog').hidden = true;
       S.modal = false;
-      A.busy = true;
-      try { showReflection(sectionOfHash()); } finally { A.busy = false; }
+      const ticket = ++wanted;
+      loadReflection().then(() => {
+        if (ticket !== wanted) return;
+        A.busy = true;
+        try { showReflection(sectionOfHash()); } finally { A.busy = false; }
+      });
       return;
     }
     const ch = chapterAtLocation();
@@ -1414,11 +1446,29 @@ export function start() {
   window.addEventListener('hashchange', applyLocation);
 
   // ------------------------------------------------------------- start
+  // the one scene the page opens with is loaded before anything is shown (the front page's picture is chapter 0; the page
+  // Reflection needs none); every other scene loads when it is entered
+  const firstScene = (() => {
+    if (P.scene && isScene(P.scene)) return P.scene;
+    if (P.scene === REFLECTION_PAGE.id || reflectionAtLocation()) return null;
+    const ch = chapterAtLocation();
+    if (ch) return linkedPart(ch, parseAnchor());
+    return P.nodialog ? 's3' : 'c0';
+  })();
+  // with a scene to show at once, its voices too (the front page shows none: they load while the viewer reads it);
+  // the page Reflection by its address: its text
+  const onFront = !P.scene && !P.nodialog && !reflectionAtLocation() && !chapterAtLocation();
+  await Promise.all([
+    firstScene && loadScene(firstScene),
+    firstScene && !onFront && loadVoices().then(() => { voicesIn = true; }),
+    !firstScene && loadReflection(),
+  ]).catch((e) => console.error('the first scene did not load', e));
+  if (onFront) idle(() => loadVoices().then(() => { voicesIn = true; }).catch(() => { /* tried again with the first scene */ }));
   fillArrival();
   layout();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
-  const directScene = P.scene && getScene(P.scene);
+  const directScene = P.scene && isScene(P.scene) ? P.scene : null;
   const queryRung = P.rung == null ? undefined : (Number.isNaN(Number(P.rung)) ? P.rung : Number(P.rung));
   /** The one-shot openers of the query (developer flags): a panel, a card. */
   function openFromQuery() {
@@ -1487,5 +1537,6 @@ export function start() {
 
   // a handle for act scripts and the console
   // for the tools: `dirty()` after setting a scene's state from outside (an act writing inst.s), since the shell draws only on a change
-  window.womb = { S, env, view, panel, goScene, simulate, dirty: markDirty };
+  // `loadAll()`: every scene's code at once, for checks that walk through them without waiting
+  window.womb = { S, env, view, panel, goScene, simulate, dirty: markDirty, loadAll: loadAllScenes };
 }

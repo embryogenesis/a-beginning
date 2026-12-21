@@ -8,7 +8,11 @@
 //     its fields says invented;
 //   - every blockquote of the chapter sections of each note is exactly one voice's text (and no voice is listed twice);
 //   - ids are voice.<chapter>.<n>, consecutive (the voices of note 40 first, then those of note 46); every voice names a scene
-//     that exists; an invented text has at most 35 words.
+//     that exists; an invented text has at most 35 words;
+//   - an entry of note 46 whose source row (the table "Sources read") names one of the later reading notes 60 to 66 is checked
+//     against that note too: every part of its text and of its gloss (parts split at ` … `) occurs there, whitespace
+//     normalised. (Those entries were taken from the reading notes; note 46 holds them so that the generator need not know
+//     another format.)
 //   node tools/verify-voices.mjs [path-to-note-40 [path-to-note-46]]      exit code 1 on any failure
 
 import fs from 'node:fs';
@@ -47,6 +51,29 @@ for (const n of [40, 46]) {
     while (j < lines.length && !lines[j].startsWith('> ') && !lines[j].startsWith('## ')) block.push(lines[j++]);
     quotes[n].push({ chapter, q: lines[i].slice(2), block });
   }
+}
+
+// entries of note 46 taken from a later reading note: source id -> note number, from the read-how column of note 46's
+// sources table ("corpus note 60 (…)")
+const LATER = [60, 61, 62, 63, 64, 65, 66];
+const fromNote = {};
+{
+  let on = false;
+  for (const l of note[46].split('\n')) {
+    if (/^## Sources read/.test(l)) { on = true; continue; }
+    if (on && /^## /.test(l)) break;
+    if (!on || !l.startsWith('| ')) continue;
+    const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
+    const m = /corpus note (\d+)/.exec(c[4] ?? '');
+    if (m && LATER.includes(Number(m[1]))) fromNote[c[0]] = Number(m[1]);
+  }
+}
+const laterText = {};
+const flat = (t) => t.replace(/\s+/g, ' ');
+for (const n of new Set(Object.values(fromNote))) {
+  const f = fs.readdirSync(path.dirname(NOTES[46])).find((x) => x.startsWith(`${n}-`) && x.endsWith('.md'));
+  if (!f) { fail(`corpus note ${n} not found beside note 46`); continue; }
+  laterText[n] = flat(corrected(fs.readFileSync(path.join(path.dirname(NOTES[46]), f), 'utf8')));
 }
 
 let nText = 0, nGloss = 0, nBasis = 0, nInv = 0;
@@ -100,6 +127,20 @@ for (const n of [40, 46]) {
   if (quotes[n].length !== mine.length) fail(`note ${n} has ${quotes[n].length} blockquotes, the data ${mine.length} voices`);
 }
 
+// entries taken from the later reading notes: text and gloss checked against the reading note as well
+let nLater = 0;
+for (const { chapter: c, q, block } of quotes[46]) {
+  const sid = block.map((l) => /^— ([A-Z0-9-]+): /.exec(l)?.[1]).find(Boolean);
+  const n = fromNote[sid];
+  if (n == null || !laterText[n]) continue;
+  const parts = (t) => t.split(' … ').map((x) => flat(x).trim()).filter(Boolean);
+  const miss = parts(q).filter((x) => !laterText[n].includes(x));
+  const gl = block.find((l) => l.startsWith('gloss: '));
+  if (gl) miss.push(...parts(gl.slice(7)).filter((x) => !laterText[n].includes(x)));
+  if (miss.length) fail(`note 46, chapter ${c} (${sid}): not found in corpus note ${n}: ${miss[0].slice(0, 60)}`);
+  else nLater++;
+}
+
 // ids: consecutive within a chapter, the voices of note 40 first
 const perCh = {};
 let seen46 = false;
@@ -112,13 +153,14 @@ for (const v of VOICES) {
 }
 
 // scenes
-const { SCENES } = await import(path.resolve(here, '../src/scenes/index.js')).catch(() => ({ SCENES: null }));
-if (SCENES) for (const v of VOICES) for (const s of v.scenes) if (!SCENES[s]) fail(`${v.id}: unknown scene ${s}`);
+const { isScene } = await import(path.resolve(here, '../src/scenes/index.js')).catch(() => ({ isScene: null }));
+if (isScene) for (const v of VOICES) for (const s of v.scenes) if (!isScene(s)) fail(`${v.id}: unknown scene ${s}`);
 const per = {};
 for (const v of VOICES) for (const s of v.scenes) per[s] = (per[s] ?? 0) + 1;
 
 console.log(`${VOICES.length} voices (${VOICES.filter((v) => which(v) === 40).length} from note 40, ${VOICES.filter((v) => which(v) === 46).length} from note 46, of them ${nInv} invented); `
   + `${nText} texts and ${nGloss} glosses found verbatim, ${nBasis} basis passages found in the notes; blockquotes: ${quotes[40].length} in note 40, ${quotes[46].length} in note 46`);
+console.log(`${nLater} entries of note 46 also found in the reading note they were taken from (notes ${LATER[0]}-${LATER.at(-1)}; ${Object.keys(fromNote).length} source ids)`);
 console.log('per scene: ' + Object.entries(per).map(([k, n]) => `${k} ${n}`).join(', '));
 console.log(bad ? `${bad} failures` : 'verbatim check passed');
 process.exit(bad ? 1 : 0);

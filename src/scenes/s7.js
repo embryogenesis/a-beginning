@@ -106,6 +106,7 @@ export default {
 
   invented: [
     tr('the nuclei\'s paths and speeds, and where each starts (no source gives them; the dotted trail is ours)'),
+    tr('how fast the two nuclei grow: drawn at full size within an hour of appearing, though in films they go on growing by close to half between lying together and 17 hours'),
     tr('how the clearer zone and the grain of the egg look, and that the grain gathers toward the middle over the first hours; the small dark bodies in the nuclei (their number, 5 and 6, and place)'),
     tr("the second polar body's size (5 um), shape and place, the first one beside it, and where within its hour the egg gives it off (the median, 3.4 h, is measured; the turn of the spindle before it is ours); the shell's width of the space round them"),
     tr("the egg's skin and its tiny fingers (about 140 drawn, lengths 1-3 um from fixed human eggs, no bare patch), the granules under it (300 drawn; thousands in the egg) and the minutes in which they empty after the injection; the faint tint of the shell and its firmer inner fibers over the hours; the fibers themselves (number and place); that the egg is drawn 110 um across and does not shrink"),

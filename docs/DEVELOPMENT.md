@@ -32,6 +32,7 @@ it does not start inside a sandbox.
     npm run acts [-- --all]       # the kept probe scripts in tools/acts
     npm run build                 # the deployable copy in dist/
     npm run a11y                  # axe-core audit of front page, dialog, a scene, "In words", About, Reflection
+    npm run load                  # load time and bytes on a slowed connection, front page, a chapter, Reflection (tools/load.mjs)
 
 `BROWSER=webkit` or `BROWSER=firefox` runs any shot.mjs script (the walk too) in Safari's engine or Firefox instead of
 Chromium; install them once with `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox`.
@@ -63,6 +64,7 @@ British spelling.
   `trx('chapter', 'Before')` (the same English in another sense), `fmtNum(x)`, `midSentence(label)` (a label inside a
   sentence: English lowers it, German keeps its nouns), `breakPieces(text)` (where a line may break; Japanese and Chinese by
   `Intl.Segmenter`). `src/main.js` loads the catalog before any other module, so `tr()` works while a module is evaluated.
+  The catalog comes in groups (see "Loading" below): what a module's words need is loaded before the module.
   Static words in `index.html` carry `data-i18n` / `data-i18n-attr`.
 - **The data.** `src/i18n/data-fields.js` lists the fields of `src/data/*.js` a viewer reads; `src/i18n/data.js` puts their
   translations in place at load. Our own words are replaced. A quotation keeps its original and gets its translation beside
@@ -137,6 +139,28 @@ These come from `docs/DECISIONS.md` and `docs/SAFETY-AND-ETHICS.md`; read those 
     readings are stories marked as his, with his name, quoted verbatim (`node tools/verify-grossinger-quotes.mjs` checks the
     quotations against the note). A story that retires a common story says in "how we know" that the common story is still
     found in books as recent as 2000.
+
+## Loading
+
+The page loads what it shows, not the whole journey (measured with `npm run load`, 1.6 Mbit/s, 150 ms, 4x CPU, 2026-12-21:
+front page in English 6.8 s and 1011 KB before, 2.9 s and 216 KB after; in German 10.3 s and 1557 KB before, 4.0 s and 337 KB after).
+
+- **Scenes.** `src/scenes/index.js` knows every scene's id and name (`ORDER`, `sceneInfo`) without its code. `loadScene(id)`
+  loads a scene's words in the viewer's language (its catalog group), then its module with the figures it imports;
+  `getScene(id)` returns it once loaded. The name in `index.js` must equal the module's `title` (a console error otherwise).
+  The shell (`whenLoaded` in `app.js`) loads a scene before entering it, keeps the old picture until then, honours only the
+  latest request, and once a scene is up loads the next one on the journey in the background. On page load the one scene
+  the address names (chapter 0 for the front page's picture) is loaded before anything is shown.
+- **Words.** `tools/i18n.mjs build` writes `src/i18n/<lang>/index.js` as one loader per group. `loadLang` loads
+  `START_GROUPS` (shell, figures and the data not marked `lazy` in `data-fields.js`); `loadGroups` the rest. A message is
+  placed in a group by where it is used: in an eager group if any uses it; else in the one scene that uses it; a message
+  two scenes share goes to `figures`, so that each finds it whichever comes first.
+- **Data.** Voices and Reflection are `lazy` in `data-fields.js`: `loadData(group)` in `src/i18n/data.js` loads one with its
+  words. The voices (`src/shell/voice-data.js`) come with the first scene; the front page loads them in the background.
+  Reflection's text loads when the page is shown.
+- **Checks.** `tools/shot.mjs` and the golden pictures wait for `window.womb` (set once the first scene is in);
+  `shot.mjs` then loads every scene (`window.womb.loadAll()`) so that acts move between scenes without waiting;
+  `--lazy` leaves that out and exercises the loading itself.
 
 ## Checking by eye
 
@@ -480,9 +504,14 @@ of what a child goes through; the layer says so in its own note, and every state
   German basis is held). Helpers: `voicesForScene(id)`, `voicesForChapter(n)`, `VOICE_BY_ID`, `VOICE_THIN` (remarks on stages
   with few statements; the counts in them are computed). The file is generated: `node tools/gen-voices.mjs` writes it from the
   two notes (the moments, phases and scenes of note 46's entries are the table `M46` in that script, guarded by the first
-  words of each text); `node tools/verify-voices.mjs` checks that every verbatim `text` and `gloss` occurs in its note
-  character for character, that every invented voice's basis occurs in note 46 and its text stands there under
-  `kind: invented (ours)`, that no verbatim voice does, that every blockquote of either note is one voice, and that ids run on.
+  words of each text). The generator applies the typesetting corrections of `tools/lib/corrections.mjs` to the notes and
+  sets our own words around the quotations (moment, who speaks, setting, assigned by, quality) in American spelling and
+  punctuation; the quotations and source lines stay as the notes have them. Voices taken from later reading notes (52, 57,
+  58, 60 to 66) are held in note 46 under their own source ids. `node tools/verify-voices.mjs` checks that every verbatim
+  `text` and `gloss` occurs in its note character for character, that every invented voice's basis occurs in note 46 and its
+  text stands there under `kind: invented (ours)`, that no verbatim voice does, that every blockquote of either note is one
+  voice, that ids run on, and that an entry whose source row in note 46 names one of the reading notes 60 to 66 occurs in
+  that note too (text and gloss, part by part at ` … `).
 - *Invented voices.* Marked wherever a voice shows, so that one is told from a quotation at first sight: the who-line reads
   "Invented by us, after ..." with a small dotted outline round the word "invented" (`.vinv`) in the strip beside the picture,
   in the list "All voices here" and at the top of the card; a dotted pencil line (the `invented` hand) runs under the
@@ -625,7 +654,12 @@ shows the quotation and the source. A need has its own look: a tinted ground (`-
 and the words "what it needs" where a pattern has its kind. The opening has three paragraphs (the second and third, from
 Sills, say who holds a beginning and what it needs; "We are all responsible" stands there), and the closing words begin with
 Sills's, then Harms's (what fails a beginning is a widespread social deafness, not a private matter), then the older two.
-Further lines from notes 49, 50, 51 and 52 stand among the patterns in their sections.
+Further lines from notes 49, 50, 51 and 52 stand among the patterns in their sections, and from the notes read in December
+2026 (60 to 66): Boadella's three layers (The first form), Brekhman's snakes (The cord round the neck), Grof on the planned
+cesarean (with his own qualifier) and on what a well-met birth and the return to the mother's belly leave (Cesarean; Head out,
+then body; Arrival), Jane English's resource side of the cesarean, Somé's missing welcoming village (Arrival), Alberti's
+placenta that carried the unwanted child (Not being wanted); and two needs, Somé's village receiving a pregnancy (Found) and
+Leboyer's slow hands (Arrival).
 
 - *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER`
   or `CHAPTERS` changes, so the walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting`
@@ -639,13 +673,15 @@ Further lines from notes 49, 50, 51 and 52 stand among the patterns in their sec
   section (the section ids of the data), and `?scene=reflection` (with the same anchor). The anchor follows the section in
   view or the one chosen (`replaceState`; leaving to a chapter and Back returns to it). The dialog "Before you begin" comes
   first for either address (`nodialog=1` skips it, as everywhere). Each section with a chapter has the link "to chapter N".
-- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48 to 52; a line names its entry in
-  `note48`, `note49`, `note50`, `note51` or `note52` (a line from two entries joins them: "T17, T52"); a section's `needs[]`
+- *Data.* `tools/data/reflection.json` (the compiled text, resting on corpus notes 48 to 52 and 60 to 66; a line names its entry in
+  `note48`, `note49`, `note50`, `note51` or `note52` (a line from two entries joins them: "T17, T52"), or, for notes 60 to 66,
+  which have no entry ids, the number of its candidate in the note's "Candidates for A Beginning" (`note64: "C10"`); a section's `needs[]`
   and the top-level `needs[]` hold the needs: `{text, who, quote, [quoteLang, quoteGloss,] source, note49 | note50 | note51}`;
   a German need shows as a German pattern does) -> `node tools/gen-reflection.mjs` -> `src/data/reflection.js` (generated; do
   not edit). `node tools/verify-reflection.mjs` checks that every quotation and gloss occurs in its note character for
-  character (whitespace normalised) and that every cited entry exists; for note 51 the German quotation only (its gloss is
-  ours). A quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the words around the
+  character (whitespace normalised) and that every cited entry exists; for note 51 and notes 60 to 66 the German quotation only (its gloss is
+  ours). The JSON is the source: an edit made only in the generated file is lost at the next run (on 2026-12-21 fifty such
+  edits, the American spelling and punctuation of the text and one OCR correction, were carried back into the JSON). A quotation that is not found is reported, never changed. `tools/lint-text.mjs` reads the words around the
   quotations.
 - *Act.* `tools/acts/reflection.mjs` (desktop and `--size 390x844`): the general needs after the contents, the stage needs
   under their label after the patterns, a need's who unopened and its quotation opened, a need with a German quotation (gloss
