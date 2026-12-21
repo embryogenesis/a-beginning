@@ -1263,7 +1263,9 @@ export async function start() {
     };
     // "Not now" leads to the centring meditation; closing it comes back to this dialog, which stays open underneath.
     $('dlg-no').onclick = () => openCentre($('dlg-no'));
-    $('dlg-begin').focus();
+    // the text is read from the top: on a small screen the sheet scrolls, and focusing the button below it would scroll it to the end
+    $('dlg-begin').focus({ preventScroll: true });
+    $('dlg-title').parentElement.scrollTop = 0; // the scrolling box around the text
   }
 
   function showArrival() {
