@@ -16481,7 +16481,7 @@
     "src/scenes/c11-cards.js:142  setting: tr('worked out from 12 studies (705 pregnancies); the turnover is textbook and cited, and the arithmetic is ours'),"
    ]
   },
-  "Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out from the authors’ equation, not measured at each week; the weeks are counted as the papers count them, which they do not define. Measured at term in 17 women at cesarean: median 450 mL (250 to 953). The sources disagree on the peak: 931 mL at 33.8 weeks, 873 at about 33, or a plateau from 22 to 39 weeks. Turnover: Sadler says the volume is replaced every 3 hours; Piontelli cites swallowing turning over 60 to 70% of the water’s protein a day; a review says the child swallows about 500 mL a day in the third trimester (no measured value by week was found), a textbook about 400 mL a day from the fifth month. Urine measured by 3D ultrasound in 120 women (abstract): 12.3 mL an hour at 25 weeks, 14.4 at 30, 56.1 at 35, 90.7 at 40, which is about 2.2 liters a day at term and does not fit the 670 mL held, so the daily figure is left as the sources give it. The water does not stand still: the child moves in it, breathes it in and out of its lungs in bouts and swallows it. No flakes of vernix are drawn in it: the sources do not say.": {
+  "Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out from the authors’ equation, not measured at each week; the weeks are counted as the papers count them, which they do not define. Measured at term in 17 women at cesarean: median 450 mL (250 to 953). The sources disagree on the peak: 931 mL at 33.8 weeks, 873 at about 33, or a plateau from 22 to 39 weeks. Turnover: Sadler says the volume is replaced every 3 hours; Piontelli cites swallowing turning over 60 to 70% of the water’s protein a day; a review says the child swallows about 500 mL a day in the third trimester (no measured value by week was found), a textbook about 400 mL a day from the fifth month. Urine measured by 3D ultrasound in 120 women (abstract): 12.3 mL an hour at 25 weeks, 14.4 at 30, 56.1 at 35, 90.7 at 40, which is about 2.2 liters a day at term and does not fit the 670 mL held, so the daily figure is left as the sources give it. The water does not stand still: the child moves in it, breathes it in and out of its lungs in bouts and swallows it. No flakes of vernix are drawn in it: the sources do not say. How much water there is cannot simply be seen: at 15 to 23 weeks, examiners and the usual ultrasound measures recognised normal amounts, but only half of the low ones and one of five high ones (42 pregnancies, checked by dye dilution).": {
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:143  how: tr('Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out "
@@ -17215,10 +17215,10 @@
     "src/scenes/c11-cards.js:287  setting: tr('recorded from inside the womb in labor (8 women); tones from a loudspeaker on the belly (abstract); live voice at 36 weeks (69 fetuses)'),"
    ]
   },
-  "Her voice arrived about 5 decibels louder, while voices from outside lost 2 to 3; the womb is never quiet, with a background of about 65 dBA, mostly below 100 hertz (labor only). Responses to a tone from a loudspeaker on the belly: the first at 19 weeks (500 hertz), then lower and higher tones; 96% answered tones of 250 and 500 hertz by 27 weeks, 1,000 hertz from 29, 3,000 from 31, all at 33 to 35; the sound needed fell by 20 to 30 decibels (abstract). An earlier report from the same laboratory (400 fetuses tested every three weeks from 8 weeks) gives the first answers at 16 weeks, to 250 to 500 hertz, without counts per week. Whether a child answers also depends on its state: at 34 to 37 weeks, 23 of 100 did not move at a loud low tone and 14 still not at a second try five minutes later, and none of them was deaf. Those are tones, not voices; the answer drawn to a voice before 36 weeks is the answer to a tone. A blink to a buzzer on the belly was cited from 16 weeks. At 36 weeks (69 fetuses) when the mother spoke aloud, movement fell within about 8 seconds and the effect faded, but only in the 40 whose mothers had been awake and talking; in the 29 whose mothers had been resting silently, the child’s heart rate rose 5.8 a minute and its movement jumped. A recorded voice from 32 weeks changed the heart rate, in 46% of children at 32 to 34 weeks and 83% at term, and whether the rate goes up or down does not repeat from study to study. Newborns turn to their mother’s voice, not to the father’s. The rings are drawn; their speed is ours.": {
+  "Her voice arrived about 5 decibels louder, while voices from outside lost 2 to 3 (the same team’s earlier report, from 5 women, found her voice weaker inside); the womb is never quiet, with a background of about 65 dBA, mostly below 100 hertz (labor only). Responses to a tone from a loudspeaker on the belly: the first at 19 weeks (500 hertz), then lower and higher tones; 96% answered tones of 250 and 500 hertz by 27 weeks, 1,000 hertz from 29, 3,000 from 31, all at 33 to 35; the sound needed fell by 20 to 30 decibels (abstract). An earlier report from the same laboratory (400 fetuses tested every three weeks from 8 weeks) gives the first answers at 16 weeks, to 250 to 500 hertz, without counts per week. Whether a child answers also depends on its state: at 34 to 37 weeks, 23 of 100 did not move at a loud low tone and 14 still not at a second try five minutes later, and none of them was deaf. Those are tones, not voices; the answer drawn to a voice before 36 weeks is the answer to a tone. A blink to a buzzer on the belly was cited from 16 weeks. At 36 weeks (69 fetuses) when the mother spoke aloud, movement fell within about 8 seconds and the effect faded, but only in the 40 whose mothers had been awake and talking; in the 29 whose mothers had been resting silently, the child’s heart rate rose 5.8 a minute and its movement jumped. A recorded voice from 32 weeks changed the heart rate, in 46% of children at 32 to 34 weeks and 83% at term, and whether the rate goes up or down does not repeat from study to study. Newborns turn to their mother’s voice, not to the father’s. The rings are drawn; their speed is ours.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11-cards.js:288  how: tr('Her voice arrived about 5 decibels louder, while voices from outside lost 2 to 3; the womb is never quiet, with a background of about 65 dBA, mostly below 100 hertz (labor only). Responses to"
+    "src/scenes/c11-cards.js:288  how: tr('Her voice arrived about 5 decibels louder, while voices from outside lost 2 to 3 (the same team’s earlier report, from 5 women, found her voice weaker inside); the womb is never quiet, with a"
    ]
   },
   "The face and the hand": {
@@ -21438,7 +21438,7 @@
     "fact.4.egg-not-passive display"
    ]
   },
-  "Human sperm in a dish: progesterone from the cloud (1–100 pM), CCL20, DEFB119, and warmth; only ripe sperm (about 10%) respond; measured in human cells in a dish; older textbooks: \"no specific attracting force.\"": {
+  "Human sperm in a dish: progesterone from the cloud (1–100 pM), CCL20, DEFB119, and warmth; only ripe sperm (about 10%) respond; measured in human cells in a dish; older textbooks: \"no specific attracting force.\" Textbooks of the 1980s wrote that the egg \"is swept\" or \"drifts\" while sperm are active; an anthropologist showed in 1991 how this imagery followed ideas of male and female (Emily Martin).": {
    "kind": "text",
    "where": [
     "fact.4.egg-not-passive how"
@@ -21642,7 +21642,7 @@
     "fact.5.conception-is-a-day display"
    ]
   },
-  "Human time-lapse after ICSI and Sadler p. 42; measured in human cells in a dish; the second polar body comes about 2.5 h after sperm are added in IVF, not \"immediately.\" The story that the two nuclei fuse is still found in books as recent as 2000.": {
+  "Human time-lapse after ICSI and Sadler p. 42; measured in human cells in a dish; the second polar body comes about 2.5 h after sperm are added in IVF, not \"immediately.\" The story that the two nuclei fuse is still found in books as recent as 2001, reprinted in 2011.": {
    "kind": "text",
    "where": [
     "fact.5.conception-is-a-day how"
@@ -21742,6 +21742,24 @@
    "kind": "text",
    "where": [
     "fact.6.divides-without-growing notKnown"
+   ]
+  },
+  "Identical twins come from one child that divides. In about a third the split comes in the first days, as the cells divide; in about two thirds it comes when the inner cell mass divides at the end of the first week; in only a few later.": {
+   "kind": "text",
+   "where": [
+    "fact.6.when-twins-split display"
+   ]
+  },
+  "Embryology textbooks (Sadler, Moore); textbook consensus, from the way the twins share or do not share their membranes at birth. Inside the lineage, van der Bie (2001) puts nearly every split at or before this stage, while van der Wal holds that the child is not an individual until week 3.": {
+   "kind": "text",
+   "where": [
+    "fact.6.when-twins-split how"
+   ]
+  },
+  "What makes one child become two.": {
+   "kind": "text",
+   "where": [
+    "fact.6.when-twins-split notKnown"
    ]
   },
   "The embryo enters the uterus on day 4 (textbooks).": {
@@ -21894,6 +21912,27 @@
     "fact.8.heartbeat-window notKnown"
    ]
   },
+  "No common story — a reading.": {
+   "kind": "text",
+   "where": [
+    "fact.8.inward-outward-inward story",
+    "fact.10.the-embryo-unfolds story",
+    "fact.0.newton-leaving-home story",
+    "fact.0.newton-choosing-a-life story"
+   ]
+  },
+  "Guus van der Bie, a doctor teaching embryology from Goethe's way of looking, reads the first three weeks as a rhythm: in the first week the child divides without growing; in the second nearly all growth is in its outer shell, which becomes the placenta; in the third the change moves back inward, into the small disc.": {
+   "kind": "text",
+   "where": [
+    "fact.8.inward-outward-inward display"
+   ]
+  },
+  "The three steps are textbook embryology; the rhythm of centre and periphery is his reading, not a finding (van der Bie 2001, Louis Bolk Institute).": {
+   "kind": "text",
+   "where": [
+    "fact.8.inward-outward-inward how"
+   ]
+  },
   "The first blood forms outside the embryo itself — on the yolk sac and in the stalk that becomes the cord. The books date it to day 13, day 17 or 'three weeks'.": {
    "kind": "text",
    "where": [
@@ -21964,6 +22003,18 @@
    "kind": "text",
    "where": [
     "fact.10.sac-larger-than-embryo how"
+   ]
+  },
+  "The embryo first curls over its cord, then partly straightens; textbooks date the straightening of the trunk to about day 47. Bolk, Verhulst and van der Bie read this unfolding as the beginning of human uprightness.": {
+   "kind": "text",
+   "where": [
+    "fact.10.the-embryo-unfolds display"
+   ]
+  },
+  "The straightening is textbook embryology; uprightness is a reading of the Dutch phenomenological school, contested, not a finding.": {
+   "kind": "text",
+   "where": [
+    "fact.10.the-embryo-unfolds how"
    ]
   },
   "A human embryo has a yolk sac. It floats free in the space round the embryo and never touches the outer sac. It is about 3 mm across at five weeks from the last period and about 5 mm at ten; on scans it begins to break down at nine to ten weeks and is mostly gone after twelve. The duct that joins it to the gut breaks at about five weeks after fertilization; a vessel still runs to it for some weeks.": {
@@ -22086,7 +22137,7 @@
     "fact.11.her-voice-loudest display"
    ]
   },
-  "Richards 1992 (8 women in labor; abstract); Woodward 1992 (her voice about 25 dB above the background, others about 15); newborns: DeCasper & Fifer 1980 (abstract); measured in women (labor), cited in part.": {
+  "Richards 1992 (8 women in labor; abstract); the same team's earlier report, from 5 women in labor, found her voice weaker inside than in front of her belly (abstract), so the 5 decibels is disputed; Woodward 1992 (her voice about 25 dB above the background, others about 15); newborns: DeCasper & Fifer 1980 (abstract); measured in women (labor), cited in part.": {
    "kind": "text",
    "where": [
     "fact.11.her-voice-loudest how"
@@ -22150,6 +22201,48 @@
    "kind": "text",
    "where": [
     "fact.11.her-recorded-voice notKnown"
+   ]
+  },
+  "In a clinic in Barcelona, a flute tune played from headphones on the belly, at 98.6 decibels at the source, changed nothing in the unborn child's face. The same tune played from a small device inside the vagina, much more quietly, drew mouth and tongue movements from 16 weeks, and none before.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-from-inside display"
+   ]
+  },
+  "López-Teijón 2015: 106 pregnancies from 14 to 39 weeks, watched by 3D/4D ultrasound; measured in women. The first author helped design the device, whose patent belongs to the company that supplied it.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-from-inside how"
+   ]
+  },
+  "Whether the child hears the music as music, and whether it matters to it later.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-from-inside notKnown"
+   ]
+  },
+  "Play music to your bump and the baby learns from it, and dances to it.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-to-the-bump story"
+   ]
+  },
+  "No study has separated what music before birth does from what happens after it. A music psychologist found no evidence that the unborn child moves in time to music; children keep a beat only in their second year. A loudspeaker on the belly can be louder for the child than for its mother, and can wake it.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-to-the-bump display"
+   ]
+  },
+  "Parncutt 2016, a review in a handbook of musical development; the risk of belly loudspeakers is his argument from the physics of sound, not a measurement. Products sold for this make the claims; the mothers who buy them are not the ones to answer for them.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-to-the-bump how"
+   ]
+  },
+  "Whether anything heard before birth helps or harms musical development.": {
+   "kind": "text",
+   "where": [
+    "fact.11.music-to-the-bump notKnown"
    ]
   },
   "The unborn child knows whose hand or voice it is, and seeks the father's hands (haptonomy, prenatal psychology).": {
@@ -22338,7 +22431,7 @@
     "fact.12.due-date-is-a-middle display"
    ]
   },
-  "Khambalia: 18,708 women, Australia, spontaneous labor only, 5% on the date (abstract); Jukic 2013: 125 pregnancies with ovulation measured, healthy term births spanned 37 days, middle half within 13; stillbirth per extra week from about 1 in 9,000 (37→38) to about 1 in 600 (41→42), 13 cohort studies, 15 million pregnancies; measured in women.": {
+  "Khambalia 2013: 18,708 women, Australia, spontaneous labor only, 4.9 to 5.5% on the date whatever the dating method; Mongelli 1996: 31,968 births past 37 weeks, 4.3% on the date dated by scan, 3.6% by a period the woman was sure of; Jukic 2013: 125 pregnancies with ovulation measured, healthy term births spanned 37 days, middle half within 13; stillbirth per extra week from about 1 in 9,000 (37→38) to about 1 in 600 (41→42), 13 cohort studies, 15 million pregnancies; measured in women. The rule is older than its name: Boerhaave's lectures (printed 1744) counted nine months from a week after the last period; Naegele, who quoted him in 1812, spelled out counting from its first day in his textbook of 1847; the two weeks for a 28-day cycle are a later convention.": {
    "kind": "text",
    "where": [
     "fact.12.due-date-is-a-middle how"
@@ -22516,6 +22609,48 @@
    "kind": "text",
    "where": [
     "fact.12.the-floor-gives notKnown"
+   ]
+  },
+  "In mice, Niles Newton's group found that disturbance at the end of pregnancy delayed the first pup, and that pups born in glass bowls smelling of cat died more often than pups born in homelike cages: 12.5% of 480 against 7.2% of 568.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-room-in-mice display"
+   ]
+  },
+  "Newton, Peeler & Newton 1968, as Newton relays it in 1987; measured in mice; the primary paper not read. It makes the surroundings of a birth something that can be measured, in animals.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-room-in-mice how"
+   ]
+  },
+  "What this means for women; it was measured in mice.": {
+   "kind": "text",
+   "where": [
+    "fact.12.the-room-in-mice notKnown"
+   ]
+  },
+  "Left alone, a woman's body pushes the baby out by reflex.": {
+   "kind": "text",
+   "where": [
+    "fact.12.fetus-ejection-reflex story"
+   ]
+  },
+  "The name is Niles Newton's (1966), for a reflex driven by oxytocin that she proposed by analogy with the let-down of milk. The sudden, overwhelming pushing that Michel Odent describes in undisturbed births she proposed in 1987 to call the \"Odent fetus ejection reflex\", one of four reactions seen in animals.": {
+   "kind": "text",
+   "where": [
+    "fact.12.fetus-ejection-reflex display"
+   ]
+  },
+  "Newton 1987, a comment in the journal Birth; a hypothesis and a name, not a measurement in women. Odent relates it to adrenaline-like hormones; she to oxytocin.": {
+   "kind": "text",
+   "where": [
+    "fact.12.fetus-ejection-reflex how"
+   ]
+  },
+  "How often it happens, and what sets it off.": {
+   "kind": "text",
+   "where": [
+    "fact.12.fetus-ejection-reflex notKnown"
    ]
   },
   "In 496 newborns in two hospitals, the first breath came at a median of 14 seconds after a vaginal birth and the first cry at 28; after a cesarean, 19 and 31.5. In another study, of 28, crying stopped at a median of two minutes.": {
@@ -23146,15 +23281,6 @@
    "kind": "text",
    "where": [
     "fact.12.four-steps-of-the-school notKnown"
-   ]
-  },
-  "No common story — a reading.": {
-   "kind": "text",
-   "where": [
-    "fact.0.newton-leaving-home story",
-    "fact.0.newton-choosing-a-life story",
-    "fact.11.newton-when-the-soul-joins story",
-    "fact.13.newton-forgetting-at-birth story"
    ]
   },
   "People hypnotized by Michael Newton, an American hypnotherapist, described the time just before a birth as eager and reluctant at once. A woman said she felt “apprehension … but I am excited, too.” Another person said “I’d like to stay,” and a man said that most of the time it is intriguing to think of being alive on Earth again.": {
@@ -23894,7 +24020,7 @@
     "hard.onset.induction name"
    ]
   },
-  "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. In one US hospital, 5 of 34 babies suckled within the first hour after induced labor, against 18 of 50 after labor that began by itself; induced babies were also more often taken from the chest at birth. The study did not separate induction from what came with it (Cadwell 2018). The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.": {
+  "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. In one US hospital, 5 of 34 babies suckled within the first hour after induced labor, against 18 of 50 after labor that began by itself; induced babies were also more often taken from the chest at birth. The study did not separate induction from what came with it (Cadwell 2018). Which date is used decides who is called overdue: past 42 weeks, 11.5% by the last period and 3.5% by an early scan, in the same 31,968 births (Mongelli 1996). The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.": {
    "kind": "text",
    "where": [
     "hard.onset.induction what"
@@ -24161,7 +24287,7 @@
     "hard.post.cord-early what"
    ]
   },
-  "Leboyer wrote that cutting the cord the moment a baby has emerged is an act of extreme cruelty, and that the cord goes on beating strongly for several minutes, four or five, sometimes even longer. Sills calls it umbilical implosion; Menzam-Sills says the first breath is designed to be relatively relaxed because the cord goes on supplying oxygen; Castellino lists the cord cut too soon among the early betrayals; van der Wal, as his reading, says that with the cutting we die out of this body of envelopes; Käppeli calls it an abrupt separation. Terry's claim that early cutting makes the baby swallow stress hormones is not taken as fact. What is said to help: waiting until the cord dries and stops pulsing; Leboyer's cutting some minutes after birth.": {
+  "Laing held that many suffer lasting effects from a cord cut too soon, and reported that some babies jerk with the whole body at the cut, though the cord has no nerves. Leboyer wrote that cutting the cord the moment a baby has emerged is an act of extreme cruelty, and that the cord goes on beating strongly for several minutes, four or five, sometimes even longer. Sills calls it umbilical implosion; Menzam-Sills says the first breath is designed to be relatively relaxed because the cord goes on supplying oxygen; Castellino lists the cord cut too soon among the early betrayals; van der Wal, as his reading, says that with the cutting we die out of this body of envelopes; Käppeli calls it an abrupt separation. Terry's claim that early cutting makes the baby swallow stress hormones is not taken as fact. What is said to help: waiting until the cord dries and stops pulsing; Leboyer's cutting some minutes after birth.": {
    "kind": "text",
    "where": [
     "hard.post.cord-early reading"
@@ -35326,13 +35452,13 @@
     "voice.8.5 moment"
    ]
   },
-  "R. D. Laing, writing about himself, as Sills quotes him": {
+  "R. D. Laing, writing about himself": {
    "kind": "text",
    "where": [
     "voice.8.5 speakerWords"
    ]
   },
-  "R. D. Laing writing about himself (not a regression), quoted by Sills; the ellipsis is in Sills's quotation.": {
+  "R. D. Laing writing about himself (not a regression), in his own words; Sills quotes it shortened.": {
    "kind": "text",
    "where": [
     "voice.8.5 setting"
@@ -35350,13 +35476,13 @@
     "voice.8.5 quality"
    ]
   },
-  "When I look at the embryological stages in my life cycle I experience what feel to me like sympathetic vibrations in me now ... how I now feel I felt then.": {
+  "When I look at embryological stages in my life cycle I experience what feel to me like sympathetic reverberations, vibrations in me now with how I now feel I felt then.": {
    "kind": "quote",
    "where": [
     "voice.8.5 text"
    ],
    "lang": "en",
-   "note": "words of: Laing, The Facts of Life, 1976, as quoted by Sills, Being and Becoming, 2009"
+   "note": "words of: Laing, The Facts of Life, 1976"
   },
   "a little worm, weightless in a cave": {
    "kind": "text",
@@ -40191,7 +40317,7 @@
     "voice.13.35 speakerWords"
    ]
   },
-  "A woman client of R. D. Laing whose husband wanted a divorce; not a regression; quoted by Laing (1976, p. 73) and given by Appleton in German translation (translator Marc Rackelmann)": {
+  "A woman client of R. D. Laing whose husband wanted a divorce; not a regression; quoted by Laing (1976, p. 76) and given by Appleton in German translation (translator Marc Rackelmann)": {
    "kind": "text",
    "where": [
     "voice.13.35 setting"
