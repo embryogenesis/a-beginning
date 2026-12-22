@@ -16481,7 +16481,7 @@
     "src/scenes/c11-cards.js:142  setting: tr('worked out from 12 studies (705 pregnancies); the turnover is textbook and cited, and the arithmetic is ours'),"
    ]
   },
-  "Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out from the authors’ equation, not measured at each week; the weeks are counted as the papers count them, which they do not define. Measured at term in 17 women at cesarean: median 450 mL (250 to 953). The sources disagree on the peak: 931 mL at 33.8 weeks, 873 at about 33, or a plateau from 22 to 39 weeks. Turnover: Sadler says the volume is replaced every 3 hours; Piontelli cites swallowing turning over 60 to 70% of the water’s protein a day; a review says the child swallows about 500 mL a day in the third trimester (no measured value by week was found), a textbook about 400 mL a day from the fifth month. Urine measured by 3D ultrasound in 120 women (abstract): 12.3 mL an hour at 25 weeks, 14.4 at 30, 56.1 at 35, 90.7 at 40, which is about 2.2 liters a day at term and does not fit the 670 mL held, so the daily figure is left as the sources give it. The water does not stand still: the child moves in it, breathes it in and out of its lungs in bouts and swallows it. No flakes of vernix are drawn in it: the sources do not say. How much water there is cannot simply be seen: at 15 to 23 weeks, examiners and the usual ultrasound measures recognised normal amounts, but only half of the low ones and one of five high ones (42 pregnancies, checked by dye dilution).": {
+  "Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out from the authors’ equation, not measured at each week; the weeks are counted as the papers count them, which they do not define. Measured at term in 17 women at cesarean: median 450 mL (250 to 953). The sources disagree on the peak: 931 mL at 33.8 weeks, 873 at about 33, or a plateau from 22 to 39 weeks. Turnover: Sadler says the volume is replaced every 3 hours; Piontelli cites swallowing turning over 60 to 70% of the water’s protein a day; a review says the child swallows about 500 mL a day in the third trimester (no measured value by week was found), a textbook about 400 mL a day from the fifth month. Urine measured by 3D ultrasound in 120 women (abstract): 12.3 mL an hour at 25 weeks, 14.4 at 30, 56.1 at 35, 90.7 at 40, which is about 2.2 liters a day at term and does not fit the 670 mL held, so the daily figure is left as the sources give it. The water does not stand still: the child moves in it, breathes it in and out of its lungs in bouts and swallows it. No flakes of vernix are drawn in it: the sources do not say. How much water there is cannot simply be seen: at 15 to 23 weeks, examiners and the usual ultrasound measures recognised normal amounts, but the examiners found only half of the low ones and the measures about a third, and each found one of five high ones (42 pregnancies, checked by dye dilution).": {
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:143  how: tr('Middle values: 8 weeks 12 mL, 12 weeks 59, 16 weeks 180, 20 weeks 373, 24 weeks 591, 28 weeks 773, 33 weeks 873 (340 to 2,243), 36 weeks 837, 40 weeks 670 (261 to 1,722). They are worked out "
@@ -17142,10 +17142,10 @@
     "src/scenes/c11-cards.js:271  : w >= 30 ? tr('Breathing rose in the second and third hour after a meal, after her blood sugar rose (30 to 31 weeks, 20 women); gross body movement was not changed by meals. At 38 to 39 weeks that li"
    ]
   },
-  "At 13 weeks movement at 8, 13 and 22 h did not differ (10 fetuses). At 20 to 22 weeks the child moved least in the morning and most in the evening, its share of moving time rising from about a fifth to a third, mostly as breathing movements, and its heart was slowest at night (7 fetuses watched through the day, 10 for 24 hours); the swing is about a third of what it is near term. The picture draws none": {
+  "At 13 weeks movement at 8, 13 and 22 h did not differ (7 fetuses). At 20 to 22 weeks the child moved least in the morning and most in the evening, its share of moving time rising from about a fifth to a third, mostly as breathing movements, and its heart was slowest at night (10 fetuses, watched three times through the day, their hearts recorded for 24 hours); the swing is about a third of what it is near term. The picture draws none": {
    "kind": "text",
    "where": [
-    "src/scenes/c11-cards.js:272  : tr('At 13 weeks movement at 8, 13 and 22 h did not differ (10 fetuses). At 20 to 22 weeks the child moved least in the morning and most in the evening, its share of moving time rising from about a f"
+    "src/scenes/c11-cards.js:272  : tr('At 13 weeks movement at 8, 13 and 22 h did not differ (7 fetuses). At 20 to 22 weeks the child moved least in the morning and most in the evening, its share of moving time rising from about a fi"
    ]
   },
   "Her sleep: one group thought it unlikely to matter, because the child’s changes begin before she falls asleep (reasoned, not measured); another study found the child’s heart rate slowest in the middle of the night. The hours of her meals (8 h, 13 h, 19 h) are ours.": {
@@ -21246,7 +21246,7 @@
     "fact.2.hundreds-not-millions notKnown"
    ]
   },
-  "Some sperm arrive fast. In women inseminated at the cervix before a planned sterilization, sperm were in the tubes of two women within five minutes, and in every woman later. They were few: between 15 and 45 minutes, about one for every 14 million put in.": {
+  "Some sperm arrive fast. In women inseminated at the cervix before a planned sterilization, sperm were in the tubes of two women within five minutes, and in every woman whose tubes were removed later. They were few: between 15 and 45 minutes, about one for every 14 million put in.": {
    "kind": "text",
    "where": [
     "fact.2.in-the-tube-in-minutes display"
@@ -21438,7 +21438,7 @@
     "fact.4.egg-not-passive display"
    ]
   },
-  "Human sperm in a dish: progesterone from the cloud (1–100 pM), CCL20, DEFB119, and warmth; only ripe sperm (about 10%) respond; measured in human cells in a dish; older textbooks: \"no specific attracting force.\" Textbooks of the 1980s wrote that the egg \"is swept\" or \"drifts\" while sperm are active; an anthropologist showed in 1991 how this imagery followed ideas of male and female (Emily Martin).": {
+  "Human sperm in a dish: progesterone from the cloud (1–100 pM), CCL20, DEFB119, and warmth; only ripe sperm (about 10%) respond; measured in human cells in a dish; older textbooks: \"no specific attracting force.\" Textbooks and popular books of the 1980s wrote that the egg \"is swept\" or \"drifts\" while sperm are active; an anthropologist argued in 1991 how this imagery followed ideas of male and female (Emily Martin).": {
    "kind": "text",
    "where": [
     "fact.4.egg-not-passive how"
@@ -21750,7 +21750,7 @@
     "fact.6.when-twins-split display"
    ]
   },
-  "Embryology textbooks (Sadler, Moore); textbook consensus, from the way the twins share or do not share their membranes at birth. Inside the lineage, van der Bie (2001) puts nearly every split at or before this stage, while van der Wal holds that the child is not an individual until week 3.": {
+  "Moore's textbook (35% and 65%); Sadler and Carlson: most at the inner cell mass; textbook consensus, from the way the twins share or do not share their membranes at birth. Inside the lineage, van der Bie (2001) puts nearly every split at or before this stage, while van der Wal holds that the child is not an individual until week 3.": {
    "kind": "text",
    "where": [
     "fact.6.when-twins-split how"
@@ -21921,7 +21921,7 @@
     "fact.0.newton-choosing-a-life story"
    ]
   },
-  "Guus van der Bie, a doctor teaching embryology from Goethe's way of looking, reads the first three weeks as a rhythm: in the first week the child divides without growing; in the second nearly all growth is in its outer shell, which becomes the placenta; in the third the change moves back inward, into the small disc.": {
+  "Guus van der Bie, a doctor teaching embryology from Goethe's way of looking, reads the first three weeks as a rhythm: in the first week the child divides without growing; in the second most of the growth is in its outer shell, which becomes the placenta; in the third the change moves back inward, into the small disc.": {
    "kind": "text",
    "where": [
     "fact.8.inward-outward-inward display"
@@ -22005,7 +22005,7 @@
     "fact.10.sac-larger-than-embryo how"
    ]
   },
-  "The embryo first curls over its cord, then partly straightens; textbooks date the straightening of the trunk to about day 47. Bolk, Verhulst and van der Bie read this unfolding as the beginning of human uprightness.": {
+  "The embryo first curls over its cord, then partly straightens; textbooks place the straightening of the trunk in the seventh week, at about day 48. Van der Bie, after Verhulst, reads this unfolding as the beginning of human uprightness.": {
    "kind": "text",
    "where": [
     "fact.10.the-embryo-unfolds display"
@@ -22095,7 +22095,7 @@
     "fact.11.never-quiet display"
    ]
   },
-  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); other labor series of 9 and 10 women (abstracts); Querleu 1988: 28 dBA away from the placenta, the loud values of the 1970s lying below 32 hertz; measured in women (labor only). The two figures are far apart and neither settles the other.": {
+  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); other labor series of 9 and 10 women (abstracts); Querleu 1988: 28 dBA away from the placenta, the louder values published earlier (85 to 90 dB) lying below 32 hertz; measured in women (labor only). The two figures are far apart and neither settles the other.": {
    "kind": "text",
    "where": [
     "fact.11.never-quiet how"
@@ -22131,13 +22131,13 @@
     "fact.11.not-a-drum notKnown"
    ]
   },
-  "The mother's voice reaches the child from inside her own body, louder than any other. Recorded in labor, it arrived about 5 decibels louder while outside voices lost 2–3. After birth, newborns turn to their mother's voice.": {
+  "The mother's voice reaches the child from inside her own body, louder than any other voice. In one report from labor it arrived about 5 decibels louder while outside voices lost 2–3; the same team found it weaker inside in another. After birth, newborns turn to their mother's voice.": {
    "kind": "text",
    "where": [
     "fact.11.her-voice-loudest display"
    ]
   },
-  "Richards 1992 (8 women in labor; abstract); the same team's earlier report, from 5 women in labor, found her voice weaker inside than in front of her belly (abstract), so the 5 decibels is disputed; Woodward 1992 (her voice about 25 dB above the background, others about 15); newborns: DeCasper & Fifer 1980 (abstract); measured in women (labor), cited in part.": {
+  "Richards 1992 (8 women in labor; abstract, cited, not held); the same team's earlier report, from 5 women in labor, found her voice weaker inside than in front of her belly (abstract), so the 5 decibels is disputed; Woodward 1992 (her voice about 25 dB above the background, others about 15); newborns: DeCasper & Fifer 1980 (abstract); measured in women (labor), cited in part.": {
    "kind": "text",
    "where": [
     "fact.11.her-voice-loudest how"
@@ -22185,7 +22185,7 @@
     "fact.11.a-tune-heard-daily notKnown"
    ]
   },
-  "When a recording of the mother reading was played above the belly, the child's heart began to quicken in about half of the fetuses at 32 to 34 weeks, and in 83% at term.": {
+  "When a recording of the mother reading was played above the belly, the child's heart began to quicken in about half of the fetuses at 32 to 34 weeks, not yet clearly more than chance, and in 83% at term.": {
    "kind": "text",
    "where": [
     "fact.11.her-recorded-voice display"
@@ -22203,13 +22203,13 @@
     "fact.11.her-recorded-voice notKnown"
    ]
   },
-  "In a clinic in Barcelona, a flute tune played from headphones on the belly, at 98.6 decibels at the source, changed nothing in the unborn child's face. The same tune played from a small device inside the vagina, much more quietly, drew mouth and tongue movements from 16 weeks, and none before.": {
+  "In a clinic in Barcelona, a flute tune played from headphones on the belly, at 98.6 decibels at the source, changed nothing in the unborn child's face. The same tune played from a small device inside the vagina, much more quietly, drew mouth and tongue movements from 16 weeks; before that, no change in the mouth and no tongue thrust.": {
    "kind": "text",
    "where": [
     "fact.11.music-from-inside display"
    ]
   },
-  "López-Teijón 2015: 106 pregnancies from 14 to 39 weeks, watched by 3D/4D ultrasound; measured in women. The first author helped design the device, whose patent belongs to the company that supplied it.": {
+  "López-Teijón 2015: 106 pregnancies from 14 to 39 weeks, watched by 3D/4D ultrasound; measured in women. The first author helped design the device, whose patent belongs to the company that calibrated it.": {
    "kind": "text",
    "where": [
     "fact.11.music-from-inside how"
@@ -22227,13 +22227,13 @@
     "fact.11.music-to-the-bump story"
    ]
   },
-  "No study has separated what music before birth does from what happens after it. A music psychologist found no evidence that the unborn child moves in time to music; children keep a beat only in their second year. A loudspeaker on the belly can be louder for the child than for its mother, and can wake it.": {
+  "A music psychologist knows of no study that has separated what music before birth does from what happens after it. He found no evidence that the unborn child moves in time to music; children keep a beat not before their second year, by some accounts their fourth. A loudspeaker on the belly can be louder for the child than for its mother, and could disturb its sleep.": {
    "kind": "text",
    "where": [
     "fact.11.music-to-the-bump display"
    ]
   },
-  "Parncutt 2016, a review in a handbook of musical development; the risk of belly loudspeakers is his argument from the physics of sound, not a measurement. Products sold for this make the claims; the mothers who buy them are not the ones to answer for them.": {
+  "Parncutt 2016, a review in a handbook of musical development; the risk of belly loudspeakers is his argument, from evolution and from studies of noise in pregnancy, not a measurement. Books, websites and products make the claims; the mothers who follow them are not the ones to answer for them.": {
    "kind": "text",
    "where": [
     "fact.11.music-to-the-bump how"
@@ -22473,7 +22473,7 @@
     "fact.12.what-starts-labour display"
    ]
   },
-  "Mouse experiments (surfactant protein A); human evidence indirect (a heritable fetal component, 77,452 parent–child pairs, abstract; one week longer in her other pregnancies ↔ about 2.5 days longer, 94 women); seen in mice, contested in humans. The version in which the child's own signal starts labor is still found in books as recent as 2000. In sheep the lamb's own stress hormone does start it; in monkeys and women the mother's progesterone does not fall at the end, and the route is a different one (Nathanielsz 1999).": {
+  "Mouse experiments (surfactant protein A); human evidence indirect (a heritable fetal component, 77,452 parent–child pairs, abstract; one week longer in her other pregnancies ↔ about 2.5 days longer, 94 women); seen in mice, contested in humans. The version in which the child's own signal starts labor is still found in books as recent as 2000. In sheep the lamb's own stress hormone does start it; in monkeys and women the mother's progesterone does not fall at the end, and the route is a different one: the fetus's adrenal makes a hormone that the placenta turns into oestrogen (Nathanielsz 1999).": {
    "kind": "text",
    "where": [
     "fact.12.what-starts-labour how"
@@ -22593,13 +22593,13 @@
     "fact.12.rigid-pelvis how"
    ]
   },
-  "Seven women were scanned by MRI before labor and again when the cervix was fully open. The deep muscles of the pelvic floor had lengthened, more on the right than the left, while the tendon arch they hang from moved down without stretching. In six of the seven, the bladder had risen above the pubic bone, out of the child's way.": {
+  "Seven women were scanned by MRI before labor and again when the cervix was fully open. Two of the deep muscles of the pelvic floor had lengthened, one of them more on the right than the left, while the tendon arch they hang from moved down without stretching; a third had not lengthened. In six of the seven, the bladder had risen above the pubic bone, while the child's head pressed the urethra against it.": {
    "kind": "text",
    "where": [
     "fact.12.the-floor-gives display"
    ]
   },
-  "Maran 2018: 3-D MRI of seven women, lying on their backs, one moment at full dilatation (six for the lengths); the same women as the chapter's other MRI births; measured, very few women.": {
+  "Maran 2018: 3-D MRI of seven women, lying on their backs, one moment at full dilatation (six for the lengths); probably the same women as the chapter's other MRI births (same team and method); measured, very few women.": {
    "kind": "text",
    "where": [
     "fact.12.the-floor-gives how"
@@ -22635,13 +22635,13 @@
     "fact.12.fetus-ejection-reflex story"
    ]
   },
-  "The name is Niles Newton's (1966), for a reflex driven by oxytocin that she proposed by analogy with the let-down of milk. The sudden, overwhelming pushing that Michel Odent describes in undisturbed births she proposed in 1987 to call the \"Odent fetus ejection reflex\", one of four reactions seen in animals.": {
+  "The name is Niles Newton's (1966), for a reflex driven by oxytocin that she proposed by analogy with the let-down of milk. In 1987 she proposed to call another the \"Odent fetus ejection reflex\": the fourth of four reactions seen in anaesthetised animals, an expulsive wave she found similar to what Michel Odent saw in women giving birth at home.": {
    "kind": "text",
    "where": [
     "fact.12.fetus-ejection-reflex display"
    ]
   },
-  "Newton 1987, a comment in the journal Birth; a hypothesis and a name, not a measurement in women. Odent relates it to adrenaline-like hormones; she to oxytocin.": {
+  "Newton 1987, a comment in the journal Birth; a hypothesis and a name, not a measurement in women. Odent relates his to adrenaline-like hormones; she relates her own to oxytocin.": {
    "kind": "text",
    "where": [
     "fact.12.fetus-ejection-reflex how"
@@ -23537,7 +23537,7 @@
     "fact.11.a-smell-met-before-birth how"
    ]
   },
-  "Whether the same holds for the mother's own smell; the authors suggest so without testing it. Newborns do find the smell of their own amniotic fluid (chapter 13).": {
+  "Whether the same holds for the mother's own smell; the author suggests so without testing it. Newborns do find the smell of their own amniotic fluid (chapter 13).": {
    "kind": "text",
    "where": [
     "fact.11.a-smell-met-before-birth notKnown"
@@ -23638,7 +23638,7 @@
     "hard.pre.previous-loss name"
    ]
   },
-  "A pregnancy that follows an earlier loss. We have no figure for this as such. After three or more unexplained miscarriages, three clinics followed women into the next pregnancy: with regular visits to the same people, scans they could watch and somewhere to turn on the hard days, 74 to 86% carried a baby to birth; without such care, 33 to 49% did (Stray-Pedersen 1984, Liddell 1991, Clifford 1997). None was a randomized trial, and the women chose or were assigned by circumstance.": {
+  "A pregnancy that follows an earlier loss. We have no figure for this as such. After three or more unexplained miscarriages, three clinics followed women into the next pregnancy: with weekly visits to the same small team, scans and support (in one clinic also scans they could watch and a room to come to on the hard days), 74 to 86% did not miscarry again, and in two clinics 86% had a live birth; without such care, 33 to 49% (Stray-Pedersen 1984, Liddell 1991, Clifford 1997). None randomized women between the two kinds of care; the women chose or were assigned by circumstance.": {
    "kind": "text",
    "where": [
     "hard.pre.previous-loss what"
@@ -23942,7 +23942,7 @@
     "hard.fet.stress-grief name"
    ]
   },
-  "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). In Venice, while 15 first-time mothers at about 30 weeks looked at frightening or calming pictures for 20 seconds each, the mother's heart rate and the child's rose and fell together within those seconds (Righetti; one small study). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief and famine no figure is held. For violence there is one: among 38 women pregnant near the World Trade Center on 11 September 2001, those who developed PTSD had babies with lower cortisol at about a year, most clearly when the attack came in the last third of pregnancy (about ten babies). The authors leave open whether this came before birth, after it, or through genes (Yehuda 2005). Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).": {
+  "What is measured: the child's state shifts within minutes of the mother's. Fetal heart-rate variability rose and movement fell during a short laboratory stressor (137 women, Baltimore, at 24 and 36 weeks), and movement was also suppressed during guided relaxation (100 women); the authors call this curious (abstracts only). In Venice, while 15 first-time mothers at about 30 weeks looked at frightening or calming pictures for 20 seconds each, the mother's heart rate and the child's rose and fell together within those seconds (Righetti; one small study). None of it licenses picturing a mother's passing feeling as a wound to the child. Longer term, anxiety at 19 weeks went with lower gray-matter density at age 6 to 9 in 35 children, but not at 25 or 31 weeks (Buss 2010; association only). For maternal illness, grief and famine no figure is held. For violence there is one: among 38 women pregnant near the World Trade Center on 11 September 2001, those who developed PTSD had babies with lower cortisol at about a year, most clearly when the attack came in the last third of pregnancy (10 to 12 babies). The authors leave open whether this came before birth, after it, or through genes (Yehuda 2005). Van den Bergh describes early life events as conditional determinants, not ones that always lead to problems. In one study higher prenatal distress went with higher developmental scores at two years (DiPietro, cited).": {
    "kind": "text",
    "where": [
     "hard.fet.stress-grief what"
@@ -24002,7 +24002,7 @@
     "hard.fet.procedures what"
    ]
   },
-  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of one report from 1978 of a fetus at 22 weeks that struck the needle, and of stories from mothers and doctors of babies batting at it at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.": {
+  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of a report from 1978 of a fetus at 22 weeks that struck the needle and a second published report of a hand knocking it away, and of stories from mothers and doctors of babies batting at or kicking the needle, one at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.": {
    "kind": "text",
    "where": [
     "hard.fet.procedures reading"
@@ -24020,7 +24020,7 @@
     "hard.onset.induction name"
    ]
   },
-  "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. In one US hospital, 5 of 34 babies suckled within the first hour after induced labor, against 18 of 50 after labor that began by itself; induced babies were also more often taken from the chest at birth. The study did not separate induction from what came with it (Cadwell 2018). Which date is used decides who is called overdue: past 42 weeks, 11.5% by the last period and 3.5% by an early scan, in the same 31,968 births (Mongelli 1996). The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.": {
+  "Labor started by drugs or mechanical means. The due date is a calculation: about 5% of spontaneous labors begin on it, about two thirds within a week, and healthy term pregnancies differ by about five weeks. The added stillbirth risk of one more week rises from about 1 in 9,000 (37 to 38 weeks) to about 1 in 600 (41 to 42). In trials, induction at 41 weeks against waiting gave severe adverse outcomes in 0.4% against 1.0% (SWEPIS and INDEX, 4,561 women); a Cochrane review reports perinatal deaths of 0.4 against 3 per 1,000, with cesareans not increased. How labor starts in humans is not known. For induction methods no figures are held. In one US hospital, 5 of 34 babies suckled within the first hour after induced labor, against 18 of 50 after labor that began by itself; induced babies were also more often separated from their mothers right after birth (21 of 34 against 22 of 50). The study did not separate induction from what came with it (Cadwell 2018). Which date is used decides who is called overdue: at 42 weeks or later, 11.5% by the last period and 3.5% by a scan, mostly at 13 to 24 weeks, among about 32,000 births (Mongelli 1996). The waiting arm of the trials is not harmless either, and nothing here is a verdict on any one birth.": {
    "kind": "text",
    "where": [
     "hard.onset.induction what"
@@ -24064,7 +24064,7 @@
     "hard.stage1.drugs name"
    ]
   },
-  "Opioids (pethidine) cross the placenta; the half-life is 3 to 4.5 hours in the mother and 13 to 23 hours in the infant (cited). Of 26 babies who did not suck within 2 hours, 25 had been exposed to pethidine (72 babies, not randomized). Epidural fentanyl crosses the placenta by about 90% (cited). In a US group of spontaneous labors 71 to 84% had an epidural and 45 to 47% oxytocin. The second stage took a median 1.1 hours with an epidural against 0.6 without in first births. A review asserts that medicated babies can go through the nine stages after birth and attach on their own. In 63 low-risk births at one US hospital, babies whose mothers had received more epidural fentanyl, or more synthetic oxytocin, were less likely to suckle within the first hour; the drop began at about 150 micrograms of fentanyl. The women chose their pain relief, the two drugs went together, and the study cannot tell them apart (Brimdyr 2015). The doses are set by hospital routine, not by the mother alone.": {
+  "Opioids (pethidine) cross the placenta; the half-life is 3 to 4.5 hours in the mother and 13 to 23 hours in the infant (cited). Of 26 babies who did not suck within 2 hours, 25 had been exposed to pethidine (72 babies, not randomized). Epidural fentanyl crosses the placenta by about 90% (cited). In a US group of spontaneous labors 71 to 84% had an epidural and 45 to 47% oxytocin. The second stage took a median 1.1 hours with an epidural against 0.6 without in first births. A review asserts that medicated babies can go through the nine stages after birth and attach on their own. In 63 low-risk births at one US hospital, babies whose mothers had received more epidural fentanyl, or more synthetic oxytocin, were less likely to suckle within the first hour; the drop began at about 150 micrograms of fentanyl. The women chose whether to have an epidural and were not randomized; the two drugs went together, though the authors analysed them separately (Brimdyr 2015). The doses are set by hospital routine, not by the mother alone.": {
    "kind": "text",
    "where": [
     "hard.stage1.drugs what"
@@ -24181,7 +24181,7 @@
     "hard.stage2.breech name"
    ]
   },
-  "Bottom or feet first. Held: only associations, such as a short cord with breech (odds ratio 1.74). Assel (in Ruppert's volume) says about 5% of German births are breech and nearly all go to cesarean (reported). In Norway's birth registry, 2.5 to 3.5% of births were breech (1967 to 2004). Women and men who were themselves born breech at term had about twice the chance of a breech first child (8.5% against 4.1%), as much through fathers as through mothers; among those born early it did not run in families. The parents' own birth position accounts for about 6% of breech births (Nordtveit 2008).": {
+  "Bottom or feet first. Held: only associations, such as a short cord with breech (odds ratio 1.74). Assel (in Ruppert's volume) says about 5% of German births are breech and nearly all go to cesarean (reported). In Norway's birth registry, 2.5 to 3.5% of births were breech (1967 to 2004). Women and men who were themselves born breech at term had about twice the chance of a breech first child (mothers 8.5% against 4.1%, fathers 8.8% against 4.2%, among parents themselves first-born at term), as much through fathers as through mothers; among those born early it did not run in families. The parents' own birth position accounts for about 6% of breech births (Nordtveit 2008).": {
    "kind": "text",
    "where": [
     "hard.stage2.breech what"
@@ -40311,13 +40311,13 @@
     "voice.13.35 moment"
    ]
   },
-  "a woman who came to R. D. Laing, as Appleton quotes him": {
+  "a woman quoted by R. D. Laing, as Appleton quotes him": {
    "kind": "text",
    "where": [
     "voice.13.35 speakerWords"
    ]
   },
-  "A woman client of R. D. Laing whose husband wanted a divorce; not a regression; quoted by Laing (1976, p. 76) and given by Appleton in German translation (translator Marc Rackelmann)": {
+  "A woman quoted by R. D. Laing, who says that he wanted a divorce (Laing labels her only \"woman\"; Appleton presents her as his client); not a regression; quoted by Laing (1976, p. 76) and given by Appleton in German translation (translator Marc Rackelmann)": {
    "kind": "text",
    "where": [
     "voice.13.35 setting"
