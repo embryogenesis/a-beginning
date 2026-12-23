@@ -23,7 +23,7 @@ const here = import.meta.dirname;
 if (process.argv.length < 3) requireCorpus(); // the notes are outside the repository; CORPUS_DIR says where
 const NOTE = process.argv[2] ?? corpusNote('40-regression-statements-by-stage.md');
 const NOTE46 = process.argv[3] ?? corpusNote('46-more-voices-by-stage-and-invented-voices.md');
-const OUT = path.resolve(here, '../src/data/voices.js');
+const OUT = process.env.VOICES_OUT ? path.resolve(process.env.VOICES_OUT) : path.resolve(here, '../src/data/voices.js'); // VOICES_OUT: write elsewhere, to compare
 // Where the note gives a statement no setting (or assigner) of its own, the method of its source, as the note's section
 // "How the statements were made" gives it.
 const DEFAULT_SETTING = {
@@ -443,7 +443,7 @@ const M46 = {
     ["tissues and organs forming", "form", "c8", "There were numerous task"],
     ["first light and sound", "form", "c8", "Als ich erst drei oder v"],
     ["pressure in the fluid", "form", "c8", "Die Druckveränderungen d"],
-    ["the stages of one’s own life, looked at later", "form", "c8", "When I look at the embryol"],
+    ["the stages of one’s own life, looked at later", "form", "c8", "When I look at embryolog"],
     ["a little worm, weightless in a cave", "form", "c8", "Ich war ein kleiner Wurm,"],
   ],
   9: [
@@ -656,14 +656,39 @@ const raw46 = [];
     raw46.push(b);
   }
 }
+// Sources that note 46 cites by an id its own table does not list, because the reading note they come from defines it (the
+// source line says which, e.g. "(note 74)"). The id must stand in that note's "Sources read" table; `who` is the short form
+// the card shows, as note 46's "shown as" column would give it.
+const SRC46_ELSEWHERE = {
+  LAI76: { note: '74-psychoanalytic-birth-trauma-ejection-reflex-egg-and-sperm.md', who: 'Laing, The Facts of Life, 1976' },
+};
+for (const [id, e] of Object.entries(SRC46_ELSEWHERE)) {
+  if (SRC46[id]) continue;
+  const t = fs.readFileSync(corpusNote(e.note), 'utf8');
+  if (!new RegExp(`^\\| ${id} \\|`, 'm').test(t)) throw new Error(`source ${id}: not in the sources table of ${e.note}`);
+  SRC46[id] = { who: e.who };
+}
+// The guard on the table's first characters: compared after case, punctuation, spacing and the articles are dropped, so that a
+// small change of wording in the note (an article added or removed) does not stop the build; a different entry still does.
+const norm = (t) => t.toLowerCase().normalize('NFKD').replace(/\b(the|a|an)\b/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+const sameStart = (text, key) => { const k = norm(key).slice(0, -2); return norm(text).startsWith(k); };
 const SPEAKER46 = { a: 'client', b: 'paraphrase', c: 'author-self', s: 'second-hand' };
+// Our own words where the note's speaker line carries the note-writer's working remarks that the card must not show (asterisks,
+// source ids, instructions to the next reader). The wording rests on the same note and on the reading note it points to.
+const SETTING46_FOR = {
+  // note 46 §13, Fodor's "Yvette" (note 77 §9 item 3): the note's setting holds "FOD49 pdf 94" and an instruction in brackets
+  'voice.13.8': {
+    setting: 'A dream, not a regression. A dream on “the fourth consecutive day of her analysis,” a young London actress, Nandor Fodor’s case “Yvette” (The Search for the Beloved, 1949; no date given). The wording is Janus’s, in Dowling’s English; Fodor’s own English differs.',
+    assignedBy: 'Fodor: the doctor’s slap after birth, fused with later memories; Janus reads it as a reproduction of birth',
+  },
+};
 const n46 = {};
 for (const r of raw46) {
   const n = (byChapter[r.chapter] = (byChapter[r.chapter] ?? 0) + 1);
   const k = (n46[r.chapter] = (n46[r.chapter] ?? 0) + 1);
   const mo = M46[r.chapter]?.[k - 1];
   if (!mo) throw new Error(`no moment for note 46, chapter ${r.chapter}, entry ${k}`);
-  if (!r.text.startsWith(mo[3])) throw new Error(`note 46 chapter ${r.chapter} entry ${k}: the table says "${mo[3]}", the note has "${r.text.slice(0, 24)}"`);
+  if (!sameStart(r.text, mo[3])) throw new Error(`note 46 chapter ${r.chapter} entry ${k}: the table says "${mo[3]}", the note has "${r.text.slice(0, 24)}"`);
   if (!SRC46[r.sid]) throw new Error(`note 46: unknown source ${r.sid}`);
   const tidy = (t) => { let o = cap(clean(curly(t))); if (o && !/[.!?”)]$/.test(o)) o += '.'; return o; };
   const v = {
@@ -683,9 +708,12 @@ for (const r of raw46) {
     assignedBy: r.assigned ? cap(clean(curly(r.assigned))).replace(/\.$/, '') : null,
     quality: r.quality ? clean(r.quality) : null,
     who: SRC46[r.sid].who,
-    source: `${r.source}; corpus note 46`,
+    // "(note 74)" in the note's source line: the reading note the source was read in, written as the cards write a note
+    source: `${r.source.replace(/ \(note (\d+)\);/g, '; corpus note $1;')}; corpus note 46`,
   };
-  voices.push(americanise(v));
+  americanise(v);
+  if (SETTING46_FOR[v.id]) Object.assign(v, SETTING46_FOR[v.id]);
+  voices.push(v);
 }
 for (const [c, list] of Object.entries(M46)) if (list.length !== (n46[c] ?? 0)) throw new Error(`note 46 chapter ${c}: the table has ${list.length} entries, the note ${n46[c] ?? 0}`);
 

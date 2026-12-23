@@ -162,7 +162,7 @@ parents' state belongs in the register there (`con.intercourse`,
 older picture and the sources differ:
 
 - Being carried: "within a minute" is the first picture of *particles* placed
-  in the vagina, not a transit time of sperm; "toward the side where the egg
+  in the posterior vaginal fornix, not a transit time of sperm; "toward the side where the egg
   is" was shown for particles, and the one count of sperm in women's tubes
   found no difference in totals between the sides; "one in a hundred" passing
   the cervix rests on a single uncited textbook.

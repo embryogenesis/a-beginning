@@ -110,19 +110,19 @@ places in `TIMELINE.md` and `MOMENTS.md`. Do not take them over.
 | --- | --- | --- | --- |
 | 1 | Carnegie stage ages CS6 13–15, CS7 15–17, CS8 17–19, CS9 19–21, CS10 22–23 … CS23 56–60 d PF (pre-2010 scheme; UNSW table, note 07 §2d) | O'Rahilly & Müller 2010: CS6 "16–18?", CS7 "18–21?", CS8 21–25, CS9 25–27, CS10 "28–30?", CS11 28–30, CS12 29–31, CS13 30–33, CS14 33–35, CS15 35–37, CS16 37–40, CS17 39–42, CS18 42–45, CS19 45–47, CS20 47–50, CS21 49–52, CS22 52–55, CS23 53–58 d PF; the 1987 stage 6–10 ages "probably 3–5 days too young"; Streeter's Horizons (England 1983) run 8–10 days early from stage ≈14 | note 18 §3k; `mined-corpus-records §4.1` #1; `mined-atlas-verify-reports §1.4, §2` |
 | 2 | first heartbeat "day 22" (Larsen; corpus `FIRST_BEAT_DAY`; `MOMENTS.md` `emb.heart` "d 21–23") | by ultrasound in dated pregnancies, first beats somewhere between day 20 and day 35 PF; "day 22" is the early edge of that window, not a measured onset; tied to CS10 under the 1987 ages, which the 2010 revision moves to "28–30?" | note 29 §10 ("Question 9"; `TIMELINE.md` cites it as "§9"); note 18 §5; `mined-corpus-records §4.1` #2 |
-| 3 | umbilical cord "50–60 cm" at term (Sadler; corpus `cord-length-term`; note 07 §2f) | median at 40 weeks GA 57.5–62 cm by sex and birth order, 5th–95th percentile about 40–85 cm (Linde 2018); "'50–60 cm' is the lower half of normal, not the normal range" | note 07 Later corrections II; note 23 §3, §8 item 4; note 27 §10 item 13; note 21 §8 |
-| 4 | quickening placed at PF weeks 16–20 (corpus window days 112–140) | the LMP-stated range was put on the PF axis without shifting: ≈ 2 weeks late. Quickening 14–22 wk GA (Einspieler 2021) | `mined-corpus-records §4.1` #11; note 27 §10 item 12 |
+| 3 | umbilical cord "50–60 cm" at term (Sadler; corpus `cord-length-term`; note 07 §2f) | median at 40 weeks GA 57.5–62 cm by sex and birth order, 5th–95th percentile about 40–85 cm (Linde 2018); "'50–60 cm' is the lower half of normal, not the normal range" | note 07 §2f; note 23 §3, §8 item 4; note 27 §10 row "cord length at birth"; note 21 §8 |
+| 4 | quickening placed at PF weeks 16–20 (corpus window days 112–140) | the LMP-stated range was put on the PF axis without shifting: ≈ 2 weeks late. Quickening 14–22 wk GA (Einspieler 2021) | `mined-corpus-records §4.1` #11; note 27 §10 row "quickening" |
 | 5 | preterm < 259 d, post-term > 294 d, viability < 154 d applied to PF days | these are 37, 42 and 22 GA weeks × 7 applied to PF days: each threshold two weeks off | `mined-corpus-records §4.1` #13 |
 | 6 | fundal height rule applied to PF weeks | "fundal heights in this model run about two weeks behind the clinical rule of thumb" (corpus's own admission) | `mined-corpus-records §1.7` |
 | 7 | WHO estimated fetal weight indexed by "gestational week" without convention | Kiserud's ages are GA from the last period, confirmed by crown–rump length | `mined-corpus-records §4.1` #18; note 23 §2a |
 | 8 | disc "roughly a millimetre across" when the streak appears (day 13) | CS6 0.2 mm (1987) / greatest length 0.3 mm (2010); 1–1.5 mm is CS8 | `mined-corpus-records §4.1` #4; note 18 §3k |
-| 9 | amniotic fluid bands by week (30–100 mL at wk 12 … 400–900 at wk 40) | "recalled from the study's reported shape", TODO(verify) in the corpus itself; the notes compute from Brace & Wolf's equation (chapter 11) | `mined-corpus-records §4.1` #10; note 07 Later corrections II; note 27 |
+| 9 | amniotic fluid bands by week (30–100 mL at wk 12 … 400–900 at wk 40) | "recalled from the study's reported shape", TODO(verify) in the corpus itself; the notes compute from Brace & Wolf's equation (chapter 11) | `mined-corpus-records §4.1` #10; note 07 §2e; note 27 |
 | 10 | fetal crown–rump lengths for PF weeks 12–36 (120 … 355 mm) | flagged "TODO(verify) interpolations" by the corpus itself; WHO gives no CRL or crown–heel length; Sadler's 4-week bins and England's per-week specimens are the only sources (chapter 11) | `mined-corpus-records §1.6, §4.1` #17; `mined-atlas-verify-reports §1.4` |
-| 11 | labour "onset 266–270 d, passage 270–271, emergence 271–272" (corpus); first stage "12 h / 7 h", second stage "50 / 20 min" (Moore, note 07 §2f) | Zhang 2010: nulliparous first stage from 2–2.5 cm a median 8.4 h (95th percentile 20 h); second stage medians 0.6 h without and 1.1 h with epidural | note 07 Later corrections II; note 24 §2; `mined-corpus-records §4.1` #12 |
+| 11 | labour "onset 266–270 d, passage 270–271, emergence 271–272" (corpus); first stage "12 h / 7 h", second stage "50 / 20 min" (Moore, note 07 §2f) | Zhang 2010: nulliparous first stage from 2–2.5 cm a median 8.4 h (95th percentile 20 h); second stage medians 0.6 h without and 1.1 h with epidural | note 07 §2f; note 24 §2; `mined-corpus-records §4.1` #12 |
 | 12 | early loss "70 %" and more; "25 % survive to birth" (lineage sources) | 31 % of hormone-detected pregnancies lost, 22 % before clinical recognition (Wilcox 1988, n = 198); fertilisation to birth about 40–60 % (`modelled`, Jarvis); loss before implantation not measurable | note 26 §2; note 23 §4; `../SAFETY-AND-ETHICS.md` §4 |
 | 13 | vanishing twin "up to 30 % of fertilizations" (Peschek, Handbook p. 510) | uncited, `contested` | note 06 (via `mined-corpus-records §4.1` #16); `mined-atlas-verify-reports §5` #5 |
 | 14 | head-flexion dates "day 29 (CS10)", "day 33 (CS14)" (Liem) | mixed convention: fits the 2010 ages, not the 1987 ones the same corpus uses | `mined-corpus-records §4.1` #3; `mined-atlas-verify-reports §1.6, §5` #11 |
-| 15 | eyelids fused "until roughly week 20" / reopen PF wk 24 / open PF wk 28 (corpus, inconsistent) | eyelid opening 26 wk (de Vries & Fong 2006) or blinking 23–26 wk (Einspieler 2021); conventions as given in note 27 | `mined-corpus-records §4.1` #15; note 27 §10 item 21 |
+| 15 | eyelids fused "until roughly week 20" / reopen PF wk 24 / open PF wk 28 (corpus, inconsistent) | eyelid opening 26 wk (de Vries & Fong 2006) or blinking 23–26 wk (Einspieler 2021); conventions as given in note 27 | `mined-corpus-records §4.1` #15; note 27 §10 row "eye movements" |
 | 16 | birth at day 266 and labour from day 266 to 272 in the same corpus | internal six-day inconsistency; the calculated date is a middle, not a day (chapter 12) | `mined-corpus-records §4.1` #12; note 30 |
 | 17 | "two-week slips" in general | any week figure from the psychological literature or the older prototypes whose convention is not stated is shown with that uncertainty (`TIMELINE.md` "Three difficulties", fourth) | — |
 
@@ -326,7 +326,7 @@ are literally this person's beginning (`TIMELINE.md` "Paths"); clock ≈1 h
 apart between IVF and ICSI (note 20 §3a). Twin: an early split gives two
 chorions and two amnions (note 18 §3 stage 2). Loss: 4 of 8 free-lying
 Hertig specimens abnormal; the "30 % pre-implantation loss" built on them
-has a bootstrap interval of −28 % to 73 % (note 18 Later corrections II);
+has a bootstrap interval of −28 % to 73 % (note 18 §7);
 loss before implantation cannot be measured (note 23 §4). Ectopic: no rate
 in the notes read.
 
@@ -767,7 +767,7 @@ all measured in women by ultrasound unless stated)
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | all 16 patterns present | by 15 weeks; "no major changes between 8 and 20 weeks in the appearance" | GA | human | women | 11 | measured in women | note 27 §2b |
 | first appearance (earliest of 11) | hand–face 10+0; breathing 10+2; jaw opening 10+4; yawn 11+3; sucking and swallowing 12+4; eye movements "incidentally from 18 to 20 weeks" | GA | human | women | 11 | measured in women | note 27 §2b |
-| older dates (Piontelli) overruled | yawn "not before 15 wk" → 11+3; swallowing → 12+4; startle peak 13 → 9 wk | GA | human | women | 30/week | contested; note 14 Later corrections II wins | note 14 Later corrections II; note 27 §10 |
+| older dates (Piontelli) overruled | yawn "not before 15 wk" → 11+3; swallowing → 12+4; startle peak 13 → 9 wk | GA | human | women | 30/week | contested; note 27 wins | note 14 §1; note 27 §10 |
 | general movements, share of time | median 2 % at 8 wk → 12.5 % at 10 wk; plateau 11.5–15.5 % (10–19 wk); 9 % at 21, 7 % at 29, 4 % at 37 wk | GA | human | women | 12 | measured in women | note 27 §2c |
 | hiccups | median "about 100 occurrences per hour" 11–17 wk; interval 1–3 s | GA | human | women | 12 | measured in women | note 27 §2c |
 | breathing movements | median 208/h at 19 wk (56–586); interval 2–3 s at 10–11 wk → < 1 s after 15 wk | GA | human | women | 12 | measured in women | note 27 §2c |
@@ -776,7 +776,7 @@ all measured in women by ultrasound unless stated)
 | near term | longest inactivity 45 min; quiet state median 20 min, up to 75; four states recur "Every 90 min"; states first reported at 38 wk, then 36 | GA | human | women | — | cited | note 27 §3a, §3c |
 | diurnal rhythm | from "as early as 20 weeks" (cited) vs no difference by time of day at 13 and 20 wk (n = 10) | GA | human | women | 10 | contested | note 27 §2a, §3e |
 | what the mother feels | trunk and limbs together 82 %; limbs only 56 %; movements > 3 s 83.9 %, < 1 s 51.1 % | — | human | women | — | cited | note 27 §3a |
-| quickening | 14–22 wk (Einspieler); "after 16–18 weeks of pregnancy" (de Vries) | GA | human | women | — | cited | note 27 §10 item 12 |
+| quickening | 14–22 wk (Einspieler); "after 16–18 weeks of pregnancy" (de Vries) | GA | human | women | — | cited | note 27 §10 row "quickening" |
 | movement and the fetus's own heart rate | coupling r 0.098 at 20 wk → 0.267 at 38 wk; lag 5 s | GA | human | women (Lima) | 195 | measured in women | note 27 §6b |
 | fetal heart rate by week | **no values in the notes** after the embryonic rise (94 → 166 bpm to LMP day 56) | — | — | — | — | no source | note 27 §2.9 list; note 29 §10 |
 | hearing, responses | one fetus to 0.5 kHz at 19 wk; 96 % to 0.25 and 0.5 kHz by 27 wk; 1.0 kHz at 29; 3.0 kHz at 31; 100 % at 33–35 wk | GA | human | women | 450 | cited | note 27 §5e (Hepper & Shahidullah 1994) |
@@ -800,7 +800,7 @@ all measured in women by ultrasound unless stated)
 | INTERGROWTH-21st | within ~1–4 % of WHO to 34 wk; at 40 wk HC −8, AC −13 mm | GA | human | women, 8 countries | 4,321 | measured in women | note 27 §7 |
 | birthweight, weighed, P50 at 40 wk | girls 3,336 g, boys 3,519 g — 100–230 g below the formula weight; "do not mix the two series" | completed GA week | human | women | 1,319 | measured in women | note 23 §2f |
 | crown–rump length | Sadler 4-week bins (PF): 9–12 wk 5–8 cm … 37–38 wk 35–36 cm; England's single specimens week 8 33 mm, 9 44, 10 60, 13 90, 17 150, 18 160, 19 180, 23 225, 24 228 mm (PF, late ones "often based on the last menstrual period") | PF | human | textbook; fixed specimens | 1 each | textbook; fixed specimens | note 07 §2e; `mined-atlas-verify-reports §1.4` |
-| body length by week | "No source held gives body length by week"; WHO and INTERGROWTH give no CRL or crown–heel length | — | — | — | — | no source | note 07 Later corrections II; note 23 §2d |
+| body length by week | "No source held gives body length by week"; WHO and INTERGROWTH give no CRL or crown–heel length | — | — | — | — | no source | note 07 §2e; note 23 §2d |
 | head share | ≈½ of CRL at the start of month 3; ≈¼ of crown–heel length at birth ("compares a sitting height against a standing one") | PF | human | textbook | — | textbook consensus | `mined-corpus-records §1.6` |
 | amniotic fluid, median (2.5th–97.5th) | 8 wk 12 mL (4–30); 12 wk 59; 16 wk 180 (70–462); 20 wk 373; 24 wk 591; 28 wk 773; 33 wk 873 (340–2,243); 36 wk 837; 40 wk 670 (261–1,722) | "weeks' gestation" (undefined) | human | pooled from 12 studies (hysterotomy, dye dilution); values computed from the paper's equation | 705 | modelled from measured | note 27 §8 |
 | fluid, measured at term | median 450 mL (250–953) | GA not given | human | women at elective caesarean | 17 | measured in women | note 23 §7 |
@@ -859,7 +859,7 @@ as a sound (levels unweighted, mixed species).
   §2c);
 - one "womb loudness" — 90 dB is sheep, the human figures are from labour,
   no weighting (note 27 §5g); "pelvis resonates at 2500–3000 Hz"
-  (unsupported, note 27 §10 item 6);
+  (unsupported, note 27 §10 row "mother's voice by spine and pelvis bone conduction");
 - the fetus recognising "its mother" — a familiar sound, not a person (note
   27 §4); prenatal music benefits ("not confirmed with any certainty", §5e);
 - a pain onset (note 14 §3);
@@ -920,7 +920,7 @@ back under epidural; birth itself has never been imaged in an MRI.
 | same women from LMP | median 285 d (P10 269, P90 308) | LMP | human | women | 125 | measured in women | note 30 §3a |
 | born on the date | 5 %; ~66 % within 7 days (spontaneous labour) | LMP / ultrasound | human | one Australian district | 18,708 | measured; abstract only | note 30 §4 row 3.1 |
 | spontaneous labours by week (England 2019–20) | ≤ 31 wk 2.4 %; 32–36+6 5.3 %; 37 5.1 %; 38 12.1 %; 39 25.4 %; 40 32.5 %; 41 16.2 %; ≥ 42 0.9 % (policy-truncated) | GA (scan) | human | registry (NICE) | not given | measured | note 30 §4 row 3.4 |
-| term | early 37+0–38+6; full 39+0–40+6; late 41+0–41+6; post-term ≥ 42+0 | GA | — | ACOG 2013 | — | consensus | note 30 §6 |
+| term | early 37+0–38+6; full 39+0–40+6; late 41+0–41+6; post-term ≥ 42+0 | GA | — | Spong 2013 (labels); ACOG 579 (post-term ≥ 42+0) | — | consensus | note 30 §6 row 5.3; note 78 SPO13 |
 | breathing trouble or transient tachypnoea after planned caesarean | 8.2 % at 37 wk, 3.4 % at 39 wk; NICU 12.8 vs 5.9 % | GA | human | women (13,258 elective repeat caesareans) | 13,258 | measured | note 30 §7a |
 | added stillbirths per 1000 if the pregnancy continues one more week | 37→38: 0.11; 38→39: 0.16; 39→40: 0.42; 40→41: 0.69; 41→42: 1.66; 42→43: 3.18 (one in 9058 … 604 … 315) | GA | human | 13 cohort studies | 15,124,027 pregnancies | measured | note 30 §8a |
 | induction at 41 wk vs waiting | pooled perinatal deaths 1 vs 8 (~2,280 per arm); two thirds to three quarters of waiting women went into labour by themselves before 42 wk | GA | human | two RCTs | 4,561 | measured | note 30 §8b |
@@ -929,7 +929,7 @@ back under epidural; birth itself has never been imaged in an MRI.
 | cm by cm, nulliparas | 4→5 1.3 h (95th 6.4); 5→6 0.8 (3.2); 6→7 0.6 (2.2); 7→8 0.5; 8→9 0.5; 9→10 0.5 (1.8) — medians "must not be summed" | h | human | as above | 25,624 | measured in women | note 24 §2c |
 | active labour | "often did not start until 6 cm or later"; no Friedman-type slowing before full dilatation (note's wording) | — | human | as above | — | measured in women; wording `inferred` | note 24 §2e |
 | second stage, medians (95th) | first baby 1.1 h (3.6) with epidural, 0.6 h (2.8) without; second baby 0.4 / 0.2 h; third+ 0.3 / 0.1 h | h | human | as above | 25,624 / 16,755 / 16,219 by parity | measured in women | note 24 §2c |
-| older figures | first stage "mean 12 h nullipara, 7 h multipara"; second "50 / 20 min" (Moore, older data) | — | human | textbook | — | refuted as a norm by Zhang | note 07 Later corrections II |
+| older figures | first stage "mean 12 h nullipara, 7 h multipara"; second "50 / 20 min" (Moore, older data) | — | human | textbook | — | refuted as a norm by Zhang | note 07 §2f |
 | contractions, active phase | every 2–4 min, 60–90 s, 30–50 mmHg above a resting tone of ~8–14 mmHg; with pushing 80–150 mmHg | — | human | intrauterine catheter (via search summaries) | — | cited, unchecked | note 07 §2f |
 | uterine waves outside pregnancy | 0.33–6.0 per min by cycle phase (cited); **no pregnancy or labour data** in the review | — | human | cine-MRI, non-pregnant | 365 | cited | note 21 §3a |
 | head moulding, second stage | front-to-back shortening 1.83–15.16 mm (median 11.64); overlap greatest at coronal and lambdoid sutures; never at the sphenoid sutures; fontanelles shrink, sphenoid fontanelle enlarges | second stage, before pushing | human | MRI in women, supine, epidural | 7 | measured in women | note 21 §2b–c |
@@ -1099,7 +1099,7 @@ lineage's resource, not measured.
 **Open contradictions.**
 
 - Widström 2019 "about an hour and a half" to sleep vs Widström 2011 median
-  70 min (note 24 Later corrections II).
+  70 min (note 24 "Further findings from notes 22–28").
 - "Lie looking about 20 minutes before moving" (lineage) vs active phase at
   8 min (note 28 list (b)).
 - Recording end in Widström 2011: at suckling vs "up to 120 min"; sleep

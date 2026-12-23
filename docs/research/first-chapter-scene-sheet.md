@@ -15,11 +15,10 @@ findings", 14 beats). For a designer and a modeller. It condenses; it adds no
 source. Every number is copied from a corpus note and carries the note number
 and section where it stands (`note 29 §3` = section 3 of
 `../../../prenatal-psychology-corpus/notes/29-med-primary-first-chapter-missing-figures.md`).
-Where notes disagree, both values are given and the newer note is named;
-note 29 (2026-11-30) is the newest and overrules earlier text; the "Later
-corrections" blocks at the head of notes 07 and 12 and the "Corrections to
-earlier notes" sections of notes 19, 22, 25 and 29 overrule the body text
-they correct.
+Where notes disagree, both values are given and the note that settles it is
+named. The corpus now carries each correction in the row it corrects; the
+"Bearing on other notes" sections of notes 19, 22, 25 and 29 say what each
+primary paper changed.
 
 Written 2026-11-30. No architecture, no code. Sound is out of scope
 (`../DECISIONS.md` 10).
@@ -360,7 +359,7 @@ waiting, and it belongs to the sperm.
 | binding to the tube lining | none seen by SEM; "the isthmus does not appear to act specifically as a sperm reservoir"; "a steady supply of spermatozoa to the ampulla is likely, rather than a sudden influx" | human | same | 10 | measured (absence) / authors' inference | note 25 §4a |
 | reservoir in animals | hamster, mouse, rabbit, cow, pig, sheep | animals | review | — | seen in animals; cited | note 25 §4b |
 | "a few thousand" reach the tubes | uncited, ~10× the only human count | human | review | — | contested | note 25 §4b, §10 |
-| textbook numbers at the ampulla | "only a few hundred" (LAR); 300–500 (SAD, SIN); ~200 (MOO) | human | textbooks | — | textbook consensus (fits WIL93 for both tubes) | note 12 §3 row 17; note 12 Later corrections II |
+| textbook numbers at the ampulla | "only a few hundred" (LAR); 300–500 (SAD, SIN); ~200 (MOO) | human | textbooks | — | textbook consensus (fits WIL93 for both tubes) | note 12 §3 row 17; note 12 §4 |
 | tube length, diameter | "10–12 cm lange Tuba uterina …, die einen Durchmesser von etwa 1 cm hat" | human | textbook | — | textbook consensus | note 12 §2.6 (MOO pdf p. 32) |
 | tube folds | "high density of prominent longitudinal folds in the upper ampulla", "progressively simpler" toward the uterus; a labyrinth, fold height and count not given | human | textbook | — | textbook consensus | note 12 §2.6 (CAR) |
 | capacitation duration | "lasts approximately 7 hours in humans" (SAD p. 39); also MOO, SIN | human | textbooks | — | textbook consensus, no stated basis | note 07 §2a; note 12 §4 |
@@ -596,7 +595,7 @@ sperm per egg is found at the egg.
 | thermotaxis threshold | human sperm respond to 0.010–0.014 °C/mm; work 29–41 °C; capacitated only | human cells | dish | — | cited | note 19 §3b |
 | gradient in the animal | ~0.1 °C/cm (BAH06) = ~0.016 °C/mm | rabbit | in vivo | — | cited | note 19 §3b |
 | rheotaxis | human rolling and rheotaxis "do not require" CatSper; "passive processes driven by hydrodynamic forces" | human cells | dish | — | cited | note 19 §5; note 22 §5b |
-| flow direction | in the living mouse towards the ovary; uterus-ward flow is an isolated-organ finding | mouse | in vivo vs isolated organ | — | **contested** | note 22 §5c, §6; note 07 Later corrections |
+| flow direction | in the living mouse towards the ovary; uterus-ward flow is an isolated-organ finding | mouse | in vivo vs isolated organ | — | **contested** | note 22 §5c, §6; note 07 §2a |
 | sperm in the living mouse ampulla | drift from the central lumen to the wall slowing from ~20 to ~5 µm/s; then faster nearer the wall (~14 µm/s at the wall); peaks ~27 µm/s; group and separate (~18 µm/s peaks) — net displacement per 0.9 s, not swimming speed | mouse | in vivo, exteriorised, OCT | 44 tracks | seen in mice | note 25 §5a (WL18) |
 
 **Real duration and size (mine).** Real duration: no source times the
@@ -1100,14 +1099,14 @@ fuse into one nucleus. The egg shrinks slightly.
 | pronuclei fade (envelope breakdown) | median 23.3 h (21.3–25.4) (BAY); 24.6 h (20.4–31.8) (GOM); 23 / 24 h ICSI / IVF (Istanbul 2025, n = 140 872) | human | dish | as given | measured / cited | note 07 §2b; note 20 §2b, §3 |
 | pronuclear size | male 28.1 ± 2.0 µm, female 26.4 ± 2.0 µm (MIO24); PAY97's abstract prints 24.1 and 22.4 µm in an order contradicting its sentence — "do not quote either number" | human | dish | — | cited | note 29 §4, §13 |
 | relative size | male "normally larger" (Istanbul, cited); "Morphologically, the male and female pronuclei are indistinguishable" (SAD) | human | consensus; textbook | — | disagreement | note 20 §3c; note 12 §2.12 |
-| large single pronucleus cut-off | ≥ 31 µm or ≥ 710 µm² — not a normal size | human | consensus | — | cited | note 20 §3c; note 07 Later corrections |
+| large single pronucleus cut-off | ≥ 31 µm or ≥ 710 µm² — not a normal size | human | consensus | — | cited | note 20 §3c; note 07 §2b |
 | optimal zygote | "two centrally located, juxtaposed pronuclei that are even sized, with distinct membranes", nucleolar precursor bodies clustered at the contact | human | consensus 2011 | — | textbook consensus | note 20 §3c |
 | cytoplasmic halo | forms 2–4 h after PN appear, gone ≈ 1 h before PN breakdown; in 82–98 % of zygotes; "a cortical zone of reduced granularity, probably mitochondria and organelles drawn toward the pronuclei" | human | dish | — | cited | note 20 §3b, §3c |
 | male pronucleus position | "at the 9-o'clock position" with microtubules around it (LAR Fig. 1.15B, human IVF) | human | textbook figure | — | textbook | note 12 §2.12 |
 | path and speed of approach | "Speed of approach: no source gives" | — | — | — | no source | note 12 §2.12 |
 | fate | envelopes break down; no common nucleus; "keine gemeinsame Kernmembran bilden kann" (MOO; gloss: no common nuclear membrane can form); the sperm contributes the centrosome | human | textbooks | — | textbook consensus | note 12 §2.12; note 07 §4 |
 | egg shrinks | ooplasm 112 → 106 µm over 17–20 h after ICSI | human | dish | 50 | cited (abstract) | note 29 §6 |
-| zygote size | < 113 µm associated with lower blastocyst formation (a one-study risk threshold) | human | consensus | — | cited | note 20 §3c; note 07 Later corrections |
+| zygote size | < 113 µm associated with lower blastocyst formation (a one-study risk threshold) | human | consensus | — | cited | note 20 §3c; note 07 §2b |
 
 **Real duration and size (mine).** Real duration: from entry to fading
 about 23–25 h; pronuclei visible ~17 h; `TIMELINE.md` says "drawing together

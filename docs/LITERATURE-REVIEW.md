@@ -15,9 +15,11 @@ untranscribed videos.
 
 ### 1. The trunk: Mott → Lake → Emerson → Castellino, Terry, Renggli
 
-One lineage carries almost everything the brief asks for. Francis Mott and
-Frank Lake supplied *umbilical affect* and the first trimester as the decisive
-period; William Emerson added *discovery* (the moment the pregnancy is found),
+One lineage carries almost everything the brief asks for. Francis Mott
+supplied the cord as a felt flow of blood ("umbilical flow", "umbilical
+feeling"; corpus note 77); Frank Lake named it *umbilical affect*, crediting
+the term to Mott, and made the first trimester the decisive period, from his
+breathing workshops after 1969 rather than from LSD (corpus note 76); William Emerson added *discovery* (the moment the pregnancy is found),
 twin loss, the sperm journey and the egg journey as separately remembered
 experiences, the stages of birth from the baby's side, and *recapitulation* —
 the idea that an unfinished early moment is replayed in posture, gesture and

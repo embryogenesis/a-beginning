@@ -364,7 +364,7 @@ Moments `tube.*`, `tube.fall` (proposed). Reading on a real event.
   memory from his tube journey and expulsion into his mother's womb" (SM-00;
   `claimed`; note 08). Terry's uterine types (LUSH, BARREN, FRIGID, TOXIC)
   belong here (T-IJ; note 04).
-- **What helps.** "Blastocyst bliss" as resource (Lake via S-F2; note 04).
+- **What helps.** "Blastocyst bliss" as resource (Lake via S-F2; note 04; in Lake's own book "blastocystic bliss", the week before implantation, LAK81 p. 15; note 76).
 - **Against.** Note 08: "Interpretive leaps in the cases … Present as his
   readings."
 - **Wording caution.** Terry's "FRIGID … women who are themselves cold by
@@ -606,7 +606,9 @@ Moment `fet.umbilical` (no single id in the notes). Event.
     sessions whose mothers later confirmed abortion attempts (Teichert, Bolle,
     Scheffler, Strobel, Betzendahl; `reported`, single cases; note 15).
     Renggli: Lake's LSD patients learned of real attempts from their parents
-    (R-K3 p. 4; note 02). The Castellino-school list: "failed abortion" (S24-2;
+    (R-K3 p. 4; note 02). In Lake's own account the prenatal material came from
+    the breathing workshops after 1969, not from LSD, under which he found
+    mainly birth (note 76). The Castellino-school list: "failed abortion" (S24-2;
     note 08); RC-BwN lists abortion ideation and attempts among sources of
     "betrayal" (note 01).
 - **What helps.** Sahlberg's session: "Ich fühle die Hände der Hebamme, die
@@ -2014,7 +2016,9 @@ check:**
 - Janov's Blomberg, Haverkamp and Rapaport studies, Hoppe's chapter, Assel's
   breech share and Ruppert's §§ 2.5–2.7 are known only through note 05's
   reading of Janov and Ruppert; the Leboyer trial is now read (note 28).
-- Lake's patients scalded or stabbed (via Renggli; second-hand); Raffai's
+- Lake's patients scalded or stabbed (via Renggli; second-hand; in Lake's own
+  book the stab at the navel belongs to the start of the umbilical circulation
+  at four to five weeks, not to the discovery; note 76); Raffai's
   same-week contractions (no controls); Ikegawa's nursery counts (own,
   uncontrolled); Linder's miscarriage support figures (three older studies,
   secondary); the WHO 41 % and BZgA 33.7 % (cited by Evertz, unchecked).

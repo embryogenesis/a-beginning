@@ -25,7 +25,7 @@ notes warn of a new myth waiting to replace the old one, the entry says so.
 
 ### `story.race` — the race
 - **Story.** Millions of sperm race to the egg, and the fastest wins.
-- **Found.** Most of the way the sperm are carried by the woman's body: particles laid in the vagina were seen over the uterus and tube on the first image, at 1 minute (particles, not sperm; that sperm ride the waves is inferred). Arriving early does not help, because a sperm must ripen for hours first; at any moment only 2–14 % of a population is ready, each for 50–240 min. *Standing:* measured in women (particles); measured in human cells in a dish (ripening); transport of sperm inferred.
+- **Found.** Most of the way the sperm are carried by the woman's body: particles laid in the posterior vaginal fornix were seen over the uterus and tube on the first image, at 1 minute (particles, not sperm; that sperm ride the waves is inferred). Arriving early does not help, because a sperm must ripen for hours first; at any moment only 2–14 % of a population is ready, each for 50–240 min. *Standing:* measured in women (particles); measured in human cells in a dish (ripening); transport of sperm inferred.
 - **Comes from.** Nilsson 1965 still frames it as a contest ("When the strongest and liveliest sperm have bored their way through …").
 - **Locator.** note 07 §4 (row "The sperm race"); note 25 §8, §10 (the later note: "1 min" is a sampling floor, not a transit time); note 19 §5 (ripening figures trace to one 1995 source).
 
@@ -125,7 +125,7 @@ way.
 ### `textbook.isthmic-reservoir`
 - **Textbooks and reviews.** Sperm are stored bound to the lining of the lower tube (the isthmus) in women.
 - **Primary.** No binding was seen in women's tubes; the authors conclude the human isthmus "does not appear to act specifically as a sperm reservoir"; binding of human sperm only "intermittently" in a dish; the reservoir is shown in hamster, mouse, rabbit, cow, pig and sheep. *Standing:* contested for women; seen in other animals.
-- **Locator.** note 25 §8; note 19 §5; note 07 Later corrections; note 12 §3 row 14.
+- **Locator.** note 25 §8; note 19 §5; note 07 §2a; note 12 §3 row 14.
 
 ### `textbook.no-attracting-force`
 - **Textbooks.** WIL 1966: "no specific attracting force"; LAR: a "currently unknown sperm chemotropic factor".
@@ -135,12 +135,12 @@ way.
 ### `textbook.fast-block`
 - **Textbooks.** An electrical "fast block" closes the egg within seconds.
 - **Primary.** That block is known from sea urchins and frogs; in mammals the membrane block takes 30–45 min. *Standing:* cited (mammals); seen in other animals.
-- **Locator.** note 19 §5; note 12 Later corrections.
+- **Locator.** note 19 §5; note 12 §3 row 23.
 
 ### `textbook.few-hundred-at-the-ampulla`
 - **Textbooks.** 200–500, "a few hundred", sperm reach the site of fertilisation.
 - **Primary.** A median of 251 in both tubes together (10 women); in the ampulla of the ovulating side about 76 by one reading of the counts. "A few hundred" fits both tubes, not the ampulla alone. *Standing:* measured in women.
-- **Locator.** note 25 §8; note 12 Later corrections II.
+- **Locator.** note 25 §8; note 12 §4.
 
 ### `textbook.one-in-a-hundred`
 - **Textbook.** About 1 % of sperm enter the cervix (SAD).
@@ -170,12 +170,12 @@ way.
 ### `textbook.two-layers-day-5`
 - **Textbook.** The two cell layers of the inner cell mass separate by 5.5–6 days (SAD).
 - **Primary.** In cultured human embryos they were not separate in free day 5–6 blastocysts and clearly separate on days 7–8, after attachment. Whether the body differs is not known. *Standing:* measured in human cells in a dish.
-- **Locator.** note 20 §10; note 13 Later corrections.
+- **Locator.** note 20 §10; note 13 §2 (day 5).
 
 ### `textbook.implantation-day-6`
 - **Textbooks.** Implantation begins on day 6, "by the sixth day".
 - **Primary.** In a model lining: apposition 6–7 days, adhesion about 7, entry mostly day 8; day 6 is the early tail (1–2 %). In women attachment has never been seen; the hormone signal comes 6–12 days after ovulation. *Standing:* measured in human cells in a dish; measured in women (hormone).
-- **Locator.** note 20 §10; note 26 §9; note 07 Later corrections II.
+- **Locator.** note 20 §10; note 26 §9; note 07 §2c.
 
 ### `textbook.blood-at-day-9`
 - **Textbook.** Blood-filled lacunae at day 9 (MOO).
@@ -200,7 +200,7 @@ way.
 ### `textbook.amnion-origin`
 - **Textbooks (after Hertig & Rock).** The amnion arises from the outer cell layer (cytotrophoblast); the first yolk sac is lined from it too.
 - **Primary.** In cultured embryos the amniotic cavity hollows out inside the epiblast, without cell death, and the yolk sac is lined by hypoblast. Whether the body differs is not known. *Standing:* measured in human cells in a dish; the in-body origin contested.
-- **Locator.** note 20 §10; note 26 §9; note 13 Later corrections; note 18 Later corrections.
+- **Locator.** note 20 §10; note 26 §9; note 13 §2 (days 8–9).
 
 ### `textbook.loss-chain`
 - **Textbook.** SAD p. 58: 15 % not fertilised, 10–15 % fail to implant, 58 % of implanted survive, 42 % at the missed period.
@@ -210,22 +210,22 @@ way.
 ### `textbook.labour-duration`
 - **Textbook.** First stage of labour a mean 12 h in first births and 7 h in later ones; second stage 50 and 20 min (MOO).
 - **Primary.** Zhang 2010: first births, from 2–2.5 cm to full opening, a median 8.4 h (95th percentile 20 h), from admission; active labour from about 6 cm; second stage, first births, a median 1.1 h with epidural and 0.6 h without. Hospital labours, many with epidural and oxytocin. *Standing:* measured in women (records, association).
-- **Locator.** note 24 §11 items 1–3; note 07 Later corrections II.
+- **Locator.** note 24 §11 rows "first-stage duration", "second-stage duration"; note 07 §2f, §3.
 
 ### `textbook.skull-softness`
 - **Textbook.** The skull bones' "softness lets the head change shape" (MOO).
 - **Primary.** In seven births imaged by MRI the bones mainly overlapped at the coronal and lambdoid sutures, the head shortening front to back by 1.8–15.2 mm; the brain changed shape with the skull. *Standing:* measured in women (7, one group).
-- **Locator.** note 21 §8 item 1; note 24 §11 item 5.
+- **Locator.** note 21 §8 item 1; note 24 §11 row "skull moulding".
 
 ### `textbook.cord-length`
 - **Textbook.** The cord is "50–60 cm long at birth" (SAD p. 121).
 - **Primary.** Median at 40 weeks 57.5–62 cm by sex and birth order, 5th–95th percentile about 40–85 cm (Norway, 797 096 lengths; Finland agrees); boys' cords longer from 28 weeks. "50–60 cm" is the lower half of normal. *Standing:* measured in women (registries).
-- **Locator.** note 23 §8 item 4; note 27 §10 item 13; note 21 §8 item 2; note 07 Later corrections II.
+- **Locator.** note 23 §8 item 4; note 27 §10 row "cord length at birth"; note 21 §8 item 2; note 07 §2f.
 
 ### `textbook.fetal-weights`
 - **Textbook.** Sadler's fetal weights by four-week bins.
 - **Primary.** Placed on the same week axis, they lie below the WHO chart's medians throughout, near its 10th–25th percentile late in pregnancy. Use the WHO chart for weight; Sadler stays the only source for crown–rump length. *Standing:* the comparison is inferred; the chart is modelled from ultrasound in women.
-- **Locator.** note 23 §8 items 2–3; note 07 Later corrections II.
+- **Locator.** note 23 §8 items 2–3; note 07 §2e.
 
 ### `textbook.placenta-thirty-minutes`
 - **Textbook.** The placenta is delivered about 30 min after the child (SAD).
@@ -245,17 +245,17 @@ way.
 ### `textbook.de-vries-weeks` (a handbook)
 - **Evertz 2025 and the Handbook of Prenatal and Perinatal Psychology** give the first fetal movements by week after de Vries 1982 ("7th week" and so on); "finger movement 12th", "eye movements 16th"; swallowing from 11 weeks.
 - **Primary.** De Vries counted from the last period and gave earliest occurrences such as 7 + 4; written as ordinal weeks, each date moves about a week early. Several listed items are not de Vries data; earliest swallowing was 12 + 4 weeks and yawning 11 + 3. *Standing:* measured in women (11 fetuses, weekly).
-- **Locator.** note 27 §10 items 1–3, 15; note 06 Later corrections II.
+- **Locator.** note 27 §10 rows "first appearance of fetal behaviour", "yawning", "generalized movements", "swallowing onset"; note 06 "Fetal capacities by week".
 
 ### `textbook.pelvis-resonance` (a trade book)
 - **Hüther & Weser** (trade book): the mother's voice reaches the fetus by bone conduction through her spine and pelvis; the pelvis resonates at 2500–3000 Hz.
 - **Primary.** The bone conduction measured is from the fluid into the fetal inner ear (in sheep); nothing supports a 2.5–3 kHz pelvic resonance; recordings found energy at 100–500 Hz and none there. *Standing:* seen in sheep; measured in women (belly surface).
-- **Locator.** note 27 §10 item 6; note 21 §8 item 7; note 06 Later corrections.
+- **Locator.** note 27 §10 row "mother's voice by spine and pelvis bone conduction"; note 21 §8 item 7; note 06 "Fetal capacities by week".
 
 ### `textbook.startles-and-movements` (an atlas)
 - **Piontelli's 2010 atlas** (as note 14 records it): up to 13 weeks each general movement is preceded by a startle; startles peak at 13 weeks; general movements peak at 10–11 weeks and decline.
 - **Primary.** De Vries 1985: "no special relationship" (807 startles in the 10 s before movements, 864 after, 539 during); startles most frequent at 9 weeks; general movements plateau at 11.5–15.5 % of the time from 10 to 19 weeks. *Standing:* measured in women (6 fetuses for the startle count).
-- **Locator.** note 27 §10 items 17–18; note 14 Later corrections II.
+- **Locator.** note 27 §10 rows "startle–GM coupling", "general-movement course"; note 14 §1.
 
 ## Figures that earlier drafts had wrong
 
@@ -276,12 +276,12 @@ by id in `sourceIds`.
 ### `fixed.implantation-denominator`
 - **Earlier.** Note 07 §2c: "6–12 days after ovulation; 84 % on day 8, 9 or 10 … 189 conceptions".
 - **Now.** The 6–12 days and 84 % refer to the 141 pregnancies that lasted at least six weeks after the last period; early losses ran from 6 to 18 days. The signal marks invasion, not attachment. *Standing:* measured in women (hormone in urine).
-- **Locator.** note 26 §9; note 07 Later corrections II.
+- **Locator.** note 26 §9; note 07 §2c.
 
 ### `fixed.who-charts`
 - **Earlier.** Note 07 §2e: "WHO fetal growth charts — these use **GA by ultrasound**, not PF" (the same said of INTERGROWTH-21st).
 - **Now.** Both count weeks from the last period, admitting only women whose early crown–rump length agreed within 7 days. *Standing:* measured in women (method of the charts).
-- **Locator.** note 23 §8 item 1; note 27 §10 item 11.
+- **Locator.** note 23 §8 item 1; note 27 §10 row "gestational age in IG14 and WHO charts".
 
 ### `fixed.tube-sides`
 - **Earlier.** Note 07: of the sperm counted in women's tubes, the "ovulatory ampulla holds more than the other".
@@ -291,7 +291,7 @@ by id in `sourceIds`.
 ### `fixed.istanbul-thresholds`
 - **Earlier.** Note 07 took sizes from the Istanbul consensus: "PN ~20–30 µm (1PN cutoff "≥31 µm" diameter, IST 2025)"; "zygote <113 µm (IST)"; a normal egg and zona size.
 - **Now.** The consensus gives only thresholds: ≥ 31 µm marks a single large pronucleus, < 113 µm is a one-study risk threshold, and no normal egg size or zona thickness is given. *Standing:* human cells in a dish; the normal values remain inferred.
-- **Locator.** note 20 §10; note 07 Later corrections.
+- **Locator.** note 20 §10; note 07 §2b.
 
 ### `fixed.mislabelled-table`
 - **Earlier.** Note 20 §3b: "blastocyst formation in embryos that became live births", 98.4 / 112.4 / 131.6 / 151.2 h.
@@ -301,7 +301,7 @@ by id in `sourceIds`.
 ### `fixed.first-hour-timings`
 - **Earlier.** Note 24 §7a, from a 2019 review: sleep "about an hour and a half" after birth, familiarisation "20 minutes or more"; and "interruption disturbs the sequence".
 - **Now.** The primary film study (Widström 2011, 28 babies): first look at the mother at a median 15.5 min, crawling 36, suckling 62 (15 of 28), sleep 70; the separation finding (Righard 1990, not randomised) reads "was associated with". *Standing:* measured in women and newborns.
-- **Locator.** note 28 §10 items 12–14; note 24 Later corrections II.
+- **Locator.** note 28 §10 rows "WID 2019 timing column", "WID Table 1 'no row 6'", "interruption in the first 2 h"; note 24 "Further findings from notes 22–28".
 
 ### `fixed.first-cry`
 - **Earlier.** An earlier draft: "first hour: cry ~2 min".
@@ -346,7 +346,7 @@ by id in `sourceIds`.
 ### `fixed.quickening`
 - **Earlier.** Quickening placed at weeks 16–20 after fertilisation (corpus window days 112–140).
 - **Now.** A range stated from the last period was put on the fertilisation axis without shifting, so it runs about two weeks late; quickening 14–22 weeks from the last period. *Standing:* cited.
-- **Locator.** note 27 §10 item 12.
+- **Locator.** note 27 §10 row "quickening".
 
 ### `fixed.clinical-thresholds`
 - **Earlier.** Preterm below 259 days, post-term above 294 days, viability below 154 days, applied to days after fertilisation (an earlier compilation); fundal height on the same axis.
@@ -355,7 +355,7 @@ by id in `sourceIds`.
 ### `fixed.fluid-and-length-tables`
 - **Earlier.** Amniotic fluid bands by week (30–100 mL at week 12 … 400–900 at week 40) and crown–rump lengths for weeks 12–36, both flagged "TODO(verify)" in an earlier compilation.
 - **Now.** Fluid is computed from Brace & Wolf's equation (about 12 mL at 8 weeks, a peak about 870–930 mL at 33–34 weeks, about 670 mL at 40); for length WHO gives no crown–rump length and Sadler's bins remain the only source. *Standing:* measured in women (705 fluid measurements); lengths a gap.
-- **Locator.** note 07 Later corrections II; note 23 §8 item 3.
+- **Locator.** note 07 §2e; note 23 §8 item 3.
 
 ### `fixed.vanishing-twin`
 - **Earlier.** A vanishing twin in "up to 30 % of fertilizations" (Peschek, Handbook p. 510).
@@ -369,7 +369,7 @@ by id in `sourceIds`.
 ### `fixed.eyelids`
 - **Earlier.** Eyelids fused "until roughly week 20", reopening at week 24, open at week 28 (corpus, inconsistent within itself).
 - **Now.** Eyelid opening at 26 weeks, or blinking at 23–26 weeks, by the conventions the sources state. *Standing:* cited.
-- **Locator.** note 27 §10 item 21.
+- **Locator.** note 27 §10 row "eye movements".
 
 ### `fixed.raffai-preterm`
 - **Earlier.** Bonding analysis lowering preterm birth to "less than 0.2 percent" (one retelling) or "from 10 % to zero" (another, note 15).
@@ -394,7 +394,7 @@ by id in `sourceIds`.
 ### `fixed.sperm-absent`
 - **Earlier.** Note 07: the egg's cloud circles in the mouse tube "independent of sperm"; "no sperm required".
 - **Now.** "In the absence of sperm": no sperm were present, and independence from sperm was not tested. *Standing:* seen in mice (living tube).
-- **Locator.** note 22 §6; note 07 Later corrections (rotation verdict).
+- **Locator.** note 22 §6; note 07 rotation verdict.
 
 ### `fixed.zona-crossing`
 - **Earlier.** A draft of the opening's steps: "an oblique slit, minutes long".
@@ -516,7 +516,7 @@ name nothing. The ten questions for a reproductive biologist are in
 ### `open.sperm-length` — how long a human sperm is
 - **Sides.** 46 µm (unsourced) against about 55 µm and about 60 µm; none from a measuring paper read.
 - **Would settle.** A primary measurement of head, midpiece and tail (note 19 §6 item 2).
-- **Locator.** note 19 §5; note 07 Later corrections; scene sheet §5 item 22.
+- **Locator.** note 19 §5; note 07 §2a; scene sheet §5 item 22.
 
 ### `open.voice-direction` — the mother's voice against a stranger's
 - **One side.** The fetal heart rose to the mother's recorded voice and fell to a stranger's (Kisilevsky 2003, 60 fetuses, abstract); a novelty response to the mother's voice (2009).
@@ -526,19 +526,19 @@ name nothing. The ten questions for a reproductive biologist are in
 
 ### `open.hearing-onset` — when hearing begins
 - **Sides.** One response to 500 Hz at 19 weeks in one fetus; responsiveness "begins about the 24th week"; 96 % respond to 250–500 Hz by 27 weeks; secondary figures of 16–24 weeks. Onset is a range that depends on method and stimulus.
-- **Locator.** note 27 §5e, §10 items 4, 23; note 06 Later corrections II; note 14 Later corrections.
+- **Locator.** note 27 §5e, §10 row "hearing onset"; note 06 "Fetal capacities by week"; note 14 §3 "Hearing".
 
 ### `open.cord-winding` — does movement lengthen the cord
 - **Sides.** Fetal activity "has been demonstrated to stimulate umbilical cord growth" (cited), and its role "is disputed" — both in the same registry papers; indirect support only (breech babies have fewer long cords). *Standing:* cited, contested.
-- **Locator.** note 21 §8 item 4; note 23 §8 item 6; note 14 Later corrections.
+- **Locator.** note 21 §8 item 4; note 23 §8 item 6; note 14 §8 `fet.umbilical`.
 
 ### `open.hiccups` — do all fetuses hiccup early
 - **Sides.** Present in all fetuses from 10 to 17 weeks (de Vries 1985) against 22 % of fetuses at 11–14 weeks in 10-minute recordings (Lu 2016). The notes name no settling study.
-- **Locator.** note 14 Later corrections II; note 23 §6.
+- **Locator.** note 14 §1 (hiccups); note 23 §6.
 
 ### `open.dish-week-two` — when the first spaces form in the cultured embryo
 - **Sides.** Two sister culture studies disagree by 2–4 days on the first lacunae (day 8 against day 12) and about threefold on epiblast cell counts. Both in a dish, with few embryos after attachment.
-- **Locator.** note 26 §9; note 13 Later corrections II.
+- **Locator.** note 26 §9; note 13 §2 (day 9).
 
 ### `open.stage-ages-2010` — the ages of stages 6–10
 - **Sides.** The 1956/1987 specimen ages (stage 6 at 13 days … stage 10 at 22 ± 1) against the 2010 ages (16–18? … 28–30?), which rest on ultrasound length–age relations that cannot measure the earliest embryos. Any day number for stages 6–10 is contested.
@@ -577,8 +577,8 @@ are only the places where the notes set a claim beside a measurement.
 - `lineage.fetal-feeling` — Piontelli on what she saw and what a fetus may feel: note 14 §5 "Her epistemics".
 - `lineage.loss-figures` — the "30 % to 70 %" of the psychological literature beside Hertig's counts: note 18 §7; note 23 §8 item 8.
 - `lineage.maternal-stress` — how the piece can speak of maternal stress after Buss 2010 and DiPietro 2012: note 24 §10.
-- `lineage.gentle-birth` — the gentle-birth claims of notes 02 and 05 beside the one randomised Leboyer trial: note 28 §8; note 05 Later corrections II.
-- `lineage.first-hour` — Renggli's "within ¾ hour", the "golden hour", babies who "müssen nicht weinen" and Castellino's forty-minute window, beside Righard 1990 and Widström 2011: note 28 §10 items 1–4, 19; note 02 and note 04 Later corrections II.
+- `lineage.gentle-birth` — the gentle-birth claims of notes 02 and 05 beside the one randomised Leboyer trial: note 28 §8; note 05 "Bearing of notes 22–28 on this note".
+- `lineage.first-hour` — Renggli's "within ¾ hour", the "golden hour", babies who "müssen nicht weinen" and Castellino's forty-minute window, beside Righard 1990 and Widström 2011: note 28 §10 rows "Righard's '¾ hour' self-attachment", "'gently born babies must not cry'", "sensitive period of the first hours", "self-attachment and the 'golden hour'", "Castellino's 'forty minute window'"; note 02 "Bearing on the rows below"; note 04 "Bearing of notes 22–28 on this note".
 - `lineage.own-time` — the owner's thesis that a baby comes "on its own time", point by point: note 30 §9, §11.
 - `lineage.periphery` — van der Wal's "two bodies" and what is the child's and what the mother's: note 31 §11; `DECISIONS.md`.
 - `lineage.contact` — what prenatal psychology claims about touch, voices and feelings from outside, beside what was measured; the contact practices and their controlled studies: note 34 §9, §12, §13.
