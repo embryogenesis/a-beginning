@@ -1,6 +1,6 @@
 {
- "0.3 to 0.45 mm": "da 0,3 a 0,45 mm",
- "0.75 to 0.96 mm": "da 0,75 a 0,96 mm",
+ "0.3 to 0.45 mm": "da 0,3 a 0,45 mm",
+ "0.75 to 0.96 mm": "da 0,75 a 0,96 mm",
  "13 to 17": "da 13 a 17",
  "From about day 9 after ovulation, a little of her plasma seeps into the spaces of the child’s outer layer (preserved specimens).": "Dal giorno 9 circa dopo l’ovulazione, un po’ del suo plasma si infiltra negli spazi dello strato esterno del bambino (preparati conservati).",
  "The early placenta lives on gland secretions and her plasma. Her blood flows freely among its branches only from about weeks 10 to 12 of her count (specimens, scans).": "La placenta precoce vive di secrezioni delle ghiandole e del plasma di lei. Il suo sangue scorre libero tra le sue ramificazioni solo dalle settimane 10–12 circa del suo conteggio (preparati, ecografie).",
@@ -30,7 +30,7 @@
  "ovulation": "ovulazione",
  "period due": "mestruazione attesa",
  "her count: {span} (day {day}) from her last period": "conteggio di lei: {span} (giorno {day}) dall’ultima mestruazione",
- "about {sac} mm across the sac, the middle of {n} scans": "circa {sac} mm di diametro del sacco, il valore di mezzo di {n} ecografie",
+ "about {sac} mm across the sac, the middle of {n} scans": "circa {sac} mm di diametro del sacco, il valore di mezzo di {n} ecografie",
  "week {wk} of her count; only the size is measured, the shape is drawn": "settimana {wk} del conteggio di lei; è misurata solo la grandezza, la forma è disegnata",
  "{size} across, on preserved specimens": "{size} di diametro, su preparati conservati",
  "{po} days after ovulation (usual count)": "{po} giorni dopo l’ovulazione (conteggio abituale)",
