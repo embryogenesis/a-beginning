@@ -50,7 +50,7 @@ const ids52 = new Set([...note52.matchAll(/^\*\*(K\d{2,3}) —/gm)].map((m) => m
 // notes 60-66: no entry ids; a line names the number of its candidate ("C10") in the note's "Candidates for A Beginning"
 const LATER = {
   note60: '60-ijpppm-full-texts-part-1.md', note61: '61-ijpppm-full-texts-part-2.md', note62: '62-ijpppm-full-texts-part-3.md',
-  note63: '63-video-transcripts-2026-12.md', note64: '64-grof-further-titles.md', note65: '65-adzema-some-graf.md', note66: '66-new-books-2026-12-20.md',
+  note63: '63-video-transcripts-appleton-kalef-sills-films.md', note64: '64-grof-further-titles.md', note65: '65-adzema-some-graf.md', note66: '66-verny-carman-leboyer-magli-atlas.md',
 };
 const later = {};
 for (const [key, file] of Object.entries(LATER)) {
