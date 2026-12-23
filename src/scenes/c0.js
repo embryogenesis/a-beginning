@@ -515,8 +515,8 @@ const SCENE = {
           // English was laid out with
           const fewAt = (t1, t2) => {
             const w1 = textWidth(t1, 11), w2 = textWidth(t2, 11);
-            const gl = xa + Math.max(98, w1 / 2 + 12), gr = xe - Math.max(134, w2 - 10);
-            if (gr - gl >= Math.max(290, fw + 40)) return { w1, w2, one: true, ok: true };
+            const gl = xa + Math.max(98, w1 / 2 + 12), gr = xe - Math.max(134, w2 + 4); // the menopause words end at xe + 6: 10 px clear of them
+            if (gr - gl >= Math.max(290, fw + 40)) return { w1, w2, gl, gr, one: true, ok: true };
             const fl = wrap(few, Math.max(190, gr - gl), 11, 36); // English: 'a few hundred are released in all,' / 'one in each cycle'
             const fx = (gl + gr) / 2, marks = [[xa - w1 / 2, xa + w1 / 2], [xe + 6 - w2, xe + 6]];
             const hits = (l) => { const w = textWidth(l, 11); return !/\s/.test(l.trim()) && marks.some(([m0, m1]) => fx + w / 2 > m0 && fx - w / 2 < m1); };
@@ -547,7 +547,7 @@ const SCENE = {
           }
           if (!compact) {
             // between the two end marks' words; where the gap is too narrow for one line (a window about 1000 px wide) it stands on two
-            if (F.one) h.label(few, (xa + xe) / 2 + 20, y - 14, { key: 'few', size: 11, align: 'center', alpha: 0.85 });
+            if (F.one) h.label(few, clamp((xa + xe) / 2 + 20, F.gl + fw / 2, F.gr - fw / 2), y - 14, { key: 'few', size: 11, align: 'center', alpha: 0.85 });
             else {
               const fl = F.ok ? F.fl : wrap(few, Math.max(80, F.gr - F.gl), 11); // no room even beside the short forms: as narrow as the gap
               fl.forEach((l, i) => h.label(l, (F.gl + F.gr) / 2, y - 12 - (fl.length - 1 - i) * 12, { key: i ? 'few' + (i + 1) : 'few', size: 11, align: 'center', alpha: 0.85 }));

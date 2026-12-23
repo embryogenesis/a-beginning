@@ -46,7 +46,7 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
     nh.id = 'h-s-needs';
     nh.tabIndex = -1;
     nd.appendChild(nh);
-    nd.appendChild(list(data.needs, 'needs'));
+    nd.appendChild(list(data.needs, 'needs', 3)); // under an h2: the labels in a claim are h3
     genEl = nd;
     secEls.set('s-needs', nd);
   }
@@ -122,14 +122,14 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
     sec.appendChild(el('p', 'lead', s.lead));
     const plain = s.items.filter((i) => i.kind !== 'resource');
     const res = s.items.filter((i) => i.kind === 'resource');
-    if (plain.length) sec.appendChild(list(plain));
+    if (plain.length) sec.appendChild(list(plain, '', 3));
     if (res.length) {
       sec.appendChild(el('h3', 'reslab', T.resourceLabel));
-      sec.appendChild(list(res, 'res'));
+      sec.appendChild(list(res, 'res', 4)); // under the h3 'reslab'
     }
     if (s.needs.length) {
       sec.appendChild(el('h3', 'needlab', T.needsLabel));
-      sec.appendChild(list(s.needs, 'needs'));
+      sec.appendChild(list(s.needs, 'needs', 4));
     }
     page.appendChild(sec);
     secEls.set(s.id, sec);
@@ -147,14 +147,15 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
   page.appendChild(works);
   root.appendChild(page);
 
-  function list(items, cls) {
+  // `level`: the level of the labels inside each opened claim, one below the heading the list stands under (no level skipped)
+  function list(items, cls, level) {
     const ul = el('ul', 'claims' + (cls ? ' ' + cls : ''));
-    for (const it of items) ul.appendChild(claim(it, cls === 'needs'));
+    for (const it of items) ul.appendChild(claim(it, cls === 'needs', 'h' + level));
     return ul;
   }
 
   /** One line: the statement and, directly with it, who says it; opened, the quotation, what research shows, the source. */
-  function claim(it, isNeed = false) {
+  function claim(it, isNeed = false, hl = 'h4') {
     const li = el('li', isNeed ? 'claim need' : 'claim');
     const d = el('details');
     const sm = el('summary');
@@ -175,14 +176,14 @@ export function buildReflection(root, { data, chapters, hrefOfSection, hrefOfCha
       more.appendChild(bq);
       if (q.note) {
         more.appendChild(el('p', 'rnote', sentenceStart(q.note))); // a line of its own: a sentence
-        more.appendChild(el('h4', null, tr('Original, in {language}', { language: T.langName(q.lang) })));
+        more.appendChild(el(hl, null, tr('Original, in {language}', { language: T.langName(q.lang) })));
         const o = el('p', 'rorig', q.original);
         o.lang = q.lang;
         more.appendChild(o);
       }
     }
     if (it.research) {
-      more.appendChild(el('h4', null, T.researchLabel));
+      more.appendChild(el(hl, null, T.researchLabel));
       more.appendChild(el('p', 'rresearch', it.research));
     }
     more.appendChild(el('p', 'src', it.source));

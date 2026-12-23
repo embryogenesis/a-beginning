@@ -704,7 +704,7 @@ Leboyer's slow hands (Arrival).
 
 A quiet sheet the viewer can open before the journey and at any time in it. Before the journey: "Not now" in the dialog
 "Before you begin" opens it, and closing it returns to that dialog (nothing is paused there, because nothing runs). In the
-journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter, or Shift pressed alone ("The keyboard"). In a scene, opening it pauses the journey; closing
+journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter, or Shift pressed alone, or Escape with nothing open ("The keyboard"). In a scene, opening it pauses the journey; closing
 it (Escape, or "Return to the journey") leaves the journey paused with Pause showing "Resume". The sheet covers the whole page
 on the paper ground and shows the whole text at once: a title, the paragraphs in one well-spaced column, an optional credit
 line, then the line "If something came up, write it down." The column scrolls inside the sheet with a visible scrollbar
@@ -769,9 +769,11 @@ own keys), none with Ctrl, Cmd or Alt held, and no letter while the focus is in 
 | Space | pause / resume (on a focused button Space presses that button instead) | a scene |
 | ← or P | the previous chapter (from Reflection: chapter 13) | a scene, Reflection |
 | → or N | the next chapter (from chapter 13: Reflection) | a scene, Reflection |
+| 0 – 9 | that chapter, at its first scene, as its chip does (10–13 have no key of their own) | a scene, Reflection |
 | C | open or close the chapter list (where the compact switch is shown, up to 1180 px) | a scene, Reflection |
 | Shift, alone | open the centring sheet (pressed and let go within 600 ms, no other key or click in between) | a scene |
-| Escape | close what is open: the centring sheet, About, a panel or card, the chapter list, the menu; the dialog read again; before the journey, the dialog back to the front page | everywhere |
+| Escape | close what is open: the centring sheet, About, a panel or card, the chapter list, the menu; the dialog read again; before the journey, the dialog back to the front page. With nothing open in a scene: open the centring sheet (so Escape opens and closes it) | everywhere |
+| ↑ / ↓ | the time strip later / earlier, one step (Shift: five); not while the focus is in a panel, the chapter list, a field or on the strip itself (which takes them anyway) | a scene with a time strip |
 | + / − | go closer / step back | a scene |
 | V / Shift+V | another voice / the previous one | a scene, Voices on |
 | W | In words, open or close | a scene |
@@ -781,7 +783,8 @@ own keys), none with Ctrl, Cmd or Alt held, and no letter while the focus is in 
 | M | the menu (phone) | a scene |
 | ← → ↑ ↓, PageUp/PageDown, Home/End | along the time strip, while it has the focus (Shift: five steps) | the strip |
 
-The arrows leave the chapter alone while the focus is on the strip, in a field or in the language list. In the centring
+The arrows leave the chapter alone while the focus is on the strip, in a field or in the language list. An Escape that
+closes something (the chapter list marks it with `preventDefault`, a panel stops it) never also opens the centring sheet. In the centring
 sheet and About the arrows, PageUp/PageDown and Space scroll the text. `tools/acts/keys.mjs` checks them.
 
 ### Things that are not obvious

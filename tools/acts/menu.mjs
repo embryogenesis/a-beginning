@@ -56,10 +56,32 @@ export default async (page, shot) => {
   assert(await ev(() => !document.getElementById('t-forces').hidden), 'c6 has the Forces switch');
   assert(!(await vis('#t-forces')), 'it is in the closed menu');
 
+  // the clock's sentence, cut to two lines on a phone, is a button: Enter and Space show all of it and shut it again,
+  // without touching the pause
+  const cs = () => ev(() => { const c = document.getElementById('clock-sentence'); return { role: c.getAttribute('role'), exp: c.getAttribute('aria-expanded'), tab: c.tabIndex, open: c.classList.contains('open'), cut: c.scrollHeight > c.clientHeight + 1 }; });
+  let c0 = await cs();
+  assert(c0.cut && c0.role === 'button' && c0.exp === 'false' && c0.tab === 0, 'the cut clock sentence is a button for the keyboard ' + JSON.stringify(c0));
+  const paused0 = await ev(() => window.womb.S.paused);
+  await page.focus('#clock-sentence'); await key('Enter'); await settle();
+  c0 = await cs();
+  assert(c0.open && !c0.cut && c0.exp === 'true', 'Enter shows all of it ' + JSON.stringify(c0));
+  await key('Space'); await settle();
+  c0 = await cs();
+  assert(!c0.open && c0.exp === 'false', 'Space shuts it again ' + JSON.stringify(c0));
+  assert((await ev(() => window.womb.S.paused)) === paused0, 'and leaves the pause as it was');
+
+  // for screen readers: the chapter's name is the page's heading (without the dot before it), the words over the picture
+  // its main region; the rows of the chapter list read "6 The tube", not "6The tube"
+  assert(await ev(() => { const n = document.getElementById('scene-name'); return n.getAttribute('role') === 'heading' && n.getAttribute('aria-level') === '1'; }), 'the chapter name is a level-1 heading');
+  assert(await ev(() => document.getElementById('picture-words').getAttribute('role') === 'main'), 'the words over the picture are the main region');
+  const rowName = await ev(() => { const r = document.querySelector('.chapter-list .row[data-chapter="6"]'); return r ? r.textContent : null; });
+  assert(rowName && /^6\s\S/.test(rowName), 'a list row has a space between number and title: ' + JSON.stringify(rowName));
+
   // a small window: the compact chapter switch, and C opens its list at the current chapter
   await page.setViewportSize({ width: 1024, height: 768 });
   await ev(() => window.womb.goScene('c12')); await settle(600);
   assert(!(await vis('#t-menu')), 'no menu button in a 1024 px window');
+  assert((await ev(() => document.getElementById('clock-sentence').getAttribute('role'))) === null, 'where the clock sentence fits, it is plain text');
   assert(await vis('#t-words'), 'the tools are in the bar there');
   assert(await vis('#ribbon .chip.cur') && !(await vis('#ribbon .chips')), 'the chapters are the compact switch at 1024 px');
   await ev(() => document.activeElement && document.activeElement.blur());
@@ -70,6 +92,7 @@ export default async (page, shot) => {
   await shot('menu-list-1024');
   await key('Escape'); await settle();
   assert(!(await vis('#chapter-list')), 'Escape closes the list');
+  assert(!(await vis('#centre')), 'and opens nothing else (Escape with nothing open would open Center)');
   await page.setViewportSize({ width: 1280, height: 800 }); await settle(400);
   assert(await vis('#ribbon .chips'), 'at 1280 px the chapter chips are back');
 };

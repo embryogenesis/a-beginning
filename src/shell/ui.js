@@ -456,7 +456,7 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
   };
   cur.addEventListener('click', () => setList(list.hidden));
   const go = (id) => { setList(false); onJump(id); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { setList(false); cur.focus(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); setList(false); cur.focus(); } }); // used: the shell's Escape opens nothing else
   document.addEventListener('pointerdown', (e) => { if (!list.hidden && !container.contains(e.target)) setList(false); });
 
   function mark(sceneId) {
@@ -501,6 +501,7 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
       row.type = 'button';
       row.dataset.chapter = String(ch.n);
       row.appendChild(el('span', 'n', String(ch.n)));
+      row.appendChild(document.createTextNode(' ')); // read "0 Before", not "0Before" (a flex row draws no space for it)
       row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));
       if (c && ch.n === c.n) row.setAttribute('aria-current', 'step');
       row.addEventListener('click', () => go(first(ch)));

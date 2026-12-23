@@ -78,7 +78,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #home-link { font-style: normal; color: var(--soft); text-decoration: none; border-bottom: 1px dotted var(--soft); }
 #home-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
 #home-link:focus-visible { outline: 2px solid var(--brick); outline-offset: 2px; }
-#scene-name::before { content: ' · '; white-space: pre; font-style: normal; color: var(--soft); }
+#scene-name::before { content: ' · '; content: ' · ' / ''; white-space: pre; font-style: normal; color: var(--soft); }
 /* the journey ribbon: chapters by short name; the scenes of the current chapter; on a phone a compact form with a list */
 #ribbon { position: relative; flex: 1 1 100%; order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 #ribbon .chips { display: flex; gap: 4px; flex-wrap: nowrap; min-width: 0; }
@@ -232,7 +232,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #markers { position: absolute; left: 0; top: calc(var(--top) + 2px); z-index: 6; }
 .marker { display: inline-flex; align-items: center; justify-content: center; width: 36px; min-height: 30px; padding: 0 4px 0 2px; font: inherit; color: #4a4239; background: rgba(248, 241, 224, 0.9); border: 1px dotted var(--ink); border-left: 0; border-radius: 0 16px 16px 0; cursor: pointer; animation: appear 1.6s ease-out both; }
 .marker i { font-style: normal; font-size: 22px; line-height: 1; }
-.marker.read { opacity: 0.55; }
+.marker.read { color: var(--soft); border-color: var(--soft); } /* read: dimmed by colour, not opacity, so the dot stays above 3:1 on the paper */
 .marker:hover { background: #fff7e4; color: var(--ink); }
 @keyframes appear { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
 
@@ -415,7 +415,7 @@ body.reflecting :is(#t-words, #t-legend, #t-stories, #t-hard, #t-voices, #t-forc
 .claim .who .kind { color: var(--soft); font-style: italic; font-weight: normal; }
 .claim .who .kind::before { content: "· "; }
 .claim .more { margin: 0 0 14px; padding: 0 30px 0 0; }
-.claim .more h4 { margin: 12px 0 2px; font-size: 12.5px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); }
+.claim .more :is(h3, h4) { margin: 12px 0 2px; font-size: 12.5px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); }
 .claim .more p { font-size: 15px; line-height: 1.55; margin: 0 0 8px; }
 .claim .rq { margin: 2px 0 8px; padding: 3px 0 3px 14px; border-left: 3px solid var(--layer); font-size: 17px; line-height: 1.5; }
 .claim .rorig { color: #3a3128; }

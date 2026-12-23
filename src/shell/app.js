@@ -200,7 +200,7 @@ export async function start() {
     const stripH = Math.round(rows * STRIP_ROW);
     const stripY0 = bandY0 - stripH;
     R.strip = { x0: insets.left, x1: W - insets.right, y0: stripY0, y1: bandY0, line: stripH ? stripY0 + 46 : stripY0 - 30 };
-    $('clock-sentence').title = $('clock-sentence').textContent;
+    fitClockSentence();
     freeTarget = sceneOn
       ? { x0: insets.left, y0: insets.top + rowH + hintH, x1: right, y1: stripY0 - 4 }
       : { x0: insets.left, y0: insets.top, x1: W - insets.right, y1: H - insets.bottom };
@@ -315,6 +315,25 @@ export async function start() {
     env.rate = c.rate;
     ui.buildClock($('clock-btns'), S.scene, c.id, (id) => { if (id !== S.clockId) S.touched = true; setClock(id); flushAddress(); });
     $('clock-sentence').textContent = c.sentence;
+    fitClockSentence();
+  }
+
+  // the clock's sentence: a phone shows two lines and a tap shows all (style.css). Where it is cut (or opened), it is a
+  // button for the keyboard and for screen readers too; where it fits, plain text
+  // landmarks for screen readers: in a scene the chapter's name is the page's heading and the words over the picture are its
+  // main region; on Reflection the page has its own <main> and <h1>, and these step aside
+  function sceneLandmarks(on) {
+    const n = $('scene-name'), w = $('picture-words');
+    if (on) { n.setAttribute('role', 'heading'); n.setAttribute('aria-level', '1'); w.setAttribute('role', 'main'); }
+    else { n.removeAttribute('role'); n.removeAttribute('aria-level'); w.removeAttribute('role'); }
+  }
+
+  function fitClockSentence() {
+    const cs = $('clock-sentence'), open = cs.classList.contains('open');
+    cs.title = cs.textContent;
+    if (open || cs.scrollHeight > cs.clientHeight + 1) {
+      cs.tabIndex = 0; cs.setAttribute('role', 'button'); cs.setAttribute('aria-expanded', String(open));
+    } else { cs.removeAttribute('tabindex'); cs.removeAttribute('role'); cs.removeAttribute('aria-expanded'); }
   }
 
   function sceneRngSeed(id) { return (P.seed * 2654435761 + hashStr(id)) >>> 0; }
@@ -350,6 +369,7 @@ export async function start() {
     view.rung = scene.rungs[0];
     view.set(scene, rung == null ? scene.defaultRung : rungIndex, S.inst, instant);
     $('scene-name').textContent = scene.title;
+    sceneLandmarks(true);
     ribbon.mark(id);
     S.strip = null;
     // one short line; leaves after ~8 s or at the first touch (under reduced motion it waits for the first touch or Resume)
@@ -812,7 +832,11 @@ export async function start() {
     $('rung-name').hidden = n < 2;
   }
 
-  $('clock-sentence').addEventListener('click', () => $('clock-sentence').classList.toggle('open')); // a phone shows two lines; a tap shows all
+  const toggleClockSentence = () => { $('clock-sentence').classList.toggle('open'); fitClockSentence(); };
+  $('clock-sentence').addEventListener('click', toggleClockSentence); // a phone shows two lines; a tap shows all
+  $('clock-sentence').addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && $('clock-sentence').getAttribute('role') === 'button') { e.preventDefault(); e.stopPropagation(); toggleClockSentence(); }
+  });
   $('b-pause').addEventListener('click', () => setPaused(!S.paused));
   $('skip-pause').addEventListener('click', () => $('b-pause').focus()); // the first Tab stop of a chapter: straight to Pause
   $('b-closer').addEventListener('click', () => setRung(view.rungIndex + 1));
@@ -838,7 +862,7 @@ export async function start() {
   }
   const centre = createSheet(S, {
     root: 'centre', trigger: 't-centre', scroller: 'centre-page',
-    controls: () => [$('centre-page'), $('centre-close')],
+    controls: () => [$('centre-page'), $('centre').querySelector('.lang-slot select'), $('centre-close')].filter(Boolean),
     returnTo: (opener) => (opener && !opener.hidden ? opener : (S.mode === 'scene' ? $('t-centre') : $('dlg-no'))),
     before: () => { if (S.mode === 'scene') { if (panel.isOpen()) panel.hide(); setPaused(true); } },
     fill: () => { $('centre-close').textContent = S.mode === 'scene' ? CENTRE_UI.close : CENTRE_UI.closeAtDoors; centreFill(); },
@@ -867,7 +891,7 @@ export async function start() {
   // changes neither the address nor the scene. Focus goes into the box and comes back to the link.
   const about = createSheet(S, {
     root: 'about', trigger: 'about-link', scroller: 'about-box',
-    controls: () => [...$('about').querySelectorAll('a[href], button')],
+    controls: () => [...$('about').querySelectorAll('select, a[href], button')],
     returnTo: () => $('about-link'), refuseWhenModal: true,
   });
   const openAbout = () => about.open();
@@ -1108,25 +1132,30 @@ export async function start() {
     if (phase === 'end') flushAddress();
   }
   const stripKey = $('strip-kbd');
-  stripKey.addEventListener('keydown', (e) => {
-    if (!stripOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+  // a key on the time strip: its slider's own keys, and Up / Down from anywhere in the scene (the keydown handler below).
+  // Returns whether the key moved it
+  function stripMove(key, shift) {
+    if (!stripOn()) return false;
     const { spec, L } = S.strip;
     const step = spec.step ?? (L.max - spec.from) / 50;
     const v = spec.value;
     let to = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') to = v + step * (e.shiftKey ? 5 : 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') to = v - step * (e.shiftKey ? 5 : 1);
-    else if (e.key === 'PageUp') to = v + step * 10;
-    else if (e.key === 'PageDown') to = v - step * 10;
-    else if (e.key === 'Home') to = spec.from;
-    else if (e.key === 'End') to = L.max;
-    if (to == null) return;
-    e.preventDefault();
-    e.stopPropagation();
+    if (key === 'ArrowRight' || key === 'ArrowUp') to = v + step * (shift ? 5 : 1);
+    else if (key === 'ArrowLeft' || key === 'ArrowDown') to = v - step * (shift ? 5 : 1);
+    else if (key === 'PageUp') to = v + step * 10;
+    else if (key === 'PageDown') to = v - step * 10;
+    else if (key === 'Home') to = spec.from;
+    else if (key === 'End') to = L.max;
+    if (to == null) return false;
     spec.onChange(Math.max(spec.from, Math.min(L.max, to)), 'key', env);
     S.touched = true;
     nudge();
     flushAddress();
+    return true;
+  }
+  stripKey.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (stripMove(e.key, e.shiftKey)) { e.preventDefault(); e.stopPropagation(); }
   });
   let stripKeySig = '';
   function syncStripKey() {
@@ -1246,6 +1275,9 @@ export async function start() {
     shiftAt = e.key === 'Shift' && !e.ctrlKey && !e.metaKey && !e.altKey ? (e.repeat ? shiftAt : performance.now()) : 0;
     if (e.key === 'Escape' && menuOpen()) { setMenu(false); $('t-menu').focus(); return; }
     if (e.key === 'Escape' && panel.isOpen()) { panel.hide(); return; }
+    // Escape with nothing left to close (the chapter list has just closed itself if it was open: defaultPrevented) opens
+    // Center, as Shift alone does; Escape again closes it (modals.js)
+    if (e.key === 'Escape' && !e.defaultPrevented && S.mode === 'scene' && !S.modal && !inField(e.target)) { e.preventDefault(); openCentre($('t-centre')); return; }
     if (S.layer && S.mode === 'scene' && !S.modal && (e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey
         && !inField(e.target)) { e.preventDefault(); stepVoice(e.shiftKey ? -1 : 1); return; }
     if (S.modal || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1253,9 +1285,18 @@ export async function start() {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     // chapters, in a scene and on the page Reflection: the arrows (not where the focus takes them) and P / N
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey && !takesArrows(e.target)) { e.preventDefault(); ribbon.step(k === 'ArrowLeft' ? -1 : 1); return; }
+    // the time strip, in a scene that has one: Up later, Down earlier (Shift: five steps), not where the focus scrolls with them
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && S.mode === 'scene' && !takesArrows(e.target) && !(e.target.closest && e.target.closest('#panel, #chapter-list'))
+        && stripMove(k, e.shiftKey)) { e.preventDefault(); return; }
     if (inField(e.target)) return;
     if (k === 'p' || k === 'n') { e.preventDefault(); ribbon.step(k === 'p' ? -1 : 1); return; }
     if (k === 'c') { e.preventDefault(); ribbon.toggleList(); return; }
+    // 0-9: that chapter, at its first scene, as its chip does (10-13 have no key of their own: the arrows, N / P, the list)
+    if (k.length === 1 && k >= '0' && k <= '9') {
+      const ch = CHAPTERS.find((c) => c.n === Number(k));
+      if (ch && chapterBuilt(ch)) { e.preventDefault(); ribbon.closeList(); if (!(S.mode === 'scene' && S.scene && S.scene.id === ch.scenes[0])) goScene(ch.scenes[0]); }
+      return;
+    }
     if (S.mode !== 'scene') return;
     if (k === 'w') press('t-words');
     else if (k === 'h') press('t-legend');
@@ -1419,6 +1460,7 @@ export async function start() {
     $('frame').hidden = false;
     document.body.classList.add('reflecting');
     $('scene-name').textContent = REFLECTION_UI.title;
+    sceneLandmarks(false);
     document.title = REFLECTION_UI.documentTitle;
     ribbon.closeList();
     ribbon.mark(REFLECTION_PAGE.id);

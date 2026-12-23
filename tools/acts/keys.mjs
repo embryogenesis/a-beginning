@@ -106,6 +106,8 @@ export default async (page, shot) => {
     await key('Space');
     assert(await page.evaluate(() => window.womb.S.paused), 'Space on the sheet does not toggle the pause');
     await key('Tab');
+    assert(await page.evaluate(() => document.activeElement === document.querySelector('#centre .lang-slot select')), 'Tab reaches the language list in the corner');
+    await key('Tab');
     assert((await focused()).startsWith('centre-close'), 'Tab reaches Return to the journey');
     await key('Tab');
     assert((await focused()).startsWith('centre-page'), 'Tab stays on the sheet');
@@ -289,6 +291,21 @@ export default async (page, shot) => {
   await key('p'); await page.waitForTimeout(600);
   assert((await sceneId()) === 'c13' && (await page.evaluate(() => window.womb.S.mode)) === 'scene', 'P from Reflection returns to chapter 13');
   await offFields();
+  // 0-9: that chapter, from a scene and from Reflection
+  await key('6'); await page.waitForTimeout(500);
+  assert((await chapterOf()) === 6, '6 opens chapter 6: ' + (await chapterOf()));
+  await offFields();
+  await key('0'); await page.waitForTimeout(500);
+  assert((await chapterOf()) === 0, '0 opens chapter 0');
+  await page.evaluate(() => window.womb.goScene('c13')); await page.waitForTimeout(400);
+  await offFields();
+  await key('n'); await page.waitForTimeout(600);
+  assert((await page.evaluate(() => window.womb.S.mode)) === 'reflection', 'on Reflection again');
+  await offFields();
+  await key('3'); await page.waitForTimeout(600);
+  assert((await page.evaluate(() => window.womb.S.mode)) === 'scene' && (await chapterOf()) === 3, '3 from Reflection opens chapter 3');
+  await page.evaluate(() => window.womb.goScene('c13')); await page.waitForTimeout(400);
+  await offFields();
   // Space pauses with the focus off the buttons
   const q0 = await page.evaluate(() => window.womb.S.paused);
   await key('Space');
@@ -300,6 +317,7 @@ export default async (page, shot) => {
     assert((await page.evaluate(() => window.womb.panel.kind)) === kind, k.toUpperCase() + ' opens ' + kind);
     await key('Escape'); await page.waitForTimeout(150);
     assert(!(await visible('#panel')), 'Escape closes ' + kind);
+    assert(!(await visible('#centre')), 'Escape that closes ' + kind + ' opens nothing else');
   }
   // Shift alone opens the centring sheet; Shift with another key does not; Escape closes it
   await offFields();
@@ -315,5 +333,40 @@ export default async (page, shot) => {
   assert(!(await visible('#centre')), 'Escape closes the centring sheet');
   await key('Shift'); await page.waitForTimeout(300); // reopened and closed again: Shift works more than once
   assert(await visible('#centre'), 'Shift opens the sheet again');
+  await key('Escape'); await page.waitForTimeout(200);
+  // Escape with nothing open opens it too, Escape again closes it; Escape that closes the chapter list opens nothing
+  await offFields();
+  await key('Escape'); await page.waitForTimeout(300);
+  assert(await visible('#centre'), 'Escape with nothing open opens the centring sheet');
+  await key('Escape'); await page.waitForTimeout(200);
+  assert(!(await visible('#centre')), 'Escape again closes it');
+  await offFields();
+  await key('c'); await page.waitForTimeout(200);
+  if (await visible('#chapter-list')) {
+    await key('Escape'); await page.waitForTimeout(200);
+    assert(!(await visible('#chapter-list')) && !(await visible('#centre')), 'Escape closes the chapter list and opens nothing else');
+  }
+  // Up and Down move the time strip (chapter 0 has one): Up later, Down earlier, Shift five steps; not while a panel is open
+  await page.evaluate(() => window.womb.goScene('c0')); await page.waitForTimeout(600);
+  await offFields();
+  const sv = () => page.evaluate(() => window.womb.S.strip && window.womb.S.strip.spec.value);
+  const sv0 = await sv();
+  assert(typeof sv0 === 'number', 'chapter 0 has a time strip');
+  await key('ArrowUp'); await page.waitForTimeout(250);
+  const sv1 = await sv();
+  assert(sv1 > sv0, 'Up moves the strip later: ' + sv0 + ' -> ' + sv1);
+  await key('ArrowDown'); await page.waitForTimeout(250);
+  assert(Math.abs((await sv()) - sv0) < 1e-6, 'Down moves it back');
+  await key('Shift+ArrowUp'); await page.waitForTimeout(250);
+  const sv5 = await sv();
+  assert(Math.abs((sv5 - sv0) - 5 * (sv1 - sv0)) < 1e-6, 'Shift+Up moves five steps');
+  assert(!(await visible('#centre')), 'Shift with Up does not open the sheet');
+  await page.focus('#b-pause');
+  await key('ArrowDown'); await page.waitForTimeout(250);
+  assert((await sv()) < sv5, 'with the focus on a button Down still moves the strip');
+  await key('w'); await page.waitForTimeout(200);
+  const vp = await sv();
+  await key('ArrowUp'); await page.waitForTimeout(250);
+  assert((await sv()) === vp, 'with a panel open Up leaves the strip alone');
   await key('Escape');
 };

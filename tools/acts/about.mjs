@@ -60,10 +60,11 @@ export default async (page, shot) => {
     for (const s of ['free software under the GNU Affero General Public License, version 3 or later', 'told from the child’s side', 'This site sets no cookies and loads nothing from other sites.']) assert(text.includes(s), where + ': text has "' + s + '"');
     await shot(`about-${where}${sfx}-open`);
 
-    // Tab stays inside: every link, Close, and round again; Shift+Tab goes back
+    // Tab stays inside: the language list, every link, Close, and round again; Shift+Tab goes back
     const seq = [];
-    for (let i = 0; i < links.length + 2; i++) { await key('Tab'); seq.push(await ev(() => document.activeElement.id || document.activeElement.textContent)); }
-    const want = [...links.map((l) => l[0]), 'about-close', links[0][0]];
+    const langId = await ev(() => document.querySelector('#about .lang-slot select').id); // the language list in the corner comes first
+    for (let i = 0; i < links.length + 3; i++) { await key('Tab'); seq.push(await ev(() => document.activeElement.id || document.activeElement.textContent)); }
+    const want = [langId, ...links.map((l) => l[0]), 'about-close', langId];
     assert(JSON.stringify(seq) === JSON.stringify(want), where + ': Tab stays in the box ' + JSON.stringify(seq));
     await key('Shift+Tab');
     assert((await ev(() => document.activeElement.id)) === 'about-close', where + ': Shift+Tab wraps back');
@@ -111,8 +112,7 @@ export default async (page, shot) => {
   await box('c9');
   {
     const p0 = await ev(() => window.womb.S.paused);
-    await page.focus('#b-pause'); await key('Escape'); // keep focus off buttons: Space on the page pauses
-    await ev(() => document.activeElement.blur());
+    await ev(() => document.activeElement.blur()); // keep focus off buttons: Space on the page pauses (no Escape here: with nothing open it opens Center)
     await key('Space');
     assert((await ev(() => window.womb.S.paused)) === !p0, 'after closing, Space toggles the pause again');
     await key('Space');

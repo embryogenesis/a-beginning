@@ -184,9 +184,13 @@ export default async (page, shot) => {
   const p1 = await sumSel(ri);
   await page.mouse.click(p1.x, p1.y);
   await settle(150);
-  const opened = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, research: (c.querySelector('.rresearch') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent), vis: c.querySelector('.more').getBoundingClientRect().height > 0 }; }, ri);
+  const opened = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { open: c.querySelector('details').open, q: (c.querySelector('.rq') || {}).textContent, research: (c.querySelector('.rresearch') || {}).textContent, src: (c.querySelector('.src') || {}).textContent, h4: [...c.querySelectorAll('.more :is(h3, h4)')].map((h) => h.textContent), vis: c.querySelector('.more').getBoundingClientRect().height > 0 }; }, ri);
   const it = flat[ri];
   assert(opened.open && opened.vis, 'a click opens the item');
+  // the outline has no gaps: no heading is more than one level below the one before it (the labels in a claim are h3 under a
+  // section's h2, h4 under its h3 'reslab' / 'needlab')
+  const skip = await ev(() => { let prev = 1; for (const h of document.querySelectorAll('#reflection :is(h1, h2, h3, h4, h5, h6)')) { const l = +h.tagName[1]; if (l > prev + 1) return h.tagName + ' after h' + prev + ': ' + h.textContent; prev = l; } return null; });
+  assert(!skip, 'no heading level skipped: ' + skip);
   assert(opened.q === it.quote && opened.src === it.source && opened.research === it.research, 'quotation, research and source show');
   assert(opened.h4.includes('What research shows and does not'), 'the research under its plain label');
   await shot(name('opened'));
@@ -226,7 +230,7 @@ export default async (page, shot) => {
   const dp = await ev((k) => { const r = document.querySelectorAll('#s-12-caesarean .claim.need summary')[k].getBoundingClientRect(); return { x: r.left + 40, y: r.top + 10 }; }, dn);
   await page.mouse.click(dp.x, dp.y);
   await settle(150);
-  const dnd = await ev((k) => { const c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, dn);
+  const dnd = await ev((k) => { const c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('.more :is(h3, h4)')].map((h) => h.textContent) }; }, dn);
   assert(dnd.q === cs.needs[dn].quoteGloss && dnd.orig === cs.needs[dn].quote && dnd.lang === 'de' && /^translated from German/i.test(dnd.note) && dnd.h4.includes('Original, in German'), 'a need with a German quotation shows its gloss and the original marked German');
   await ev((k) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('#s-12-caesarean .claim.need')[k]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 120; }, dn);
   await settle(100);
@@ -240,7 +244,7 @@ export default async (page, shot) => {
   const p2 = await sumSel(di);
   await page.mouse.click(p2.x, p2.y);
   await settle(150);
-  const de = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('h4')].map((h) => h.textContent) }; }, di);
+  const de = await ev((i) => { const c = document.querySelectorAll('.claim:not(.need)')[i]; return { q: c.querySelector('.rq').textContent, orig: c.querySelector('.rorig').textContent, lang: c.querySelector('.rorig').lang, note: (c.querySelector('.rnote') || {}).textContent, h4: [...c.querySelectorAll('.more :is(h3, h4)')].map((h) => h.textContent) }; }, di);
   assert(de.q === flat[di].quoteGloss && de.orig === flat[di].quote && de.lang === 'de', 'a German quotation shows its gloss and the original marked German');
   assert(/^translated from German/i.test(de.note) && de.h4.includes('Original, in German'), 'it says so');
   await ev((i) => { const r = document.getElementById('reflection'), c = document.querySelectorAll('.claim:not(.need)')[i]; r.scrollTop += c.getBoundingClientRect().top - r.getBoundingClientRect().top - 30; }, di);
