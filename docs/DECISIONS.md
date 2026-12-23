@@ -95,7 +95,12 @@ What follows:
   and is drawn as biology. The words "the child's own body" and "dies at
   birth" are van der Wal's reading, adopted here; where the piece says them it
   says whose words they are. The picture must not draw tissue continuity that
-  is not there.
+  is not there. Inside the lineage the same rule has an early form: Mott,
+  "in effect the fetus and the placenta are not two organisms, but parts of a
+  single one" (*The Universal Design of Creation*, 1964, pdf p. 332 [310];
+  corpus note 77 §7, §10). The card `fact.11.things-before-people` sets it
+  against Buchholz, who counts placenta, cord and fluid as things the child
+  meets (corpus note 80).
 - Sizes and changes of placenta, sac, membranes, yolk sac and cord by week
   come from corpus note 31.
 

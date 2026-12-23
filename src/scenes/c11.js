@@ -132,7 +132,8 @@
 
 // Added from Grossinger 2000 via corpus note 41 (stories only, nothing drawn; no genitals are drawn on the shared body): fact.11.eyes-closed
 // (closing checked, reopening textbook), fact.11.one-set-two-ways (checked in substance), fact.11.white-coat and fact.11.testes-travel (textbook
-// retellings, unchecked), fact.11.placenta-sibling (lineage: Redgrove quoted).
+// retellings, unchecked), fact.11.placenta-sibling (lineage: Redgrove quoted). From corpus notes 80 and 77: fact.11.things-before-people (lineage:
+// Buchholz and Mott quoted).
 
 import { grab, put, clockFree, holdFor, holdReset, latchReached, reachedBit, reachedFrom } from './state.js';
 import { tr, fmtNum } from '../i18n/i18n.js';
@@ -188,6 +189,7 @@ const scene = {
     { id: 'fact.11.testes-travel', at: 380 },
     { id: 'fact.11.fluid-renewed', at: 430 },
     { id: 'fact.11.placenta-sibling', at: 470 },
+    { id: 'fact.11.things-before-people', at: 495 },
     { id: 'fact.11.a-smell-met-before-birth', at: 520 },
   ],
 

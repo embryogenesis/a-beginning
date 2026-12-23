@@ -377,7 +377,7 @@
    "kind": "text",
    "where": [
     "src/scenes/index.js:28  ['c11', tr('In the womb'), () => import('./c11.js')],",
-    "src/scenes/c11.js:157  title: tr('In the womb'),"
+    "src/scenes/c11.js:158  title: tr('In the womb'),"
    ]
   },
   "Birth": {
@@ -779,7 +779,7 @@
     "src/shell/meta.js:47  if (mm < 1000) return tr('{n} cm', { n: fmtNum(Number((mm / 10).toPrecision(3))) });",
     "src/shell/meta.js:78  [[0.1, tr('{n} mm', { n: fmtNum(0.1) })], [1, tr('{n} mm', { n: fmtNum(1) })], [10, tr('{n} cm', { n: fmtNum(1) })], [100, tr('{n} cm', { n: fmtNum(10) })], [1000, tr('{n} m', { n: fmtNum(1) })]].forE",
     "src/shell/meta.js:78  [[0.1, tr('{n} mm', { n: fmtNum(0.1) })], [1, tr('{n} mm', { n: fmtNum(1) })], [10, tr('{n} cm', { n: fmtNum(1) })], [100, tr('{n} cm', { n: fmtNum(10) })], [1000, tr('{n} m', { n: fmtNum(1) })]].forE",
-    "src/scenes/c11.js:433  h.label(tr('{n} cm', { n: fmtNum(Number((interp(FUNDAL_NODES, G.w) / 10).toFixed(0))) }), e1[0] + 12, e1[1] - 2, { key: 'tp.lab', size: 12, align: 'left', alpha: 0.9 * A });"
+    "src/scenes/c11.js:435  h.label(tr('{n} cm', { n: fmtNum(Number((interp(FUNDAL_NODES, G.w) / 10).toFixed(0))) }), e1[0] + 12, e1[1] - 2, { key: 'tp.lab', size: 12, align: 'left', alpha: 0.9 * A });"
    ]
   },
   "{n} m": {
@@ -2836,7 +2836,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c8.js:279  streak: tr('streak groove'), int: tr('middle strip'), coel: tr('body cavity'), ao: tr('aortae'), amn: tr('amnion'), skin: tr('skin'), rod: tr('rod'), crest: tr('neural crest'),",
-    "src/scenes/c11.js:551  [G.wall - HER_LAYERS.skin / 2, narrow ? tr('skin') : tr('skin 0.2 cm')],"
+    "src/scenes/c11.js:553  [G.wall - HER_LAYERS.skin / 2, narrow ? tr('skin') : tr('skin 0.2 cm')],"
    ]
   },
   "the cord": {
@@ -17115,7 +17115,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:266  id: 'day', label: tr('A day'),",
-    "src/scenes/c11.js:949  a.push({ id: 'day', label: tr('A day'), pressed: this.dayOn });"
+    "src/scenes/c11.js:951  a.push({ id: 'day', label: tr('A day'), pressed: this.dayOn });"
    ]
   },
   "One day of the child’s life in about 48 seconds: the hours of the day and of her three meals. The week stays where it is while the day goes by.": {
@@ -17158,7 +17158,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:281  id: 'voice', label: v.kind === 'her' ? tr('Her voice') : tr('A voice from outside'),",
-    "src/scenes/c11.js:944  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
+    "src/scenes/c11.js:946  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
    ]
   },
   "A voice from outside": {
@@ -17530,574 +17530,574 @@
   "breakfast": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:152  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
+    "src/scenes/c11.js:153  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
    ]
   },
   "lunch": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:152  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
+    "src/scenes/c11.js:153  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
    ]
   },
   "dinner": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:152  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
+    "src/scenes/c11.js:153  const MEALS = [[8, tr('breakfast')], [13, tr('lunch')], [19, tr('dinner')]]; // the hours of her meals are ours"
    ]
   },
   "movement, touch, hearing, growth and crowding (weeks 10 to 40 from the last period)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:158  blurb: tr('movement, touch, hearing, growth and crowding (weeks 10 to 40 from the last period)'),"
+    "src/scenes/c11.js:159  blurb: tr('movement, touch, hearing, growth and crowding (weeks 10 to 40 from the last period)'),"
    ]
   },
   "Let the weeks pass, or drag a finger down the front of her belly.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:161  hint: tr('Let the weeks pass, or drag a finger down the front of her belly.'),"
+    "src/scenes/c11.js:162  hint: tr('Let the weeks pass, or drag a finger down the front of her belly.'),"
    ]
   },
   "The child is at term. The way on goes through birth.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:162  thresholdText: tr('The child is at term. The way on goes through birth.'),"
+    "src/scenes/c11.js:163  thresholdText: tr('The child is at term. The way on goes through birth.'),"
    ]
   },
   "Months": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:165  { id: 'weeks', label: tr('Months'), rate: (30 * WEEK_S) / 600, sentence: tr('One second here is about eight and a half hours there. The thirty weeks pass in ten minutes. The small beating marks keep t"
+    "src/scenes/c11.js:166  { id: 'weeks', label: tr('Months'), rate: (30 * WEEK_S) / 600, sentence: tr('One second here is about eight and a half hours there. The thirty weeks pass in ten minutes. The small beating marks keep t"
    ]
   },
   "One second here is about eight and a half hours there. The thirty weeks pass in ten minutes. The small beating marks keep their own time.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:165  { id: 'weeks', label: tr('Months'), rate: (30 * WEEK_S) / 600, sentence: tr('One second here is about eight and a half hours there. The thirty weeks pass in ten minutes. The small beating marks keep t"
+    "src/scenes/c11.js:166  { id: 'weeks', label: tr('Months'), rate: (30 * WEEK_S) / 600, sentence: tr('One second here is about eight and a half hours there. The thirty weeks pass in ten minutes. The small beating marks keep t"
    ]
   },
   "One second here is one second there. The weeks hardly move; the beats and the answers run at their measured pace.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:166  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The weeks hardly move; the beats and the answers run at their measured pace.') },"
+    "src/scenes/c11.js:167  { id: 'real', label: tr('As it happens'), rate: 1, sentence: tr('One second here is one second there. The weeks hardly move; the beats and the answers run at their measured pace.') },"
    ]
   },
   "Her body around": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:171  { id: 'body', label: tr('Her body around'), x: 0, y: -60, span: 900, spanUm: null },"
+    "src/scenes/c11.js:172  { id: 'body', label: tr('Her body around'), x: 0, y: -60, span: 900, spanUm: null },"
    ]
   },
   "The room and the child": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:172  { id: 'room', label: tr('The room and the child'), x: 0, y: 0, span: 140, spanUm: null },"
+    "src/scenes/c11.js:173  { id: 'room', label: tr('The room and the child'), x: 0, y: 0, span: 140, spanUm: null },"
    ]
   },
   "The child’s hand and face": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:173  { id: 'face', label: tr('The child’s hand and face'), x: 0, y: 0, span: 50, follow: 1, spanUm: null },"
+    "src/scenes/c11.js:174  { id: 'face', label: tr('The child’s hand and face'), x: 0, y: 0, span: 50, follow: 1, spanUm: null },"
    ]
   },
   "the child’s outline: one jointed figure drawn from proportion (the lengths are measured where a table holds them, from 14 weeks the head, belly, thigh bone and upper-arm bone; before 14 weeks the line for the belly, thigh and arm, and the head’s share between the textbook half at 10 weeks and the table at 14, are ours); the length of spine and head together (the crown-rump line with 4% for the curve of a child lying neutral), the shape of the trunk (the rows of chapter 12’s term child, scaled by the belly), the shin, forearm, hand and foot lengths against the bones, the thickness of every limb, its posture, how it drifts and turns: no body surface exists for any week": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:197  tr('the child’s outline: one jointed figure drawn from proportion (the lengths are measured where a table holds them, from 14 weeks the head, belly, thigh bone and upper-arm bone; before 14 weeks the "
+    "src/scenes/c11.js:199  tr('the child’s outline: one jointed figure drawn from proportion (the lengths are measured where a table holds them, from 14 weeks the head, belly, thigh bone and upper-arm bone; before 14 weeks the "
    ]
   },
   "the face, week by week: the profile drawn at 10 weeks and at term and everything between (a high forehead and small face early, the nose, lips and chin growing out, the ear low and small and then rising to its place), where the eye, brows, lashes, nose and mouth lie, the closed lids as a bulge, the open mouth, the tongue, the hand with its four fingers and thumb and the foot with its toes, and the angle every joint bends to (each joint bends one way only)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:198  tr('the face, week by week: the profile drawn at 10 weeks and at term and everything between (a high forehead and small face early, the nose, lips and chin growing out, the ear low and small and then "
+    "src/scenes/c11.js:200  tr('the face, week by week: the profile drawn at 10 weeks and at term and everything between (a high forehead and small face early, the nose, lips and chin growing out, the ear low and small and then "
    ]
   },
   "every pose and every movement as a movement: which week brings which movement is from the sources, how it looks is ours (the angles, the speed inside a movement, which hand, which way it turns)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:199  tr('every pose and every movement as a movement: which week brings which movement is from the sources, how it looks is ours (the angles, the speed inside a movement, which hand, which way it turns)'),"
+    "src/scenes/c11.js:201  tr('every pose and every movement as a movement: which week brings which movement is from the sources, how it looks is ours (the angles, the speed inside a movement, which hand, which way it turns)'),"
    ]
   },
   "how often the rare movements come: startles (measured about every two minutes, drawn every 25 to 75 seconds), changes of position (up to about one in three minutes, drawn every 20 seconds or so at the peak), hiccup bouts, stretches, yawns (drawn every 97 seconds), cord grasps and kicks; the shares of time (general movement, breathing, the four states) are kept as measured, in real time": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:200  tr('how often the rare movements come: startles (measured about every two minutes, drawn every 25 to 75 seconds), changes of position (up to about one in three minutes, drawn every 20 seconds or so at"
+    "src/scenes/c11.js:202  tr('how often the rare movements come: startles (measured about every two minutes, drawn every 25 to 75 seconds), changes of position (up to about one in three minutes, drawn every 20 seconds or so at"
    ]
   },
   "where in the week each thing begins and ends when the sources only give a first sighting or a range, and the movements after 20 weeks where the studies stop (the arm, head and mouth rates before 21 weeks are ours)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:201  tr('where in the week each thing begins and ends when the sources only give a first sighting or a range, and the movements after 20 weeks where the studies stop (the arm, head and mouth rates before 2"
+    "src/scenes/c11.js:203  tr('where in the week each thing begins and ends when the sources only give a first sighting or a range, and the movements after 20 weeks where the studies stop (the arm, head and mouth rates before 2"
    ]
   },
   "the turn head down at about 26 to 29 weeks (the sources give the share of children lying breech, not the week at which one child turns), and head down at term": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:202  tr('the turn head down at about 26 to 29 weeks (the sources give the share of children lying breech, not the week at which one child turns), and head down at term'),"
+    "src/scenes/c11.js:204  tr('the turn head down at about 26 to 29 weeks (the sources give the share of children lying breech, not the week at which one child turns), and head down at term'),"
    ]
   },
   "the look of the skin: its color and thinness week by week, the vessels, the wrinkles, where the vernix lies, the lanugo and head hair as pencil strokes, brows, lashes, nails, the ear, and the fatness of the limbs": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:203  tr('the look of the skin: its color and thinness week by week, the vessels, the wrinkles, where the vernix lies, the lanugo and head hair as pencil strokes, brows, lashes, nails, the ear, and the fatn"
+    "src/scenes/c11.js:205  tr('the look of the skin: its color and thinness week by week, the vessels, the wrinkles, where the vernix lies, the lanugo and head hair as pencil strokes, brows, lashes, nails, the ear, and the fatn"
    ]
   },
   "the room: the size of the womb week by week (only the child, the water, the placenta and the cord are measured; the height from 16 weeks follows the tape with the lower pole where we put it, the width is a ratio of the height, 0.85 to 30 weeks and 0.62 at 40 as chapter 12 draws it; a room of this section would hold about twice the volume the sources give for child, water and placenta together, 1.0 liter at 20 weeks, 3.0 at 30 and 5.3 at 40 counting 1 g as 1 mL, and the womb is not an ellipsoid), the womb wall drawn about 6.5 mm thick, how the wall gives where a limb reaches the water’s edge, and the sac growing out to meet the wall at about 16 weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:204  tr('the room: the size of the womb week by week (only the child, the water, the placenta and the cord are measured; the height from 16 weeks follows the tape with the lower pole where we put it, the w"
+    "src/scenes/c11.js:206  tr('the room: the size of the womb week by week (only the child, the water, the placenta and the cord are measured; the height from 16 weeks follows the tape with the lower pole where we put it, the w"
    ]
   },
   "where the womb lies in her: how far its long axis leans forward over the pubic bone (12 degrees at 10 weeks, 31 at 20, 36 at 28 and 33 at 40, the last being chapter 12’s), where its lower pole lies (in the pelvic inlet, 38 mm behind the top of the pubic bone and level with it, from 16 weeks, as chapter 12’s womb lies against the same bones; its height then follows from the tape: it is the height at which the belly line from the pubic bone to the top of the womb has the length the tape gives), where the womb stands before 16 weeks (no figure was found; it grows out of the pelvis in the first three months, as a textbook says), and the way the wall and her belly give where a foot presses": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:205  tr('where the womb lies in her: how far its long axis leans forward over the pubic bone (12 degrees at 10 weeks, 31 at 20, 36 at 28 and 33 at 40, the last being chapter 12’s), where its lower pole lie"
+    "src/scenes/c11.js:207  tr('where the womb lies in her: how far its long axis leans forward over the pubic bone (12 degrees at 10 weeks, 31 at 20, 36 at 28 and 33 at 40, the last being chapter 12’s), where its lower pole lie"
    ]
   },
   "the tightenings of the womb: how often and how long (the sources give a rate for the busiest hours; most hours have none)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:206  tr('the tightenings of the womb: how often and how long (the sources give a rate for the busiest hours; most hours have none)'),"
+    "src/scenes/c11.js:208  tr('the tightenings of the womb: how often and how long (the sources give a rate for the busiest hours; most hours have none)'),"
    ]
   },
   "the shape of the sac and the inner sac before they fuse, the small ticks of the villi; the yolk sac: its place between the two sacs (the inner sac is drawn dented where it lies), that it is pear-shaped from week 10 (a textbook photograph; the scan papers call a healthy sac round), that its size falls in a straight line from 5.3 mm at 10 weeks to 4.2 at 12, the short tail of the vein that fades over the week after 10, and that it is gone at 13 weeks (the sources run from after 12 to 13 weeks and 6 days)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:207  tr('the shape of the sac and the inner sac before they fuse, the small ticks of the villi; the yolk sac: its place between the two sacs (the inner sac is drawn dented where it lies), that it is pear-s"
+    "src/scenes/c11.js:209  tr('the shape of the sac and the inner sac before they fuse, the small ticks of the villi; the yolk sac: its place between the two sacs (the inner sac is drawn dented where it lies), that it is pear-s"
    ]
   },
   "the line of her body in every week (a slim woman of about 1.6 m, from the neck to the thighs, seen from the side as she stands; no outline of a pregnant body is held), her posture (that the back curves deeper, that she leans back, that the pelvis tips and the lower ribs open are in the sources; how far is ours), her breast, her lower ribs, the navel as a place, the place of her heart and throat; the belly wall drawn 3.3 cm thick from the skin to the water (the middle of 2.3–3.8 cm, a modeled range), the skin, the muscle and the womb’s wall as given and the fat (about 2 cm) as what is left; the weeks between the measured heights of the womb (a straight line)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:208  tr('the line of her body in every week (a slim woman of about 1.6 m, from the neck to the thighs, seen from the side as she stands; no outline of a pregnant body is held), her posture (that the back c"
+    "src/scenes/c11.js:210  tr('the line of her body in every week (a slim woman of about 1.6 m, from the neck to the thighs, seen from the side as she stands; no outline of a pregnant body is held), her posture (that the back c"
    ]
   },
   "her bones: the pelvis and the two lowest bones of the lumbar spine are traced (the same ones chapter 12 draws, from one adult woman) and are set upright by us; the bones above them are copies of the fourth lumbar bone, turned and stepped up by us; the ribs are our line": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:209  tr('her bones: the pelvis and the two lowest bones of the lumbar spine are traced (the same ones chapter 12 draws, from one adult woman) and are set upright by us; the bones above them are copies of t"
+    "src/scenes/c11.js:211  tr('her bones: the pelvis and the two lowest bones of the lumbar spine are traced (the same ones chapter 12 draws, from one adult woman) and are set upright by us; the bones above them are copies of t"
    ]
   },
   "the placenta’s place on the back wall, its size before 16 weeks, the straight line between its two measured sizes (16 weeks and term), and its thickness before 12 weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:210  tr('the placenta’s place on the back wall, its size before 16 weeks, the straight line between its two measured sizes (16 weeks and term), and its thickness before 12 weeks'),"
+    "src/scenes/c11.js:212  tr('the placenta’s place on the back wall, its size before 16 weeks, the straight line between its two measured sizes (16 weeks and term), and its thickness before 12 weeks'),"
    ]
   },
   "the cord’s course, thickness and twist (a turn every 5 cm is the delivered cord’s; how it looks is ours), and its length before 28 weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:211  tr('the cord’s course, thickness and twist (a turn every 5 cm is the delivered cord’s; how it looks is ours), and its length before 28 weeks'),"
+    "src/scenes/c11.js:213  tr('the cord’s course, thickness and twist (a turn every 5 cm is the delivered cord’s; how it looks is ours), and its length before 28 weeks'),"
    ]
   },
   "the child’s hand, face, eye and mouth, and every movement as a movement: first dates and rates exist for some, not how they look; the wide yawn, the lip corners drawn up, the eye opening for a moment": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:212  tr('the child’s hand, face, eye and mouth, and every movement as a movement: first dates and rates exist for some, not how they look; the wide yawn, the lip corners drawn up, the eye opening for a mom"
+    "src/scenes/c11.js:214  tr('the child’s hand, face, eye and mouth, and every movement as a movement: first dates and rates exist for some, not how they look; the wide yawn, the lip corners drawn up, the eye opening for a mom"
    ]
   },
   "the tempo of the hand to the face (a cycle of 34 seconds), the sucking, and the arm, head and mouth movements at the measured rates before 21 weeks, where no rate is held": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:213  tr('the tempo of the hand to the face (a cycle of 34 seconds), the sucking, and the arm, head and mouth movements at the measured rates before 21 weeks, where no rate is held'),"
+    "src/scenes/c11.js:215  tr('the tempo of the hand to the face (a cycle of 34 seconds), the sucking, and the arm, head and mouth movements at the measured rates before 21 weeks, where no rate is held'),"
    ]
   },
   "the finger, how far the belly gives under it, the rings of a voice, their speed and fading, and the beam of light and how far it reaches": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:214  tr('the finger, how far the belly gives under it, the rings of a voice, their speed and fading, and the beam of light and how far it reaches'),"
+    "src/scenes/c11.js:216  tr('the finger, how far the belly gives under it, the rings of a voice, their speed and fading, and the beam of light and how far it reaches'),"
    ]
   },
   "how often the child answers a sound before 27 weeks (one time in three from 19 weeks, though first answers were reported from 16) and from 27 weeks (every time); the answer drawn is the one measured to a low tone, except for her live voice at 36 weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:215  tr('how often the child answers a sound before 27 weeks (one time in three from 19 weeks, though first answers were reported from 16) and from 27 weeks (every time); the answer drawn is the one measur"
+    "src/scenes/c11.js:217  tr('how often the child answers a sound before 27 weeks (one time in three from 19 weeks, though first answers were reported from 16) and from 27 weeks (every time); the answer drawn is the one measur"
    ]
   },
   "the hours of the day and of her meals (breakfast at 8, lunch at 13, dinner at 19), and the speed of the day (48 seconds for 24 hours)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:216  tr('the hours of the day and of her meals (breakfast at 8, lunch at 13, dinner at 19), and the speed of the day (48 seconds for 24 hours)'),"
+    "src/scenes/c11.js:218  tr('the hours of the day and of her meals (breakfast at 8, lunch at 13, dinner at 19), and the speed of the day (48 seconds for 24 hours)'),"
    ]
   },
   "the order of the four states in their 60-second round (the shares are cited; the order and the round are ours)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:217  tr('the order of the four states in their 60-second round (the shares are cited; the order and the round are ours)'),"
+    "src/scenes/c11.js:219  tr('the order of the four states in their 60-second round (the shares are cited; the order and the round are ours)'),"
    ]
   },
   "the speed of the months: ten minutes for thirty weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:218  tr('the speed of the months: ten minutes for thirty weeks'),"
+    "src/scenes/c11.js:220  tr('the speed of the months: ten minutes for thirty weeks'),"
    ]
   },
   "skin 0.2 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:551  [G.wall - HER_LAYERS.skin / 2, narrow ? tr('skin') : tr('skin 0.2 cm')],"
+    "src/scenes/c11.js:553  [G.wall - HER_LAYERS.skin / 2, narrow ? tr('skin') : tr('skin 0.2 cm')],"
    ]
   },
   "fat": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:552  [(G.wt + HER_LAYERS.muscle + G.wall - HER_LAYERS.skin) / 2, narrow ? tr('fat') : tr('fat, about 2 cm')],"
+    "src/scenes/c11.js:554  [(G.wt + HER_LAYERS.muscle + G.wall - HER_LAYERS.skin) / 2, narrow ? tr('fat') : tr('fat, about 2 cm')],"
    ]
   },
   "fat, about 2 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:552  [(G.wt + HER_LAYERS.muscle + G.wall - HER_LAYERS.skin) / 2, narrow ? tr('fat') : tr('fat, about 2 cm')],"
+    "src/scenes/c11.js:554  [(G.wt + HER_LAYERS.muscle + G.wall - HER_LAYERS.skin) / 2, narrow ? tr('fat') : tr('fat, about 2 cm')],"
    ]
   },
   "muscle": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:553  [G.wt + HER_LAYERS.muscle / 2, narrow ? tr('muscle') : tr('muscle 0.5 cm')],"
+    "src/scenes/c11.js:555  [G.wt + HER_LAYERS.muscle / 2, narrow ? tr('muscle') : tr('muscle 0.5 cm')],"
    ]
   },
   "muscle 0.5 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:553  [G.wt + HER_LAYERS.muscle / 2, narrow ? tr('muscle') : tr('muscle 0.5 cm')],"
+    "src/scenes/c11.js:555  [G.wt + HER_LAYERS.muscle / 2, narrow ? tr('muscle') : tr('muscle 0.5 cm')],"
    ]
   },
   "womb wall": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:554  [G.wt / 2, narrow ? tr('womb wall') : tr('womb wall 0.65 cm')],"
+    "src/scenes/c11.js:556  [G.wt / 2, narrow ? tr('womb wall') : tr('womb wall 0.65 cm')],"
    ]
   },
   "womb wall 0.65 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:554  [G.wt / 2, narrow ? tr('womb wall') : tr('womb wall 0.65 cm')],"
+    "src/scenes/c11.js:556  [G.wt / 2, narrow ? tr('womb wall') : tr('womb wall 0.65 cm')],"
    ]
   },
   "about 3.3 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:562  if (tA > 0.03) h.label(narrow ? tr('about 3.3 cm') : tr('all together, about 3.3 cm'), x, S[1] + (1.5 * 15 + 3 + 13) * px, { key: 'r.lt', size: 11, align: 'left', alpha: 0.85 * tA });"
+    "src/scenes/c11.js:564  if (tA > 0.03) h.label(narrow ? tr('about 3.3 cm') : tr('all together, about 3.3 cm'), x, S[1] + (1.5 * 15 + 3 + 13) * px, { key: 'r.lt', size: 11, align: 'left', alpha: 0.85 * tA });"
    ]
   },
   "all together, about 3.3 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:562  if (tA > 0.03) h.label(narrow ? tr('about 3.3 cm') : tr('all together, about 3.3 cm'), x, S[1] + (1.5 * 15 + 3 + 13) * px, { key: 'r.lt', size: 11, align: 'left', alpha: 0.85 * tA });"
+    "src/scenes/c11.js:564  if (tA > 0.03) h.label(narrow ? tr('about 3.3 cm') : tr('all together, about 3.3 cm'), x, S[1] + (1.5 * 15 + 3 + 13) * px, { key: 'r.lt', size: 11, align: 'left', alpha: 0.85 * tA });"
    ]
   },
   "3.5 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:683  if (w < 11) return tr('3.5 cm');"
+    "src/scenes/c11.js:685  if (w < 11) return tr('3.5 cm');"
    ]
   },
   "{a} to {b} cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:685  return tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum(b[3] / 10) });",
-    "src/scenes/c11.js:886  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
+    "src/scenes/c11.js:687  return tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum(b[3] / 10) });",
+    "src/scenes/c11.js:888  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
    ]
   },
   "child: no value held": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:757  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
+    "src/scenes/c11.js:759  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
    ]
   },
   "the child’s heart: no value held for these weeks": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:757  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
+    "src/scenes/c11.js:759  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
    ]
   },
   "child’s heart {n} a minute": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:757  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
+    "src/scenes/c11.js:759  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
    ]
   },
   "the child’s heart: about {n} a minute (+5.8 after her voice)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:757  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
+    "src/scenes/c11.js:759  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
    ]
   },
   "the child’s heart: about {n} a minute": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:757  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
+    "src/scenes/c11.js:759  rows.push({ k: 'c', t: cb == null ? (narrow ? tr('child: no value held') : tr('the child’s heart: no value held for these weeks')) : (narrow ? tr('child’s heart {n} a minute', { n: fmtNum(Math.round(c"
    ]
   },
   "her heart {n} a minute": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:758  rows.push({ k: 'm', t: narrow ? tr('her heart {n} a minute', { n: fmtNum(Math.round(mb)) }) : tr('her heart: about {n} a minute, at rest', { n: fmtNum(Math.round(mb)) }) });"
+    "src/scenes/c11.js:760  rows.push({ k: 'm', t: narrow ? tr('her heart {n} a minute', { n: fmtNum(Math.round(mb)) }) : tr('her heart: about {n} a minute, at rest', { n: fmtNum(Math.round(mb)) }) });"
    ]
   },
   "her heart: about {n} a minute, at rest": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:758  rows.push({ k: 'm', t: narrow ? tr('her heart {n} a minute', { n: fmtNum(Math.round(mb)) }) : tr('her heart: about {n} a minute, at rest', { n: fmtNum(Math.round(mb)) }) });"
+    "src/scenes/c11.js:760  rows.push({ k: 'm', t: narrow ? tr('her heart {n} a minute', { n: fmtNum(Math.round(mb)) }) : tr('her heart: about {n} a minute, at rest', { n: fmtNum(Math.round(mb)) }) });"
    ]
   },
   "womb top {n} cm up": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:761  rows.push({ k: 'f', t: narrow ? tr('womb top {n} cm up', { n: fmtNum(Number(f.toFixed(0))) }) : tr('womb top: about {n} cm up (tape)', { n: fmtNum(Number(f.toFixed(0))) }) });"
+    "src/scenes/c11.js:763  rows.push({ k: 'f', t: narrow ? tr('womb top {n} cm up', { n: fmtNum(Number(f.toFixed(0))) }) : tr('womb top: about {n} cm up (tape)', { n: fmtNum(Number(f.toFixed(0))) }) });"
    ]
   },
   "womb top: about {n} cm up (tape)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:761  rows.push({ k: 'f', t: narrow ? tr('womb top {n} cm up', { n: fmtNum(Number(f.toFixed(0))) }) : tr('womb top: about {n} cm up (tape)', { n: fmtNum(Number(f.toFixed(0))) }) });"
+    "src/scenes/c11.js:763  rows.push({ k: 'f', t: narrow ? tr('womb top {n} cm up', { n: fmtNum(Number(f.toFixed(0))) }) : tr('womb top: about {n} cm up (tape)', { n: fmtNum(Number(f.toFixed(0))) }) });"
    ]
   },
   "the child now: {state}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:764  if (sw) rows.push({ k: 's', t: narrow ? sw : tr('the child now: {state}', { state: sw }) });"
+    "src/scenes/c11.js:766  if (sw) rows.push({ k: 's', t: narrow ? sw : tr('the child now: {state}', { state: sw }) });"
    ]
   },
   ", her {meal}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:774  if (d < 1) s += tr(', her {meal}', { meal: nm });"
+    "src/scenes/c11.js:776  if (d < 1) s += tr(', her {meal}', { meal: nm });"
    ]
   },
   ", 2nd hour after her {meal}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:777  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
+    "src/scenes/c11.js:779  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
    ]
   },
   ", 3rd hour after her {meal}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:777  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
+    "src/scenes/c11.js:779  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
    ]
   },
   ", 4th hour after her {meal}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:777  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
+    "src/scenes/c11.js:779  s += k === 1 ? tr(', 2nd hour after her {meal}', { meal: nm }) : k === 2 ? tr(', 3rd hour after her {meal}', { meal: nm }) : tr(', 4th hour after her {meal}', { meal: nm });"
    ]
   },
   ", the child’s busiest hours": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:780  if (w >= 37 && h >= 21 && h < 25 || w >= 37 && h < 1) s += tr(', the child’s busiest hours');"
+    "src/scenes/c11.js:782  if (w >= 37 && h >= 21 && h < 25 || w >= 37 && h < 1) s += tr(', the child’s busiest hours');"
    ]
   },
   "her blood among the villi": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "placenta 200 cm³": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "answers a hand": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "no longer on its back": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "head down": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "most water": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "rest and waking": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:844  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
+    "src/scenes/c11.js:846  ? [{ at: 12, label: tr('her blood among the villi'), up: true }, { at: 16, label: tr('placenta 200 cm³'), up: true }, { at: 21, label: tr('answers a hand'), up: true }, { at: 24, label: tr('no longer "
    ]
   },
   "her blood": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:845  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
+    "src/scenes/c11.js:847  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
    ]
   },
   "a hand": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:845  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
+    "src/scenes/c11.js:847  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
    ]
   },
   "room": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:845  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
+    "src/scenes/c11.js:847  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
    ]
   },
   "waking": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:845  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
+    "src/scenes/c11.js:847  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
    ]
   },
   "weeks since the last period: {n}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:866  e.hand.label(tr('weeks since the last period: {n}', { n: fmtNum(wk) }), f.cx, spec.y + 14, { key: 'weeks.read', size: 12, align: 'center', alpha: 0.9 });"
+    "src/scenes/c11.js:868  e.hand.label(tr('weeks since the last period: {n}', { n: fmtNum(wk) }), f.cx, spec.y + 14, { key: 'weeks.read', size: 12, align: 'center', alpha: 0.9 });"
    ]
   },
   "3.5 cm (middle value)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:885  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
+    "src/scenes/c11.js:887  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
    ]
   },
   "living women, IVF-dated, ultrasound": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:885  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
+    "src/scenes/c11.js:887  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
    ]
   },
   "textbook table, preserved and living": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:886  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
+    "src/scenes/c11.js:888  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
    ]
   },
   "the sac, 46.5 mm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:888  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
+    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
    ]
   },
   "the child, crown to rump": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:888  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr",
-    "src/scenes/c11.js:893  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin",
-    "src/scenes/c11.js:897  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr",
+    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin",
+    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "living women, 30,416 pregnancies dated by IVF, ultrasound, weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:888  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
+    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
    ]
   },
   "placenta about 20 cm across, cord 57.5 to 62 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:893  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
+    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
    ]
   },
   "placenta: MRI in 169 women; cord: 797,096 births measured after birth; weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:893  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
+    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
    ]
   },
   "placenta about 11 cm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:897  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "placenta about {n} cm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:897  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "living women, MRI, 169 women; weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:898  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
+    "src/scenes/c11.js:900  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
    ]
   },
   "two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:898  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
+    "src/scenes/c11.js:900  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
    ]
   },
   "Measured at two weeks only; the rest is drawn between": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:899  source: 'corpus note 31 §4c', standing: exact ? 'woman' : 'animal', standingWords: exact ? undefined : tr('Measured at two weeks only; the rest is drawn between'), // i18n-skip: citation"
+    "src/scenes/c11.js:901  source: 'corpus note 31 §4c', standing: exact ? 'woman' : 'animal', standingWords: exact ? undefined : tr('Measured at two weeks only; the rest is drawn between'), // i18n-skip: citation"
    ]
   },
   "The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:905  if (w < 11.7) return { text: tr('The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.'), "
+    "src/scenes/c11.js:907  if (w < 11.7) return { text: tr('The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.'), "
    ]
   },
   "Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between weeks 8 and 12.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:906  if (w < 16) return { text: tr('Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between w"
+    "src/scenes/c11.js:908  if (w < 16) return { text: tr('Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between w"
    ]
   },
   "Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 cm³ at term (MRI, 169 women).": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:907  if (w < 38) return { text: tr('Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 "
+    "src/scenes/c11.js:909  if (w < 38) return { text: tr('Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 "
    ]
   },
   "At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:908  return { text: tr('At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.'), standing: 'woman' };"
+    "src/scenes/c11.js:910  return { text: tr('At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.'), standing: 'woman' };"
    ]
   },
   "Stroke": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:943  { id: 'stroke', label: tr('Stroke'), pressed: this.stroking },"
+    "src/scenes/c11.js:945  { id: 'stroke', label: tr('Stroke'), pressed: this.stroking },"
    ]
   },
   "Talking": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:944  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
+    "src/scenes/c11.js:946  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
    ]
   },
   "Silent": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:946  if (live) a.push({ id: 'hers', label: tr('Silent') });"
+    "src/scenes/c11.js:948  if (live) a.push({ id: 'hers', label: tr('Silent') });"
    ]
   },
   "Outside": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:947  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
+    "src/scenes/c11.js:949  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
    ]
   },
   "A voice outside": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:947  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
+    "src/scenes/c11.js:949  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
    ]
   },
   "A light": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:948  if (w >= 33 && w < 37) a.push({ id: 'light', label: tr('A light'), pressed: this.lightAmt() > 0 });"
+    "src/scenes/c11.js:950  if (w >= 33 && w < 37) a.push({ id: 'light', label: tr('A light'), pressed: this.lightAmt() > 0 });"
    ]
   }
  },
@@ -21917,8 +21917,8 @@
    "where": [
     "fact.8.inward-outward-inward story",
     "fact.10.the-embryo-unfolds story",
-    "fact.0.newton-leaving-home story",
-    "fact.0.newton-choosing-a-life story"
+    "fact.11.things-before-people story",
+    "fact.0.newton-leaving-home story"
    ]
   },
   "Guus van der Bie, a doctor teaching embryology from Goethe's way of looking, reads the first three weeks as a rhythm: in the first week the child divides without growing; in the second most of the growth is in its outer shell, which becomes the placenta; in the third the change moves back inward, into the small disc.": {
@@ -22095,7 +22095,7 @@
     "fact.11.never-quiet display"
    ]
   },
-  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); Benzaquen 1990, 10 women in labor after the waters had broken, 6 with an epidural (unweighted, 97.4 dB at 12.5 hertz, 59.2 at 100, 48.4 at 500, 43.3 at 1,000; the same during and between contractions); another labor series of 9 women (abstract); Querleu 1988: 28 dBA away from the placenta, the louder values published earlier (85 to 90 dB) lying below 32 hertz; measured in women (labor only). The two figures are far apart and neither settles the other.": {
+  "Woodward 1992 thesis: hydrophone through the cervix in labor, 8 women (about 90 dB unweighted); Benzaquen 1990, 10 women in labor after the waters had broken, 6 with an epidural (unweighted, 97.4 dB at 12.5 hertz, 59.2 at 100, 48.4 at 500, 43.3 at 1,000; the same during and between contractions, with and without an epidural, and in first and later pregnancies); another labor series of 9 women (abstract); Querleu 1988: 28 dBA away from the placenta, the louder values published earlier (85 to 90 dB) lying below 32 hertz; measured in women (labor only). The two figures are far apart and neither settles the other.": {
    "kind": "text",
    "where": [
     "fact.11.never-quiet how"
@@ -22119,7 +22119,7 @@
     "fact.11.not-a-drum display"
    ]
   },
-  "Benzaquen 1990, 10 women in labor after the waters had broken, 6 with an epidural, hydrophone at the fetal neck; the authors think the sound heard was blood flowing to the placenta, which falls in a contraction; where heard, the level varied about 10 dB with each beat (Woodward, 8 women).": {
+  "Benzaquen 1990, 10 women in labor after the waters had broken, 6 with an epidural, hydrophone at the fetal neck; the authors think the sound heard was blood flowing to the placenta, which falls in a contraction; her bowel sounds, a low rumbling and a high tinkling, were picked up in 3 women, at 40 to 60 dB, in the range above 200 hertz; where heard, the level varied about 10 dB with each beat (Woodward, 8 women).": {
    "kind": "text",
    "where": [
     "fact.11.not-a-drum how"
@@ -22257,7 +22257,7 @@
     "fact.11.whose-hand display"
    ]
   },
-  "DeCasper & Prescott 1984 and Lee 2014 (newborns; abstracts); the one study of the father's touch (abstract) reports no father-specific effect; the contact practices were tested only on parents; a haptonomist's own account (Dolto 1997) reports the child moving toward a light hand and toward the father's hands from practitioners' observations, with no counts or recordings; cited.": {
+  "DeCasper & Prescott 1984 and Lee 2014 (newborns; abstracts); the one study of the father's touch (abstract) reports no father-specific effect; the contact practices were tested only on parents; a haptotherapist's own account (Catherine Dolto-Tolitch, 1997) reports the child moving toward a light hand and toward the father's hands from practitioners' observations, with no counts or recordings; her team never begins the accompaniment after the start of the seventh month; cited.": {
    "kind": "text",
    "where": [
     "fact.11.whose-hand how"
@@ -23241,6 +23241,18 @@
     "fact.11.placenta-sibling how"
    ]
   },
+  "Ester Schaler Buchholz, a psychoanalyst in New York, reads the time in the womb as a time spent mostly alone. \"Except if a twin, initial ‘attachments’ are to things, not people,\" she wrote: placenta, cord, fluid and the wall of the womb \"are experienced as rhythms, shapes, and sounds that later may attach to specific people.\"": {
+   "kind": "text",
+   "where": [
+    "fact.11.things-before-people display"
+   ]
+  },
+  "Not a finding. Her own beliefs (1999), which she says ultrasound images by Piontelli confirmed; what an unborn child relates to has not been measured. In this piece placenta, cord and membranes count as part of the child; she counts them as things the child meets. Francis Mott, an early writer of the field, wrote in 1964 that \"in effect the fetus and the placenta are not two organisms, but parts of a single one.\" The biology is in the card on the placenta: it grows from the same fertilized egg as the child.": {
+   "kind": "text",
+   "where": [
+    "fact.11.things-before-people how"
+   ]
+  },
   "The osteopath John Upledger, quoted by Grossinger, calls the turn through the canal \"a twisting, wringing sort of trip that I believe actually gives the fetus its first spinal manipulation treatment.\" A craniosacral reading, not a finding.": {
    "kind": "text",
    "where": [
@@ -23948,7 +23960,7 @@
     "hard.fet.stress-grief what"
    ]
   },
-  "Renggli holds that the unborn is bathed in or soaked through by its parents' unfinished fears, and Castellino that the baby in the womb is having the mother's experience (after van der Wal). Both are claims of their schools. What they say helps: telling the baby that this is a tough day and that it is not causing it; rest for a tired mother; a parent who explains and apologizes after an outburst. Randomized trials of treating anxiety and depression in pregnancy report better infant self-regulation and stress reactivity (Milgrom 2015, cited).": {
+  "Renggli holds that the unborn is bathed in or soaked through by its parents' unfinished fears, and Castellino that the baby in the womb is having the mother's experience (after van der Wal). Both are claims of their schools. What they say helps: telling the baby that this is a tough day and that it is not causing it; rest for a tired mother; a parent who explains and apologizes after an outburst. Fodor (1949): \"The mother’s fond expectations and reassuring thoughts may have a very salutary influence on the psyche of the unborn child.\" Randomized trials of treating anxiety and depression in pregnancy report better infant self-regulation and stress reactivity (Milgrom 2015, cited).": {
    "kind": "text",
    "where": [
     "hard.fet.stress-grief reading"
@@ -24002,7 +24014,7 @@
     "hard.fet.procedures what"
    ]
   },
-  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of a report from 1978 of a fetus at 22 weeks that struck the needle and a second published report of a hand knocking it away, and of stories from mothers and doctors of babies batting at or kicking the needle, one at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. What is said to help: telling the baby beforehand that a scan is coming.": {
+  "Mothers reported seeing on the monitor how the babies withdrew from the needle (Lipsitt 1990, via Janus and Haibach; secondary and old); Chamberlain tells of a report from 1978 of a fetus at 22 weeks that struck the needle and a second published report of a hand knocking it away, and of stories from mothers and doctors of babies batting at or kicking the needle, one at about 16 weeks; there is no study. A boy said, after a chorionic villus sampling at 10 weeks: a needle came in when I was in your tummy (one anecdote). Terry advises against ultrasound; this contradicts the clinical consensus. Brisch notes that unusual findings usually cause the parents great stress. A scan is also a meeting in a room. In Rome, psychiatrists and obstetricians sat in on the scans of women in high-risk pregnancies and wrote down what happened (Nesci and colleagues, 1996). At one, with a woman admitted to hospital in the 27th week, the sonographer warmed the gel in her own hands before putting it on, and saw the child's hands playing with the cord: \"Suddenly, he catches the cord in his hands and squeezes it.\" The mother said: \"He does not want to be seen, he does not want to be disturbed.\" She felt the probe as burning, then some pain, and they stopped. The observers' own fantasies, talked through afterwards, they read as their own feelings, not as facts about her. Dolto-Tolitch, a haptotherapist in Paris, reports that when the parents stay in contact with the child during the scan, its movements become calmer (no figures). Verny lists ultrasound among the poisons from outside, with no data on harm. What is said to help: telling the baby beforehand that a scan is coming; the parents staying in contact with the child while it is done (Dolto-Tolitch).": {
    "kind": "text",
    "where": [
     "hard.fet.procedures reading"
@@ -24305,7 +24317,7 @@
     "hard.post.reception what"
    ]
   },
-  "Castellino's list of early betrayals: scalp monitors, anesthesia, forceps, vacuum, cesarean, cord cut too soon, eye drops, bathing, heel sticks, vaccinations, circumcision. He thinks it possible that a child's head movement was an imprint of how he was suctioned (inferred). Renggli: how a baby first sees the light of the world is an essential first imprint. Rank: the first reaction is the cry. What is said to help: telling the baby beforehand what will be done; warm air from a hair dryer, often the only thing that calms the child (Braasch).": {
+  "Castellino's list of early betrayals: scalp monitors, anesthesia, forceps, vacuum, cesarean, cord cut too soon, eye drops, bathing, heel sticks, vaccinations, circumcision. He thinks it possible that a child's head movement was an imprint of how he was suctioned (inferred). Renggli: how a baby first sees the light of the world is an essential first imprint. Rank: the first reaction is the cry. What is said to help: telling the baby beforehand what will be done; warm air from a hair dryer, often the only thing that calms the child (Braasch); Fodor (1949): subdued light for the newborn, as maternity wards keep it, and the same care at a home birth; the blinds drawn when a thunderstorm comes during a birth; a warmed room for a baby born at home.": {
    "kind": "text",
    "where": [
     "hard.post.reception reading"
@@ -24371,7 +24383,7 @@
     "hard.post.premature what"
    ]
   },
-  "Linderkamp: the premature infant is a competent fetus living in the wrong place. Winnicott: a premature infant is not experiencing much that is vital until the age at which he should have been born (claimed). Harms: preterm babies' hands and feet are places that were pricked. Menzam-Sills: always looking through glass after an incubator. What helps, best supported: kangaroo care, the baby unclothed on the bare chest of mother or father, with trial evidence for temperature, heart rate and breathing regulation. Harms: touch begins where the baby chooses. Szejer and Barbier, from maternity and neonatal units in France, advise leaving a piece of cloth with the smell of the mother's body in the incubator for when she is away, telling the baby its name, its family and why it is being cared for, and giving the mother a photograph of her baby (practice advice, not measured). In Glasgow, mothers of babies born at 23 to 30 weeks recorded their voices to be played while they were away (McVey); the mothers' anxiety fell, and the effect on the babies was not measured. Janus (1991): the outcome depends strongly on the parents' situation, and early support helps.": {
+  "Linderkamp: the premature infant is a competent fetus living in the wrong place. Winnicott: a premature infant is not experiencing much that is vital until the age at which he should have been born (claimed). Harms: preterm babies' hands and feet are places that were pricked. Menzam-Sills: always looking through glass after an incubator. Three clinicians' readings of single cases, which do not agree: Mothander (Uppsala, 1999), from her work with the mother of a baby born in the 25th week, holds that \"it is not only the infant that is premature but also the mother\"; the staff of the intensive care unit have to do what the womb did until then, and mother and baby need to be cared for together, in body and mind. Hungar (Heidelberg, 1996) reads the fear of death and the rages of a boy of four and a half, who had spent five weeks in an incubator, as coming from being isolated and alone there with the machines; his early months held other burdens too, which her reading does not separate from the incubator. Buchholz (New York, 1999) tells of a woman of 55 who, as she had been told, spent six months in an incubator as a baby, and who now and then shut herself away in dark and quiet; when she came to see this as restorative and not as depression, her treatment moved faster. What helps, best supported: kangaroo care, the baby unclothed on the bare chest of mother or father, with trial evidence for temperature, heart rate and breathing regulation. Harms: touch begins where the baby chooses. Szejer and Barbier, from maternity and neonatal units in France, advise leaving a piece of cloth with the smell of the mother's body in the incubator for when she is away, telling the baby its name, its family and why it is being cared for, and giving the mother a photograph of her baby (practice advice, not measured). In Glasgow, mothers of babies born at 23 to 30 weeks recorded their voices to be played while they were away (McVey); the mothers' anxiety fell, and the effect on the babies was not measured. Janus (1991): the outcome depends strongly on the parents' situation, and early support helps.": {
    "kind": "text",
    "where": [
     "hard.post.premature reading"
@@ -39421,7 +39433,7 @@
     "voice.13.8 speakerWords"
    ]
   },
-  "A dream, not a regression. A dream on “the fourth consecutive day of her analysis,” a young London actress, Nandor Fodor’s case “Yvette” (The Search for the Beloved, 1949; no date given). The wording is Janus’s, in Dowling’s English; Fodor’s own English differs.": {
+  "A dream, not a regression. A dream on “the fourth consecutive day of her analysis,” a young London actress, Nandor Fodor’s case “Yvette” (The Search for the Beloved, 1949; no date given). Ludwig Janus retells it in Dowling’s English (The Enduring Effects of Prenatal Experience, 2001, ch. 5).": {
    "kind": "text",
    "where": [
     "voice.13.8 setting"
@@ -39439,13 +39451,13 @@
     "voice.13.8 quality"
    ]
   },
-  "I dreamt that I was a small baby and somebody or other was hitting me on my bare back. This gave me a terrible shock. I was very small, no bigger than a doll, and the shock was like flames of light which shot into my brain.": {
+  "I dreamed that I was a little baby and somebody hit me on the bare back, which gave me an awful shock. I was on my “tummy,” not much bigger than a doll, and the shock was like flames of light flaring up in my brain.": {
    "kind": "quote",
    "where": [
     "voice.13.8 text"
    ],
    "lang": "en",
-   "note": "words of: Janus, The Enduring Effects of Prenatal Experience (Echoes from the Womb), 2001"
+   "note": "words of: Fodor, The Search for the Beloved, 1949"
   },
   "born dead, a first whimper": {
    "kind": "text",

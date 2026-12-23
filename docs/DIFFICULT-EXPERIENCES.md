@@ -743,7 +743,9 @@ Moment `fet.umbilical`. Event with readings.
   anxiety and depression in pregnancy show improvements "in infant outcome
   (e.g., better self-regulation and stress reactivity)" (Milgrom 2015, cited
   in HB-7; note 06). Saltuari: art therapy for pregnancy under threat (K1;
-  note 15).
+  note 15). Fodor: "The mother’s fond expectations and reassuring thoughts
+  may have a very salutary influence on the psyche of the unborn child."
+  (FOD49, pdf p. 343 [327]; `claimed`; note 77 §5).
 - **Against.** DiPietro: higher prenatal distress went with *higher* Bayley
   scores at 2 years (cited; note 24 §9). Niederhofer: "a low correllation
   between intrauterine movements and maternal stress" (n = 121; note 06).
@@ -825,9 +827,22 @@ Moment `fet.diagnostic` (proposed in note 06). Event.
   `reported`, one anecdote; note 09). Terry avoids ultrasound because it
   "vibrates their little bones" (TK3; note 10). Brisch: unusual findings
   "bereitet dies in der Regel den Eltern großen Stress" (BRI; note 06).
+  The scan as a meeting in a room (moment `fet.exam`, note 80 §5): Nesci and
+  colleagues, Rome, one session of 13 high-risk pregnancies followed, a woman
+  admitted in the 27th week; the sonographer warms the gel in her own hands
+  and sees the child's hands on the cord — "Suddenly, he catches the cord in
+  his hands and squeezes it." — the mother: "He does not want to be seen, he
+  does not want to be disturbed"; the probe felt as burning, the scan
+  stopped (NES96, pdf p. 2 [140]; `reported`). The observers' group speech is
+  their countertransference and is not quoted as a statement about the woman
+  (note 80 §9). Dolto-Tolitch: as soon as the parents are in contact with the
+  child during the scan its movements become calmer, no figures (DOL97, pdf
+  p. 6 [170]; `reported`). Verny puts ultrasound among "external toxins" with
+  no data (VER96; `contested`).
 - **What helps.** Jackson: tell the baby beforehand — "We're going in for an
   ultrasound today" (V24-3, [00:21]; note 08). Brazilian fetal surgeons
-  asking permission (Renggli; note 02).
+  asking permission (Renggli; note 02). The parents staying in contact with
+  the child during the examination (DOL97, p. 6 [170]; `claimed`; note 80).
 - **Against.** Terry's ultrasound claim "contradicts the clinical consensus
   that diagnostic ultrasound is safe at standard exposures" (note 10).
   Piontelli: readings of ultrasound images have produced "far-fetched,
@@ -1268,7 +1283,11 @@ its harsher forms).
   08); "It's not done to the baby." (CTL, [00:48]; note 10). Rank's resource:
   the nearness, voice and touch of the loved person (note 17). Braasch: "Die
   warme Luft vom Fön ist oft das einzige Mittel mit dem sich das Kind
-  beruhigen läßt." (J3 p. 113; note 15).
+  beruhigen läßt." (J3 p. 113; note 15). Fodor's environmental care:
+  subdued illumination, as maternity wards keep it, and the same care at a
+  home birth; blinds drawn in a thunderstorm; a warmed room for a home birth
+  (FOD49, pdf pp. 34–35 [18–19]; `claimed`; note 77 §5, §10). Worded as what
+  helps around the birth, not as a verdict on a birth without it.
 - **Against.** Nelson 1980: the Leboyer method showed "no advantage over a
   gentle, conventional delivery"; crying in the first hour 6 vs 7.5 min, not
   significant; 9 of 19 cried irritably in the Leboyer bath (note 28 §7).
@@ -1334,7 +1353,18 @@ Moment `post.premature` (proposed). Event.
   (`claimed`; note 09). Harms: preterm babies' hands and feet "are places that
   were pricked" (H1 p. 152; note 15). Menzam-Sills: "always looking through
   glass" after an incubator (note 04). Rank: premature babies "introvert"
-  (dated typology; note 17).
+  (dated typology; note 17). Three first-hand readings, kept side by side
+  without a verdict (note 80 §5): the premature mother — "it is not only the
+  infant that is premature but also the mother"; "The NICU staff will have to
+  do what the womb has done until now" (MOT99, pdf pp. 4–5 [36–37];
+  `claimed`); the incubator as damage — Hungar's reading of one boy, five
+  weeks in an incubator, "isoliert und allein … mit den Maschinen" (HUN96,
+  pdf p. 3 [87]; `inferred`; the other burdens of his history are not
+  separated); the incubator as the source of a resource — Buchholz's Evelyn,
+  six months in an incubator, whose search for quiet and dark, reread as
+  restorative, sped her treatment (BUC99, pdf pp. 12–13 [16–17]; `reported`
+  / `inferred`). Mothander's call for mother and infant cared for together
+  places the responsibility on the unit (MOT99, p. 7 [39]).
 - **What helps.** Kangaroo care — "Kängurupflege bedeutet, dass das Kind bis
   auf die Windel unbekleidet auf dem nackten Oberkörper der Mutter oder des
   Vaters liegt" (RUP-FT, ch. 8 (Specht), § 8.2; note 05), with trial evidence

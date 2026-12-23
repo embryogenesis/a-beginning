@@ -565,7 +565,7 @@ const M46 = {
     ["a mother stays with her child in labor", "canal", "c12", "du bist verzweifelt und "],
   ],
   13: [
-    ["the shock of being struck", "breath", "c13", "I dreamt that I was a sm"],
+    ["the shock of being struck", "breath", "c13", "I dreamed that I was a l"],
     ["born dead, a first whimper", "breath", "c13", "I was born dead. I did n"],
     ["first sight, the trough", "breath", "c13", "The first thing I ever s"],
     ["bright and cold, the mother’s face", "breath", "c13", "My head hurt when I was "],
@@ -661,12 +661,14 @@ const raw46 = [];
 // the card shows, as note 46's "shown as" column would give it.
 const SRC46_ELSEWHERE = {
   LAI76: { note: '74-psychoanalytic-birth-trauma-ejection-reflex-egg-and-sperm.md', who: 'Laing, The Facts of Life, 1976' },
+  // note 46's attribution line names FOD49 without "(note 77)"; the card's source line adds the reading note (`cite`)
+  FOD49: { note: '77-mott-universal-design-fodor-search-for-the-beloved.md', who: 'Fodor, The Search for the Beloved, 1949', cite: 77 },
 };
 for (const [id, e] of Object.entries(SRC46_ELSEWHERE)) {
   if (SRC46[id]) continue;
   const t = fs.readFileSync(corpusNote(e.note), 'utf8');
   if (!new RegExp(`^\\| ${id} \\|`, 'm').test(t)) throw new Error(`source ${id}: not in the sources table of ${e.note}`);
-  SRC46[id] = { who: e.who };
+  SRC46[id] = { who: e.who, cite: e.cite };
 }
 // The guard on the table's first characters: compared after case, punctuation, spacing and the articles are dropped, so that a
 // small change of wording in the note (an article added or removed) does not stop the build; a different entry still does.
@@ -676,9 +678,10 @@ const SPEAKER46 = { a: 'client', b: 'paraphrase', c: 'author-self', s: 'second-h
 // Our own words where the note's speaker line carries the note-writer's working remarks that the card must not show (asterisks,
 // source ids, instructions to the next reader). The wording rests on the same note and on the reading note it points to.
 const SETTING46_FOR = {
-  // note 46 §13, Fodor's "Yvette" (note 77 §9 item 3): the note's setting holds "FOD49 pdf 94" and an instruction in brackets
+  // note 46 §13, Fodor's "Yvette" (note 77 §9 item 3): the text is Fodor's own English now; the note's setting still holds
+  // "FOD49 pdf 94", asterisks and a pointer to note 77, and its assigned-by line a working remark in brackets
   'voice.13.8': {
-    setting: 'A dream, not a regression. A dream on “the fourth consecutive day of her analysis,” a young London actress, Nandor Fodor’s case “Yvette” (The Search for the Beloved, 1949; no date given). The wording is Janus’s, in Dowling’s English; Fodor’s own English differs.',
+    setting: 'A dream, not a regression. A dream on “the fourth consecutive day of her analysis,” a young London actress, Nandor Fodor’s case “Yvette” (The Search for the Beloved, 1949; no date given). Ludwig Janus retells it in Dowling’s English (The Enduring Effects of Prenatal Experience, 2001, ch. 5).',
     assignedBy: 'Fodor: the doctor’s slap after birth, fused with later memories; Janus reads it as a reproduction of birth',
   },
 };
@@ -709,7 +712,7 @@ for (const r of raw46) {
     quality: r.quality ? clean(r.quality) : null,
     who: SRC46[r.sid].who,
     // "(note 74)" in the note's source line: the reading note the source was read in, written as the cards write a note
-    source: `${r.source.replace(/ \(note (\d+)\);/g, '; corpus note $1;')}; corpus note 46`,
+    source: `${r.source.replace(/ \(note (\d+)\);/g, '; corpus note $1;')}${SRC46[r.sid].cite ? `; corpus note ${SRC46[r.sid].cite}` : ''}; corpus note 46`,
   };
   americanise(v);
   if (SETTING46_FOR[v.id]) Object.assign(v, SETTING46_FOR[v.id]);
