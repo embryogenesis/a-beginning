@@ -13,7 +13,7 @@
 // After c13 the walk goes on to the page "Reflection" (the chapter without a number): its chip, the page, one picture
 // (shots/walk-reflection.png, walk-phone-reflection.png); WALK_ONLY=reflection runs only that.
 
-import { SCENE_IDS } from '../lib/site.mjs';
+import { SCENE_IDS, tool, toolShown } from '../lib/site.mjs';
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
 // seconds to run each scene to before the play (`pre`), and the telling moment's seek (`pic`, at `clock`, on `rung`);
@@ -100,7 +100,7 @@ export default async (page, shot) => {
     }
     if (!(await page.isVisible('#panel'))) {
       // the hold missed (covered shape, or consumed by the scene's own hold): use the list
-      await page.click('#t-words');
+      await tool(page, '#t-words');
       await page.click('#panel .elist .btn');
     }
     assert(await page.isVisible('#panel'), `${id}: a card opened`);
@@ -116,7 +116,7 @@ export default async (page, shot) => {
     } else console.log(`${id}: no story marker yet`);
 
     // In words
-    await page.click('#t-words');
+    await tool(page, '#t-words');
     assert((await page.textContent('#panel .words-text')).length > 40, `${id}: words say something`);
     await page.keyboard.press('Escape');
 

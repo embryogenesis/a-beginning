@@ -75,5 +75,7 @@
  "{text}. Said by {who}. Placed at {moment}. {hint}": "{text}. Говорит: {who}. Отнесено к моменту: {moment}. {hint}",
  "{lead}{name}. {first}": "{lead}{name}. {first}",
  "{first}. Fold away: both counts of age and the size.": "{first}. Свернуть: оба счёта возраста и размер.",
- "{first}. Fold away: both counts of age.": "{first}. Свернуть: оба счёта возраста."
+ "{first}. Fold away: both counts of age.": "{first}. Свернуть: оба счёта возраста.",
+ "Skip to Pause": "Сразу к кнопке «Пауза»",
+ "Menu": "Меню"
 }

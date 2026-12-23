@@ -3,6 +3,7 @@
 // Keyboard only: Tab / Enter / Space from the arrival screen through the dialog into a
 // scene, then every control, the elements list (In words), a card, the action buttons. No mouse.
 //   node tools/shot.mjs --url "?x=1" --script tools/acts/keys.mjs --out shots/keys-end.png
+import { tool, toolShown } from '../lib/site.mjs';
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
 export default async (page, shot) => {
@@ -17,6 +18,20 @@ export default async (page, shot) => {
   assert((await focused()).startsWith('dlg-begin'), 'the dialog takes focus: ' + (await focused()));
   await key('Tab');
   assert((await focused()).startsWith('dlg-no'), 'Tab reaches "Not now"');
+  // Tab stays in the dialog (Begin, Not now and its language picker, round again)
+  {
+    const ring = [];
+    for (let i = 0; i < 4; i++) { await key('Tab'); ring.push(await page.evaluate(() => !!document.activeElement.closest('#dialog'))); }
+    assert(ring.every(Boolean), 'Tab stays inside the dialog: ' + JSON.stringify(ring));
+    await page.focus('#dlg-no');
+  }
+  // Escape before the journey, from the front page: back to the front page, focus on Begin; Enter opens the dialog again
+  await key('Escape');
+  assert(!(await visible('#dialog')) && (await visible('#arrival')), 'Escape in the dialog returns to the front page');
+  assert((await focused()).startsWith('begin'), 'focus is back on Begin: ' + (await focused()));
+  await key('Enter');
+  assert(await visible('#dialog'), 'Enter on Begin opens the dialog again');
+  await page.focus('#dlg-no');
   await key('Enter');
   assert(await visible('#centre'), '"Not now" opens the meditation');
   assert((await page.textContent('#centre-text')).includes('below, above'), 'the full text is shown before the journey');
@@ -41,6 +56,15 @@ export default async (page, shot) => {
     seen.push(f);
   }
   console.log('tab order in S1:', seen.join(' , '));
+  // the first stop is the way to Pause, seen while it has the focus
+  assert(seen[0].startsWith('skip-pause'), 'the first Tab stop of a chapter is "Skip to Pause": ' + seen[0]);
+  {
+    await page.focus('#skip-pause');
+    const onScreen = await page.evaluate(() => { const b = document.getElementById('skip-pause').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.width > 20; });
+    assert(onScreen, '"Skip to Pause" is visible while focused');
+    await key('Enter');
+    assert((await focused()).startsWith('b-pause'), 'Enter on it moves the focus to Pause: ' + (await focused()));
+  }
   // (Step back is disabled at the first rung, so it is rightly not in the order)
   for (const need of ['t-words', 't-legend', 't-stories', 't-hard', 't-voices', 't-centre', 'b-pause', 'b-closer']) {
     assert(seen.some((s) => s.startsWith(need)), 'Tab reaches ' + need);
@@ -90,7 +114,7 @@ export default async (page, shot) => {
     await key('Escape');
     assert(!(await visible('#centre')), 'Escape closes the sheet');
     assert(await page.evaluate(() => window.womb.S.paused), 'closing leaves the journey paused');
-    assert((await page.getAttribute('#b-pause', 'aria-pressed')) === 'true' && (await page.textContent('#b-pause')) === 'Resume', 'Pause shows its paused state');
+    assert((await page.getAttribute('#b-pause', 'data-paused')) === 'true' && !(await page.getAttribute('#b-pause', 'aria-pressed')) && (await page.textContent('#b-pause')) === 'Resume', 'Pause shows its paused state');
     assert((await focused()).startsWith('t-centre'), 'focus returns to Centre');
     if (!wasPaused) { await page.focus('#b-pause'); await key('Space'); }
   }
@@ -213,7 +237,7 @@ export default async (page, shot) => {
   // the layer of forces: on by default; the switch comes after Voices in the Tab order, Enter turns it off, Space on again; the note opens only from its button
   await page.evaluate(() => { window.womb.goScene('c8'); window.womb.simulate(3); });
   await page.waitForTimeout(300);
-  assert(await visible('#t-forces'), 'the Forces switch is in the top bar in c8');
+  assert(await toolShown(page, '#t-forces'), 'the Forces switch is in the top bar in c8');
   assert(await page.evaluate(() => window.womb.S.forces), 'the layer of forces starts on');
   assert(!(await visible('#panel')), 'the note does not open by itself');
   await page.focus('#t-voices');
@@ -233,5 +257,63 @@ export default async (page, shot) => {
   await page.focus('#f-about');
   await key('Enter');
   assert((await page.textContent('#panel h2')) === 'About these arrows', 'Enter on "About these arrows" opens the note');
+  await key('Escape');
+
+  // the shortcuts (docs/DEVELOPMENT.md, "The keyboard"), with the focus off any field: on the picture's region
+  const sceneId = () => page.evaluate(() => window.womb.S.scene.id);
+  const chapterOf = () => page.evaluate(() => window.womb.S.scene.chapter);
+  const offFields = () => page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+  await page.evaluate(() => window.womb.goScene('c8'));
+  await page.waitForTimeout(400);
+  await offFields();
+  const ch0 = await chapterOf();
+  await key('ArrowRight'); await page.waitForTimeout(400);
+  assert((await chapterOf()) === ch0 + 1, '→ goes to the next chapter: ' + (await chapterOf()));
+  await key('p'); await page.waitForTimeout(400);
+  assert((await chapterOf()) === ch0, 'P goes back a chapter');
+  await key('n'); await page.waitForTimeout(400);
+  assert((await chapterOf()) === ch0 + 1, 'N goes on a chapter');
+  await key('ArrowLeft'); await page.waitForTimeout(400);
+  assert((await chapterOf()) === ch0, '← goes back a chapter');
+  // the strip keeps its arrows
+  await page.focus('#strip-kbd');
+  await key('ArrowRight'); await page.waitForTimeout(300);
+  assert((await chapterOf()) === ch0, 'with the focus on the strip the arrows stay in the chapter');
+  await offFields();
+  // from chapter 13 on to Reflection, and back by P
+  await page.evaluate(() => window.womb.goScene('c13')); await page.waitForTimeout(400);
+  await offFields();
+  await key('n'); await page.waitForTimeout(600);
+  assert((await page.evaluate(() => window.womb.S.mode)) === 'reflection', 'N from chapter 13 opens Reflection');
+  await offFields();
+  await key('p'); await page.waitForTimeout(600);
+  assert((await sceneId()) === 'c13' && (await page.evaluate(() => window.womb.S.mode)) === 'scene', 'P from Reflection returns to chapter 13');
+  await offFields();
+  // Space pauses with the focus off the buttons
+  const q0 = await page.evaluate(() => window.womb.S.paused);
+  await key('Space');
+  assert((await page.evaluate(() => window.womb.S.paused)) === !q0, 'Space pauses / resumes');
+  // W, H, S open and close their panels
+  for (const [k, kind] of [['w', 'words'], ['h', 'legend'], ['s', 'stories']]) {
+    await offFields();
+    await key(k); await page.waitForTimeout(200);
+    assert((await page.evaluate(() => window.womb.panel.kind)) === kind, k.toUpperCase() + ' opens ' + kind);
+    await key('Escape'); await page.waitForTimeout(150);
+    assert(!(await visible('#panel')), 'Escape closes ' + kind);
+  }
+  // Shift alone opens the centring sheet; Shift with another key does not; Escape closes it
+  await offFields();
+  await key('Shift+KeyA'); await page.waitForTimeout(200);
+  assert(!(await visible('#centre')), 'Shift with another key does not open the sheet');
+  await key('Shift'); await page.waitForTimeout(300);
+  assert(await visible('#centre'), 'Shift alone opens the centring sheet');
+  assert(await page.evaluate(() => window.womb.S.paused), 'the sheet pauses the journey');
+  const chC = await chapterOf();
+  await key('ArrowRight');
+  assert((await chapterOf()) === chC, 'the arrows do not change the chapter behind the sheet');
+  await key('Escape'); await page.waitForTimeout(200);
+  assert(!(await visible('#centre')), 'Escape closes the centring sheet');
+  await key('Shift'); await page.waitForTimeout(300); // reopened and closed again: Shift works more than once
+  assert(await visible('#centre'), 'Shift opens the sheet again');
   await key('Escape');
 };

@@ -506,7 +506,7 @@ export async function start() {
     if (!v && reduced) S.hintUntil = 0;
     const b = $('b-pause');
     b.textContent = v ? tr('Resume') : tr('Pause');
-    b.setAttribute('aria-pressed', String(v));
+    b.dataset.paused = String(v); // the label says the state (Pause / Resume); no aria-pressed, which would read "Resume, pressed"
     flushAddress();
   }
 
@@ -807,13 +807,14 @@ export async function start() {
     $('b-closer').disabled = view.rungIndex >= n - 1;
     $('rung-name').textContent = S.scene.rungs[view.rungIndex].label;
     $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');
-    $('b-pause').setAttribute('aria-pressed', String(S.paused));
+    $('b-pause').dataset.paused = String(S.paused);
     $('b-closer').hidden = $('b-back').hidden = n < 2;
     $('rung-name').hidden = n < 2;
   }
 
   $('clock-sentence').addEventListener('click', () => $('clock-sentence').classList.toggle('open')); // a phone shows two lines; a tap shows all
   $('b-pause').addEventListener('click', () => setPaused(!S.paused));
+  $('skip-pause').addEventListener('click', () => $('b-pause').focus()); // the first Tab stop of a chapter: straight to Pause
   $('b-closer').addEventListener('click', () => setRung(view.rungIndex + 1));
   $('b-back').addEventListener('click', () => setRung(view.rungIndex - 1));
   const inScene = (f) => () => { if (S.mode === 'scene') f(); }; // the tools mean nothing on the page "Reflection"
@@ -847,6 +848,18 @@ export async function start() {
   $('t-centre').textContent = CENTRE_UI.button;
   $('t-centre').title = CENTRE_UI.buttonTitle;
   $('t-centre').addEventListener('click', () => (centre.isOpen() ? closeCentre() : openCentre($('t-centre'))));
+
+  // ------------------------------------------------ the phone's menu: the tools and the language behind one button
+  // The tools stay where they are in the page; on a phone the style sheet shows them only while the menu is open. A tool
+  // pressed in it closes it (the language list does not: choosing reloads the page); Escape, a tap outside and Menu again too.
+  const menuOpen = () => $('frame').classList.contains('menu-open');
+  function setMenu(open) {
+    $('frame').classList.toggle('menu-open', open);
+    $('t-menu').setAttribute('aria-expanded', String(open));
+  }
+  $('t-menu').addEventListener('click', () => setMenu(!menuOpen()));
+  $('tools').addEventListener('click', (e) => { if (menuOpen() && e.target.closest('button')) setMenu(false); });
+  document.addEventListener('pointerdown', (e) => { if (menuOpen() && !$('tools').contains(e.target) && !$('t-menu').contains(e.target)) setMenu(false); });
   $('centre-close').addEventListener('click', closeCentre);
 
   // ------------------------------------------------ About: what this is, the imprint, the privacy policy
@@ -1219,18 +1232,47 @@ export async function start() {
     setRung(view.rungIndex + (e.deltaY < 0 ? 1 : -1));
   }, { passive: false });
 
+  // The keyboard (the list is in docs/DEVELOPMENT.md, "The keyboard"; the interface does not show it).
   // typing, or on a button/link: Space then belongs to the element (it presses the button), not to the shell's pause
   function isTyping(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON' || t.tagName === 'A'); }
+  // a field that takes letters and arrows itself (the language list types ahead); the strip's slider takes the arrows
+  const inField = (t) => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  const takesArrows = (t) => inField(t) || (!!t && t.getAttribute && t.getAttribute('role') === 'slider');
+  const press = (id) => { const b = $(id); if (b && !b.hidden && b.offsetParent !== null) b.click(); };
+  // Shift alone opens the centring sheet: pressed and let go with no other key or click in between, within 600 ms
+  let shiftAt = 0;
+  window.addEventListener('pointerdown', () => { shiftAt = 0; }, true);
   window.addEventListener('keydown', (e) => {
+    shiftAt = e.key === 'Shift' && !e.ctrlKey && !e.metaKey && !e.altKey ? (e.repeat ? shiftAt : performance.now()) : 0;
+    if (e.key === 'Escape' && menuOpen()) { setMenu(false); $('t-menu').focus(); return; }
     if (e.key === 'Escape' && panel.isOpen()) { panel.hide(); return; }
     if (S.layer && S.mode === 'scene' && !S.modal && (e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey
-        && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target && e.target.tagName)) { e.preventDefault(); stepVoice(e.shiftKey ? -1 : 1); return; }
-    if (S.mode !== 'scene' || S.modal || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === ' ') { e.preventDefault(); setPaused(!S.paused); }
-    else if (e.key === '+' || e.key === '=') setRung(view.rungIndex + 1);
-    else if (e.key === '-') setRung(view.rungIndex - 1);
+        && !inField(e.target)) { e.preventDefault(); stepVoice(e.shiftKey ? -1 : 1); return; }
+    if (S.modal || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (S.mode !== 'scene' && S.mode !== 'reflection') return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    // chapters, in a scene and on the page Reflection: the arrows (not where the focus takes them) and P / N
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey && !takesArrows(e.target)) { e.preventDefault(); ribbon.step(k === 'ArrowLeft' ? -1 : 1); return; }
+    if (inField(e.target)) return;
+    if (k === 'p' || k === 'n') { e.preventDefault(); ribbon.step(k === 'p' ? -1 : 1); return; }
+    if (k === 'c') { e.preventDefault(); ribbon.toggleList(); return; }
+    if (S.mode !== 'scene') return;
+    if (k === 'w') press('t-words');
+    else if (k === 'h') press('t-legend');
+    else if (k === 's') press('t-stories');
+    else if (k === 'f') press('t-forces');
+    else if (k === 'm') press('t-menu');
+    else if (isTyping(e.target)) return;
+    else if (k === ' ') { e.preventDefault(); setPaused(!S.paused); }
+    else if (k === '+' || k === '=') setRung(view.rungIndex + 1);
+    else if (k === '-') setRung(view.rungIndex - 1);
   });
   window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift' && shiftAt && performance.now() - shiftAt < 600 && S.mode === 'scene' && !S.modal && !inField(e.target)) {
+      shiftAt = 0;
+      openCentre($('t-centre'));
+      return;
+    }
     if (e.key === ' ' && S.mode === 'scene' && !S.modal && !isTyping(e.target)) e.preventDefault();
   });
 
@@ -1250,17 +1292,45 @@ export async function start() {
     DIALOG.paragraphs.forEach((p) => t.appendChild(ui.el('p', null, p)));
   }
   let dialogThen = null;
-  function showDialog({ reopen = false, then = null } = {}) {
+  let dialogKeys = null; // the dialog's own keys while it is up: Tab stays inside, Escape closes where there is somewhere to go
+  function showDialog({ reopen = false, then = null, fromArrival = false } = {}) {
     dialogThen = then;
     S.modal = true;
+    const opener = document.activeElement;
     $('dialog').hidden = false;
     $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');
     $('dlg-no').hidden = reopen;
-    $('dlg-begin').onclick = () => {
+    const hide = () => {
       $('dialog').hidden = true;
       S.modal = false;
-      if (!reopen && dialogThen) dialogThen();
+      window.removeEventListener('keydown', dialogKeys, true);
+      dialogKeys = null;
     };
+    $('dlg-begin').onclick = () => {
+      hide();
+      if (!reopen && dialogThen) dialogThen();
+      // read again from the legend: the focus goes back to where it was
+      if (reopen && opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+    };
+    if (dialogKeys) window.removeEventListener('keydown', dialogKeys, true);
+    dialogKeys = (e) => {
+      if (e.defaultPrevented || $('dialog').hidden || !$('centre').hidden) return; // the meditation over it has its own keys (and has just used this one)
+      if (e.key === 'Escape') {
+        // read again: Escape closes it; before the journey from the front page: back to the front page; by a chapter's
+        // address there is nowhere else to go, so it stays
+        e.preventDefault(); e.stopPropagation();
+        if (reopen) $('dlg-begin').click();
+        else if (fromArrival) { hide(); showArrival(); }
+        return;
+      }
+      if (e.key === 'Tab') {
+        const bs = [$('dialog').querySelector('.lang-slot select'), $('dlg-begin'), $('dlg-no')].filter((b) => b && !b.hidden && b.offsetParent !== null);
+        const at = bs.indexOf(document.activeElement);
+        const to = e.shiftKey ? (at <= 0 ? bs.length - 1 : at - 1) : (at < 0 || at >= bs.length - 1 ? 0 : at + 1);
+        e.preventDefault(); e.stopPropagation(); bs[to].focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener('keydown', dialogKeys, true);
     // "Not now" leads to the centring meditation; closing it comes back to this dialog, which stays open underneath.
     $('dlg-no').onclick = () => openCentre($('dlg-no'));
     // the text is read from the top: on a small screen the sheet scrolls, and focusing the button below it would scroll it to the end
@@ -1277,7 +1347,7 @@ export async function start() {
   }
   $('begin').addEventListener('click', () => {
     $('arrival').hidden = true;
-    showDialog({ then: () => goScene('c0') }); // the journey starts at the very beginning
+    showDialog({ then: () => goScene('c0'), fromArrival: true }); // the journey starts at the very beginning
   });
 
   // -------------------------------------------------------------- draw
@@ -1520,11 +1590,12 @@ export async function start() {
     try { showReflection(sectionOfHash()); } finally { A.busy = false; }
     if (!noDialog) showDialog({ then: () => reflEl.focus({ preventScroll: true }) });
   } else if (linkedChapter) {
-    // a chapter permalink: the chapter in the linked state, paused, behind the dialog (once)
+    // a chapter permalink: the chapter in the linked state, paused, behind the dialog (once); Begin lets it move (with
+    // reduced motion it waits, as every scene does)
     openLinked(linkedChapter, parseAnchor(), { pause: true });
     pickVoice(P.voice);
     openFromQuery();
-    if (!noDialog) showDialog({ then: () => {} });
+    if (!noDialog) showDialog({ then: () => { if (!reduced) setPaused(false); } });
   } else if (P.nodialog) {
     goScene('s3', { rung: queryRung });
     if (P.layer) setLayer(P.layer === 'voices', { fromUrl: true });

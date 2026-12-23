@@ -18,7 +18,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CORPUS_DIR, requireCorpus } from '../lib/site.mjs';
+import { CORPUS_DIR, requireCorpus, tool, toolShown } from '../lib/site.mjs';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 const md5 = (s) => createHash('md5').update(s).digest('hex');
@@ -38,11 +38,11 @@ export default async (page, shot) => {
   // The layer of voices is on by default on wide screens and shows a voice picked at random per chapter; this check compares pictures
   // of the forces alone, so the voices are switched off first.
   await page.waitForFunction(() => window.womb && window.womb.S && window.womb.S.inst);
-  if (await ev(() => window.womb.S.layer)) { await page.click('#t-voices'); await settle(400); }
+  if (await ev(() => window.womb.S.layer)) { await tool(page, '#t-voices'); await settle(400); }
   const tag = phone ? 'phone-' : '';
 
   assert(await ev(() => window.womb.S.forces), 'the layer of forces is on at the start (the default)');
-  assert(!(await page.isVisible('#t-forces')), 'the switch is hidden in c0 (no arrows there)');
+  assert(!(await toolShown(page, '#t-forces')), 'the switch is hidden in c0 (no arrows there)');
   assert(!(await page.isVisible('#forces-line')), 'no line under the hint where there are no arrows');
 
   // every quoted sentence of a mark is in the note of its author, word for word
@@ -64,7 +64,7 @@ export default async (page, shot) => {
   await settle(600);
   await ev(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.s = 6.05; i.dragAt = 1e9; i.update(0, w.env); });
   await settle();
-  assert(await page.isVisible('#t-forces'), 'the switch is shown in c8');
+  assert(await toolShown(page, '#t-forces'), 'the switch is shown in c8');
   assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch starts pressed (on)');
   assert(await page.isVisible('#forces-line'), 'the line under the hint shows from the start');
   assert(!(await page.isVisible('#panel')), 'the note does not open by itself');
@@ -76,7 +76,7 @@ export default async (page, shot) => {
   const dflt = (await still());
   assert(await ev(() => window.womb.S.fItems.length > 0), 'arrows are drawn by default');
   // off: the canvas is a fresh off state (the address then says forces=0); the note stays closed on either switch
-  await page.click('#t-forces');
+  await tool(page, '#t-forces');
   await settle(600);
   assert(await ev(() => !window.womb.S.forces), 'the switch turns the layer off');
   assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'false', 'the switch shows it is off');
@@ -85,7 +85,7 @@ export default async (page, shot) => {
   assert(await ev(() => window.womb.S.fItems.length === 0), 'no arrow is drawn while the layer is off');
   const before = (await still());
   assert(before !== dflt, 'the canvas differs with the layer off');
-  await page.click('#t-forces');
+  await tool(page, '#t-forces');
   await settle(600);
   assert(await ev(() => window.womb.S.forces), 'the switch turns the layer on again');
   assert((await page.getAttribute('#t-forces', 'aria-pressed')) === 'true', 'the switch shows it is on');
@@ -128,7 +128,7 @@ export default async (page, shot) => {
   await shot(`forces-${tag}card-a`);
   // "In words": one sentence for each arrow on show
   await page.click('#panel .close');
-  await page.click('#t-words');
+  await tool(page, '#t-words');
   await settle(500);
   const words = await page.textContent('#panel .words-text');
   assert(words.includes('An arrow, one author’s reading'), 'In words names the arrows and says they are one author’s reading (src/shell/text.js wordsLead; a mark of another author names him: leadByWords)');
@@ -187,7 +187,7 @@ export default async (page, shot) => {
   assert(!c2.includes('gives it no direction'), 'a thin arrow with a direction does not say he gives none');
   await shot(`forces-${tag}card-thin`);
   await page.click('#panel .close');
-  await page.click('#t-words');
+  await tool(page, '#t-words');
   await settle(500);
   const w2 = await page.textContent('#panel .words-text');
   assert(w2.includes('A thin line for a part not drawn here'), 'In words describes a thin line');
@@ -236,7 +236,7 @@ export default async (page, shot) => {
   await page.click('#panel .close');
   // In words names whose reading each is
   await show('c8', 2, { s: 7.5 });
-  await page.click('#t-words');
+  await tool(page, '#t-words');
   await settle(500);
   const w5 = await page.textContent('#panel .words-text');
   assert(w5.includes('Höppner’s reading') && !w5.includes('Blechschmidt’s reading'), 'In words says Höppner’s reading for his mark');
@@ -250,7 +250,7 @@ export default async (page, shot) => {
   if (!phone) assert(cur === dflt, 'back at the first picture: the same as the default');
   await page.click('#f-about'); await settle(300);
   assert(await page.isVisible('#panel'), 'the note is open before the switch');
-  await page.click('#t-forces');
+  await tool(page, '#t-forces');
   await settle(600);
   assert(await ev(() => !window.womb.S.forces), 'the switch turns the layer off');
   assert(!(await page.isVisible('#forces-line')), 'the line is gone');
@@ -259,21 +259,21 @@ export default async (page, shot) => {
   const after = (await still());
   if (!phone) assert(after === before, 'off: the canvas is the same as a fresh off state'); // (on the phone the fresh off state was compared at the start)
   assert(after !== cur, 'off: the canvas differs from the picture with arrows');
-  await page.click('#t-forces');
+  await tool(page, '#t-forces');
   await settle(600);
   assert((await still()) === cur, 'on again: the canvas is the same as the default');
   assert(!(await page.isVisible('#panel')), 'the note stays closed');
-  await page.click('#t-forces');
+  await tool(page, '#t-forces');
   await settle(400);
 
   // the other scenes with arrows show the switch; the others hide it
   for (const [id, probe] of [['c6', { T: 23 }], ['c7', { D: 8 }], ['c10', { D: 40 }]]) {
     await ev((id) => window.womb.goScene(id, { instant: true }), id);
     await settle(500);
-    assert(await page.isVisible('#t-forces'), `the switch is shown in ${id}`);
+    assert(await toolShown(page, '#t-forces'), `the switch is shown in ${id}`);
   }
   await ev(() => window.womb.goScene('c9', { instant: true }));
   await settle(400);
-  assert(!(await page.isVisible('#t-forces')), 'the switch is hidden in c9');
+  assert(!(await toolShown(page, '#t-forces')), 'the switch is hidden in c9');
   void shot;
 };

@@ -12,7 +12,7 @@
 //   node tools/shot.mjs --url "?scene=c0&nodialog=1" --size 390x844 --script tools/acts/voices.mjs --out shots/voices-phone-end.png
 // VOICES_ONLY=c11,c12 limits the scenes.
 
-import { SCENE_IDS } from '../lib/site.mjs';
+import { SCENE_IDS, tool, toolShown } from '../lib/site.mjs';
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
 // where to look at each scene (seconds into it), as in walk.mjs
@@ -33,10 +33,10 @@ export default async (page, shot) => {
   assert((await page.isVisible('#voices')) === def, 'the voices margin shows at the start exactly on a wide screen');
   assert(!(await page.isVisible('#panel')), 'the note does not open by itself at the start');
   assert(!(await ev(() => location.search.includes('layer='))), 'the address says nothing about the layer until the viewer sets it');
-  assert(await page.isVisible('#t-voices'), 'the switch is in the top bar');
+  assert(await toolShown(page, '#t-voices'), 'the switch is in the top bar');
   assert((await page.getAttribute('#t-voices', 'aria-pressed')) === String(def), 'the switch starts ' + (def ? 'on' : 'off'));
   if (!def) {
-    await page.click('#t-voices');
+    await tool(page, '#t-voices');
     await settle();
     assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on');
     assert(await ev(() => location.search.includes('layer=voices')), 'the address bar says layer=voices');
@@ -53,24 +53,24 @@ export default async (page, shot) => {
   assert((await page.$$('#panel .body p')).length === 5, 'the note has five paragraphs');
   await shot(name('note'));
   await page.keyboard.press('Escape');
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await settle();
   assert(!(await ev(() => window.womb.S.layer)), 'the switch turns it off');
   assert((await page.getAttribute('#t-voices', 'aria-pressed')) === 'false', 'the switch shows it is off');
   assert(await ev(() => location.search.includes('layer=none')), 'the address bar says layer=none');
   assert(!(await page.isVisible('#voices')), 'the margin is gone');
   assert(!(await page.isVisible('#panel')), 'switching off opens no note');
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await settle();
   assert(await ev(() => window.womb.S.layer), 'the switch turns the layer on again');
   assert(await ev(() => location.search.includes('layer=voices')), 'on again: the address says layer=voices');
   assert(!(await page.isVisible('#panel')), 'the note does not open when the layer is switched on by hand');
   // what the viewer chose stays from chapter to chapter
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await ev(() => { window.womb.goScene('s1'); window.womb.goScene('c0'); });
   await settle(300);
   assert(!(await ev(() => window.womb.S.layer)) && !(await page.isVisible('#voices')), 'off stays off in the next scenes');
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await settle(200);
 
   // an invented voice, a verbatim one and a small child's second-hand one, in c0: the strip, the card, the mark
@@ -202,7 +202,7 @@ export default async (page, shot) => {
     } else await page.keyboard.press('Escape');
     // "In words" carries the voice, marked as a voice
     if (n) {
-      await page.click('#t-words');
+      await tool(page, '#t-words');
       const wv = await page.textContent('#panel .words-voice');
       assert(wv.startsWith('A voice, shown beside the picture'), `${id}: In words includes the voice, marked as a voice`);
       const curInv = await ev(() => !!window.womb.S.v.list[window.womb.S.v.i].invented);
@@ -241,8 +241,8 @@ export default async (page, shot) => {
     await page.waitForTimeout(500);
     assert((await voiceId()) !== second, 'after 20 more seconds the next one comes');
     // off and on again: a voice shows (a new draw)
-    await page.click('#t-voices'); await settle(200);
-    await page.click('#t-voices'); await settle(300);
+    await tool(page, '#t-voices'); await settle(200);
+    await tool(page, '#t-voices'); await settle(300);
     assert(!!(await voiceId()), 'turning the layer on again shows a voice');
   }
 };

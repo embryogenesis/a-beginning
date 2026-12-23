@@ -16,7 +16,7 @@
 //   PERMALINK_ONLY=c8,c9 limits (b) to some scenes; PERMALINK_SKIP_A=1 skips (a)
 // (run with the sandbox off: the headless browser cannot start inside it)
 
-import { SCENE_IDS, ready } from '../lib/site.mjs';
+import { SCENE_IDS, ready, tool, toolShown } from '../lib/site.mjs';
 import { createHash } from 'node:crypto';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
@@ -86,7 +86,7 @@ export default async (page, shot) => {
   assert(await ev(() => window.womb.S.paused), '(d) a permalink opens paused');
   await page.click('#dlg-begin');
   assert(!(await page.isVisible('#dialog')), '(d) the dialog closes');
-  assert(await ev(() => window.womb.S.paused), '(d) still paused after the dialog');
+  assert(!(await ev(() => window.womb.S.paused)), '(d) Begin lets the linked chapter move');
   await load('/5-first-day/?nodialog=1#part=2');
   assert(!(await page.isVisible('#dialog')), '(d) nodialog=1 skips the dialog');
   assert((await ev(() => window.womb.S.scene.id)) === 's7', '(d) /5-first-day/#part=2 opens s7');
@@ -131,7 +131,7 @@ export default async (page, shot) => {
   assert(await ev(() => window.womb.S.layer), '(f) the old voices=1 means on');
   // the viewer turns it the other way: the address says so, and a reload restores it
   await load('/0-before/?nodialog=1');
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await settle(300);
   await page.click('#b-pause').catch(() => {});
   await settle(300);
@@ -144,7 +144,7 @@ export default async (page, shot) => {
   assert((await pressed()) === String(!defOn), '(f) the switch shows it');
   assert((await page.isVisible('#voices')) === !defOn, '(f) the margin matches');
   // and back: the other explicit form
-  await page.click('#t-voices');
+  await tool(page, '#t-voices');
   await settle(300);
   h = await ev(() => location.hash);
   assert(new RegExp('(^|[#&])voices=' + (defOn ? '1' : '0') + '(&|$)').test(h), '(f) turning it back writes voices=' + (defOn ? '1' : '0') + ': ' + h);
@@ -301,9 +301,9 @@ export default async (page, shot) => {
     await sim(PRE.c8);
     assert(await ev(() => window.womb.S.forces), '(h) the layer is on by default in a chapter page without the parameter');
     assert(!/forces/.test(await ev(() => location.hash)), '(h) the address is silent about forces until the switch is used');
-    await page.click('#t-forces'); // off
+    await tool(page, '#t-forces'); // off
     await settle(300);
-    if (want) { await page.click('#t-forces'); await settle(300); } // on again, set by hand
+    if (want) { await tool(page, '#t-forces'); await settle(300); } // on again, set by hand
     await ev(() => { const w = window.womb; if (w.panel.isOpen()) w.panel.hide(); });
     await clickIf('#b-closer');
     await clickIf('#b-closer'); // the disc from the back
@@ -327,7 +327,7 @@ export default async (page, shot) => {
     ['id', 'clock', 'rung', 'strip', 'words'].forEach((k) => assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), `(h) ${k} differs: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`));
     assert(md5(a.full) === md5(b.full), '(h) the restored picture is identical to the pixel');
     await shot('permalink-forces-c8' + (want ? '' : '-off') + (phone ? '-phone' : ''));
-    await page.click('#t-forces');
+    await tool(page, '#t-forces');
     await settle(300);
     assert(new RegExp(`forces=${want ? 0 : 1}`).test(await ev(() => location.hash)), '(h) the switch turns the explicit state over');
     console.log(`(h) ok: forces=${want ? 1 : 0} round-trips and restores the same picture in c8`);

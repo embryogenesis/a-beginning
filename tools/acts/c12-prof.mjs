@@ -10,6 +10,7 @@
 //    DIFF=1 compares the cached layers with the same state drawn directly (pixels differing, largest step per channel);
 //    FLUSH=1 waits for the raster after each coarse part, FLUSH=2 also after each hand call (the canvas is rasterised late, the plain times leave that out))
 // Times are the CPU time the scene spends submitting a frame (nested parts are counted in the part that holds them).
+import { tool, toolShown } from '../lib/site.mjs';
 export default async (page) => {
   await page.waitForTimeout(500);
   const xs = (process.env.XS || '0.03,0.2,0.42,0.6,0.9,1').split(',').map(Number);
@@ -28,10 +29,10 @@ export default async (page) => {
     await page.evaluate(() => { const w = window.womb, i = w.S.inst; queueMicrotask(w.dirty); i.x = 0.6; i.dragAt = i.life + 1e6; w.view.set(w.S.scene, 1, i, true); });
     await cmp('start');
     await page.setViewportSize({ width: 1100, height: 700 }); await cmp('resized 1100x700');
-    await page.click('#t-voices'); await cmp('voices toggled');
+    await tool(page, '#t-voices'); await cmp('voices toggled');
     await page.setViewportSize({ width: 390, height: 844 }); await cmp('phone size');
     await page.setViewportSize({ width: 1280, height: 800 }); await cmp('back');
-    await page.click('#t-voices'); await cmp('voices toggled again');
+    await tool(page, '#t-voices'); await cmp('voices toggled again');
     return;
   }
   const FLOOR = !!process.env.FLOOR; // FLOOR=1: both pictures direct, to see what differs between two frames of one state

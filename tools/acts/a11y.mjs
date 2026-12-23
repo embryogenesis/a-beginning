@@ -5,6 +5,7 @@
 // shows). Run: node tools/shot.mjs --url "?x=1" --script tools/acts/a11y.mjs --out shots/a11y.png
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tool, toolShown } from '../lib/site.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -29,7 +30,7 @@ export default async (page, shot) => {
   await page.evaluate(() => window.womb.goScene('c6'));
   await page.waitForTimeout(600);
   await audit('scene');
-  await page.click('#t-words');
+  await tool(page, '#t-words');
   await audit('in-words');
   await page.keyboard.press('Escape');
   await page.click('#about-link');

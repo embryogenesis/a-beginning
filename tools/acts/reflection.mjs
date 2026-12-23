@@ -10,7 +10,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { ready } from '../lib/site.mjs';
+import { ready, tool, toolShown } from '../lib/site.mjs';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 
@@ -88,7 +88,7 @@ export default async (page, shot) => {
   for (const id of ['t-words', 't-legend', 't-stories', 't-hard', 't-voices', 't-forces', 'controls', 'meta', 'hint', 'markers', 'threshold', 'panel', 'voices', 'forces-line', 'strip-kbd', 'b-pause', 'clock-btns']) {
     assert(!(await page.isVisible('#' + id)), `#${id} is not shown on the page`);
   }
-  assert(await page.isVisible('#t-centre'), 'Centre stays');
+  assert(await toolShown(page, '#t-centre'), 'Centre stays');
   const layers0 = await ev(() => ({ v: window.womb.S.layer, f: window.womb.S.forces })); // the layer of voices starts on on a wide screen
   await ev(() => { document.getElementById('t-voices').click(); document.getElementById('t-forces').click(); document.getElementById('t-words').click(); });
   await key('v'); await key('Space');
@@ -289,7 +289,7 @@ export default async (page, shot) => {
   assert((await mode()) === 'scene' && (await ev(() => window.womb.S.scene.id)) === 'c7', 'to chapter 7 opens chapter 7');
   assert((await path()) === '/7-hatching/', 'at its address: ' + (await path()));
   assert(await page.isVisible('#ribbon') && (phone ? await page.isVisible('#ribbon .chip.cur') : await page.isVisible('#ribbon .chip.chap[data-chapter="7"][aria-current="step"]')), 'the chapter bar is back, chapter 7 current');
-  assert(await page.isVisible('#controls') && await page.isVisible('#t-words'), 'the tools and the controls are back');
+  assert(await page.isVisible('#controls') && await toolShown(page, '#t-words'), 'the tools and the controls are back');
   assert(!(await page.isVisible('#reflection')), 'the page is gone');
   assert((await page.title()) === 'Hatching — A Beginning: Journey to Here', 'the document title names the chapter: ' + (await page.title()));
   await page.goBack();
@@ -309,7 +309,7 @@ export default async (page, shot) => {
   await chip(3);
   await settle(500);
   assert((await path()) === '/3-the-egg/' && (await ev(() => window.womb.S.scene.id)) === 's3', 'a chapter chip leaves the page');
-  assert(await page.isVisible('#t-voices'), 'the switches are back');
+  assert(await toolShown(page, '#t-voices'), 'the switches are back');
   await ev(() => window.womb.goScene('c0'));
   await settle(300);
 

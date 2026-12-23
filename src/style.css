@@ -113,13 +113,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #controls.has-actions { gap: 6px 10px; }
 #controls .actions .btn { min-height: 42px; padding: 0 12px; font-size: 14.5px; }
 #controls .actions .btn:disabled { opacity: 0.45; cursor: default; }
+#controls .zoom .btn:disabled { opacity: 0.45; cursor: default; } /* at the widest or the closest view: the button says it does nothing */
 #clock-btns { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 #clock-btns .btn { min-height: 42px; padding: 0 12px; font-size: 14.5px; }
 #clock-sentence { font-style: italic; font-size: 14px; color: #4a4239; max-width: 260px; line-height: 1.3; }
 #controls .grow { flex: 1; }
 #b-pause { min-width: 100px; margin-left: auto; }
-#b-pause[aria-pressed="false"] { background: var(--brick); color: #fff7e8; border-color: var(--ink); } /* Pause: brick (text contrast 4.85:1) */
-#b-pause[aria-pressed="true"] { background: color-mix(in srgb, var(--brick) 92%, #000); color: #fff7e8; border-color: var(--ink); } /* Resume: the same, slightly darker (5.5:1) */
+#b-pause[data-paused="false"] { background: var(--brick); color: #fff7e8; border-color: var(--ink); } /* Pause: brick (text contrast 4.85:1) */
+#b-pause[data-paused="true"] { background: color-mix(in srgb, var(--brick) 92%, #000); color: #fff7e8; border-color: var(--ink); } /* Resume: the same, slightly darker (5.5:1) */
 
 /* the layer of voices: a margin of its own beside the picture (a column on a wide screen, a row above the strip on a
    narrow one); the statement is written on the canvas in the crayon hand, the rest is words and buttons here */
@@ -238,11 +239,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #threshold { position: absolute; left: 12px; margin: 0; bottom: calc(var(--bottom) + 8px); width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 14px; background: rgba(248, 241, 224, 0.96); border: 1.5px solid var(--ink); padding: 10px 14px; border-radius: 12px 16px 13px 17px / 16px 12px 17px 13px; z-index: 7; animation: appear 1.2s ease-out both; }
 #threshold p { margin: 0; flex: 1; font-style: italic; }
 
-@media (max-width: 1180px) {
-  .chip.chap .nm { display: none; }
-  .chip.chap[aria-current] .nm, .chip.chap.near .nm { display: inline; }
-  .chip.chap { padding: 0 8px; }
-}
 /* the same steps when the words of a language do not fit where English does (fitTop in app.js) */
 #frame.fit-chips .chip.chap .nm { display: none; }
 #frame.fit-chips .chip.chap[aria-current] .nm, #frame.fit-chips .chip.chap.refl .nm, #frame.fit-chips .chip.chap.near .nm { display: inline; }
@@ -257,7 +253,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #frame.fit-tools .lang-picker { position: relative; min-height: 34px; padding: 0 3px; }
 #frame.fit-tools .lang-picker .lang-code { display: inline; }
 #frame.fit-tools .lang-picker select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
+#frame.fit-tools .lang-picker select:focus-visible { outline: none; }
+#frame.fit-tools .lang-picker:has(select:focus-visible) { outline: 3px dotted var(--brick); outline-offset: 2px; } /* the select is invisible here: the ring goes on what is seen */
 #frame.fit-wrap #tools { flex-wrap: wrap; row-gap: 0; }
+#t-menu { display: none; }
+@media (min-width: 701px) { .chapter-list { right: auto; width: min(460px, calc(100vw - 24px)); } } /* a small window: the list is a dropdown, not a sheet */
 #frame.fit-wrap #tools .link { white-space: nowrap; min-height: 30px; }
 @media (max-width: 1100px) {
   #rung-name { display: none; }
@@ -314,6 +314,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   #threshold p { font-size: 14px; line-height: 1.3; }
   #threshold .btn.big { min-height: 44px; padding: 0 18px; font-size: 16px; }
   #hint { font-size: 12px; padding: 2px 6px; min-height: 0; line-height: 1.2; }
+}
+/* the phone's top bar: the title and the menu on one row, the chapters below; the tools (and the language) are the menu's
+   dropdown, over the picture, so the bar keeps one height whatever the scene adds to it */
+@media (max-width: 700px) {
+  #scene-title { flex: 1 1 0; order: 1; }
+  #t-menu { display: inline-flex; order: 1; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 0; font-size: 22px; text-decoration: none; color: var(--ink); }
+  #t-menu[aria-expanded="true"] { background: #e8d6b4; border-radius: 10px; }
+  #tools, #frame.fit-wrap #tools { display: none; }
+  #frame.menu-open #tools { display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; position: absolute; top: 46px; right: 8px; left: auto; z-index: 20; min-width: 230px; max-width: calc(100vw - 16px); padding: 6px; background: rgba(248, 241, 224, 0.98); border: 1.5px solid var(--ink); border-radius: 12px 14px 12px 15px / 14px 12px 15px 12px; box-shadow: 0 8px 24px rgba(60, 40, 20, 0.2); }
+  #frame.menu-open #tools .link { min-height: 44px; padding: 0 12px; font-size: 15.5px; text-align: left; white-space: normal; }
+  #frame.menu-open #tools .lang-slot { padding: 6px 12px; min-height: 44px; display: flex; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce), (update: none) {
   .marker, #threshold { animation: none; }
@@ -456,6 +467,14 @@ body.reflecting :is(#t-words, #t-legend, #t-stories, #t-hard, #t-voices, #t-forc
 .lang-picker select:hover { color: var(--ink); }
 .lang-corner { position: absolute; top: max(1vh, 6px); right: max(1.4vw, 10px); z-index: 2; }
 #arrival .lang-corner { pointer-events: auto; }
+/* where the name on one line reaches the corner, it sits below the language picker */
+@media (max-width: 760px) {
+  #arrival h1 { top: calc(max(1vh, 6px) + 42px); }
+  #arrival .lede { top: calc(max(1vh, 6px) + 42px + clamp(48px, 8vw, 78px)); }
+}
+/* the way to Pause for the keyboard: the first stop of a chapter, seen only while it has the focus */
+.skip { position: absolute; top: 6px; left: 6px; z-index: 30; transform: translateY(-200%); }
+.skip:focus-visible, .skip:focus { transform: none; }
 .sheet, .centre-page { position: relative; }
 .sheet > .lang-corner, .centre-page > .lang-corner { top: 10px; right: 14px; }
 .sheet > .lang-corner + h2 { padding-right: 7.5em; }

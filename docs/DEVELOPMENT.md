@@ -88,7 +88,8 @@ British spelling.
   measures in the font the words are drawn in. `wrapText` keeps the character limit for English, so English breaks where it
   was laid out to. Labels near an edge, and tick words that would touch, give way by measure. The top bar folds by measure too
   (`fitTop()` in `src/shell/app.js`, from `src/shell/topfit.js`: chapter names, then the compact chapter switch, then the
-  tool labels).
+  tool labels). Up to 1180 px wide the chapters are always the compact switch; on a phone (up to 700 px) the tools and the
+  language picker sit behind the menu button, so nothing is left to fit there.
 - **Adding a language.** A code in `src/i18n/locales.js`, the JSON files and a glossary under `tools/i18n/<lang>/`, `check`,
   `build`. Every language so far runs left to right: `loadLang` sets `dir="ltr"`. A right-to-left language needs `dir` per
   locale, the canvas text path (labels are drawn glyph by glyph) and the CSS checked; none of that is built.
@@ -286,7 +287,8 @@ Behaviour: entering a scene by hand (ribbon, "Go on", Begin) does `history.pushS
 chapters (`popstate`); a change within the scene replaces the entry with `history.replaceState` (at once on pause, on the end
 of a drag or scrub, on a clock, zoom, layer or action; otherwise about once a second while running). Editing the anchor by
 hand, or following a link that differs only in the anchor (`hashchange`), applies it without a reload. Opening a permalink
-shows the dialog "Before you begin" once (unless `nodialog=1`), then the chapter in the linked state, paused. The query is
+shows the dialog "Before you begin" once (unless `nodialog=1`), with the chapter in the linked state paused behind it;
+Begin lets it move (with reduced motion it stays paused, as every scene does). With `nodialog=1` it opens paused. The query is
 kept as it is (`?nodialog=1`, `?seed=7` …); `scene t clock rung layer voice card panel` are not carried over. Every address
 the app writes is absolute and built from the root it found when it loaded (`document.baseURI`), so the app works under any
 sub-path (`/womb/3-the-egg/`).
@@ -440,8 +442,14 @@ The shell lays the screen out once; scenes keep to it.
 - *Chapters.* The journey has chapters 0–13 (`CHAPTERS` in `src/scenes/index.js`: number, short name on the ribbon, title,
   scene ids). Chapters 1–5 are the first chapter's seven scenes (1 = s1, 2 = s2, 3 = s3, 4 = s4 and s5, 5 = s6 and s7). The
   passage runs c0 → s1 … s7 → c6 … c13; "Go on" follows it. A scene carries `chapter: n`. Chapters with several scenes show
-  them as a second row of chips under the ribbon; on a phone the ribbon is a compact form (previous, current chapter with an
-  openable list, next). A new chapter needs only its own file.
+  them as a second row of chips under the ribbon; up to 1180 px wide (a phone, a small window) the ribbon is a compact form
+  (previous, current chapter with an openable list, next; the list opens at the current chapter). A new chapter needs only
+  its own file.
+- *The phone's top bar.* Up to 700 px wide the top bar is the title, the menu button (☰, `#t-menu`, "Menu") and the
+  chapter switch. The tools (In words, The hands, Stories, What can be hard here, Voices, Forces, Center) and the language
+  picker are the menu's dropdown, one per row, over the picture: the bar keeps one height whatever a scene adds. A tool
+  pressed in it closes it; so do Escape, a tap outside and the button again. A panel opened from it gives the focus back to
+  the menu button.
 - *Data of the chapter.* `factoidsForChapter(n)` (its own, the band's for chapters 8–13, and the "across the whole journey"
   ones that reach it), `ownFactoidsForChapter(n)`, `bandFactoids()` from `src/data/factoids.js`; `hardForChapter(n)` and
   `hardIdsForChapter(n)` from `src/data/hard.js`. A scene lists the ids it uses (`factoids: [{id, at}]`,
@@ -696,7 +704,7 @@ Leboyer's slow hands (Arrival).
 
 A quiet sheet the viewer can open before the journey and at any time in it. Before the journey: "Not now" in the dialog
 "Before you begin" opens it, and closing it returns to that dialog (nothing is paused there, because nothing runs). In the
-journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter. In a scene, opening it pauses the journey; closing
+journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter, or Shift pressed alone ("The keyboard"). In a scene, opening it pauses the journey; closing
 it (Escape, or "Return to the journey") leaves the journey paused with Pause showing "Resume". The sheet covers the whole page
 on the paper ground and shows the whole text at once: a title, the paragraphs in one well-spaced column, an optional credit
 line, then the line "If something came up, write it down." The column scrolls inside the sheet with a visible scrollbar
@@ -748,6 +756,33 @@ on the backdrop, and returns focus to the link; it changes neither address nor s
 datasets and their licences) are the only links that leave the page: `target="_blank" rel="noopener noreferrer"`, never followed by an act.
 `tools/acts/about.mjs` checks all of it (also `--size 390x844`). On a phone, where the clock row is full (c12, s5), the link
 takes a line of its own under the controls (about 26 px).
+
+### The keyboard
+
+Every control is reachable by Tab, Enter and Space. The first Tab stop of a chapter is "Skip to Pause", seen only while it
+has the focus. These shortcuts work on every screen size; the interface does not list them (it stays quiet), this section
+does. All in `src/shell/app.js` (the handler after "The keyboard"), none while a sheet or the dialog is open (they have their
+own keys), none with Ctrl, Cmd or Alt held, and no letter while the focus is in a field (the language list types ahead).
+
+| Key | What it does | Where |
+|---|---|---|
+| Space | pause / resume (on a focused button Space presses that button instead) | a scene |
+| ← or P | the previous chapter (from Reflection: chapter 13) | a scene, Reflection |
+| → or N | the next chapter (from chapter 13: Reflection) | a scene, Reflection |
+| C | open or close the chapter list (where the compact switch is shown, up to 1180 px) | a scene, Reflection |
+| Shift, alone | open the centring sheet (pressed and let go within 600 ms, no other key or click in between) | a scene |
+| Escape | close what is open: the centring sheet, About, a panel or card, the chapter list, the menu; the dialog read again; before the journey, the dialog back to the front page | everywhere |
+| + / − | go closer / step back | a scene |
+| V / Shift+V | another voice / the previous one | a scene, Voices on |
+| W | In words, open or close | a scene |
+| H | The hands, open or close | a scene |
+| S | Stories, open or close | a scene |
+| F | Forces on or off (where the scene has the layer) | a scene |
+| M | the menu (phone) | a scene |
+| ← → ↑ ↓, PageUp/PageDown, Home/End | along the time strip, while it has the focus (Shift: five steps) | the strip |
+
+The arrows leave the chapter alone while the focus is on the strip, in a field or in the language list. In the centring
+sheet and About the arrows, PageUp/PageDown and Space scroll the text. `tools/acts/keys.mjs` checks them.
 
 ### Things that are not obvious
 

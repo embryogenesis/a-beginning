@@ -151,3 +151,19 @@ export function actHeader(file) {
 /** The scene ids in the order of the journey: from src/scenes/index.js (ORDER) when node can load it, else this list. */
 const FALLBACK_SCENE_IDS = ['c0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
 export const SCENE_IDS = await import(pathToFileURL(join(ROOT, 'src/scenes/index.js')).href).then((m) => m.ORDER.map((s) => s.id), () => FALLBACK_SCENE_IDS);
+
+/** A tool of the top bar (In words … Center, Voices, Forces): on a phone it sits in the menu, which `tool` opens first.
+ *  `toolShown` says whether the tool is offered in this scene, wherever it sits (in the bar, or in the closed menu). */
+export async function tool(page, sel) {
+  const inMenu = await page.evaluate(() => { const m = document.getElementById('t-menu'); return !!m && m.offsetParent !== null && !document.getElementById('frame').classList.contains('menu-open'); });
+  if (inMenu) await page.click('#t-menu');
+  await page.click(sel);
+}
+export function toolShown(page, sel) {
+  return page.evaluate((s) => {
+    const e = document.querySelector(s); if (!e || e.hidden) return false;
+    if (e.offsetParent !== null) return true;
+    const m = document.getElementById('t-menu'); // in the closed menu: shown as soon as the menu opens
+    return !!m && m.offsetParent !== null && !document.getElementById('frame').hidden && getComputedStyle(e).display !== 'none' && !!e.closest('#tools');
+  }, sel);
+}

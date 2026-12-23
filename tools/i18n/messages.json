@@ -5,7 +5,7 @@
    "where": [
     "index.html:30  <button class=\"btn big\" id=\"begin\" type=\"button\" data-i18n>Begin<",
     "index.html:40  <button class=\"btn big\" id=\"dlg-begin\" type=\"button\" data-i18n>Begin<",
-    "src/shell/app.js:1257  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
+    "src/shell/app.js:1301  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
    ]
   },
   "Not now": {
@@ -14,58 +14,64 @@
     "index.html:41  <button class=\"btn big\" id=\"dlg-no\" type=\"button\" data-i18n>Not now<"
    ]
   },
+  "Skip to Pause": {
+   "kind": "text",
+   "where": [
+    "index.html:78  <button class=\"btn skip\" id=\"skip-pause\" type=\"button\" data-i18n>Skip to Pause<"
+   ]
+  },
   "In words": {
    "kind": "text",
    "where": [
-    "index.html:81  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
-    "src/shell/app.js:1026  panel.show('words', 'words', tr('In words'), (body) => {"
+    "index.html:83  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
+    "src/shell/app.js:1039  panel.show('words', 'words', tr('In words'), (body) => {"
    ]
   },
   "The hands": {
    "kind": "text",
    "where": [
-    "index.html:82  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>The hands<"
+    "index.html:84  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>The hands<"
    ]
   },
   "Stories": {
    "kind": "text",
    "where": [
-    "index.html:83  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Stories<",
-    "src/shell/app.js:1015  panel.show('stories', 'stories', tr('Stories'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
+    "index.html:85  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Stories<",
+    "src/shell/app.js:1028  panel.show('stories', 'stories', tr('Stories'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
    ]
   },
   "What can be hard here": {
    "kind": "text",
    "where": [
-    "index.html:84  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
-    "src/shell/app.js:1009  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
+    "index.html:86  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
+    "src/shell/app.js:1022  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
    ]
   },
   "Voices": {
    "kind": "text",
    "where": [
-    "index.html:85  <button class=\"link layer\" id=\"t-voices\" type=\"button\" aria-pressed=\"false\" data-i18n>Voices<",
+    "index.html:87  <button class=\"link layer\" id=\"t-voices\" type=\"button\" aria-pressed=\"false\" data-i18n>Voices<",
     "src/shell/text.js:94  switchLabel: tr('Voices'),"
    ]
   },
   "Forces": {
    "kind": "text",
    "where": [
-    "index.html:86  <button class=\"link layer\" id=\"t-forces\" type=\"button\" aria-pressed=\"false\" hidden data-i18n>Forces<",
+    "index.html:88  <button class=\"link layer\" id=\"t-forces\" type=\"button\" aria-pressed=\"false\" hidden data-i18n>Forces<",
     "src/shell/text.js:129  switchLabel: tr('Forces'),"
    ]
   },
   "Another voice": {
    "kind": "text",
    "where": [
-    "index.html:111  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
+    "index.html:113  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
     "src/shell/text.js:104  another: tr('Another voice'),"
    ]
   },
   "All voices here": {
    "kind": "text",
    "where": [
-    "index.html:112  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
+    "index.html:114  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
     "src/shell/text.js:106  all: tr('All voices here'),",
     "src/shell/text.js:108  allTitle: tr('All voices here'),"
    ]
@@ -73,65 +79,71 @@
   "About these": {
    "kind": "text",
    "where": [
-    "index.html:113  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
+    "index.html:115  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
     "src/shell/text.js:107  about: tr('About these'),"
    ]
   },
   "Step back": {
    "kind": "text",
    "where": [
-    "index.html:120  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
+    "index.html:122  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
    ]
   },
   "Go closer": {
    "kind": "text",
    "where": [
-    "index.html:121  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
+    "index.html:123  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
    ]
   },
   "Pause": {
    "kind": "text",
    "where": [
-    "index.html:130  <button class=\"btn\" id=\"b-pause\" type=\"button\" aria-pressed=\"false\" data-i18n>Pause<",
+    "index.html:132  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
     "src/shell/app.js:508  b.textContent = v ? tr('Resume') : tr('Pause');",
     "src/shell/app.js:809  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
+   ]
+  },
+  "Menu": {
+   "kind": "text",
+   "where": [
+    "index.html:81  <button class=\"link\" id=\"t-menu\" type=\"button\" aria-expanded=\"false\" aria-controls=\"tools\" aria-label=\"Menu\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Chapters and scenes of the journey": {
    "kind": "text",
    "where": [
-    "index.html:90  <nav id=\"ribbon\" aria-label=\"Chapters and scenes of the journey\" data-i18n-attr=\"aria-label\">"
+    "index.html:92  <nav id=\"ribbon\" aria-label=\"Chapters and scenes of the journey\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Things worth knowing": {
    "kind": "text",
    "where": [
-    "index.html:98  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
+    "index.html:100  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Voices: things people said or wrote about their beginnings, and sentences invented by us, marked": {
    "kind": "text",
    "where": [
-    "index.html:100  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:102  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "Previous voice": {
    "kind": "text",
    "where": [
-    "index.html:110  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
+    "index.html:112  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
     "src/shell/text.js:105  back: tr('Previous voice'),"
    ]
   },
   "This scene": {
    "kind": "text",
    "where": [
-    "index.html:124  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:126  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "The clock": {
    "kind": "text",
    "where": [
-    "index.html:126  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
+    "index.html:128  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Measured in women": {
@@ -607,99 +619,99 @@
   "{first}. Fold away: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:937  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Fold away: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:937  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:937  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:937  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "Age of the child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:948  a.setAttribute('aria-label', tr('Age of the child'));"
+    "src/shell/app.js:961  a.setAttribute('aria-label', tr('Age of the child'));"
    ]
   },
   "since conception": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:952  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:965  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "since the last period": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:952  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:965  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "Open how this is known.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:969  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
+    "src/shell/app.js:982  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
    ]
   },
   "The size of the whole child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:973  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
+    "src/shell/app.js:986  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
    ]
   },
   "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:976  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
+    "src/shell/app.js:989  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
    ]
   },
   "A story you may have arrived with": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1006  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
-    "src/shell/ui.js:171  body.appendChild(el('h3', null, tr('A story you may have arrived with')));"
+    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/ui.js:173  body.appendChild(el('h3', null, tr('A story you may have arrived with')));"
    ]
   },
   "A reading": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1006  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
+    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
    ]
   },
   "A finding": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1006  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
-    "src/shell/ui.js:174  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
+    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/ui.js:176  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "Here": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1019  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
+    "src/shell/app.js:1032  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
    ]
   },
   "Time strip": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1129  stripKey.setAttribute('aria-label', spec.unitLabel || tr('Time strip'));"
+    "src/shell/app.js:1142  stripKey.setAttribute('aria-label', spec.unitLabel || tr('Time strip'));"
    ]
   },
   "Close": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1257  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
+    "src/shell/app.js:1301  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
     "src/shell/text.js:85  close: tr('Close'),",
     "src/shell/ui.js:110  close.setAttribute('aria-label', tr('Close'));"
    ]
@@ -818,7 +830,7 @@
    "kind": "text",
    "where": [
     "src/shell/reflection.js:178  more.appendChild(el('h4', null, tr('Original, in {language}', { language: T.langName(q.lang) })));",
-    "src/shell/ui.js:350  body.appendChild(el('h3', null, tr('Original, in {language}', { language: langName(qv.lang) })));"
+    "src/shell/ui.js:352  body.appendChild(el('h3', null, tr('Original, in {language}', { language: langName(qv.lang) })));"
    ]
   },
   "{unit}: {value}": {
@@ -1139,7 +1151,7 @@
    "kind": "text",
    "where": [
     "src/shell/text.js:120  schoolsReadingLong: tr('A school’s reading, not a finding about the child'),",
-    "src/shell/ui.js:207  d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));",
+    "src/shell/ui.js:209  d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));",
     "src/scenes/c12-cards.js:243  id: 'phase-reading', label: tr('A school’s reading of this step'), standing: 'lineage', standingWords: tr('A school’s reading, not a finding about the child'),"
    ]
   },
@@ -1532,210 +1544,210 @@
   "Setting": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:157  body.appendChild(el('h3', null, tr('Setting')));",
-    "src/shell/ui.js:331  body.appendChild(el('h3', null, tr('Setting')));",
-    "src/shell/ui.js:589  body.appendChild(el('h3', null, tr('Setting')));"
+    "src/shell/ui.js:159  body.appendChild(el('h3', null, tr('Setting')));",
+    "src/shell/ui.js:333  body.appendChild(el('h3', null, tr('Setting')));",
+    "src/shell/ui.js:596  body.appendChild(el('h3', null, tr('Setting')));"
    ]
   },
   "How we know": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:160  body.appendChild(el('h3', null, tr('How we know')));",
-    "src/shell/ui.js:176  body.appendChild(el('h3', null, tr('How we know')));",
-    "src/shell/ui.js:591  body.appendChild(el('h3', null, tr('How we know')));"
+    "src/shell/ui.js:162  body.appendChild(el('h3', null, tr('How we know')));",
+    "src/shell/ui.js:178  body.appendChild(el('h3', null, tr('How we know')));",
+    "src/shell/ui.js:598  body.appendChild(el('h3', null, tr('How we know')));"
    ]
   },
   "Source": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:163  body.appendChild(el('h3', null, tr('Source')));",
-    "src/shell/ui.js:604  body.appendChild(el('h3', null, tr('Source')));"
+    "src/shell/ui.js:165  body.appendChild(el('h3', null, tr('Source')));",
+    "src/shell/ui.js:611  body.appendChild(el('h3', null, tr('Source')));"
    ]
   },
   "What was found": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:174  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
+    "src/shell/ui.js:176  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "What is said": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:174  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
+    "src/shell/ui.js:176  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "Not known": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:179  body.appendChild(el('h3', null, tr('Not known')));"
+    "src/shell/ui.js:181  body.appendChild(el('h3', null, tr('Not known')));"
    ]
   },
   "Nothing is listed for this scene yet.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:195  if (!list.length) body.appendChild(el('p', null, tr('Nothing is listed for this scene yet.')));"
+    "src/shell/ui.js:197  if (!list.length) body.appendChild(el('p', null, tr('Nothing is listed for this scene yet.')));"
    ]
   },
   "What some writers of prenatal psychology say; their reading, not a finding about the child": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:207  d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));"
+    "src/shell/ui.js:209  d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));"
    ]
   },
   "This is a school’s reading, not a finding about the child": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:210  d.appendChild(readingHead(tr('This is a school’s reading, not a finding about the child')));"
+    "src/shell/ui.js:212  d.appendChild(readingHead(tr('This is a school’s reading, not a finding about the child')));"
    ]
   },
   "The seven hands": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:218  export const legendTitle = () => (STANDINGS.length === 7 ? tr('The seven hands') : trn(STANDINGS.length, 'The {n} hand', 'The {n} hands'));"
+    "src/shell/ui.js:220  export const legendTitle = () => (STANDINGS.length === 7 ? tr('The seven hands') : trn(STANDINGS.length, 'The {n} hand', 'The {n} hands'));"
    ]
   },
   "The {n} hand|The {n} hands": {
    "kind": "plural",
    "where": [
-    "src/shell/ui.js:218  export const legendTitle = () => (STANDINGS.length === 7 ? tr('The seven hands') : trn(STANDINGS.length, 'The {n} hand', 'The {n} hands'));"
+    "src/shell/ui.js:220  export const legendTitle = () => (STANDINGS.length === 7 ? tr('The seven hands') : trn(STANDINGS.length, 'The {n} hand', 'The {n} hands'));"
    ]
   },
   "The line says how well a thing is known. Color belongs to the picture and says nothing about it. Nothing is drawn as if it were better known than the weakest thing it shows.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:221  body.appendChild(el('p', null, tr('The line says how well a thing is known. Color belongs to the picture and says nothing about it. Nothing is drawn as if it were better known than the weakest thing i"
+    "src/shell/ui.js:223  body.appendChild(el('p', null, tr('The line says how well a thing is known. Color belongs to the picture and says nothing about it. Nothing is drawn as if it were better known than the weakest thing i"
    ]
   },
   "Read the opening note again": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:234  const b = el('button', 'btn', tr('Read the opening note again'));"
+    "src/shell/ui.js:236  const b = el('button', 'btn', tr('Read the opening note again'));"
    ]
   },
   "What this scene has to say, in the order it came up.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:242  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));"
+    "src/shell/ui.js:244  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));"
    ]
   },
   "Everything that has come up so far, in the order of the journey.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:242  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));"
+    "src/shell/ui.js:244  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));"
    ]
   },
   "Nothing yet. A small mark appears at the edge when the scene has something to say.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:244  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small mark appears at the edge when the scene has something to say.')));"
+    "src/shell/ui.js:246  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small mark appears at the edge when the scene has something to say.')));"
    ]
   },
   "Things here you can ask about": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:265  body.appendChild(el('h3', null, tr('Things here you can ask about')));"
+    "src/shell/ui.js:267  body.appendChild(el('h3', null, tr('Things here you can ask about')));"
    ]
   },
   "A voice, shown beside the picture, invented by us, not a quotation. {text} {who}. Not a finding about the child.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:282  if (v.invented) return tr('A voice, shown beside the picture, invented by us, not a quotation. {text} {who}. Not a finding about the child.', { text: q.text, who: cap(v.speakerWords) });"
+    "src/shell/ui.js:284  if (v.invented) return tr('A voice, shown beside the picture, invented by us, not a quotation. {text} {who}. Not a finding about the child.', { text: q.text, who: cap(v.speakerWords) });"
    ]
   },
   "A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text} ({note})": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:284  ? tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text} ({note})', { who: v.speakerWords, text: q.text, note: q.note })"
+    "src/shell/ui.js:286  ? tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text} ({note})', { who: v.speakerWords, text: q.text, note: q.note })"
    ]
   },
   "A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text}": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:285  : tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text}', { who: v.speakerWords, text: q.text });"
+    "src/shell/ui.js:287  : tr('A voice, shown beside the picture, said by {who} (words as the source gives them, not a finding about the child): {text}', { who: v.speakerWords, text: q.text });"
    ]
   },
   "Who speaks": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:326  body.appendChild(el('h3', null, tr('Who speaks')));"
+    "src/shell/ui.js:328  body.appendChild(el('h3', null, tr('Who speaks')));"
    ]
   },
   "[voice] About": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:328  body.appendChild(el('h3', null, trx('voice', 'About'))); // what the voice speaks of, not the About box"
+    "src/shell/ui.js:330  body.appendChild(el('h3', null, trx('voice', 'About'))); // what the voice speaks of, not the About box"
    ]
   },
   "Who placed it at this stage": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:335  body.appendChild(el('h3', null, tr('Who placed it at this stage')));"
+    "src/shell/ui.js:337  body.appendChild(el('h3', null, tr('Who placed it at this stage')));"
    ]
   },
   "Where the passage is from": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:338  body.appendChild(el('h3', null, v.invented ? tr('Where the passage is from') : tr('Where it is from')));"
+    "src/shell/ui.js:340  body.appendChild(el('h3', null, v.invented ? tr('Where the passage is from') : tr('Where it is from')));"
    ]
   },
   "Where it is from": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:338  body.appendChild(el('h3', null, v.invented ? tr('Where the passage is from') : tr('Where it is from')));"
+    "src/shell/ui.js:340  body.appendChild(el('h3', null, v.invented ? tr('Where the passage is from') : tr('Where it is from')));"
    ]
   },
   "One statement is held for this scene, grouped by what they speak of.|{n} statements are held for this scene, grouped by what they speak of.": {
    "kind": "plural",
    "where": [
-    "src/shell/ui.js:359  else body.appendChild(el('p', 'note', trn(list.length, 'One statement is held for this scene, grouped by what they speak of.', '{n} statements are held for this scene, grouped by what they speak of.')"
+    "src/shell/ui.js:361  else body.appendChild(el('p', 'note', trn(list.length, 'One statement is held for this scene, grouped by what they speak of.', '{n} statements are held for this scene, grouped by what they speak of.')"
    ]
   },
   "{title} — not built yet": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:414  b.title = built(c) ? c.title : tr('{title} — not built yet', { title: c.title });"
+    "src/shell/ui.js:416  b.title = built(c) ? c.title : tr('{title} — not built yet', { title: c.title });"
    ]
   },
   "Previous chapter": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:438  prev.setAttribute('aria-label', tr('Previous chapter'));"
+    "src/shell/ui.js:440  prev.setAttribute('aria-label', tr('Previous chapter'));"
    ]
   },
   "Next chapter": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:439  next.setAttribute('aria-label', tr('Next chapter'));"
+    "src/shell/ui.js:441  next.setAttribute('aria-label', tr('Next chapter'));"
    ]
   },
   "In this chapter": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:473  inner.appendChild(el('span', 'lab', tr('In this chapter')));"
+    "src/shell/ui.js:475  inner.appendChild(el('span', 'lab', tr('In this chapter')));"
    ]
   },
   "Scene {k} of {n}: {title}": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:479  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
+    "src/shell/ui.js:481  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
    ]
   },
   "Scene {k} of {n}: {title} (not built yet)": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:479  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
+    "src/shell/ui.js:481  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
    ]
   },
   "{title} (not built yet)": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:501  row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));"
+    "src/shell/ui.js:503  row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));"
    ]
   },
   "Something worth knowing here. Open the list.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:552  b.setAttribute('aria-label', tr('Something worth knowing here. Open the list.'));"
+    "src/shell/ui.js:559  b.setAttribute('aria-label', tr('Something worth knowing here. Open the list.'));"
    ]
   }
  },

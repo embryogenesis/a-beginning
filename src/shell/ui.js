@@ -132,7 +132,9 @@ export function makePanel() {
       api.kind = null;
       api.id = null;
       document.querySelectorAll('#tools .link:not(.layer)').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      if (prevFocus && document.contains(prevFocus)) prevFocus.focus({ preventScroll: true });
+      // a tool in the phone's menu is hidden again once the menu has closed: the focus goes to the menu's button
+      const back = prevFocus && document.contains(prevFocus) ? (prevFocus.offsetParent === null && prevFocus.closest('#tools') ? document.getElementById('t-menu') : prevFocus) : null;
+      if (back) back.focus({ preventScroll: true });
       prevFocus = null;
     },
     body: () => root.querySelector('.body'),
@@ -450,6 +452,7 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
   const setList = (open) => {
     list.hidden = !open;
     cur.setAttribute('aria-expanded', String(open));
+    if (open) { const on = list.querySelector('[aria-current]'); if (on) on.scrollIntoView({ block: 'nearest' }); } // opens at the current chapter
   };
   cur.addEventListener('click', () => setList(list.hidden));
   const go = (id) => { setList(false); onJump(id); };
@@ -525,7 +528,12 @@ export function buildRibbon(container, { chapters, scenes, built, onJump, extra 
       list.appendChild(row);
     }
   }
-  return { mark, closeList: () => setList(false), get current() { return curId; } };
+  return {
+    mark, closeList: () => setList(false), get current() { return curId; },
+    // the keyboard (src/shell/app.js): one chapter back or on, as the arrows of the compact form; the list, where it is shown
+    step: (dir) => { const b = dir < 0 ? prev : next; if (!b.disabled) b.onclick(); },
+    toggleList: () => { if (cur.offsetParent !== null) { setList(list.hidden); if (!list.hidden) cur.focus(); } },
+  };
 }
 
 export function buildClock(container, scene, current, onPick) {

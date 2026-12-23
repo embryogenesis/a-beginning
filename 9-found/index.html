@@ -77,8 +77,10 @@
 </section>
 
 <div id="frame" hidden>
+  <button class="btn skip" id="skip-pause" type="button" data-i18n>Skip to Pause</button>
   <header id="top">
     <div id="scene-title"><a id="home-link" href="./"></a><span id="scene-name"></span></div>
+    <button class="link" id="t-menu" type="button" aria-expanded="false" aria-controls="tools" aria-label="Menu" data-i18n-attr="aria-label">☰</button>
     <div id="tools">
       <button class="link" id="t-words" type="button" data-i18n>In words</button>
       <button class="link" id="t-legend" type="button" data-i18n>The hands</button>
@@ -129,7 +131,7 @@
       <span id="clock-sentence"></span>
       <button class="link" id="about-link" type="button" aria-haspopup="dialog"></button>
     </div>
-    <button class="btn" id="b-pause" type="button" aria-pressed="false" data-i18n>Pause</button>
+    <button class="btn" id="b-pause" type="button" data-paused="false" data-i18n>Pause</button>
   </footer>
 </div>
 <script type="module" src="src/main.js"></script>
