@@ -5,7 +5,7 @@
    "where": [
     "index.html:30  <button class=\"btn big\" id=\"begin\" type=\"button\" data-i18n>Begin<",
     "index.html:40  <button class=\"btn big\" id=\"dlg-begin\" type=\"button\" data-i18n>Begin<",
-    "src/shell/app.js:1433  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
+    "src/shell/app.js:1434  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
    ]
   },
   "Not now": {
@@ -24,7 +24,7 @@
    "kind": "text",
    "where": [
     "index.html:83  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
-    "src/shell/app.js:1137  panel.show('words', 'words', tr('In words'), (body) => {"
+    "src/shell/app.js:1138  panel.show('words', 'words', tr('In words'), (body) => {"
    ]
   },
   "How it's drawn": {
@@ -37,14 +37,14 @@
    "kind": "text",
    "where": [
     "index.html:85  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Worth knowing<",
-    "src/shell/app.js:1126  panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
+    "src/shell/app.js:1127  panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
    ]
   },
   "What can be hard here": {
    "kind": "text",
    "where": [
     "index.html:86  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
-    "src/shell/app.js:1120  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
+    "src/shell/app.js:1121  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
    ]
   },
   "Voices": {
@@ -100,7 +100,7 @@
    "where": [
     "index.html:134  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
     "src/shell/app.js:554  b.textContent = v ? tr('Resume') : tr('Pause');",
-    "src/shell/app.js:903  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
+    "src/shell/app.js:904  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
    ]
   },
   "Menu": {
@@ -589,7 +589,7 @@
    "kind": "text",
    "where": [
     "src/shell/app.js:554  b.textContent = v ? tr('Resume') : tr('Pause');",
-    "src/shell/app.js:903  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
+    "src/shell/app.js:904  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
    ]
   },
   "Placed at: ": {
@@ -607,111 +607,111 @@
   "{lead}{name}. {first}": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:871  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORC"
+    "src/shell/app.js:872  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORC"
    ]
   },
   "{first}. Fold away: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1049  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Fold away: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1049  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1049  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1049  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "Age of the child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1059  a.setAttribute('aria-label', tr('Age of the child'));"
+    "src/shell/app.js:1060  a.setAttribute('aria-label', tr('Age of the child'));"
    ]
   },
   "since conception": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1063  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1064  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "since the last period": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1063  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1064  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "Open how this is known.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1080  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
+    "src/shell/app.js:1081  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
    ]
   },
   "The size of the whole child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1084  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
+    "src/shell/app.js:1085  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
    ]
   },
   "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1087  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
+    "src/shell/app.js:1088  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
    ]
   },
   "A story you may have arrived with": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1118  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:173  body.appendChild(el('h3', null, tr('A story you may have arrived with')));"
    ]
   },
   "A reading": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
+    "src/shell/app.js:1118  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
    ]
   },
   "A finding": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1118  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:176  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "Here": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1130  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
+    "src/shell/app.js:1131  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
    ]
   },
   "Time strip": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1247  const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');"
+    "src/shell/app.js:1248  const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');"
    ]
   },
   "Hold anything to ask how we know.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1341  if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);"
+    "src/shell/app.js:1342  if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);"
    ]
   },
   "Close": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1433  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
+    "src/shell/app.js:1434  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
     "src/shell/text.js:85  close: tr('Close'),",
     "src/shell/ui.js:110  close.setAttribute('aria-label', tr('Close'));"
    ]

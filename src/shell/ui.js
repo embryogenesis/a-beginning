@@ -123,6 +123,8 @@ export function makePanel() {
       document.querySelectorAll('#tools .link:not(.layer)').forEach((b) => b.setAttribute('aria-expanded', 'false'));
       const tool = { words: 't-words', legend: 't-legend', stories: 't-stories', hard: 't-hard' }[kind];
       if (tool) $(tool).setAttribute('aria-expanded', 'true');
+      // Safari does not focus a clicked button: the tool that opened the panel takes the focus back instead
+      if (tool && (!prevFocus || prevFocus === document.body)) prevFocus = $(tool);
       if (focus) close.focus({ preventScroll: true });
       root.scrollTop = 0;
     },

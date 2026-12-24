@@ -287,13 +287,13 @@ export async function start() {
     layoutQueued = true;
     requestAnimationFrame(() => { layoutQueued = false; layout(); renderer.render(performance.now()); });
   }
-  window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; layoutSoon(); });
+  window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; labelPause(); layoutSoon(); });
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(layoutSoon);
     ['top', 'controls', 'meta', 'threshold', 'hint', 'panel'].forEach((id) => ro.observe($(id))); // the panel: its column, while open
   }
   // fonts that arrive late change the words on the canvas; a returning tab redraws once
-  if (document.fonts) { document.fonts.addEventListener('loadingdone', () => markDirty()); document.fonts.ready.then(() => markDirty()); }
+  if (document.fonts) { document.fonts.addEventListener('loadingdone', () => { labelPause(); markDirty(); }); document.fonts.ready.then(() => { labelPause(); markDirty(); }); }
   document.addEventListener('visibilitychange', () => markDirty());
 
   function updateViewEnv() {
@@ -330,6 +330,15 @@ export async function start() {
     ui.buildClock($('clock-btns'), S.scene, c.id, (id) => { if (id !== S.clockId) S.touched = true; setClock(id); flushAddress(); });
     $('clock-sentence').textContent = c.sentence;
     fitClockSentence();
+    fitClocks();
+  }
+
+  /** The clock buttons share one row with the zoom pair and Pause; a long name takes two lines (style.css). Only where even
+   *  that does not fit (three German clocks beside "Fortsetzen") do the buttons take two rows, rather than run under Pause */
+  function fitClocks() {
+    const el = $('clock-btns');
+    el.classList.remove('wrap');
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap');
   }
 
   // the clock's sentence: a phone shows two lines and a tap shows all (style.css). Where it is cut (or opened), it is a
@@ -550,10 +559,21 @@ export async function start() {
     markDirty();
     if (!v && reduced) S.hintUntil = 0;
     if (v && !was && !reduced && !S.modal) flashHint(S.sceneHint, 8000); // a pause brings the scene's hint back for a while
-    const b = $('b-pause');
-    b.textContent = v ? tr('Resume') : tr('Pause');
-    b.dataset.paused = String(v); // the label says the state (Pause / Resume); no aria-pressed, which would read "Resume, pressed"
+    labelPause();
     flushAddress();
+  }
+
+  /** Pause / Resume: the label says the state (no aria-pressed, which would read "Resume, pressed"); the button is as wide as the
+   *  longer of the two, so the row of controls (and with it the picture) keeps its size when the label changes ("Fortsetzen") */
+  function labelPause() {
+    const b = $('b-pause');
+    b.style.minWidth = '';
+    let w = 0;
+    for (const t of [tr('Pause'), tr('Resume')]) { b.textContent = t; w = Math.max(w, b.getBoundingClientRect().width); }
+    b.textContent = S.paused ? tr('Resume') : tr('Pause');
+    b.dataset.paused = String(S.paused);
+    if (w > 0) b.style.minWidth = Math.ceil(w) + 'px';
+    fitClocks();
   }
 
   function setRung(i) {
@@ -901,8 +921,7 @@ export async function start() {
     $('b-back').disabled = view.rungIndex <= 0;
     $('b-closer').disabled = view.rungIndex >= n - 1;
     $('rung-name').textContent = S.scene.rungs[view.rungIndex].label;
-    $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');
-    $('b-pause').dataset.paused = String(S.paused);
+    labelPause();
     $('b-closer').hidden = $('b-back').hidden = n < 2;
     $('rung-name').hidden = n < 2;
   }

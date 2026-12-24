@@ -21,7 +21,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   min-height: 46px; min-width: 46px; padding: 0 16px;
   background: var(--paper-hi); border: 1.5px solid var(--ink);
   border-radius: 9px 12px 10px 13px / 12px 9px 13px 10px;
-  hyphens: auto; overflow-wrap: break-word; /* a long word in a narrow button (German, Russian) breaks, hyphenated in <html lang> */
+  hyphens: auto; hyphenate-limit-chars: 8 4 4; overflow-wrap: break-word; /* a long word in a narrow button (German, Russian) breaks, hyphenated in <html lang>; a short one ("out-side" in Safari) does not */
 }
 .btn:hover { background: #fff7e4; }
 .btn:active { background: #eadcb9; }
@@ -291,6 +291,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   #b-back::before { content: '−'; content: '−' / ''; font-size: 24px; line-height: 1; }
   #b-closer::before { content: '+'; content: '+' / ''; font-size: 24px; line-height: 1; }
   #clock-btns { order: 4; flex: 1 1 0; flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  #clock-btns.wrap { flex-wrap: wrap; }
+  #controls #clock-btns.wrap .btn { flex-basis: 40%; } /* two to a row; set by app.js (fitClocks) only where the row overflows: two rows of buttons rather than under Pause */
   #controls #clock-btns .btn { flex: 1 1 auto; min-width: min-content; min-height: 40px; padding: 0 6px; font-size: 13px; line-height: 1.1; overflow-wrap: normal; word-break: normal; hyphens: manual; } /* a long clock name takes two lines rather than a row more */
   #controls #b-pause { order: 5; flex: none; min-width: 72px; padding: 0 12px; margin-left: 0; white-space: nowrap; }
   #rung-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

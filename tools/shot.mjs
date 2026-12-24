@@ -14,6 +14,7 @@
 // --out     PNG to write (default shots/out.png)
 // --size    viewport, default 1280x800
 // --dpr     device pixel ratio, default 1 (3 for a close look at small figures)
+// --locale  browser language, default en-US (WebKit otherwise takes the system's)
 // --wait    milliseconds to wait after load before acting (default 300)
 // --script  a module exporting `default async (page, shot) => {}`; `shot(name)`
 //           saves an extra picture to shots/<name>.png (or $SHOTS_DIR/<name>.png)
@@ -32,7 +33,7 @@ const out = resolve(root, args.out ?? 'shots/out.png');
 const site = args.site ? resolve(root, args.site) : root;
 
 const browser = await launch();
-const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(args.dpr ?? 1) });
+const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(args.dpr ?? 1), locale: args.locale ?? 'en-US' });
 const errors = [];
 collectErrors(page, errors);
 await attachSite(page, { site, origin, errors });

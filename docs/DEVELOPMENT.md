@@ -35,7 +35,11 @@ it does not start inside a sandbox.
     npm run load                  # load time and bytes on a slowed connection, front page, a chapter, Reflection (tools/load.mjs)
 
 `BROWSER=webkit` or `BROWSER=firefox` runs any shot.mjs script (the walk too) in Safari's engine or Firefox instead of
-Chromium; install them once with `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox`.
+Chromium; install them once with `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox`. The page's
+language is `en-US` unless `--locale` says otherwise: WebKit would otherwise take the machine's, and the acts expect English.
+In WebKit the restored pictures of the permalink act can differ from the live ones by one step of a colour channel
+(antialiasing), so its pixel-exact check (h) fails there while every other step passes; `PERMALINK_DUMP=<dir>` writes both
+pictures of a scene that differs.
 
 Before a refactor make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture. Golden
 pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the label
@@ -456,7 +460,9 @@ The shell lays the screen out once; scenes keep to it.
   the menu button.
 - *The phone's controls.* Up to 700 px: the scene's own buttons in a row of their own (when it has any); then one row of
   the zoom pair as − and + (their words, "Step back" and "Go closer", stay their names for screen readers), the clocks (a
-  long clock name takes two lines rather than a row more) and Pause; under it the clock's sentence on one line (a tap, Enter
+  long clock name takes two lines rather than a row more; only where even that does not fit, as with three German clocks,
+  do they take two rows, two to a row: `fitClocks()` in app.js) and Pause, as wide as the longer of "Pause" and "Resume" so
+  the row keeps its size when the label changes (`labelPause()`); under it the clock's sentence on one line (a tap, Enter
   or Space shows all) and About. The zoom level's name (`#rung-name`) is hidden from sight but not from screen readers, and
   said in the hint row on each step. On a wider screen, a scene's own buttons and the clocks are set apart by a dotted line.
 - *Data of the chapter.* `factoidsForChapter(n)` (its own, the band's for chapters 8–13, and the "across the whole journey"

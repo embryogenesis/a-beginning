@@ -13,11 +13,12 @@
 // both are reduced to 160x100 luminance and the mean absolute difference (0..255) must stay below 1.0 (a single
 // wobble of the hand or a missing tap ring would show there; the reduced picture is what is printed).
 //   node tools/shot.mjs --url "/" --script tools/acts/permalink.mjs --out shots/permalink-end.png
-//   PERMALINK_ONLY=c8,c9 limits (b) to some scenes; PERMALINK_SKIP_A=1 skips (a)
+//   PERMALINK_ONLY=c8,c9 limits (b) to some scenes; PERMALINK_SKIP_A=1 skips (a); PERMALINK_DUMP=<dir> writes both pictures of a scene that differs
 // (run with the sandbox off: the headless browser cannot start inside it)
 
 import { SCENE_IDS, ready, tool, toolShown } from '../lib/site.mjs';
 import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 
 const assert = (c, m) => { if (!c) throw new Error('assert: ' + m); };
 const ORDER = SCENE_IDS;
@@ -287,6 +288,7 @@ export default async (page, shot) => {
     for (let i = 0; i < a.lum.length; i++) { const d = Math.abs(a.lum[i] - b.lum[i]); diff += d; mx = Math.max(mx, d); }
     diff /= a.lum.length;
     const exact = md5(a.full) === md5(b.full);
+    if (!exact && process.env.PERMALINK_DUMP) for (const [k, v] of [['live', a], ['restored', b]]) writeFileSync(`${process.env.PERMALINK_DUMP}/${id}-${k}.png`, Buffer.from(v.full.split(',')[1], 'base64')); // PERMALINK_DUMP=<dir>: both pictures of a scene that differs
     results.push({ id, exact, diff: Math.round(diff * 1000) / 1000, mx, len: u.hash.length });
     console.log(`${id}: ${exact ? 'canvas identical' : `canvas differs: mean ${diff.toFixed(3)}, max ${mx} of 255`}; ${u.pathname}${u.hash}`);
     assert(exact || diff < 1.0, `${id}: the canvas differs (mean ${diff.toFixed(3)} of 255)\n  address ${href}`);
@@ -325,6 +327,7 @@ export default async (page, shot) => {
     assert((await ev(() => window.womb.S.fItems.length)) === nA, '(h) the same arrows after the reload');
     const b = await snapshot();
     ['id', 'clock', 'rung', 'strip', 'words'].forEach((k) => assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), `(h) ${k} differs: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`));
+    if (md5(a.full) !== md5(b.full) && process.env.PERMALINK_DUMP) for (const [k, v] of [['live', a], ['restored', b]]) writeFileSync(`${process.env.PERMALINK_DUMP}/c8-forces${want ? '' : '-off'}-${k}.png`, Buffer.from(v.full.split(',')[1], 'base64'));
     assert(md5(a.full) === md5(b.full), '(h) the restored picture is identical to the pixel');
     await shot('permalink-forces-c8' + (want ? '' : '-off') + (phone ? '-phone' : ''));
     await tool(page, '#t-forces');
