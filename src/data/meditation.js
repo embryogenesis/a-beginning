@@ -54,6 +54,7 @@ export const MEDITATION = {
     "Below: from the bottom toward the ground, the earth. Above: from your head into the space over it, the sky.",
     "Back, front. Right, left. Inside, outside. One pair at a time.",
     "Then the whole line once, slowly: bottom, top, below, above, back, front, right, left, inside, outside.",
+    "Find a place inside your body that feels quieter than the rest, for now.",
     "Look around. You are here.",
   ],
 };
