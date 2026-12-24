@@ -850,7 +850,9 @@ const scene = {
           .forEach((u) => { u.t.label = u.label && u.x + textWidth(u.label, 11) / 2 <= R.x1 - 2 ? u.label : ''; });
         return {
           key: 'weeks', from: W0, to: W1, value: this.w, step: 1, x0, x1, y: R.line + 8, ticks,
-          unitLabel: '', readout: ' ',
+          unitLabel: '', readout: ' ', // the readout is drawn under the line (drawStrip); the slider gets its words here
+          ariaLabel: tr('weeks since the last period'),
+          ariaValue: tr('weeks since the last period: {n}', { n: fmtNum(Math.floor(this.w + 1e-6)) }),
           standing: 'woman',
           onChange: (x, phase) => {
             this.w = clamp(x, W0, W1);

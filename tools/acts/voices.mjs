@@ -96,7 +96,10 @@ export default async (page, shot) => {
     const iv = await ev(() => { const v = window.womb.S.v.list[window.womb.S.v.i]; return { id: v.id, basis: v.basis, who: v.speakerWords, text: v.text }; });
     assert(await page.isVisible('#voice-who .vinv'), 'an invented voice shows its mark in the strip');
     assert((await page.textContent('#voice-who')).includes('Invented by us, after'), 'the strip\'s who-line says "Invented by us, after ..."');
-    assert((await page.getAttribute('#voice-text', 'aria-label')).startsWith('Invented by us, not a quotation:'), 'the aria text of an invented voice says so first');
+    assert((await page.textContent('#voice-text')).startsWith('Invented by us, not a quotation:'), 'for screen readers an invented voice says so first');
+    // the statement is text on the page, in the lines it was fitted to; who said it and how to open it are its description
+    const vt = await ev(() => { const t = document.getElementById('voice-text'); return { lines: t.querySelectorAll('.vl').length, label: t.getAttribute('aria-label'), desc: t.getAttribute('aria-describedby'), font: getComputedStyle(t).fontFamily, hint: document.getElementById('voice-hint').textContent }; });
+    assert(vt.lines > 0 && vt.label === null && /voice-who/.test(vt.desc) && /voice-hint/.test(vt.desc) && vt.hint.startsWith('Tap it'), 'the voice is page text with a description ' + JSON.stringify(vt));
     await shot(name('invented-strip'));
     await page.focus('#voice-text'); await page.keyboard.press('Enter');
     assert(await page.isVisible('#panel .vstanding .vinv'), 'the card of an invented voice shows the mark');

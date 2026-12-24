@@ -81,8 +81,8 @@
     <button class="link" id="t-menu" type="button" aria-expanded="false" aria-controls="tools" aria-label="Menu" data-i18n-attr="aria-label">☰</button>
     <div id="tools">
       <button class="link" id="t-words" type="button" data-i18n>In words</button>
-      <button class="link" id="t-legend" type="button" data-i18n>The hands</button>
-      <button class="link" id="t-stories" type="button" data-i18n>Stories</button>
+      <button class="link" id="t-legend" type="button" data-i18n>How it's drawn</button>
+      <button class="link" id="t-stories" type="button" data-i18n>Worth knowing</button>
       <button class="link" id="t-hard" type="button" data-i18n>What can be hard here</button>
       <button class="link layer" id="t-voices" type="button" aria-pressed="false" data-i18n>Voices</button>
       <button class="link layer" id="t-forces" type="button" aria-pressed="false" hidden data-i18n>Forces</button>
@@ -93,6 +93,7 @@
   </header>
   <main id="reflection" tabindex="-1" hidden></main>
   <section id="picture-words" aria-labelledby="scene-name">
+  <p id="scene-desc" class="sr-only"></p>
   <div id="meta" hidden></div>
   <div id="strip-kbd" role="slider" tabindex="0" hidden></div>
   <p id="hint"></p>
@@ -102,6 +103,7 @@
   <section id="voices" aria-label="Voices: things people said or wrote about their beginnings, and sentences invented by us, marked" hidden data-i18n-attr="aria-label">
     <button class="vclose" id="v-close" type="button">×</button>
     <div id="voice-text" role="button" tabindex="0"></div>
+    <span id="voice-hint" class="sr-only"></span>
     <div id="voice-meta">
       <p id="voice-none" hidden></p>
       <p id="voice-lang" hidden></p>
@@ -118,7 +120,7 @@
   <aside id="panel" hidden tabindex="-1"></aside>
   <div id="threshold" hidden></div>
   <footer id="controls">
-    <div class="grp zoom">
+    <div class="grp zoom" role="group" aria-label="Zoom" data-i18n-attr="aria-label">
       <button class="btn" id="b-back" type="button" data-i18n>Step back</button>
       <button class="btn" id="b-closer" type="button" data-i18n>Go closer</button>
       <span id="rung-name"></span>

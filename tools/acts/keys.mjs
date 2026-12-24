@@ -311,7 +311,7 @@ export default async (page, shot) => {
   await key('Space');
   assert((await page.evaluate(() => window.womb.S.paused)) === !q0, 'Space pauses / resumes');
   // W, H, S open and close their panels
-  for (const [k, kind] of [['w', 'words'], ['h', 'legend'], ['s', 'stories']]) {
+  for (const [k, kind] of [['w', 'words'], ['h', 'legend'], ['k', 'stories']]) {
     await offFields();
     await key(k); await page.waitForTimeout(200);
     assert((await page.evaluate(() => window.womb.panel.kind)) === kind, k.toUpperCase() + ' opens ' + kind);

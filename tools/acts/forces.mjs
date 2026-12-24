@@ -133,6 +133,7 @@ export default async (page, shot) => {
   const words = await page.textContent('#panel .words-text');
   assert(words.includes('An arrow, one author’s reading'), 'In words names the arrows and says they are one author’s reading (src/shell/text.js wordsLead; a mark of another author names him: leadByWords)');
   await page.click('#panel .close');
+  await settle(1500); // the picture glides back into the room the panel's column took
 
   // the reduced page is paused: the dashes of a flow stand still; the same picture twice
   const a1 = md5(await canvas()); await settle(500); const a2 = md5(await canvas());

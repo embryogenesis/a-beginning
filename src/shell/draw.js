@@ -9,7 +9,7 @@
 // again (every scene's draw is a function of its state; measured: DEVELOPMENT.md, "Performance"). `?redraw=always` draws every frame.
 
 import { drawForces, drawForcesLegend } from '../draw/forces.js';
-import { drawTapRing, drawStroke, drawLabel, crayonTextCanvas } from '../draw/hand.js';
+import { drawTapRing, drawHoldRing, drawStroke, drawLabel } from '../draw/hand.js';
 import { drawGround, drawGrain, PALETTE } from '../draw/paper.js';
 import { rngFor } from '../draw/rng.js';
 import { FORCES_UI } from './text.js';
@@ -55,7 +55,7 @@ export function createRenderer({ ctx, env, S, forcesNow, syncStripKey, onVoiceFa
     if (always) return true;
     if (dirty > 0) return true;
     // something moves on its own (the clock, a glide, a fade): the frames after the last such one are drawn too (see `dirty`)
-    if (running || S.taps.length || S.v.fade !== seenFade || (S.layer && S.v.fade < 1) || (S.inst && (barAlpha < 0 || barAlpha !== barTarget())) || viewMoved()) { dirty = 8; return true; }
+    if (running || S.taps.length || S.holdAt || S.v.fade !== seenFade || (S.layer && S.v.fade < 1) || (S.inst && (barAlpha < 0 || barAlpha !== barTarget())) || viewMoved()) { dirty = 8; return true; }
     return false;
   }
   function viewMoved() {
@@ -91,6 +91,9 @@ export function createRenderer({ ctx, env, S, forcesNow, syncStripKey, onVoiceFa
   function drawTaps(now) {
     S.taps = S.taps.filter((t) => now - t.born < 1500);
     inScreen(() => { for (const t of S.taps) drawTapRing(ctx, rngFor(env.seed, 'ring', Math.floor(t.born)), t.x, t.y, (now - t.born) / 1500); });
+    // a hold on something that answers it: the ring closes as the hold nears its end (shown after 120 ms, so a tap draws none)
+    const h = S.holdAt;
+    if (h && now - h.born > 120) inScreen(() => drawHoldRing(ctx, rngFor(env.seed, 'hold', Math.floor(h.born)), h.x, h.y, Math.min(1, (now - h.born) / h.ms)));
   }
 
   /** The voices' margin's own edge (a crayon stroke) and the statement in crayon handwriting. */
@@ -102,12 +105,8 @@ export function createRenderer({ ctx, env, S, forcesNow, syncStripKey, onVoiceFa
       drawStroke(ctx, rngFor(env.seed, 'voice-edge'), edge, { standing: 'lineage', scale: 1, tag: false, crayon: PALETTE.layer, alpha: 0.42, weight: 0.6, smooth: false });
       const g = S.v.geom, v = S.v.list[S.v.i] ?? null;
       if (g && v) {
-        if (!S.v.cache) {
-          const o = { size: g.size, lh: g.lh, w: g.w, h: g.h, dpr: env.dpr, color: PALETTE.layer };
-          S.v.cache = crayonTextCanvas(rngFor(env.seed, 'voice', v.id), g.lines, o);
-        }
+        // the statement itself is text on the page (#voice-text, app.js placeVoices); the picture draws only the sign under it
         ctx.globalAlpha = S.v.fade * S.v.fade;
-        ctx.drawImage(S.v.cache, g.x, g.y, g.w, g.h);
         if (v.invented) {
           // the "invented" hand (dotted pencil) under the statement: the picture's own sign for what we made up
           const yy = g.y + g.h - 1;

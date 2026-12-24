@@ -1,6 +1,5 @@
 {
  "From conception to the first hour after birth.": "Da concepção até a primeira hora depois do nascimento.",
- "Center": "Se centrar",
  "A quiet moment to arrive or to come back to yourself. It pauses the journey.": "Um momento tranquilo para chegar ou para voltar a si. Ele pausa o percurso.",
  "Return to the journey": "Voltar ao percurso",
  "Return": "Voltar",
@@ -19,13 +18,10 @@
  "In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person found.": "Na maioria das sessões, o terapeuta nomeou a etapa antes, ou ensinou primeiro o mapa das etapas, ou a nomeou depois. Então a etapa em geral era do terapeuta, não algo que a pessoa encontrou.",
  "Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.": "Ninguém pode dizer se são lembranças. Nas primeiras semanas não existe sistema nervoso nenhum; quem diz que as células se lembram está fazendo uma afirmação, não relatando um achado.",
  "They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.": "Elas não são prova do que um embrião, um feto ou um recém-nascido vive. Mostram o que uma pessoa disse ou escreveu, ou o que um adulto relatou de uma criança, e a que etapa alguém a atribuiu.",
- "One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": "Aparece uma voz de cada vez, ao lado da imagem, e ela fica até você trocar. Mantenha pressionado, ou aperte Enter, para ver o depoimento inteiro, quem o disse e em que contexto; numa voz inventada, o trecho em que ela se apoia.",
  "Turn the voices off": "Desligar as vozes",
  "Close the voices": "Fechar as vozes",
  "None of the statements held belongs to this scene.": "Nenhum dos depoimentos guardados pertence a esta cena.",
  "Said by": "Dito por",
- "Hold it, or press Enter, for the whole statement.": "Mantenha pressionado, ou aperte Enter, para ver o depoimento inteiro.",
- "Hold it, or press Enter, for the passage it rests on.": "Mantenha pressionado, ou aperte Enter, para ver o trecho em que ela se apoia.",
  "invented": "inventada",
  "Invented by us. Not a quotation.": "Inventada por nós. Não é uma citação.",
  "What the source tells:": "O que a fonte conta:",
@@ -66,5 +62,15 @@
  "Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; the forces are inferred from shapes. His figures are schematics he drew himself.": "Leitura de Jean-Paul Höppner, na linha de Blechschmidt, de embriões preservados e das reconstruções que Blechschmidt fez deles. Não é uma medição, e ele não viu isto em embriões vivos; as forças são inferidas das formas. As figuras dele são esquemas que ele mesmo desenhou.",
  "He shows this in a figure of his own for this stage and view, drawn as a schematic. We read the words under his figure, not the figure itself, and set the arrow on the parts those words name.": "Ele mostra isto numa figura própria para este estágio e esta vista, desenhada como esquema. Nós lemos as palavras sob a figura, não a figura em si, e colocamos a seta nas partes que essas palavras nomeiam.",
  "He describes this in words for this stage. His figures show the shapes but carry no arrow for it.": "Ele descreve isto em palavras para este estágio. As figuras dele mostram as formas, mas não trazem seta para isto.",
- "His words": "As palavras dele"
+ "His words": "As palavras dele",
+ "How it's drawn": "Como é desenhado",
+ "Worth knowing": "Vale saber",
+ "Zoom": "Zoom",
+ "Hold anything to ask how we know.": "Mantenha pressionado qualquer elemento para perguntar como sabemos.",
+ "A quiet moment": "Um momento de calma",
+ "One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": "Aparece uma voz de cada vez, ao lado da imagem. Enquanto a jornada segue, outra toma o lugar dela depois de um tempo, mas não enquanto você está lendo, com o ponteiro em cima ou o teclado nela. Toque nela, ou aperte Enter, para ver o depoimento inteiro, quem o disse e em que contexto; numa voz inventada, o trecho em que ela se apoia.",
+ "Tap it, or press Enter, for the whole statement.": "Toque nela, ou aperte Enter, para ver o depoimento inteiro.",
+ "Tap it, or press Enter, for the passage it rests on.": "Toque nela, ou aperte Enter, para ver o trecho em que ela se apoia.",
+ "Nothing yet. A small dot appears at the top left when the scene has something to say.": "Nada ainda. Um pequeno ponto aparece no canto superior esquerdo quando a cena tem algo a dizer.",
+ "Invented by us, not a quotation:": "Inventada por nós, não é uma citação:"
 }

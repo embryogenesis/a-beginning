@@ -13,7 +13,7 @@ import { buildReflection } from './reflection.js';
 import { loadData } from '../i18n/data.js';
 import { forceElements, forcesOnShow } from '../draw/forces.js';
 import { MEDITATION } from '../data/meditation.js';
-import { createHand } from '../draw/hand.js';
+import { createHand, CRAYON_FONT } from '../draw/hand.js';
 import { PALETTE } from '../draw/paper.js';
 import { makeRng, hashStr } from '../draw/rng.js';
 import { getScene, nextScene, sceneInfo, isScene, loadScene, loadAllScenes, CHAPTERS, chapterBuilt, chapterOf, REFLECTION_PAGE } from '../scenes/index.js';
@@ -27,7 +27,7 @@ import { ageWords, sizeWords, sizeStrip, bandLines } from './meta.js';
 import { FACTOID_BY_ID } from '../data/factoids.js';
 import { voicesForScene, VOICE_BY_ID, VOICE_THIN, loadVoices } from './voice-data.js';
 import { orderVoices, fitText, shownText, voiceQuote, SIZES } from './voices.js';
-import { tr, trx, onBeforeLangSwitch, consumeLangSwitch, translateDom } from '../i18n/i18n.js';
+import { tr, trx, onBeforeLangSwitch, consumeLangSwitch, translateDom, LANG } from '../i18n/i18n.js';
 import { mountLangPickers } from '../i18n/picker.js';
 const V_NOTCH = { w: 30, h: 27 }; // the corner of the voices' box that the small cross takes (24 px and a little air): the statement wraps round it
 
@@ -60,6 +60,8 @@ export async function start() {
     taps: [],
     clockId: 'real',
     hintUntil: 0,
+    sceneHint: '', // the scene's own hint, shown again on Pause (flashHint)
+    holdAt: null, // a hold under way on something that answers it: {x, y, born, ms}, for its ring (draw.js)
     conv: 'pf', // how age is counted first: 'pf' since conception, 'ga' since the last period
     metaOpen: window.innerWidth >= 700, // the age and size block: open (desktop) or one line (phone); from chapter 8 to 12 one line by default (metaDefault); the viewer's choice
     metaSet: false, // the viewer has opened or folded the block by hand: that choice then holds for the session, in every chapter
@@ -201,6 +203,18 @@ export async function start() {
     const stripY0 = bandY0 - stripH;
     R.strip = { x0: insets.left, x1: W - insets.right, y0: stripY0, y1: bandY0, line: stripH ? stripY0 + 46 : stripY0 - 30 };
     fitClockSentence();
+    // an open panel (In words, a card, a list): on a wide screen a column at the right, under the age block and above the
+    // strip, which the picture keeps out of (it glides aside, as for the voices' margin); on a phone it hangs from the top
+    // bar down to the strip, which stays in sight. Its place is set here, in CSS variables (style.css, #panel)
+    const pnl = $('panel');
+    if (sceneOn) {
+      const wideP = !phone && W >= 1000;
+      const pTop = wideP ? Math.round(Math.max(insets.top + 6, metaRect ? metaRect.y1 + 8 : 0)) : Math.round(insets.top + 4);
+      const pMax = Math.round(Math.max(phone ? 220 : 260, stripY0 - pTop - 8));
+      pnl.style.setProperty('--panel-top', pTop + 'px');
+      pnl.style.setProperty('--panel-max', pMax + 'px');
+      if (wideP && !pnl.hidden) right = Math.min(right, W - 12 - Math.min(410, W - 24) - 14);
+    }
     freeTarget = sceneOn
       ? { x0: insets.left, y0: insets.top + rowH + hintH, x1: right, y1: stripY0 - 4 }
       : { x0: insets.left, y0: insets.top, x1: W - insets.right, y1: H - insets.bottom };
@@ -276,7 +290,7 @@ export async function start() {
   window.addEventListener('resize', () => { S.snapFree = true; S.bandLines = 0; layoutSoon(); });
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(layoutSoon);
-    ['top', 'controls', 'meta', 'threshold', 'hint'].forEach((id) => ro.observe($(id)));
+    ['top', 'controls', 'meta', 'threshold', 'hint', 'panel'].forEach((id) => ro.observe($(id))); // the panel: its column, while open
   }
   // fonts that arrive late change the words on the canvas; a returning tab redraws once
   if (document.fonts) { document.fonts.addEventListener('loadingdone', () => markDirty()); document.fonts.ready.then(() => markDirty()); }
@@ -373,7 +387,8 @@ export async function start() {
     ribbon.mark(id);
     S.strip = null;
     // one short line; leaves after ~8 s or at the first touch (under reduced motion it waits for the first touch or Resume)
-    $('hint').textContent = reduced ? tr('Motion is reduced: the picture waits. Resume to let it move.') : scene.hint ?? '';
+    S.sceneHint = scene.hint ?? '';
+    $('hint').textContent = reduced ? tr('Motion is reduced: the picture waits. Resume to let it move.') : S.sceneHint;
     $('hint').classList.remove('gone');
     S.hintUntil = performance.now() + (reduced ? 1e9 : 8000);
     metaSig = '';
@@ -518,12 +533,23 @@ export async function start() {
     layout();
   }
 
+  // the hint row for a while: the scene's hint again (on Pause), or a word on how to ask (a tap on something that answers a hold)
+  function flashHint(text, ms) {
+    if (S.mode !== 'scene' || !text) return;
+    const h = $('hint');
+    if (h.textContent !== text) { h.textContent = text; layout(); }
+    h.classList.remove('gone');
+    S.hintUntil = performance.now() + ms;
+  }
+
   // ----------------------------------------------------------- controls
   function setPaused(v) {
+    const was = S.paused;
     S.paused = v;
     env.paused = v;
     markDirty();
     if (!v && reduced) S.hintUntil = 0;
+    if (v && !was && !reduced && !S.modal) flashHint(S.sceneHint, 8000); // a pause brings the scene's hint back for a while
     const b = $('b-pause');
     b.textContent = v ? tr('Resume') : tr('Pause');
     b.dataset.paused = String(v); // the label says the state (Pause / Resume); no aria-pressed, which would read "Resume, pressed"
@@ -540,6 +566,9 @@ export async function start() {
     refreshControls();
     flushAddress();
     if (panel.kind === 'words') openWords(false);
+    // where the zoom level's name is not shown beside the buttons (a phone, a scene with its own buttons), the hint row says
+    // it for a moment
+    if ($('rung-name').offsetWidth <= 1) flashHint(S.scene.rungs[k].label, 2500);
   }
 
   // scene actions: ordinary buttons made from scene.actions(env) -> [{id,label,pressed?,disabled?}]
@@ -682,6 +711,8 @@ export async function start() {
     S.vWall += dt;
     if (S.layer && S.v.fade < 1) S.v.fade = reduced ? 1 : Math.min(1, S.v.fade + dt * S.v.fadeRate);
     if (!S.layer || S.mode !== 'scene' || S.paused || S.modal || env.still) return;
+    // while it is being read, the clock of the next change stands still at 12 s: the next comes 8 s after the reading ends
+    if (readingVoice()) { S.v.changedAt = Math.max(S.v.changedAt, S.vWall - 12); return; }
     if (S.vWall - S.v.changedAt < 20) return;
     stepVoice(1, true);
   }
@@ -714,11 +745,11 @@ export async function start() {
       $('voice-moment').append(lab, document.createTextNode(v.moment));
       t.dataset.id = v.id;
       if (v.invented) t.dataset.invented = '1'; else delete t.dataset.invented;
-      t.setAttribute('aria-label', v.invented
-        ? tr('Invented by us, not a quotation: {text}. {who}. Placed at {moment}. {hint}', { text: q.text, who: cap1(v.speakerWords), moment: v.moment, hint: VOICES_UI.holdHintInvented })
-        : q.note
-          ? tr('{text} ({note}). Said by {who}. Placed at {moment}. {hint}', { text: q.text, note: q.note, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint })
-          : tr('{text}. Said by {who}. Placed at {moment}. {hint}', { text: q.text, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint }));
+      // for screen readers: the statement is the button's own text (placeVoices); who said it, where it is placed and how to
+      // open it are its description
+      $('voice-hint').textContent = v.invented ? VOICES_UI.holdHintInvented : VOICES_UI.holdHint;
+      t.removeAttribute('aria-label');
+      t.setAttribute('aria-describedby', 'voice-lang voice-who voice-moment voice-hint');
     } else $('voice-lang').hidden = true;
     S.v.cache = null;
     layout(); // in a row the margin is as tall as this voice needs, and the free area follows
@@ -747,9 +778,27 @@ export async function start() {
     tx.style.height = hh + 'px';
     const tr2 = tx.getBoundingClientRect();
     const g = { ...fit, x: tr2.left, y: tr2.top, w: tr2.width, h: hh };
-    const old = S.v.geom;
-    if (!old || old.x !== g.x || old.y !== g.y || old.w !== g.w || old.h !== g.h || old.size !== g.size || old.lines.join('|') !== g.lines.join('|')) S.v.cache = null;
     S.v.geom = g;
+    // the statement is text on the page, not in the picture (text zoom, reader view, selection, screen readers reach it):
+    // the lines as fitted, in the crayon's hand; each line may still wrap if the viewer's text size makes it longer
+    const sig = [v.id, g.size, g.lh, ...g.lines].join('|');
+    if (tx.dataset.sig !== sig) {
+      tx.dataset.sig = sig;
+      tx.style.fontFamily = CRAYON_FONT;
+      tx.style.fontSize = g.size + 'px';
+      tx.style.lineHeight = g.lh + 'px';
+      tx.textContent = '';
+      // an invented sentence is told apart first, for screen readers too (on screen the mark and the dotted line do it)
+      if (v.invented) { const m = document.createElement('span'); m.className = 'sr-only'; m.textContent = tr('Invented by us, not a quotation:') + ' '; tx.appendChild(m); }
+      const sep = LANG === 'ja' || LANG.startsWith('zh') ? '' : ' '; // read as one text: a space between lines, none in Japanese or Chinese
+      g.lines.forEach((l, i) => {
+        if (i && sep) tx.appendChild(document.createTextNode(sep));
+        const span = document.createElement('span');
+        span.className = 'vl';
+        span.textContent = l;
+        tx.appendChild(span);
+      });
+    }
   }
 
   function openVoices() {
@@ -773,16 +822,25 @@ export async function start() {
   $('v-close').addEventListener('click', () => { if (S.mode === 'scene') { setLayer(false); $('t-voices').focus({ preventScroll: true }); } });
   $('v-all').addEventListener('click', () => (panel.kind === 'voices' ? panel.hide() : openVoices()));
   $('v-about').addEventListener('click', () => (panel.kind === 'layer' ? panel.hide() : openVoiceNote()));
-  // a hold on the voice (or Enter) opens its card
+  // a tap or click on the voice, a hold, Enter or Space opens its card (a hold opens it while the finger is still down; the
+  // click that follows it then does nothing more)
   {
     const vt = $('voice-text');
-    let timer = 0;
+    let timer = 0, held = false;
     const clear = () => clearTimeout(timer);
-    vt.addEventListener('pointerdown', () => { clear(); timer = setTimeout(() => { const v = currentVoice(); if (v) openVoice(v); }, HOLD_MS); });
+    const open = () => { const v = currentVoice(); if (v) openVoice(v); };
+    vt.addEventListener('pointerdown', () => { clear(); held = false; timer = setTimeout(() => { held = true; open(); }, HOLD_MS); });
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) vt.addEventListener(ev, clear);
+    vt.addEventListener('click', () => { if (held) { held = false; return; } if (String(window.getSelection() || '').trim()) return; open(); }); // words being selected: no card
     vt.addEventListener('contextmenu', (e) => e.preventDefault());
-    vt.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const v = currentVoice(); if (v) openVoice(v); } });
+    vt.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } });
   }
+  // the voice being read stays: the pointer on the margin, the keyboard in it, or its card or list open (tickVoices)
+  let vHover = false;
+  $('voices').addEventListener('pointerenter', () => { vHover = true; });
+  $('voices').addEventListener('pointerleave', () => { vHover = false; });
+  const kbdIn = (el) => { const a = document.activeElement; return !!a && el.contains(a) && a.matches(':focus-visible'); }; // the keyboard's focus, not a click's
+  const readingVoice = () => vHover || kbdIn($('voices')) || panel.kind === 'voice' || panel.kind === 'voices';
 
   // ---------------------------------------------------------- the forces
   // A second layer, on by default wherever a scene has arrows: arrows of two authors' readings (mostly Blechschmidt's, four Höppner's), placed by each scene's forces(env) in its own
@@ -813,6 +871,23 @@ export async function start() {
   /** One sentence for each arrow on show, for "In words". */
   const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORCES_UI.wordsLead, A = FORCES_UI.by[f.by]; const by = A ? (f.approximate ? FORCES_UI.leadByThin : f.directed === false ? FORCES_UI.leadByLine : FORCES_UI.leadByWords)(A.lead) : lead; return tr('{lead}{name}. {first}', { lead: by, name: f.name, first: f.says.split(/(?<=\.)\s+|(?<=。)/)[0] }); }).join(' ') : '');
   const describeAll = () => { const t = S.inst.describe(env), w = forcesWords(); return w ? `${t} ${w}` : t; };
+  // for screen readers, first in the scene's main region: what the picture shows (the scene's description) and the band line
+  // under it, both otherwise only drawn. Not a live region: it is read when reached, not announced as it changes; rewritten
+  // at most every 5 s (from the frame loop, every second)
+  let sceneDescAt = 0, sceneDescOf = null;
+  function refreshSceneDesc() {
+    const p = $('scene-desc');
+    if (S.mode !== 'scene' || !S.inst) { if (p.textContent) p.textContent = ''; sceneDescOf = null; return; }
+    if (sceneDescOf === S.inst && performance.now() - sceneDescAt < 5000) return; // a new scene: at once
+    sceneDescOf = S.inst;
+    let band = null;
+    try { band = S.inst.band ? S.inst.band(env) : null; } catch (err) { band = null; }
+    let t = '';
+    try { t = describeAll(); } catch (err) { t = ''; }
+    const txt = [t, band && band.text].filter(Boolean).join(' ');
+    sceneDescAt = performance.now();
+    if (txt !== p.textContent) p.textContent = txt;
+  }
   $('t-forces').textContent = FORCES_UI.switchLabel;
   $('t-forces').title = FORCES_UI.switchTitle;
   $('forces-text').textContent = FORCES_UI.line;
@@ -1049,7 +1124,7 @@ export async function start() {
     panel.show('legend', 'legend', ui.legendTitle(), (body) => ui.legendBody(body, () => showDialog({ reopen: true })));
   }
   function openStories() {
-    panel.show('stories', 'stories', tr('Stories'), (body) => ui.storiesBody(body, S.collected, openFactoid));
+    panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));
   }
   function openHere() {
     const ids = new Set(S.avail);
@@ -1064,13 +1139,16 @@ export async function start() {
       const w = ui.wordsBody(body, wordsText, elements(), openCard, wordsVoice);
       wordsEl = w.p;
       wordsVoiceEl = w.vp;
-      wordsEl.parentElement.setAttribute('aria-live', 'polite');
+      wordsEl.setAttribute('aria-live', 'polite'); // only the description: the heading, the voice and the buttons are not re-read
     }, { focus });
   }
-  function refreshWords() {
+  // `ticking`: called from the frame loop (every second): the description, which changes as the scene runs, is rewritten
+  // (and so announced) at most every 5 s; a change of scene, rung or voice rewrites it at once
+  let wordsAt = 0;
+  function refreshWords(ticking = false) {
     if (panel.kind !== 'words' || !wordsEl) return;
     const t = describeAll();
-    if (t !== wordsText) { wordsText = t; wordsEl.textContent = t; }
+    if (t !== wordsText && (!ticking || performance.now() - wordsAt >= 5000)) { wordsText = t; wordsEl.textContent = t; wordsAt = performance.now(); }
     const vt = voiceText();
     if (vt !== wordsVoice) {
       wordsVoice = vt;
@@ -1161,14 +1239,20 @@ export async function start() {
   function syncStripKey() {
     if (!stripOn()) { if (!stripKey.hidden) stripKey.hidden = true; return; }
     const { spec, L } = S.strip;
-    const txt = stripReadout(spec);
-    const sig = [L.x0, L.x1, L.y, spec.from, L.max, Math.round(spec.value * 100), txt, spec.unitLabel].join('|');
+    // the slider's words: spec.ariaValue / spec.ariaLabel where the scene draws its own readout (c11), else the strip's; the
+    // named moment the mark stands on (a tick within half a step) is read with the value, as it is seen over the line
+    const step = spec.step ?? (L.max - spec.from) / 50;
+    const at = (spec.ticks ?? []).find((t) => t.label && Math.abs(t.at - spec.value) <= step / 2 + 1e-9);
+    const txt0 = (spec.ariaValue ?? stripReadout(spec)).trim();
+    const txt = at ? (txt0 ? txt0 + '; ' + at.label : at.label) : txt0;
+    const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');
+    const sig = [L.x0, L.x1, L.y, spec.from, L.max, Math.round(spec.value * 100), txt, label].join('|');
     if (sig === stripKeySig && !stripKey.hidden) return;
     stripKeySig = sig;
     stripKey.hidden = false;
     const s = stripKey.style;
     s.left = L.x0 - 8 + 'px'; s.top = L.y - 14 + 'px'; s.width = L.x1 - L.x0 + 16 + 'px'; s.height = '28px';
-    stripKey.setAttribute('aria-label', spec.unitLabel || tr('Time strip'));
+    stripKey.setAttribute('aria-label', label);
     stripKey.setAttribute('aria-valuemin', String(spec.from));
     stripKey.setAttribute('aria-valuemax', String(L.max));
     stripKey.setAttribute('aria-valuenow', String(Math.round(spec.value * 100) / 100));
@@ -1188,7 +1272,6 @@ export async function start() {
   canvas.addEventListener('pointerdown', (e) => {
     if (S.mode !== 'scene' || S.modal) return;
     canvas.setPointerCapture(e.pointerId);
-    S.hintUntil = 0; // the first touch sends the hint away
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     clearTimeout(holdTimer);
     if (pointers.size === 2) {
@@ -1198,7 +1281,11 @@ export async function start() {
       return;
     }
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, held: false, last: { x: e.clientX, y: e.clientY }, strip: stripHit(e.clientX, e.clientY) };
+    // something here answers a hold (a drawn element, or the scene's own onHold): the ring shows the hold under way
+    down.holdable = !down.strip && (!!S.inst.onHold || !!hitTest(e.clientX, e.clientY));
+    S.holdAt = down.holdable ? { x: e.clientX, y: e.clientY, born: performance.now(), ms: HOLD_MS } : null;
     holdTimer = setTimeout(() => {
+      S.holdAt = null;
       if (!down || down.moved) return;
       down.held = true;
       const p = { x: down.x, y: down.y };
@@ -1222,6 +1309,8 @@ export async function start() {
     if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) {
       down.moved = true;
       clearTimeout(holdTimer);
+      S.holdAt = null;
+      S.hintUntil = 0; // the first drag sends the hint away (a tap leaves it)
       if (down.strip) stripDrag('start', e.clientX);
       else if (S.inst.onDrag) { S.inst.onDrag(dragEvent('start', { x: down.x, y: down.y }), env); S.touched = true; nudge(); }
     }
@@ -1236,6 +1325,7 @@ export async function start() {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
     clearTimeout(holdTimer);
+    S.holdAt = null;
     if (!down || down.id !== e.pointerId) return;
     const d = down;
     down = null;
@@ -1246,9 +1336,10 @@ export async function start() {
       return;
     }
     if (d.held) return;
-    // a tap only points: a ring that fades, nothing else
+    // a tap only points: a ring that fades; on something that answers a hold, the hint row says how to ask
     S.taps.push({ x: e.clientX, y: e.clientY, born: performance.now() });
     if (S.taps.length > 8) S.taps.shift();
+    if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -1267,7 +1358,8 @@ export async function start() {
   // a field that takes letters and arrows itself (the language list types ahead); the strip's slider takes the arrows
   const inField = (t) => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
   const takesArrows = (t) => inField(t) || (!!t && t.getAttribute && t.getAttribute('role') === 'slider');
-  const press = (id) => { const b = $(id); if (b && !b.hidden && b.offsetParent !== null) b.click(); };
+  // a visible button, or a tool in the closed phone menu (its key works without opening the menu)
+  const press = (id) => { const b = $(id); if (b && !b.hidden && (b.offsetParent !== null || b.closest('#tools'))) b.click(); };
   // Shift alone opens the centring sheet: pressed and let go with no other key or click in between, within 600 ms
   let shiftAt = 0;
   window.addEventListener('pointerdown', () => { shiftAt = 0; }, true);
@@ -1300,7 +1392,7 @@ export async function start() {
     if (S.mode !== 'scene') return;
     if (k === 'w') press('t-words');
     else if (k === 'h') press('t-legend');
-    else if (k === 's') press('t-stories');
+    else if (k === 'k') press('t-stories'); // Worth knowing
     else if (k === 'f') press('t-forces');
     else if (k === 'm') press('t-menu');
     else if (isTyping(e.target)) return;
@@ -1421,7 +1513,7 @@ export async function start() {
       if (actionsTimer > 0.25) { actionsTimer = 0; buildActions(); updateMeta(); }
       if (running && now - A.at > 1000) flushAddress();
       wordsTimer += dt;
-      if (wordsTimer > 1) { wordsTimer = 0; refreshWords(); }
+      if (wordsTimer > 1) { wordsTimer = 0; refreshWords(true); refreshSceneDesc(); }
       $('hint').classList.toggle('gone', performance.now() > S.hintUntil || panel.isOpen());
     }
     if (renderer.due(running)) renderer.render(now);

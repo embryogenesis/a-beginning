@@ -707,6 +707,16 @@ export function drawMark(ctx, rng, x, y, opts = {}) {
  * transform scaled by dpr; opts.scale = 1). `age` runs 0..1; the ring
  * widens and fades. Two pencil circles, open at the ends.
  */
+/** A hold under way: a pencil arc round the finger that closes as the hold nears its end (`p` 0..1). */
+export function drawHoldRing(ctx, rng, x, y, p, opts = {}) {
+  const r = 30, a0 = -Math.PI / 2, n = Math.max(2, Math.ceil(24 * p));
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * p * 2 * Math.PI; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
+  ctx.save();
+  pencilLine(ctx, rng, pts, false, optsOf({ ...opts, scale: 1, weight: 1.4, alpha: 0.75 * (opts.alpha ?? 1), smooth: false }));
+  ctx.restore();
+}
+
 export function drawTapRing(ctx, rng, x, y, age, opts = {}) {
   const e = 1 - (1 - age) * (1 - age);
   const alpha = Math.pow(1 - age, 1.3) * 0.9;

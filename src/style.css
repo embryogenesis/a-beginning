@@ -75,7 +75,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 6px 12px; background: linear-gradient(to bottom, rgba(241, 232, 215, 0.94) 70%, rgba(241, 232, 215, 0)); }
 #scene-title { font-style: italic; font-size: 16px; flex: 0 1 auto; min-width: 0; }
 /* the title takes what its words need and the tools the rest: a growing title used to take half the spare room and push the tools onto a second line */
-#home-link { font-style: normal; color: var(--soft); text-decoration: none; border-bottom: 1px dotted var(--soft); }
+#home-link { font-style: normal; color: var(--soft); text-decoration: none; border-bottom: 1px dotted var(--soft); position: relative; }
+#home-link::after { content: ''; position: absolute; inset: -7px -4px; } /* the target reaches past the words (at least 24 px high) without moving them */
 #home-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
 #home-link:focus-visible { outline: 2px solid var(--brick); outline-offset: 2px; }
 #scene-name::before { content: ' · '; content: ' · ' / ''; white-space: pre; font-style: normal; color: var(--soft); }
@@ -107,7 +108,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #controls .zoom .btn { min-width: 112px; }
 #rung-name { font-style: italic; font-size: 14px; color: var(--soft); min-width: 90px; }
 #controls .actions { flex-wrap: wrap; gap: 6px; }
-#controls.has-actions #rung-name { display: none; }
+#controls.has-actions .clock { padding-left: 12px; border-left: 1.5px dotted var(--soft); } /* the scene's own buttons and the clocks: two kinds of control, kept apart */
+#controls.has-actions #rung-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* no room: kept for screen readers, said in the hint row on each step */
 #controls.has-actions .zoom .btn { min-width: 0; padding: 0 12px; }
 #controls.has-actions #clock-sentence { max-width: 200px; font-size: 13px; }
 #controls.has-actions { gap: 6px 10px; }
@@ -129,7 +131,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 :root { --layer: #34559d; --vfade: 1; }
 #voices { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 #voices > * { pointer-events: auto; }
-#voice-text { flex: 1 1 auto; min-height: 0; cursor: pointer; border-radius: 6px; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#voice-text { flex: 1 1 auto; min-height: 0; cursor: pointer; border-radius: 6px; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; color: var(--layer); opacity: calc(var(--vfade) * var(--vfade)); overflow: visible; padding-right: 4px; }
+#voice-text .vl { display: block; overflow-wrap: break-word; } /* one fitted line; it wraps only if the viewer's text size makes it longer */
+@media (pointer: fine) { #voice-text { -webkit-user-select: text; user-select: text; } } /* with a mouse the words can be selected and copied; on touch a long press opens the card */
 #voice-text:focus-visible { outline: 3px dotted var(--layer); outline-offset: 2px; }
 /* the small cross in the top right corner of the voices' box: it closes the layer, as the switch "Voices" in the top bar does; the statement keeps clear of it */
 .vclose { position: absolute; top: 0; right: 0; width: 24px; height: 24px; padding: 0; font: inherit; font-size: 17px; line-height: 1; color: var(--layer); background: rgba(248, 241, 224, 0.9); border: 1.5px solid var(--layer); border-radius: 8px 10px 9px 11px / 10px 8px 11px 9px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -143,7 +147,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #voice-lang { font-style: italic; opacity: 0.85; }
 /* what marks a voice that is a sentence invented by us: a dotted outline round the word, ahead of the who-line (strip, list, card) */
 .vinv { display: inline-block; flex: none; margin-right: 6px; padding: 0 7px; font-size: 11.5px; font-style: italic; font-weight: 600; line-height: 1.35; color: var(--layer); background: rgba(248, 241, 224, 0.9); border: 1.5px dotted var(--layer); border-radius: 10px; vertical-align: 1px; }
-#voices[data-mode="row"] #voice-meta .vinv { font-size: 10.5px; padding: 0 5px; margin-right: 4px; }
+#voices[data-mode="row"] #voice-meta .vinv { font-size: 12px; padding: 0 5px; margin-right: 4px; } /* the mark that a sentence is ours: never smaller than 12 px */
 #voice-none { font-style: italic; }
 .vbtns { flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .vbtn { font: inherit; font-size: 14px; min-height: 38px; padding: 0 12px; color: var(--layer); background: rgba(248, 241, 224, 0.9); border: 1.5px solid var(--layer); border-radius: 9px 12px 10px 13px / 12px 9px 13px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -182,7 +186,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #panel .vpanel-row .btn { min-height: 40px; font-size: 14px; }
 
 /* panel */
-#panel { position: absolute; right: 12px; top: calc(var(--top) + 6px); width: min(410px, calc(100vw - 24px)); max-height: calc(100vh - var(--top) - var(--bottom) - 24px); overflow: auto; background: rgba(248, 241, 224, 0.97); border: 1.5px solid var(--ink); padding: 14px 16px 16px; border-radius: 12px 16px 13px 17px / 16px 12px 17px 13px; box-shadow: 0 8px 28px rgba(60, 40, 20, 0.2); z-index: 8; }
+#panel { position: absolute; right: 12px; top: var(--panel-top, calc(var(--top) + 6px)); width: min(410px, calc(100vw - 24px)); max-height: var(--panel-max, calc(100vh - var(--top) - var(--bottom) - 24px)); overflow: auto; background: rgba(248, 241, 224, 0.97); border: 1.5px solid var(--ink); padding: 14px 16px 16px; border-radius: 12px 16px 13px 17px / 16px 12px 17px 13px; box-shadow: 0 8px 28px rgba(60, 40, 20, 0.2); z-index: 8; }
 #panel h2 { margin: 0 34px 8px 0; font-size: 19px; font-weight: normal; font-style: italic; }
 #panel .close { position: absolute; top: 4px; right: 6px; min-width: 40px; min-height: 40px; font-size: 20px; background: none; border: 0; cursor: pointer; color: var(--ink); }
 #panel p { margin: 0 0 9px; font-size: 15px; }
@@ -219,11 +223,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #meta .sw { display: inline-flex; gap: 4px; margin-top: 3px; }
 #meta .sw button { min-height: 30px; padding: 0 9px; font: inherit; font-size: 12px; color: var(--ink); background: rgba(248, 241, 224, 0.85); border: 1px solid var(--ink); border-radius: 9px 11px 10px 12px / 11px 9px 12px 10px; cursor: pointer; }
 #meta .sw button[aria-pressed="true"] { background: #e8d6b4; border-width: 1.5px; }
-#meta .size { display: block; margin: 8px 0 0 auto; padding: 4px 6px 0; font: inherit; text-align: right; color: inherit; background: rgba(248, 241, 224, 0.7); border: 0; border-radius: 10px; cursor: pointer; }
+#meta .size { display: block; margin: 8px 0 0 auto; padding: 4px 6px 0; font: inherit; text-align: right; color: inherit; background: rgba(248, 241, 224, 0.95); border: 0; border-radius: 10px; cursor: pointer; } /* near-opaque: the small italic note keeps its contrast over the drawing */
 #meta .size:hover { background: rgba(255, 247, 228, 0.95); }
 #meta .size .s1 { font-size: 13.5px; color: var(--ink); }
 #meta .size .s2 { font-size: 12.5px; }
-#meta .size .s3 { font-size: 11.5px; font-style: italic; color: var(--soft); }
+#meta .size .s3 { font-size: 12.5px; font-style: italic; color: var(--soft); }
 #meta .size canvas { display: block; margin: 2px 0 0 auto; }
 #strip-kbd { position: absolute; z-index: 4; opacity: 0; pointer-events: none; border-radius: 6px; }
 #strip-kbd:focus-visible { opacity: 1; outline: 3px dotted var(--brick); outline-offset: 2px; background: rgba(178, 79, 56, 0.06); }
@@ -267,27 +271,38 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   #tools { flex: 0 1 auto; }
 }
 @media (max-width: 700px) {
-  #panel { left: 8px; right: 8px; top: auto; bottom: calc(var(--bottom) + 6px); width: auto; max-height: min(52vh, calc(100vh - var(--top) - var(--bottom) - 20px)); }
+  #panel { left: 8px; right: 8px; top: var(--panel-top, auto); bottom: auto; width: auto; max-height: var(--panel-max, min(52vh, calc(100vh - var(--top) - var(--bottom) - 20px))); } /* from the top bar down to the strip, which stays in sight (app.js, layout) */
   #meta { top: calc(var(--top) + 0px); right: 6px; max-width: calc(100vw - 56px); }
   #meta .pill { font-size: 13px; min-height: 28px; }
   #meta.open .more { padding: 8px 10px 8px; background: rgba(248, 241, 224, 0.97); border: 1.5px solid var(--ink); border-radius: 12px 14px 12px 15px / 14px 12px 15px 12px; box-shadow: 0 8px 24px rgba(60, 40, 20, 0.2); }
   #markers { top: calc(var(--top) + 0px); }
   .marker { min-height: 28px; }
+  /* the phone's controls: the scene's own buttons (a row of their own, when there are any); then one row of the zoom pair
+     (− and +, the words for screen readers), the clocks and Pause; under it the clock's sentence on one line (a tap shows
+     all) and About. The zoom level is said in the hint row for a moment after each step (app.js, setRung) */
   #controls { gap: 6px 6px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
-  #controls .zoom { display: contents; }
-  #controls .btn { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 15px; }
-  #b-back { order: 1; }
-  #b-closer { order: 2; }
-  #b-pause { order: 3; min-width: 0; margin-left: 0; }
-  #controls .actions { order: 5; flex: 1 1 100%; }
+  #controls .zoom, #controls .clock { display: contents; }
+  #controls .btn { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 15px; min-height: 40px; }
+  #controls .actions { order: 1; flex: 1 1 100%; }
   #controls .actions .btn { flex: 1 1 0; min-height: 38px; padding: 0 6px; font-size: 13.5px; }
-  #controls .btn { min-height: 40px; }
-  #controls .clock { order: 6; flex: 1 1 100%; flex-wrap: wrap; gap: 4px 8px; }
-  #controls .zoom .btn { min-width: 0; }
-  #rung-name { display: none; }
-  #clock-btns .btn { flex: none; min-height: 40px; padding: 0 10px; font-size: 14px; }
-  #clock-sentence { max-width: none; flex: 1 1 96px; min-width: 0; font-size: 12.5px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; }
+  #controls #b-back, #controls #b-closer { flex: none; width: 44px; min-width: 44px; padding: 0; font-size: 0; }
+  #b-back { order: 2; }
+  #b-closer { order: 3; }
+  #b-back::before { content: '−'; content: '−' / ''; font-size: 24px; line-height: 1; }
+  #b-closer::before { content: '+'; content: '+' / ''; font-size: 24px; line-height: 1; }
+  #clock-btns { order: 4; flex: 1 1 0; flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  #controls #clock-btns .btn { flex: 1 1 auto; min-width: min-content; min-height: 40px; padding: 0 6px; font-size: 13px; line-height: 1.1; overflow-wrap: normal; word-break: normal; hyphens: manual; } /* a long clock name takes two lines rather than a row more */
+  #controls #b-pause { order: 5; flex: none; min-width: 72px; padding: 0 12px; margin-left: 0; white-space: nowrap; }
+  #rung-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #clock-sentence { order: 6; max-width: none; flex: 1 1 0; min-width: 0; font-size: 12.5px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; cursor: pointer; }
   #clock-sentence.open { -webkit-line-clamp: unset; }
+  #controls .clock > #about-link { order: 7; }
+  #controls::after { content: ''; order: 5; flex: 0 0 100%; height: 0; } /* the sentence and About start a row of their own */
+}
+@media (max-width: 370px) {
+  #controls #b-back, #controls #b-closer { width: 40px; min-width: 40px; }
+  #controls #b-pause { min-width: 62px; padding: 0 8px; }
+  #controls #clock-btns .btn { padding: 0 4px; font-size: 12.5px; }
   #scene-title { flex-basis: 100%; font-size: 14px; line-height: 1.2; }
   #top { padding: 4px 8px; gap: 0 8px; }
   #ribbon .chips { display: none; }
@@ -313,7 +328,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
   #threshold { right: 12px; width: auto; padding: 8px 10px; gap: 10px; }
   #threshold p { font-size: 14px; line-height: 1.3; }
   #threshold .btn.big { min-height: 44px; padding: 0 18px; font-size: 16px; }
-  #hint { font-size: 12px; padding: 2px 6px; min-height: 0; line-height: 1.2; }
+  #hint { font-size: 13px; padding: 2px 6px; min-height: 0; line-height: 1.2; }
 }
 /* the phone's top bar: the title and the menu on one row, the chapters below; the tools (and the language) are the menu's
    dropdown, over the picture, so the bar keeps one height whatever the scene adds to it */
@@ -357,12 +372,12 @@ body.reduced .marker, body.reduced #threshold { animation: none; }
 .centre-page::-webkit-scrollbar-thumb { background: #a89c86; border-radius: 6px; border: 2px solid var(--paper, #f1e8d7); }
 
 /* the layer of forces: the line under the hint, in the crayon colour */
-#forces-line { position: absolute; z-index: 4; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--layer); font-size: 12.5px; line-height: 1.2; pointer-events: none; }
-#forces-line .vbtn { pointer-events: auto; min-height: 24px; padding: 0 8px; font-size: 12px; flex: none; }
+#forces-line { position: absolute; z-index: 4; margin: 0; display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 8px; color: var(--layer); font-size: 12.5px; line-height: 1.2; background: rgba(248, 241, 224, 0.94); border-radius: 10px; pointer-events: none; } /* a paper backing: blue small type over the wash keeps 4.5:1 */
+#forces-line .vbtn { pointer-events: auto; min-height: 32px; padding: 0 10px; font-size: 12.5px; flex: none; }
 #forces-text { min-width: 0; }
 @media (max-width: 700px) {
-  #forces-line { font-size: 11px; gap: 6px; }
-  #forces-line .vbtn { min-height: 22px; padding: 0 6px; font-size: 11px; }
+  #forces-line { font-size: 12px; gap: 6px; }
+  #forces-line .vbtn { min-height: 32px; padding: 0 8px; font-size: 12px; } /* a target of at least 24 px, as near 44 as the line allows */
 }
 
 /* The ribbon's place without a number, after chapter 13: "Reflection", set apart by a small gap and a dotted rule */

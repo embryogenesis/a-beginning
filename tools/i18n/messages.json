@@ -5,7 +5,7 @@
    "where": [
     "index.html:30  <button class=\"btn big\" id=\"begin\" type=\"button\" data-i18n>Begin<",
     "index.html:40  <button class=\"btn big\" id=\"dlg-begin\" type=\"button\" data-i18n>Begin<",
-    "src/shell/app.js:1301  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
+    "src/shell/app.js:1433  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
    ]
   },
   "Not now": {
@@ -24,27 +24,27 @@
    "kind": "text",
    "where": [
     "index.html:83  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
-    "src/shell/app.js:1039  panel.show('words', 'words', tr('In words'), (body) => {"
+    "src/shell/app.js:1137  panel.show('words', 'words', tr('In words'), (body) => {"
    ]
   },
-  "The hands": {
+  "How it's drawn": {
    "kind": "text",
    "where": [
-    "index.html:84  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>The hands<"
+    "index.html:84  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>How it's drawn<"
    ]
   },
-  "Stories": {
+  "Worth knowing": {
    "kind": "text",
    "where": [
-    "index.html:85  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Stories<",
-    "src/shell/app.js:1028  panel.show('stories', 'stories', tr('Stories'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
+    "index.html:85  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Worth knowing<",
+    "src/shell/app.js:1126  panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
    ]
   },
   "What can be hard here": {
    "kind": "text",
    "where": [
     "index.html:86  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
-    "src/shell/app.js:1022  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
+    "src/shell/app.js:1120  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
    ]
   },
   "Voices": {
@@ -64,14 +64,14 @@
   "Another voice": {
    "kind": "text",
    "where": [
-    "index.html:113  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
+    "index.html:115  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
     "src/shell/text.js:104  another: tr('Another voice'),"
    ]
   },
   "All voices here": {
    "kind": "text",
    "where": [
-    "index.html:114  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
+    "index.html:116  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
     "src/shell/text.js:106  all: tr('All voices here'),",
     "src/shell/text.js:108  allTitle: tr('All voices here'),"
    ]
@@ -79,28 +79,28 @@
   "About these": {
    "kind": "text",
    "where": [
-    "index.html:115  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
+    "index.html:117  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
     "src/shell/text.js:107  about: tr('About these'),"
    ]
   },
   "Step back": {
    "kind": "text",
    "where": [
-    "index.html:122  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
+    "index.html:124  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
    ]
   },
   "Go closer": {
    "kind": "text",
    "where": [
-    "index.html:123  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
+    "index.html:125  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
    ]
   },
   "Pause": {
    "kind": "text",
    "where": [
-    "index.html:132  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
-    "src/shell/app.js:508  b.textContent = v ? tr('Resume') : tr('Pause');",
-    "src/shell/app.js:809  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
+    "index.html:134  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
+    "src/shell/app.js:554  b.textContent = v ? tr('Resume') : tr('Pause');",
+    "src/shell/app.js:903  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
    ]
   },
   "Menu": {
@@ -118,32 +118,38 @@
   "Things worth knowing": {
    "kind": "text",
    "where": [
-    "index.html:100  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
+    "index.html:101  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Voices: things people said or wrote about their beginnings, and sentences invented by us, marked": {
    "kind": "text",
    "where": [
-    "index.html:102  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:103  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "Previous voice": {
    "kind": "text",
    "where": [
-    "index.html:112  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
+    "index.html:114  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
     "src/shell/text.js:105  back: tr('Previous voice'),"
+   ]
+  },
+  "Zoom": {
+   "kind": "text",
+   "where": [
+    "index.html:123  <div class=\"grp zoom\" role=\"group\" aria-label=\"Zoom\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "This scene": {
    "kind": "text",
    "where": [
-    "index.html:126  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:128  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "The clock": {
    "kind": "text",
    "where": [
-    "index.html:128  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
+    "index.html:130  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Measured in women": {
@@ -558,160 +564,154 @@
   "{chapter} — {piece}": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:332  { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? tr('{chapter} — {piece}', { chapter: ch.short, piece: TITLE }) : TITLE; }"
+    "src/shell/app.js:365  { const ch = chapterOf(id); document.title = mode === 'scene' && ch ? tr('{chapter} — {piece}', { chapter: ch.short, piece: TITLE }) : TITLE; }"
    ]
   },
   "Motion is reduced: the picture waits. Resume to let it move.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:356  $('hint').textContent = reduced ? tr('Motion is reduced: the picture waits. Resume to let it move.') : scene.hint ?? '';"
+    "src/shell/app.js:391  $('hint').textContent = reduced ? tr('Motion is reduced: the picture waits. Resume to let it move.') : S.sceneHint;"
    ]
   },
   "This stretch is done.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:488  const p = ui.el('p', null, S.scene.thresholdText || tr('This stretch is done.'));"
+    "src/shell/app.js:523  const p = ui.el('p', null, S.scene.thresholdText || tr('This stretch is done.'));"
    ]
   },
   "Go on": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:491  const b = ui.el('button', 'btn big', tr('Go on'));"
+    "src/shell/app.js:526  const b = ui.el('button', 'btn big', tr('Go on'));"
    ]
   },
   "Resume": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:508  b.textContent = v ? tr('Resume') : tr('Pause');",
-    "src/shell/app.js:809  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
+    "src/shell/app.js:554  b.textContent = v ? tr('Resume') : tr('Pause');",
+    "src/shell/app.js:903  $('b-pause').textContent = S.paused ? tr('Resume') : tr('Pause');"
    ]
   },
   "Placed at: ": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:693  lab.textContent = tr('Placed at: ');"
+    "src/shell/app.js:744  lab.textContent = tr('Placed at: ');"
    ]
   },
-  "Invented by us, not a quotation: {text}. {who}. Placed at {moment}. {hint}": {
+  "Invented by us, not a quotation:": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:698  ? tr('Invented by us, not a quotation: {text}. {who}. Placed at {moment}. {hint}', { text: q.text, who: cap1(v.speakerWords), moment: v.moment, hint: VOICES_UI.holdHintInvented })"
-   ]
-  },
-  "{text} ({note}). Said by {who}. Placed at {moment}. {hint}": {
-   "kind": "text",
-   "where": [
-    "src/shell/app.js:700  ? tr('{text} ({note}). Said by {who}. Placed at {moment}. {hint}', { text: q.text, note: q.note, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint })"
-   ]
-  },
-  "{text}. Said by {who}. Placed at {moment}. {hint}": {
-   "kind": "text",
-   "where": [
-    "src/shell/app.js:701  : tr('{text}. Said by {who}. Placed at {moment}. {hint}', { text: q.text, who: v.speakerWords, moment: v.moment, hint: VOICES_UI.holdHint }));"
+    "src/shell/app.js:792  if (v.invented) { const m = document.createElement('span'); m.className = 'sr-only'; m.textContent = tr('Invented by us, not a quotation:') + ' '; tx.appendChild(m); }"
    ]
   },
   "{lead}{name}. {first}": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:794  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORC"
+    "src/shell/app.js:871  const forcesWords = () => (S.forces && hasForces() ? forcesOnShow(forcesNow()).map((f) => { const lead = f.approximate ? FORCES_UI.wordsLeadThin : f.directed === false ? FORCES_UI.wordsLeadLine : FORC"
    ]
   },
   "{first}. Fold away: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Fold away: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:950  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1048  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "Age of the child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:961  a.setAttribute('aria-label', tr('Age of the child'));"
+    "src/shell/app.js:1059  a.setAttribute('aria-label', tr('Age of the child'));"
    ]
   },
   "since conception": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:965  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1063  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "since the last period": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:965  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1063  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "Open how this is known.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:982  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
+    "src/shell/app.js:1080  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
    ]
   },
   "The size of the whole child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:986  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
+    "src/shell/app.js:1084  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
    ]
   },
   "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:989  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
+    "src/shell/app.js:1087  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
    ]
   },
   "A story you may have arrived with": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:173  body.appendChild(el('h3', null, tr('A story you may have arrived with')));"
    ]
   },
   "A reading": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
+    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
    ]
   },
   "A finding": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1019  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1117  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:176  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "Here": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1032  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
+    "src/shell/app.js:1130  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
    ]
   },
   "Time strip": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1142  stripKey.setAttribute('aria-label', spec.unitLabel || tr('Time strip'));"
+    "src/shell/app.js:1247  const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');"
+   ]
+  },
+  "Hold anything to ask how we know.": {
+   "kind": "text",
+   "where": [
+    "src/shell/app.js:1341  if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);"
    ]
   },
   "Close": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1301  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
+    "src/shell/app.js:1433  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
     "src/shell/text.js:85  close: tr('Close'),",
     "src/shell/ui.js:110  close.setAttribute('aria-label', tr('Close'));"
    ]
@@ -829,7 +829,7 @@
   "Original, in {language}": {
    "kind": "text",
    "where": [
-    "src/shell/reflection.js:178  more.appendChild(el('h4', null, tr('Original, in {language}', { language: T.langName(q.lang) })));",
+    "src/shell/reflection.js:179  more.appendChild(el(hl, null, tr('Original, in {language}', { language: T.langName(q.lang) })));",
     "src/shell/ui.js:352  body.appendChild(el('h3', null, tr('Original, in {language}', { language: langName(qv.lang) })));"
    ]
   },
@@ -899,10 +899,10 @@
     "src/shell/text.js:24  lede: tr('From conception to the first hour after birth.'),"
    ]
   },
-  "Center": {
+  "A quiet moment": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:29  button: tr('Center'),"
+    "src/shell/text.js:29  button: tr('A quiet moment'),"
    ]
   },
   "A quiet moment to arrive or to come back to yourself. It pauses the journey.": {
@@ -1081,10 +1081,10 @@
     "src/shell/text.js:101  tr('They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.'),"
    ]
   },
-  "One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": {
+  "One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:102  tr('One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it"
+    "src/shell/text.js:102  tr('One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it"
    ]
   },
   "Turn the voices off": {
@@ -1111,16 +1111,16 @@
     "src/shell/text.js:112  said: tr('Said by'),"
    ]
   },
-  "Hold it, or press Enter, for the whole statement.": {
+  "Tap it, or press Enter, for the whole statement.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:114  holdHint: tr('Hold it, or press Enter, for the whole statement.'),"
+    "src/shell/text.js:114  holdHint: tr('Tap it, or press Enter, for the whole statement.'),"
    ]
   },
-  "Hold it, or press Enter, for the passage it rests on.": {
+  "Tap it, or press Enter, for the passage it rests on.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:115  holdHintInvented: tr('Hold it, or press Enter, for the passage it rests on.'),"
+    "src/shell/text.js:115  holdHintInvented: tr('Tap it, or press Enter, for the passage it rests on.'),"
    ]
   },
   "invented": {
@@ -1546,7 +1546,7 @@
    "where": [
     "src/shell/ui.js:159  body.appendChild(el('h3', null, tr('Setting')));",
     "src/shell/ui.js:333  body.appendChild(el('h3', null, tr('Setting')));",
-    "src/shell/ui.js:596  body.appendChild(el('h3', null, tr('Setting')));"
+    "src/shell/ui.js:598  body.appendChild(el('h3', null, tr('Setting')));"
    ]
   },
   "How we know": {
@@ -1554,14 +1554,14 @@
    "where": [
     "src/shell/ui.js:162  body.appendChild(el('h3', null, tr('How we know')));",
     "src/shell/ui.js:178  body.appendChild(el('h3', null, tr('How we know')));",
-    "src/shell/ui.js:598  body.appendChild(el('h3', null, tr('How we know')));"
+    "src/shell/ui.js:600  body.appendChild(el('h3', null, tr('How we know')));"
    ]
   },
   "Source": {
    "kind": "text",
    "where": [
     "src/shell/ui.js:165  body.appendChild(el('h3', null, tr('Source')));",
-    "src/shell/ui.js:611  body.appendChild(el('h3', null, tr('Source')));"
+    "src/shell/ui.js:613  body.appendChild(el('h3', null, tr('Source')));"
    ]
   },
   "What was found": {
@@ -1636,10 +1636,10 @@
     "src/shell/ui.js:244  body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));"
    ]
   },
-  "Nothing yet. A small mark appears at the edge when the scene has something to say.": {
+  "Nothing yet. A small dot appears at the top left when the scene has something to say.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:246  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small mark appears at the edge when the scene has something to say.')));"
+    "src/shell/ui.js:246  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small dot appears at the top left when the scene has something to say.')));"
    ]
   },
   "Things here you can ask about": {
@@ -1723,31 +1723,31 @@
   "In this chapter": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:475  inner.appendChild(el('span', 'lab', tr('In this chapter')));"
+    "src/shell/ui.js:476  inner.appendChild(el('span', 'lab', tr('In this chapter')));"
    ]
   },
   "Scene {k} of {n}: {title}": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:481  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
+    "src/shell/ui.js:482  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
    ]
   },
   "Scene {k} of {n}: {title} (not built yet)": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:481  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
+    "src/shell/ui.js:482  b.setAttribute('aria-label', s.built ? tr('Scene {k} of {n}: {title}', { k: k + 1, n: c.scenes.length, title: s.title }) : tr('Scene {k} of {n}: {title} (not built yet)', { k: k + 1, n: c.scenes.lengt"
    ]
   },
   "{title} (not built yet)": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:503  row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));"
+    "src/shell/ui.js:505  row.appendChild(el('span', 'nm', built(ch) ? ch.title : tr('{title} (not built yet)', { title: ch.title })));"
    ]
   },
   "Something worth knowing here. Open the list.": {
    "kind": "text",
    "where": [
-    "src/shell/ui.js:559  b.setAttribute('aria-label', tr('Something worth knowing here. Open the list.'));"
+    "src/shell/ui.js:561  b.setAttribute('aria-label', tr('Something worth knowing here. Open the list.'));"
    ]
   }
  },
@@ -17127,7 +17127,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:266  id: 'day', label: tr('A day'),",
-    "src/scenes/c11.js:951  a.push({ id: 'day', label: tr('A day'), pressed: this.dayOn });"
+    "src/scenes/c11.js:953  a.push({ id: 'day', label: tr('A day'), pressed: this.dayOn });"
    ]
   },
   "One day of the child’s life in about 48 seconds: the hours of the day and of her three meals. The week stays where it is while the day goes by.": {
@@ -17170,7 +17170,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c11-cards.js:281  id: 'voice', label: v.kind === 'her' ? tr('Her voice') : tr('A voice from outside'),",
-    "src/scenes/c11.js:946  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
+    "src/scenes/c11.js:948  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
    ]
   },
   "A voice from outside": {
@@ -17807,7 +17807,7 @@
    "kind": "text",
    "where": [
     "src/scenes/c11.js:687  return tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum(b[3] / 10) });",
-    "src/scenes/c11.js:888  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
+    "src/scenes/c11.js:890  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
    ]
   },
   "child: no value held": {
@@ -17966,150 +17966,157 @@
     "src/scenes/c11.js:847  : [{ at: 12, label: tr('her blood'), up: true }, { at: 21, label: tr('a hand'), up: true }, { at: 24, label: tr('room'), up: true }, { at: 38, label: tr('waking'), up: true }];"
    ]
   },
+  "weeks since the last period": {
+   "kind": "text",
+   "where": [
+    "src/scenes/c11.js:854  ariaLabel: tr('weeks since the last period'),"
+   ]
+  },
   "weeks since the last period: {n}": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:868  e.hand.label(tr('weeks since the last period: {n}', { n: fmtNum(wk) }), f.cx, spec.y + 14, { key: 'weeks.read', size: 12, align: 'center', alpha: 0.9 });"
+    "src/scenes/c11.js:855  ariaValue: tr('weeks since the last period: {n}', { n: fmtNum(Math.floor(this.w + 1e-6)) }),",
+    "src/scenes/c11.js:870  e.hand.label(tr('weeks since the last period: {n}', { n: fmtNum(wk) }), f.cx, spec.y + 14, { key: 'weeks.read', size: 12, align: 'center', alpha: 0.9 });"
    ]
   },
   "3.5 cm (middle value)": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:887  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
+    "src/scenes/c11.js:889  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
    ]
   },
   "living women, IVF-dated, ultrasound": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:887  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
+    "src/scenes/c11.js:889  ? { innerMm: [29, 41.2], innerLabel: tr('3.5 cm (middle value)'), setting: tr('living women, IVF-dated, ultrasound') }"
    ]
   },
   "textbook table, preserved and living": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:888  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
+    "src/scenes/c11.js:890  : (() => { const b = CRL_BINS.find((x) => w >= x[0] && w < x[1] + 1) ?? CRL_BINS[CRL_BINS.length - 1]; return { innerMm: [b[2], b[3]], innerLabel: tr('{a} to {b} cm', { a: fmtNum(b[2] / 10), b: fmtNum"
    ]
   },
   "the sac, 46.5 mm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
+    "src/scenes/c11.js:892  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
    ]
   },
   "the child, crown to rump": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr",
-    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin",
-    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:892  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr",
+    "src/scenes/c11.js:897  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin",
+    "src/scenes/c11.js:901  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "living women, 30,416 pregnancies dated by IVF, ultrasound, weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:890  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
+    "src/scenes/c11.js:892  return { wholeMm: 46.5, wholeLabel: tr('the sac, 46.5 mm across'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), setting: tr('living women, 30,416 pr"
    ]
   },
   "placenta about 20 cm across, cord 57.5 to 62 cm": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
+    "src/scenes/c11.js:897  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
    ]
   },
   "placenta: MRI in 169 women; cord: 797,096 births measured after birth; weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:895  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
+    "src/scenes/c11.js:897  return { wholeMm: [200, 621], wholeLabel: tr('placenta about 20 cm across, cord 57.5 to 62 cm'), innerMm: inner.innerMm, innerLabel: inner.innerLabel, innerName: tr('the child, crown to rump'), settin"
    ]
   },
   "placenta about 11 cm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:901  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "placenta about {n} cm across": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:899  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
+    "src/scenes/c11.js:901  wholeMm: exact ? 110 : ext, wholeLabel: exact ? tr('placenta about 11 cm across') : tr('placenta about {n} cm across', { n: fmtNum(Math.round(ext / 10)) }), innerMm: inner.innerMm, innerLabel: inner.i"
    ]
   },
   "living women, MRI, 169 women; weeks from the last period": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:900  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
+    "src/scenes/c11.js:902  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
    ]
   },
   "two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:900  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
+    "src/scenes/c11.js:902  setting: exact ? tr('living women, MRI, 169 women; weeks from the last period') : tr('two measured points (16 weeks and term, MRI); the weeks between are a straight line of ours'),"
    ]
   },
   "Measured at two weeks only; the rest is drawn between": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:901  source: 'corpus note 31 §4c', standing: exact ? 'woman' : 'animal', standingWords: exact ? undefined : tr('Measured at two weeks only; the rest is drawn between'), // i18n-skip: citation"
+    "src/scenes/c11.js:903  source: 'corpus note 31 §4c', standing: exact ? 'woman' : 'animal', standingWords: exact ? undefined : tr('Measured at two weeks only; the rest is drawn between'), // i18n-skip: citation"
    ]
   },
   "The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:907  if (w < 11.7) return { text: tr('The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.'), "
+    "src/scenes/c11.js:909  if (w < 11.7) return { text: tr('The villi live on the glands’ secretions and her plasma. Her blood flows freely among them only from about weeks 10 to 12 from the last period, first at the edges.'), "
    ]
   },
   "Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between weeks 8 and 12.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:908  if (w < 16) return { text: tr('Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between w"
+    "src/scenes/c11.js:910  if (w < 16) return { text: tr('Her blood now flows among the villi, in every pregnancy examined from 11.7 weeks (Doppler, 44 women; abstract). Oxygen there rose from under 20 to over 50 mmHg between w"
    ]
   },
   "Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 cm³ at term (MRI, 169 women).": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:909  if (w < 38) return { text: tr('Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 "
+    "src/scenes/c11.js:911  if (w < 38) return { text: tr('Through the cord and placenta, oxygen, food and hormones cross; her heartbeat does not set the child’s. The placenta grows from about 200 cm³ at 16 weeks to about 1,000 "
    ]
   },
   "At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:910  return { text: tr('At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.'), standing: 'woman' };"
+    "src/scenes/c11.js:912  return { text: tr('At term the placenta is about 200 mm across (MRI) and the cord 57.5 to 62 cm (797,096 births, measured after birth). Her heartbeat does not set the child’s.'), standing: 'woman' };"
    ]
   },
   "Stroke": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:945  { id: 'stroke', label: tr('Stroke'), pressed: this.stroking },"
+    "src/scenes/c11.js:947  { id: 'stroke', label: tr('Stroke'), pressed: this.stroking },"
    ]
   },
   "Talking": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:946  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
+    "src/scenes/c11.js:948  { id: 'her', label: live ? tr('Talking') : tr('Her voice') },"
    ]
   },
   "Silent": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:948  if (live) a.push({ id: 'hers', label: tr('Silent') });"
+    "src/scenes/c11.js:950  if (live) a.push({ id: 'hers', label: tr('Silent') });"
    ]
   },
   "Outside": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:949  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
+    "src/scenes/c11.js:951  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
    ]
   },
   "A voice outside": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:949  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
+    "src/scenes/c11.js:951  a.push({ id: 'out', label: live ? tr('Outside') : tr('A voice outside') });"
    ]
   },
   "A light": {
    "kind": "text",
    "where": [
-    "src/scenes/c11.js:950  if (w >= 33 && w < 37) a.push({ id: 'light', label: tr('A light'), pressed: this.lightAmt() > 0 });"
+    "src/scenes/c11.js:952  if (w >= 33 && w < 37) a.push({ id: 'light', label: tr('A light'), pressed: this.lightAmt() > 0 });"
    ]
   }
  },

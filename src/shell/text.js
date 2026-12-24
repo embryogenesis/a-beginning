@@ -26,7 +26,7 @@ export const ARRIVAL = {
 
 // The centring meditation sheet (the words of the meditation itself are in src/data/meditation.js).
 export const CENTRE_UI = {
-  button: tr('Center'),
+  button: tr('A quiet moment'),
   buttonTitle: tr('A quiet moment to arrive or to come back to yourself. It pauses the journey.'),
   close: tr('Return to the journey'),
   closeAtDoors: tr('Return'),
@@ -99,7 +99,7 @@ export const VOICES_UI = {
     tr('In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person found.'),
     tr('Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.'),
     tr('They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.'),
-    tr('One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.'),
+    tr('One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.'),
   ],
   another: tr('Another voice'),
   back: tr('Previous voice'),
@@ -111,8 +111,8 @@ export const VOICES_UI = {
   noneHere: tr('None of the statements held belongs to this scene.'),
   said: tr('Said by'),
   about_: tr('About'),
-  holdHint: tr('Hold it, or press Enter, for the whole statement.'),
-  holdHintInvented: tr('Hold it, or press Enter, for the passage it rests on.'),
+  holdHint: tr('Tap it, or press Enter, for the whole statement.'),
+  holdHintInvented: tr('Tap it, or press Enter, for the passage it rests on.'),
   inventedMark: tr('invented'),
   inventedWords: tr('Invented by us. Not a quotation.'),
   whatSourceTells: tr('What the source tells:'),

@@ -1,7 +1,6 @@
 {
  "Back to the front page": "Wróć na stronę główną",
  "From conception to the first hour after birth.": "Od poczęcia do pierwszej godziny po narodzinach.",
- "Center": "Wycisz się",
  "A quiet moment to arrive or to come back to yourself. It pauses the journey.": "Spokojna chwila, żeby przybyć albo wrócić do siebie. Zatrzymuje podróż.",
  "Return to the journey": "Wróć do podróży",
  "Return": "Wróć",
@@ -20,13 +19,10 @@
  "In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person found.": "W większości sesji terapeuta nazywał etap wcześniej, albo najpierw uczył mapy etapów, albo nazywał go potem. Etap pochodził więc zwykle od terapeuty, a nie był czymś, co ta osoba odkryła.",
  "Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.": "Nikt nie umie powiedzieć, czy to są wspomnienia. Przez pierwsze tygodnie nie ma jeszcze żadnego układu nerwowego; ci, którzy mówią, że komórki pamiętają, wysuwają twierdzenie, a nie przekazują ustalenie.",
  "They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.": "Nie są dowodem na to, co przeżywa zarodek, płód czy noworodek. Pokazują, co ktoś powiedział lub napisał albo co dorosły przekazał o dziecku, i jaki etap ktoś temu przypisał.",
- "One voice shows at a time, beside the picture, and stays until you change it. Hold it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": "Naraz widać jeden głos, obok obrazu, i zostaje, dopóki go nie zmienisz. Przytrzymaj go albo naciśnij Enter, żeby zobaczyć całą wypowiedź, kto ją wypowiedział i w jakim kontekście; przy wymyślonym – fragment, na którym się opiera.",
  "Turn the voices off": "Wyłącz głosy",
  "Close the voices": "Zamknij głosy",
  "None of the statements held belongs to this scene.": "Żadna z zebranych wypowiedzi nie należy do tej sceny.",
  "Said by": "Mówi",
- "Hold it, or press Enter, for the whole statement.": "Przytrzymaj go albo naciśnij Enter, żeby zobaczyć całą wypowiedź.",
- "Hold it, or press Enter, for the passage it rests on.": "Przytrzymaj go albo naciśnij Enter, żeby zobaczyć fragment, na którym się opiera.",
  "invented": "wymyślone",
  "Invented by us. Not a quotation.": "Wymyślone przez nas. Nie cytat.",
  "What the source tells:": "Co mówi źródło:",
@@ -64,5 +60,15 @@
  "We placed this arrow from a neighboring stage or view; he does not show it here.": "Tę strzałkę przenieśliśmy z sąsiedniego stadium lub widoku; on jej tu nie pokazuje.",
  "He shows this in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the line on the parts those words name.": "Pokazuje to na jednej ze swoich rycin dla tego stadium i widoku. Czytamy podpis pod jego ryciną, nie samą rycinę, i kładziemy linię na częściach, które ten podpis wymienia.",
  "Höppner": "Höppner",
- "Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; the forces are inferred from shapes. His figures are schematics he drew himself.": "Odczytanie Jean-Paula Höppnera, w linii Blechschmidta, utrwalonych zarodków i ich rekonstrukcji wykonanych przez Blechschmidta. To nie jest pomiar i nie widział tego w żywych zarodkach; siły są wywnioskowane z kształtów. Jego ryciny to schematy, które narysował sam."
+ "Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; the forces are inferred from shapes. His figures are schematics he drew himself.": "Odczytanie Jean-Paula Höppnera, w linii Blechschmidta, utrwalonych zarodków i ich rekonstrukcji wykonanych przez Blechschmidta. To nie jest pomiar i nie widział tego w żywych zarodkach; siły są wywnioskowane z kształtów. Jego ryciny to schematy, które narysował sam.",
+ "How it's drawn": "Jak to narysowano",
+ "Worth knowing": "Warto wiedzieć",
+ "Zoom": "Powiększenie",
+ "Hold anything to ask how we know.": "Przytrzymaj dowolny element, żeby zapytać, skąd to wiemy.",
+ "A quiet moment": "Chwila ciszy",
+ "One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": "Naraz widać jeden głos, obok obrazu. Gdy podróż trwa, po chwili zastępuje go inny, ale nie wtedy, gdy go czytasz, ze wskaźnikiem na nim albo klawiaturą w nim. Dotknij go albo naciśnij Enter, żeby zobaczyć całą wypowiedź, kto ją wypowiedział i w jakim kontekście; przy wymyślonym – fragment, na którym się opiera.",
+ "Tap it, or press Enter, for the whole statement.": "Dotknij go albo naciśnij Enter, żeby zobaczyć całą wypowiedź.",
+ "Tap it, or press Enter, for the passage it rests on.": "Dotknij go albo naciśnij Enter, żeby zobaczyć fragment, na którym się opiera.",
+ "Nothing yet. A small dot appears at the top left when the scene has something to say.": "Jeszcze nic. Gdy scena ma coś do powiedzenia, w lewym górnym rogu pojawia się mała kropka.",
+ "Invented by us, not a quotation:": "Wymyślone przez nas, nie cytat:"
 }

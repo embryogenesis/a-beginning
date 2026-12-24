@@ -83,5 +83,6 @@
  "a hand": "рука",
  "room": "комната",
  "waking": "бодрствование",
- "weeks since the last period: {n}": "недель с последней менструации: {n}"
+ "weeks since the last period: {n}": "недель с последней менструации: {n}",
+ "weeks since the last period": "недель с последней менструации"
 }

@@ -395,7 +395,9 @@ block in screen pixels (CSS px, hand at scale 1) so that text and gauges can sit
 The shell lays the screen out once; scenes keep to it.
 
 - `env.free` is the picture's own area: it already leaves out the header, one row for the hint and the age line, the age
-  and size column (open, on a wide screen), and the bottom stack. `env.view.scale` and `rung.span` count across the shorter
+  and size column (open, on a wide screen), an open panel's column (a wide screen, 1000 px and more: the panel stands at the
+  right under the age block and ends above the strip; on a phone it hangs from the top bar down to the strip and covers the
+  picture, never the strip), and the bottom stack. `env.view.scale` and `rung.span` count across the shorter
   side of `free`; the camera centres on it. A scene that fits its own camera (`updateRungs(env)`, called by the shell before
   each frame and after each seek) fits to `free`, never to the window.
 - The bottom stack, from the controls up, each in its own row: the controls; the "Go on" box (only once the scene is done);
@@ -403,7 +405,7 @@ The shell lays the screen out once; scenes keep to it.
   scene says how many 74 px rows it needs with `stripRows: n`, a number or `(width, height) => n`). `env.regions.strip` =
   `{x0, x1, y0, y1, line}` (`line` is where `env.strip` puts its line by default), `.band`, `.goOn`, `.controls`, `.top`,
   `.row` (the hint row), `.meta` (the age and size block, or null) are in CSS px. The free area glides when a row appears
-  (the "Go on" box); under reduced motion and in seeks it jumps.
+  (the "Go on" box) or a panel opens or closes; under reduced motion and in seeks it jumps.
 - `env.regions.voices` is the margin of the layer of voices, or null when the layer is off: `{x0, x1, y0, y1, mode}`. With
   the layer on the shell takes it out of `env.free`: a column at the left on a screen 1000 px wide or more (`mode: 'col'`,
   220-268 px, the free area starts 26 px after it) or a row above the strip's row on a phone or a narrow window (`mode: 'row'`,
@@ -419,7 +421,7 @@ The shell lays the screen out once; scenes keep to it.
   by default on a wide screen, where the picture keeps out of the column; one line on a phone, where opening it covers the
   picture only while open.
 - The one quiet marker at the left edge appears when a story or finding becomes available and opens a short list of the ones
-  available in this scene. No counts, no badges. "Stories" in the header lists all that have come up.
+  available in this scene. No counts, no badges. "Worth knowing" in the header lists all that have come up.
 - A scene with `updateRungs(env)` has its camera settled after `?t=` seeks, so `still=1` pictures are right.
 
 **Actions and the opening**
@@ -430,8 +432,10 @@ The shell lays the screen out once; scenes keep to it.
   "Earlier/Later in the day"). Drags and holds keep working beside them.
 - `opening: {rung, at}` on the scene object: the scene opens on `defaultRung` (the framing the previous scene ended on) and
   after `at` seconds the camera goes to `rung` by itself, unless the viewer has already moved it (S4, S5, S7).
-- `hint` is one short line (about 80 characters). It leaves after 8 s or at the first touch (under reduced motion it waits
-  for the first touch or Resume).
+- `hint` is one short line (about 80 characters). It leaves after 8 s or at the first drag (a tap leaves it; under reduced
+  motion it waits for the first drag or Resume) and comes back for 8 s whenever the viewer pauses. The same row says, for a
+  moment, "Hold anything to ask how we know." after a tap on something that answers a hold, and the zoom level's name after
+  a step of the zoom where the name is not shown beside the buttons (a phone; a scene with its own buttons).
 - Each factoid belongs to one scene. Once opened anywhere it does not announce itself again.
 - Seek (`?t=`, `simulate()` in `src/shell/app.js`) takes whole 1/30 s steps and then the exact remainder, so the scene time is
   the asked one at any clock rate; the scale bar's fade is decided at once. Same URL, same pixels (check with
@@ -446,10 +450,15 @@ The shell lays the screen out once; scenes keep to it.
   (previous, current chapter with an openable list, next; the list opens at the current chapter). A new chapter needs only
   its own file.
 - *The phone's top bar.* Up to 700 px wide the top bar is the title, the menu button (☰, `#t-menu`, "Menu") and the
-  chapter switch. The tools (In words, The hands, Stories, What can be hard here, Voices, Forces, Center) and the language
+  chapter switch. The tools (In words, How it's drawn, Worth knowing, What can be hard here, Voices, Forces, A quiet moment) and the language
   picker are the menu's dropdown, one per row, over the picture: the bar keeps one height whatever a scene adds. A tool
   pressed in it closes it; so do Escape, a tap outside and the button again. A panel opened from it gives the focus back to
   the menu button.
+- *The phone's controls.* Up to 700 px: the scene's own buttons in a row of their own (when it has any); then one row of
+  the zoom pair as − and + (their words, "Step back" and "Go closer", stay their names for screen readers), the clocks (a
+  long clock name takes two lines rather than a row more) and Pause; under it the clock's sentence on one line (a tap, Enter
+  or Space shows all) and About. The zoom level's name (`#rung-name`) is hidden from sight but not from screen readers, and
+  said in the hint row on each step. On a wider screen, a scene's own buttons and the clocks are set apart by a dotted line.
 - *Data of the chapter.* `factoidsForChapter(n)` (its own, the band's for chapters 8–13, and the "across the whole journey"
   ones that reach it), `ownFactoidsForChapter(n)`, `bandFactoids()` from `src/data/factoids.js`; `hardForChapter(n)` and
   `hardIdsForChapter(n)` from `src/data/hard.js`. A scene lists the ids it uses (`factoids: [{id, at}]`,
@@ -479,7 +488,9 @@ The shell lays the screen out once; scenes keep to it.
   line early; `x0, x1, y` place it (CSS px; default: along the bottom of the free area), `readout` replaces the words
   `"<unitLabel>: <value>"`. A drag that starts on the strip moves the mark (`onChange(value, 'start' | 'move' | 'end')`)
   before it can reach your `onDrag`; one invisible slider over it takes the arrow keys (`'key'`, `step` per press, Shift ×5,
-  PageUp/PageDown ×10, Home/End) and tells screen readers the value. Nothing moves unless the scene does it in `onChange`;
+  PageUp/PageDown ×10, Home/End) and tells screen readers the value, with the label of a tick the mark stands on. A scene
+  that draws its own readout (and passes `readout: ' '`) gives the slider its words in `ariaLabel` and `ariaValue` (c11).
+  The keys ↑ / ↓ move it from anywhere in the scene ("The keyboard"). Nothing moves unless the scene does it in `onChange`;
   hold still while it is moved (S7 sets its `dragAt`). It returns `{x0, x1, y, xOf(value)}`.
 - *Shared figures, second set* (`src/scenes/figures2.js`, read-only; see the comments at its top for the hands and the
   locators): `drawConceptus(env, {x, y, stage, key, tag, rot, hatch, hatchAngle})` with `stage` one of `CONCEPTUS_STAGES`
@@ -541,13 +552,18 @@ of what a child goes through; the layer says so in its own note, and every state
   it the address carries it in both states (`layer=voices` / `layer=none` in the query form, `voices=1` / `voices=0` in the
   anchor); without the parameter the screen's default holds, so a copied address restores what the viewer had on any device.
   The note "What these voices are" never opens by itself: it opens only from "About these" (five short paragraphs; the voice
-  itself still marks every invented sentence). One voice at a time, written on the canvas in crayon handwriting, wrapped to
-  the margin in the largest size that fits (a long one is cut with "..." and whole in the card); under it who speaks and what
-  it is placed at. "Another voice" and the back button, or the key `v` and `Shift+V`, move by hand. Turning the layer on,
+  itself still marks every invented sentence). One voice at a time, set as text on the page (not drawn: text zoom, reader view, selection and
+  screen readers reach it) in the crayon's handwriting font, in the lines `fitText` fitted to the margin in the largest size
+  that fits (a long one is cut with "..." and whole in the card; a line still wraps if the viewer's text size makes it
+  longer); the canvas draws only the margin's edge and, under an invented one, the dotted line. Under it who speaks and what
+  it is placed at; for screen readers that and the hint to open it are the statement's description, and an invented one
+  begins with "Invented by us, not a quotation:". "Another voice" and the back button, or the key `v` and `Shift+V`, move by hand. Turning the layer on,
   entering a chapter and "Another voice" each show a voice of the chapter picked at random (none twice until all have been
-  shown); while the layer is open another random one fades in every 20 seconds, never while paused or behind a dialog. In a
-  still picture (`still=1`) the order is the note's, so that a picture can be repeated. A hold on the voice, or Enter, opens
-  its card; "All voices here" lists the scene's statements by moment (and says so where there are few); "In words" carries
+  shown); while the layer is open another random one fades in every 20 seconds, never while paused or behind a dialog, and
+  not while it is being read: the pointer on the margin, the keyboard's focus in it (`:focus-visible`; a click's focus does not
+  count), or its card or list open. The next comes 8 s after the reading ends. In a
+  still picture (`still=1`) the order is the note's, so that a picture can be repeated. A tap or click on the voice, a hold, Enter or Space opens
+  its card (with a mouse its words can also be selected; a click that ends a selection opens nothing); "All voices here" lists the scene's statements by moment (and says so where there are few); "In words" carries
   the voice, marked as a voice (or as invented).
 - *Marks elsewhere.* Entries of "What can be hard here" and stories with `lineage: true`, and the `reading` parts of hard
   entries, carry the crayon mark and the words "a school's reading".
@@ -674,7 +690,7 @@ Leboyer's slow hands (Arrival).
 
 - *Wired as a mode of the shell, not a scene.* `S.mode === 'reflection'`, with `S.scene` and `S.inst` null: nothing in `ORDER`
   or `CHAPTERS` changes, so the walk, the keys and the permalink acts that iterate scenes are untouched. `body.reflecting`
-  hides the tools (In words, The hands, Stories, What can be hard here, Voices, Forces), the controls, the age block, the
+  hides the tools (In words, How it's drawn, Worth knowing, What can be hard here, Voices, Forces), the controls, the age block, the
   hint, the marker and the panel; their handlers do nothing in this mode (Centre stays). The canvas draws only the paper.
   `enter()` of any scene leaves the mode.
 - *The ribbon.* `buildRibbon(..., {extra})` adds the chip "Reflection" after 13, without a number, set apart by a gap and a
@@ -704,7 +720,7 @@ Leboyer's slow hands (Arrival).
 
 A quiet sheet the viewer can open before the journey and at any time in it. Before the journey: "Not now" in the dialog
 "Before you begin" opens it, and closing it returns to that dialog (nothing is paused there, because nothing runs). In the
-journey: "Centre" in the top bar, after Voices, reachable by Tab and Enter, or Shift pressed alone, or Escape with nothing open ("The keyboard"). In a scene, opening it pauses the journey; closing
+journey: "A quiet moment" in the top bar (it was "Center"), after Voices, reachable by Tab and Enter, or Shift pressed alone, or Escape with nothing open ("The keyboard"). In a scene, opening it pauses the journey; closing
 it (Escape, or "Return to the journey") leaves the journey paused with Pause showing "Resume". The sheet covers the whole page
 on the paper ground and shows the whole text at once: a title, the paragraphs in one well-spaced column, an optional credit
 line, then the line "If something came up, write it down." The column scrolls inside the sheet with a visible scrollbar
@@ -777,8 +793,8 @@ own keys), none with Ctrl, Cmd or Alt held, and no letter while the focus is in 
 | + / − | go closer / step back | a scene |
 | V / Shift+V | another voice / the previous one | a scene, Voices on |
 | W | In words, open or close | a scene |
-| H | The hands, open or close | a scene |
-| S | Stories, open or close | a scene |
+| H | How it's drawn (the seven hands), open or close | a scene |
+| K | Worth knowing (the stories that have come up), open or close | a scene |
 | F | Forces on or off (where the scene has the layer) | a scene |
 | M | the menu (phone) | a scene |
 | ← → ↑ ↓, PageUp/PageDown, Home/End | along the time strip, while it has the focus (Shift: five steps) | the strip |
@@ -815,10 +831,13 @@ sheet and About the arrows, PageUp/PageDown and Space scroll the text. `tools/ac
   `{polys:[…]}`, `paths {paths, r}`. Later entries lie on top. Tiny shapes get 14 px of slop. Every element needs `what`,
   `how`, `source` and, if you can, `setting`; a `standingWords` string overrides the plain-words name of the standing ("Seen
   in living mice").
-- *A tap only points.* The shell makes the ring; you get nothing for a tap. A hold (500 ms) opens the card of the topmost
-  element; on empty paper it asks nothing. Your own play goes through `onDrag` (and, rarely, `onHold`).
+- *A tap only points.* The shell makes the ring; you get nothing for a tap (on something that answers a hold, the hint row
+  says how to ask). A hold (500 ms) opens the card of the topmost element, and a pencil ring closes round the finger while it
+  is under way (only where something answers it); on empty paper it asks nothing. Your own play goes through `onDrag` (and, rarely, `onHold`).
 - *Factoids.* Ids from `src/data/factoids.js` and the second at which the marker appears. Place two to four; they never pause
-  or block. `describe(env)` should change only when the picture changes in kind (it is an `aria-live` region).
+  or block. `describe(env)` should change only when the picture changes in kind. It is read twice: in "In words" (a polite live region
+  on the description only, rewritten at most every 5 s as the scene runs) and, with the band line, in a hidden paragraph that
+  opens the scene's main region (`#scene-desc`; not live, read when reached).
 - *Reduced motion.* The shell starts the scene paused and skips glides and boil; read `env.reduced` if your scene also has
   ambient motion of its own.
 - *Shared figures* (`src/scenes/figures.js`, read-only): `drawEgg(env, {x, y, key, tag, gap, polarBody, zonaTint})`,

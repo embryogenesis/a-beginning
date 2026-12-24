@@ -243,7 +243,7 @@ export function legendBody(body, onOpening) {
 export function storiesBody(body, shownIds, onOpen, here = false) {
   body.appendChild(el('p', 'note', here ? tr('What this scene has to say, in the order it came up.') : tr('Everything that has come up so far, in the order of the journey.')));
   const ids = FACTOIDS.filter((f) => shownIds.has(f.id));
-  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small mark appears at the edge when the scene has something to say.')));
+  if (!ids.length) body.appendChild(el('p', null, tr('Nothing yet. A small dot appears at the top left when the scene has something to say.')));
   const list = el('div', 'elist');
   for (const f of ids) {
     const b = el('button', 'btn');
