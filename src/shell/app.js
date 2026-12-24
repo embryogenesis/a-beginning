@@ -957,7 +957,8 @@ export async function start() {
   const centre = createSheet(S, {
     root: 'centre', trigger: 't-centre', scroller: 'centre-page',
     controls: () => [$('centre-page'), $('centre').querySelector('.lang-slot select'), $('centre-close')].filter(Boolean),
-    returnTo: (opener) => (opener && !opener.hidden ? opener : (S.mode === 'scene' ? $('t-centre') : $('dlg-no'))),
+    // opened by a key (Escape, Shift): no element gets the focus back, so Space pauses and resumes again, not reopens the sheet
+    returnTo: (opener) => (opener === 'key' ? null : opener && !opener.hidden ? opener : (S.mode === 'scene' ? $('t-centre') : $('dlg-no'))),
     before: () => { if (S.mode === 'scene') { if (panel.isOpen()) panel.hide(); setPaused(true); } },
     fill: () => { $('centre-close').textContent = S.mode === 'scene' ? CENTRE_UI.close : CENTRE_UI.closeAtDoors; centreFill(); },
   });
@@ -1011,6 +1012,8 @@ export async function start() {
     pv.append(' · ');
     pv.appendChild(ext(ABOUT_UI.privacy));
     $('about-cookies').textContent = ABOUT_UI.noCookies;
+    $('about-corpus-title').textContent = ABOUT_UI.corpusTitle;
+    lead('about-corpus', ABOUT_UI.corpus);
     $('about-datasets-title').textContent = ABOUT_UI.datasetsTitle;
     $('about-datasets-lede').textContent = ABOUT_UI.datasetsLede;
     const dl = $('about-datasets');
@@ -1388,7 +1391,7 @@ export async function start() {
     if (e.key === 'Escape' && panel.isOpen()) { panel.hide(); return; }
     // Escape with nothing left to close (the chapter list has just closed itself if it was open: defaultPrevented) opens
     // Center, as Shift alone does; Escape again closes it (modals.js)
-    if (e.key === 'Escape' && !e.defaultPrevented && S.mode === 'scene' && !S.modal && !inField(e.target)) { e.preventDefault(); openCentre($('t-centre')); return; }
+    if (e.key === 'Escape' && !e.defaultPrevented && S.mode === 'scene' && !S.modal && !inField(e.target)) { e.preventDefault(); openCentre('key'); return; }
     if (S.layer && S.mode === 'scene' && !S.modal && (e.key === 'v' || e.key === 'V') && !e.ctrlKey && !e.metaKey && !e.altKey
         && !inField(e.target)) { e.preventDefault(); stepVoice(e.shiftKey ? -1 : 1); return; }
     if (S.modal || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1422,7 +1425,7 @@ export async function start() {
   window.addEventListener('keyup', (e) => {
     if (e.key === 'Shift' && shiftAt && performance.now() - shiftAt < 600 && S.mode === 'scene' && !S.modal && !inField(e.target)) {
       shiftAt = 0;
-      openCentre($('t-centre'));
+      openCentre('key');
       return;
     }
     if (e.key === ' ' && S.mode === 'scene' && !S.modal && !isTyping(e.target)) e.preventDefault();

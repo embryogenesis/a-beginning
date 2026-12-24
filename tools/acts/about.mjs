@@ -45,7 +45,7 @@ export default async (page, shot) => {
     assert((await ev(() => getComputedStyle(document.getElementById('about-address')).fontStyle)) === 'normal', where + ': the address is not italic');
     assert((await ev(() => document.getElementById('about-address').tagName)) === 'ADDRESS', where + ': <address>');
     const links = await ev(() => [...document.querySelectorAll('#about a')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]));
-    // the links in the order of the box: source, report, the dedication, the association's site, imprint, privacy; then the datasets and their licences
+    // the links in the order of the box: source, report, the dedication, the association's site, imprint, privacy; the literature corpus; then the datasets and their licences
     const head = [
       ['github.com/embryogenesis/a-beginning', 'https://github.com/embryogenesis/a-beginning/'],
       ['report an error', 'https://github.com/embryogenesis/a-beginning/issues'],
@@ -53,10 +53,12 @@ export default async (page, shot) => {
       ['www.traum-und-verantwortung.de', 'https://www.traum-und-verantwortung.de/'],
       ['Imprint', 'https://www.traum-und-verantwortung.de/kontakt/'],
       ['Privacy policy', 'https://www.traum-und-verantwortung.de/datenschutz/'],
+      ['github.com/embryogenesis/prenatal-psychology-corpus', 'https://github.com/embryogenesis/prenatal-psychology-corpus/'],
     ];
     assert(JSON.stringify(links.slice(0, head.length).map((l) => l.slice(0, 2))) === JSON.stringify(head), where + ': the links ' + JSON.stringify(links));
     assert(links.every((l) => l[2] === '_blank' && l[3] === 'noopener noreferrer'), where + ': every link opens apart, without referrer');
     const text = await page.textContent('#about');
+    assert((await ev(() => { const t = document.getElementById('about-corpus-title'); return t.textContent === 'Literature' && t.compareDocumentPosition(document.getElementById('about-cookies')) & Node.DOCUMENT_POSITION_PRECEDING && t.compareDocumentPosition(document.getElementById('about-datasets-title')) & Node.DOCUMENT_POSITION_FOLLOWING; })), where + ': "Literature" sits between the imprint and the datasets');
     for (const s of ['free software under the GNU Affero General Public License, version 3 or later', 'told from the child’s side', 'This site sets no cookies and loads nothing from other sites.']) assert(text.includes(s), where + ': text has "' + s + '"');
     await shot(`about-${where}${sfx}-open`);
 

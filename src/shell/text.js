@@ -51,6 +51,9 @@ export const ABOUT_UI = {
   site: { label: 'www.traum-und-verantwortung.de', href: 'https://www.traum-und-verantwortung.de/' },
   imprint: { label: tr('Imprint'), href: 'https://www.traum-und-verantwortung.de/kontakt/' },
   privacy: { label: tr('Privacy policy'), href: 'https://www.traum-und-verantwortung.de/datenschutz/' },
+  // The literature corpus the journey's words rest on, a repository of its own (catalogue, notes, quotations; no full texts)
+  corpusTitle: tr('Literature'),
+  corpus: { lead: tr('The literature behind the journey: what was read, what each source says about each moment, and how well it stands.'), label: 'github.com/embryogenesis/prenatal-psychology-corpus', href: 'https://github.com/embryogenesis/prenatal-psychology-corpus/' },
   // The datasets that outlines or measurements are taken from, credited as their licences ask. `what` says what was taken;
   // `cite` is the citation (not translated); the licence links to its text.
   datasetsTitle: tr('Datasets'),

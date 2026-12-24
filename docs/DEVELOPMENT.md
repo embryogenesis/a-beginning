@@ -770,7 +770,7 @@ One link, "About", small type in `--soft`, stands at the bottom of every view an
 moves the one element: under "Begin" on the arrival screen, at the end of the clock group in the control bar (Pause stays the
 last control) in a chapter, and as the last thing on the page "Reflection", after the list of works. It opens a box in the
 look of the dialog (description, the source code link to github.com/embryogenesis/a-beginning, "report an error" to its
-issues, "Contact and imprint" with the imprint and privacy links, the no-cookies line, "Datasets" with the credit and
+issues, "Contact and imprint" with the imprint and privacy links, the no-cookies line, "Literature" with the link to the literature corpus (github.com/embryogenesis/prenatal-psychology-corpus), "Datasets" with the credit and
 licence of every dataset an outline or measurement is taken from, the version, "Close"). A new dataset gets its entry in
 `ABOUT_UI.datasets`. The version is `VERSION` in `src/version.js`: `dev` in the working tree; `npm run build` writes the day of the build into its copy as `vYYYYMMDD`. The box joins
 `S.modal` (nothing advances, the picture's keys and pointer do nothing), traps Tab, closes with Escape, its button or a click
@@ -794,7 +794,7 @@ own keys), none with Ctrl, Cmd or Alt held, and no letter while the focus is in 
 | 0 – 9 | that chapter, at its first scene, as its chip does (10–13 have no key of their own) | a scene, Reflection |
 | C | open or close the chapter list (where the compact switch is shown, up to 1180 px) | a scene, Reflection |
 | Shift, alone | open the centring sheet (pressed and let go within 600 ms, no other key or click in between) | a scene |
-| Escape | close what is open: the centring sheet, About, a panel or card, the chapter list, the menu; the dialog read again; before the journey, the dialog back to the front page. With nothing open in a scene: open the centring sheet (so Escape opens and closes it) | everywhere |
+| Escape | close what is open: the centring sheet, About, a panel or card, the chapter list, the menu; the dialog read again; before the journey, the dialog back to the front page. With nothing open in a scene: open the centring sheet (so Escape opens and closes it); a sheet opened by Escape or Shift gives the focus to no button when it closes, so Space then resumes | everywhere |
 | ↑ / ↓ | the time strip later / earlier, one step (Shift: five); not while the focus is in a panel, the chapter list, a field or on the strip itself (which takes them anyway) | a scene with a time strip |
 | + / − | go closer / step back | a scene |
 | V / Shift+V | another voice / the previous one | a scene, Voices on |

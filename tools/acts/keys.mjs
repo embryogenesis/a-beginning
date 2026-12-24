@@ -340,6 +340,12 @@ export default async (page, shot) => {
   assert(await visible('#centre'), 'Escape with nothing open opens the centring sheet');
   await key('Escape'); await page.waitForTimeout(200);
   assert(!(await visible('#centre')), 'Escape again closes it');
+  // opened by a key, the sheet gives the focus to no button on closing: Space resumes, it does not reopen the sheet
+  assert(await page.evaluate(() => document.activeElement === document.body), 'closing a sheet opened by a key leaves the focus on the page, not on Center: ' + (await focused()));
+  assert(await page.evaluate(() => window.womb.S.paused), 'the sheet left the journey paused');
+  await key(' '); await page.waitForTimeout(200);
+  assert(!(await visible('#centre')) && !(await page.evaluate(() => window.womb.S.paused)), 'Space after closing resumes the journey and opens nothing');
+  await key(' '); await page.waitForTimeout(150);
   await offFields();
   await key('c'); await page.waitForTimeout(200);
   if (await visible('#chapter-list')) {

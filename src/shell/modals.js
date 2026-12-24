@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
  *   root: id of the sheet's element (shown by `hidden`), trigger: id of the button that has aria-expanded,
  *   scroller: id of the element scrolled to the top and focused on opening,
  *   controls(): the focusable elements, in Tab order,
- *   returnTo(opener): the element that gets the focus back on closing,
+ *   returnTo(opener): the element that gets the focus back on closing (none: the focus is released to the page),
  *   before(): optional, runs first on opening (the meditation pauses the journey), fill(): optional, fills the sheet,
  *   refuseWhenModal: opening does nothing while another sheet or the dialog is up,
  * }) -> { open(opener), close(), isOpen() }
@@ -40,6 +40,7 @@ export function createSheet(S, { root, trigger, scroller, controls, returnTo, be
     $(trigger).setAttribute('aria-expanded', 'false');
     const o = returnTo(st.opener);
     if (o) o.focus({ preventScroll: true });
+    else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); // released: the focus leaves the hidden sheet for the page
   }
   window.addEventListener('keydown', (e) => {
     if (!st.open) return;

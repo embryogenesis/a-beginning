@@ -5,7 +5,7 @@
    "where": [
     "index.html:30  <button class=\"btn big\" id=\"begin\" type=\"button\" data-i18n>Begin<",
     "index.html:40  <button class=\"btn big\" id=\"dlg-begin\" type=\"button\" data-i18n>Begin<",
-    "src/shell/app.js:1453  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
+    "src/shell/app.js:1456  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');"
    ]
   },
   "Not now": {
@@ -17,88 +17,88 @@
   "Skip to Pause": {
    "kind": "text",
    "where": [
-    "index.html:78  <button class=\"btn skip\" id=\"skip-pause\" type=\"button\" data-i18n>Skip to Pause<"
+    "index.html:80  <button class=\"btn skip\" id=\"skip-pause\" type=\"button\" data-i18n>Skip to Pause<"
    ]
   },
   "In words": {
    "kind": "text",
    "where": [
-    "index.html:83  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
-    "src/shell/app.js:1157  panel.show('words', 'words', tr('In words'), (body) => {"
+    "index.html:85  <button class=\"link\" id=\"t-words\" type=\"button\" data-i18n>In words<",
+    "src/shell/app.js:1160  panel.show('words', 'words', tr('In words'), (body) => {"
    ]
   },
   "How it's drawn": {
    "kind": "text",
    "where": [
-    "index.html:84  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>How it's drawn<"
+    "index.html:86  <button class=\"link\" id=\"t-legend\" type=\"button\" data-i18n>How it's drawn<"
    ]
   },
   "Worth knowing": {
    "kind": "text",
    "where": [
-    "index.html:85  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Worth knowing<",
-    "src/shell/app.js:1146  panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
+    "index.html:87  <button class=\"link\" id=\"t-stories\" type=\"button\" data-i18n>Worth knowing<",
+    "src/shell/app.js:1149  panel.show('stories', 'stories', tr('Worth knowing'), (body) => ui.storiesBody(body, S.collected, openFactoid));"
    ]
   },
   "What can be hard here": {
    "kind": "text",
    "where": [
-    "index.html:86  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
-    "src/shell/app.js:1140  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
+    "index.html:88  <button class=\"link\" id=\"t-hard\" type=\"button\" data-i18n>What can be hard here<",
+    "src/shell/app.js:1143  panel.show('hard', 'hard', tr('What can be hard here'), (body) => ui.hardBody(body, S.scene));"
    ]
   },
   "Voices": {
    "kind": "text",
    "where": [
-    "index.html:87  <button class=\"link layer\" id=\"t-voices\" type=\"button\" aria-pressed=\"false\" data-i18n>Voices<",
-    "src/shell/text.js:94  switchLabel: tr('Voices'),"
+    "index.html:89  <button class=\"link layer\" id=\"t-voices\" type=\"button\" aria-pressed=\"false\" data-i18n>Voices<",
+    "src/shell/text.js:97  switchLabel: tr('Voices'),"
    ]
   },
   "Forces": {
    "kind": "text",
    "where": [
-    "index.html:88  <button class=\"link layer\" id=\"t-forces\" type=\"button\" aria-pressed=\"false\" hidden data-i18n>Forces<",
-    "src/shell/text.js:129  switchLabel: tr('Forces'),"
+    "index.html:90  <button class=\"link layer\" id=\"t-forces\" type=\"button\" aria-pressed=\"false\" hidden data-i18n>Forces<",
+    "src/shell/text.js:132  switchLabel: tr('Forces'),"
    ]
   },
   "Another voice": {
    "kind": "text",
    "where": [
-    "index.html:115  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
-    "src/shell/text.js:104  another: tr('Another voice'),"
+    "index.html:117  <button class=\"vbtn\" id=\"v-next\" type=\"button\" data-i18n>Another voice<",
+    "src/shell/text.js:107  another: tr('Another voice'),"
    ]
   },
   "All voices here": {
    "kind": "text",
    "where": [
-    "index.html:116  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
-    "src/shell/text.js:106  all: tr('All voices here'),",
-    "src/shell/text.js:108  allTitle: tr('All voices here'),"
+    "index.html:118  <button class=\"vbtn\" id=\"v-all\" type=\"button\" data-i18n>All voices here<",
+    "src/shell/text.js:109  all: tr('All voices here'),",
+    "src/shell/text.js:111  allTitle: tr('All voices here'),"
    ]
   },
   "About these": {
    "kind": "text",
    "where": [
-    "index.html:117  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
-    "src/shell/text.js:107  about: tr('About these'),"
+    "index.html:119  <button class=\"vbtn\" id=\"v-about\" type=\"button\" data-i18n>About these<",
+    "src/shell/text.js:110  about: tr('About these'),"
    ]
   },
   "Step back": {
    "kind": "text",
    "where": [
-    "index.html:124  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
+    "index.html:126  <button class=\"btn\" id=\"b-back\" type=\"button\" data-i18n>Step back<"
    ]
   },
   "Go closer": {
    "kind": "text",
    "where": [
-    "index.html:125  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
+    "index.html:127  <button class=\"btn\" id=\"b-closer\" type=\"button\" data-i18n>Go closer<"
    ]
   },
   "Pause": {
    "kind": "text",
    "where": [
-    "index.html:134  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
+    "index.html:136  <button class=\"btn\" id=\"b-pause\" type=\"button\" data-paused=\"false\" data-i18n>Pause<",
     "src/shell/app.js:572  for (const t of [tr('Pause'), tr('Resume')]) { b.textContent = t; w = Math.max(w, b.getBoundingClientRect().width); }",
     "src/shell/app.js:573  b.textContent = S.paused ? tr('Resume') : tr('Pause');"
    ]
@@ -106,50 +106,50 @@
   "Menu": {
    "kind": "text",
    "where": [
-    "index.html:81  <button class=\"link\" id=\"t-menu\" type=\"button\" aria-expanded=\"false\" aria-controls=\"tools\" aria-label=\"Menu\" data-i18n-attr=\"aria-label\">"
+    "index.html:83  <button class=\"link\" id=\"t-menu\" type=\"button\" aria-expanded=\"false\" aria-controls=\"tools\" aria-label=\"Menu\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Chapters and scenes of the journey": {
    "kind": "text",
    "where": [
-    "index.html:92  <nav id=\"ribbon\" aria-label=\"Chapters and scenes of the journey\" data-i18n-attr=\"aria-label\">"
+    "index.html:94  <nav id=\"ribbon\" aria-label=\"Chapters and scenes of the journey\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Things worth knowing": {
    "kind": "text",
    "where": [
-    "index.html:101  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
+    "index.html:103  <div id=\"markers\" role=\"group\" aria-label=\"Things worth knowing\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Voices: things people said or wrote about their beginnings, and sentences invented by us, marked": {
    "kind": "text",
    "where": [
-    "index.html:103  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:105  <section id=\"voices\" aria-label=\"Voices: things people said or wrote about their beginnings, and sentences invented by us, marked\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "Previous voice": {
    "kind": "text",
    "where": [
-    "index.html:114  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
-    "src/shell/text.js:105  back: tr('Previous voice'),"
+    "index.html:116  <button class=\"vbtn\" id=\"v-back\" type=\"button\" aria-label=\"Previous voice\" data-i18n-attr=\"aria-label\">",
+    "src/shell/text.js:108  back: tr('Previous voice'),"
    ]
   },
   "Zoom": {
    "kind": "text",
    "where": [
-    "index.html:123  <div class=\"grp zoom\" role=\"group\" aria-label=\"Zoom\" data-i18n-attr=\"aria-label\">"
+    "index.html:125  <div class=\"grp zoom\" role=\"group\" aria-label=\"Zoom\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "This scene": {
    "kind": "text",
    "where": [
-    "index.html:128  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
+    "index.html:130  <div class=\"grp actions\" id=\"actions\" role=\"group\" aria-label=\"This scene\" hidden data-i18n-attr=\"aria-label\">"
    ]
   },
   "The clock": {
    "kind": "text",
    "where": [
-    "index.html:130  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
+    "index.html:132  <div id=\"clock-btns\" role=\"group\" aria-label=\"The clock\" data-i18n-attr=\"aria-label\">"
    ]
   },
   "Measured in women": {
@@ -613,106 +613,106 @@
   "{first}. Fold away: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1068  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1071  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Fold away: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1068  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1071  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age and the size.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1068  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1071  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "{first}. Show more: both counts of age.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1068  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
+    "src/shell/app.js:1071  pill.setAttribute('aria-label', (S.metaOpen ? (sw ? tr('{first}. Fold away: both counts of age and the size.', { first: cap1(first) }) : tr('{first}. Fold away: both counts of age.', { first: cap1(fir"
    ]
   },
   "Age of the child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1079  a.setAttribute('aria-label', tr('Age of the child'));"
+    "src/shell/app.js:1082  a.setAttribute('aria-label', tr('Age of the child'));"
    ]
   },
   "since conception": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1083  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1086  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "since the last period": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1083  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
+    "src/shell/app.js:1086  for (const [id, label] of [['pf', tr('since conception')], ['ga', tr('since the last period')]]) {"
    ]
   },
   "Open how this is known.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1100  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
+    "src/shell/app.js:1103  b.appendChild(ui.el('span', 'sr-only', tr('Open how this is known.')));"
    ]
   },
   "The size of the whole child": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1104  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
+    "src/shell/app.js:1107  id: 'size', label: tr('The size of the whole child'), standing: size.standing ?? 'woman', standingWords: size.standingWords,"
    ]
   },
   "Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter to 1 meter, true in proportion; the filled mark is the whole child, the ring the embryo or fetus.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1107  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
+    "src/shell/app.js:1110  how: size.how ?? tr('Everything that grew from the fertilized egg counts as the child: the embryo or fetus together with its placenta, sac, membranes and cord. The scale line runs from 0.1 millimeter "
    ]
   },
   "A story you may have arrived with": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1137  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1140  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:175  body.appendChild(el('h3', null, tr('A story you may have arrived with')));"
    ]
   },
   "A reading": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1137  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
+    "src/shell/app.js:1140  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));"
    ]
   },
   "A finding": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1137  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
+    "src/shell/app.js:1140  panel.show('factoid', f.id, f.corrects ? tr('A story you may have arrived with') : f.lineage ? tr('A reading') : tr('A finding'), (body) => ui.factoidBody(body, f));",
     "src/shell/ui.js:178  body.appendChild(el('h3', null, f.corrects ? tr('What was found') : f.lineage ? tr('What is said') : tr('A finding')));"
    ]
   },
   "Here": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1150  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
+    "src/shell/app.js:1153  panel.show('stories', 'here', tr('Here'), (body) => ui.storiesBody(body, ids, openFactoid, true));"
    ]
   },
   "Time strip": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1267  const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');"
+    "src/shell/app.js:1270  const label = spec.ariaLabel || spec.unitLabel || tr('Time strip');"
    ]
   },
   "Hold anything to ask how we know.": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1361  if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);"
+    "src/shell/app.js:1364  if (d.holdable && !reduced) flashHint(tr('Hold anything to ask how we know.'), 4000);"
    ]
   },
   "Close": {
    "kind": "text",
    "where": [
-    "src/shell/app.js:1453  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
-    "src/shell/text.js:85  close: tr('Close'),",
+    "src/shell/app.js:1456  $('dlg-begin').textContent = reopen ? tr('Close') : tr('Begin');",
+    "src/shell/text.js:88  close: tr('Close'),",
     "src/shell/ui.js:110  close.setAttribute('aria-label', tr('Close'));"
    ]
   },
@@ -940,7 +940,7 @@
    "where": [
     "src/shell/text.js:39  link: tr('About'),",
     "src/shell/text.js:40  title: tr('About'),",
-    "src/shell/text.js:113  about_: tr('About'),"
+    "src/shell/text.js:116  about_: tr('About'),"
    ]
   },
   "A Beginning: Journey to Here is a drawn journey from conception to the first hour after birth, told from the child’s side.": {
@@ -997,160 +997,172 @@
     "src/shell/text.js:53  privacy: { label: tr('Privacy policy'), href: 'https://www.traum-und-verantwortung.de/datenschutz/' },"
    ]
   },
+  "Literature": {
+   "kind": "text",
+   "where": [
+    "src/shell/text.js:55  corpusTitle: tr('Literature'),"
+   ]
+  },
+  "The literature behind the journey: what was read, what each source says about each moment, and how well it stands.": {
+   "kind": "text",
+   "where": [
+    "src/shell/text.js:56  corpus: { lead: tr('The literature behind the journey: what was read, what each source says about each moment, and how well it stands.'), label: 'github.com/embryogenesis/prenatal-psychology-corpus', "
+   ]
+  },
   "Datasets": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:56  datasetsTitle: tr('Datasets'),"
+    "src/shell/text.js:59  datasetsTitle: tr('Datasets'),"
    ]
   },
   "Some outlines and measurements in the drawings are taken from these datasets, with thanks.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:57  datasetsLede: tr('Some outlines and measurements in the drawings are taken from these datasets, with thanks.'),"
+    "src/shell/text.js:60  datasetsLede: tr('Some outlines and measurements in the drawings are taken from these datasets, with thanks.'),"
    ]
   },
   "The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:60  what: tr('The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos'),"
+    "src/shell/text.js:63  what: tr('The outline of the embryo in chapters 8 and 10, traced from 3D models of preserved embryos'),"
    ]
   },
   "Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:66  what: tr('Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos'),"
+    "src/shell/text.js:69  what: tr('Where the inner parts sit in chapter 10, measured on 3D reconstructions of preserved embryos'),"
    ]
   },
   "The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:72  what: tr('The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman'),"
+    "src/shell/text.js:75  what: tr('The mother’s pelvis in chapters 1 and 12, traced from the CT scan of one woman'),"
    ]
   },
   "The thickness of the egg’s shell, as a proportion measured on images of human eggs": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:78  what: tr('The thickness of the egg’s shell, as a proportion measured on images of human eggs'),"
+    "src/shell/text.js:81  what: tr('The thickness of the egg’s shell, as a proportion measured on images of human eggs'),"
    ]
   },
   "This site sets no cookies and loads nothing from other sites.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:84  noCookies: tr('This site sets no cookies and loads nothing from other sites.'),"
+    "src/shell/text.js:87  noCookies: tr('This site sets no cookies and loads nothing from other sites.'),"
    ]
   },
   "A resting place; not a moment in the story.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:88  export const REST_NOTE = tr('A resting place; not a moment in the story.');"
+    "src/shell/text.js:91  export const REST_NOTE = tr('A resting place; not a moment in the story.');"
    ]
   },
   "Words people said or wrote about their beginnings, and a few sentences we wrote ourselves, marked as invented. This switch turns them on and off.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:95  switchTitle: tr('Words people said or wrote about their beginnings, and a few sentences we wrote ourselves, marked as invented. This switch turns them on and off.'),"
+    "src/shell/text.js:98  switchTitle: tr('Words people said or wrote about their beginnings, and a few sentences we wrote ourselves, marked as invented. This switch turns them on and off.'),"
    ]
   },
   "What these voices are": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:96  noteTitle: tr('What these voices are'),"
+    "src/shell/text.js:99  noteTitle: tr('What these voices are'),"
    ]
   },
   "These are things people said or wrote about their own beginnings. Most are from therapy sessions, when adults went back, in imagination or in memory, to the beginning of their own lives; some are dreams, some are the words of small children as their parents or practitioners passed them on, and some are people’s own written accounts or talks. The therapists worked in different ways: body psychotherapy, primal therapy, sessions with LSD or with breathing, guided imagery and relaxation.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:98  tr('These are things people said or wrote about their own beginnings. Most are from therapy sessions, when adults went back, in imagination or in memory, to the beginning of their own lives; some are "
+    "src/shell/text.js:101  tr('These are things people said or wrote about their own beginnings. Most are from therapy sessions, when adults went back, in imagination or in memory, to the beginning of their own lives; some are "
    ]
   },
   "In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person found.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:99  tr('In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person f"
+    "src/shell/text.js:102  tr('In most of the sessions the therapist named the stage beforehand, or taught the map of the stages first, or named it afterward. So the stage was usually the therapist’s, not something the person f"
    ]
   },
   "Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:100  tr('Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.'),"
+    "src/shell/text.js:103  tr('Nobody can say whether these are memories. For the first weeks there is no nervous system at all; those who say that cells remember are making a claim, not reporting a finding.'),"
    ]
   },
   "They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:101  tr('They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.'),"
+    "src/shell/text.js:104  tr('They are not evidence of what an embryo, a fetus or a newborn goes through. They show what a person said or wrote, or what an adult reported of a child, and which stage someone gave it.'),"
    ]
   },
   "One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it, or press Enter, for the whole statement, who said it and in what setting; for an invented one, the passage it rests on.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:102  tr('One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it"
+    "src/shell/text.js:105  tr('One voice shows at a time, beside the picture. While the journey runs, another takes its place after a while, but not while you are reading it, with the pointer on it or the keyboard in it. Tap it"
    ]
   },
   "Turn the voices off": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:109  offButton: tr('Turn the voices off'),"
+    "src/shell/text.js:112  offButton: tr('Turn the voices off'),"
    ]
   },
   "Close the voices": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:110  closeLabel: tr('Close the voices'),"
+    "src/shell/text.js:113  closeLabel: tr('Close the voices'),"
    ]
   },
   "None of the statements held belongs to this scene.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:111  noneHere: tr('None of the statements held belongs to this scene.'),"
+    "src/shell/text.js:114  noneHere: tr('None of the statements held belongs to this scene.'),"
    ]
   },
   "Said by": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:112  said: tr('Said by'),"
+    "src/shell/text.js:115  said: tr('Said by'),"
    ]
   },
   "Tap it, or press Enter, for the whole statement.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:114  holdHint: tr('Tap it, or press Enter, for the whole statement.'),"
+    "src/shell/text.js:117  holdHint: tr('Tap it, or press Enter, for the whole statement.'),"
    ]
   },
   "Tap it, or press Enter, for the passage it rests on.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:115  holdHintInvented: tr('Tap it, or press Enter, for the passage it rests on.'),"
+    "src/shell/text.js:118  holdHintInvented: tr('Tap it, or press Enter, for the passage it rests on.'),"
    ]
   },
   "invented": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:116  inventedMark: tr('invented'),"
+    "src/shell/text.js:119  inventedMark: tr('invented'),"
    ]
   },
   "Invented by us. Not a quotation.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:117  inventedWords: tr('Invented by us. Not a quotation.'),"
+    "src/shell/text.js:120  inventedWords: tr('Invented by us. Not a quotation.'),"
    ]
   },
   "What the source tells:": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:118  whatSourceTells: tr('What the source tells:'),"
+    "src/shell/text.js:121  whatSourceTells: tr('What the source tells:'),"
    ]
   },
   "a school’s reading": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:119  schoolsReading: tr('a school’s reading'),"
+    "src/shell/text.js:122  schoolsReading: tr('a school’s reading'),"
    ]
   },
   "A school’s reading, not a finding about the child": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:120  schoolsReadingLong: tr('A school’s reading, not a finding about the child'),",
+    "src/shell/text.js:123  schoolsReadingLong: tr('A school’s reading, not a finding about the child'),",
     "src/shell/ui.js:211  d.appendChild(readingHead(h.lineage ? tr('A school’s reading, not a finding about the child') : tr('What some writers of prenatal psychology say; their reading, not a finding about the child')));",
     "src/scenes/c12-cards.js:243  id: 'phase-reading', label: tr('A school’s reading of this step'), standing: 'lineage', standingWords: tr('A school’s reading, not a finding about the child'),"
    ]
@@ -1158,366 +1170,366 @@
   "A voice": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:121  cardTitle: tr('A voice'),"
+    "src/shell/text.js:124  cardTitle: tr('A voice'),"
    ]
   },
   "Someone’s words, as the source gives them. Not a finding about the child.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:122  cardStanding: tr('Someone’s words, as the source gives them. Not a finding about the child.'),"
+    "src/shell/text.js:125  cardStanding: tr('Someone’s words, as the source gives them. Not a finding about the child.'),"
    ]
   },
   "Invented by us, from what a source tells of one person. Not a quotation, and not a finding about the child.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:123  cardStandingInvented: tr('Invented by us, from what a source tells of one person. Not a quotation, and not a finding about the child.'),"
+    "src/shell/text.js:126  cardStandingInvented: tr('Invented by us, from what a source tells of one person. Not a quotation, and not a finding about the child.'),"
    ]
   },
   "Arrows for forces read in preserved embryos by the anatomist Erich Blechschmidt and, in four marks, by Jean-Paul Höppner, who follows him.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:130  switchTitle: tr('Arrows for forces read in preserved embryos by the anatomist Erich Blechschmidt and, in four marks, by Jean-Paul Höppner, who follows him.'),"
+    "src/shell/text.js:133  switchTitle: tr('Arrows for forces read in preserved embryos by the anatomist Erich Blechschmidt and, in four marks, by Jean-Paul Höppner, who follows him.'),"
    ]
   },
   "Arrows: readings of preserved embryos, mostly Blechschmidt’s, four by a later author; not measurements. Hold one for more details.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:131  line: tr('Arrows: readings of preserved embryos, mostly Blechschmidt’s, four by a later author; not measurements. Hold one for more details.'),"
+    "src/shell/text.js:134  line: tr('Arrows: readings of preserved embryos, mostly Blechschmidt’s, four by a later author; not measurements. Hold one for more details.'),"
    ]
   },
   "About these arrows": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:132  aboutButton: tr('About these arrows'),",
-    "src/shell/text.js:133  noteTitle: tr('About these arrows'),"
+    "src/shell/text.js:135  aboutButton: tr('About these arrows'),",
+    "src/shell/text.js:136  noteTitle: tr('About these arrows'),"
    ]
   },
   "These arrows are readings of preserved embryos by two authors, mostly by the anatomist Erich Blechschmidt: where he thought tissue pushed, pulled, flowed or held back, inferred from the shapes of embryos kept in the laboratory.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:135  tr('These arrows are readings of preserved embryos by two authors, mostly by the anatomist Erich Blechschmidt: where he thought tissue pushed, pulled, flowed or held back, inferred from the shapes of "
+    "src/shell/text.js:138  tr('These arrows are readings of preserved embryos by two authors, mostly by the anatomist Erich Blechschmidt: where he thought tissue pushed, pulled, flowed or held back, inferred from the shapes of "
    ]
   },
   "Four marks are by a later author in his line, Jean-Paul Höppner, who read preserved embryos and Blechschmidt’s reconstructions of them in the same way. Each card says whose mark it is.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:136  tr('Four marks are by a later author in his line, Jean-Paul Höppner, who read preserved embryos and Blechschmidt’s reconstructions of them in the same way. Each card says whose mark it is.'),"
+    "src/shell/text.js:139  tr('Four marks are by a later author in his line, Jean-Paul Höppner, who read preserved embryos and Blechschmidt’s reconstructions of them in the same way. Each card says whose mark it is.'),"
    ]
   },
   "Nobody has measured these forces in a living embryo; no force, flow or pressure is given as a number.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:137  tr('Nobody has measured these forces in a living embryo; no force, flow or pressure is given as a number.'),"
+    "src/shell/text.js:140  tr('Nobody has measured these forces in a living embryo; no force, flow or pressure is given as a number.'),"
    ]
   },
   "Today’s embryology accepts that mechanical forces help close the neural tube.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:138  tr('Today’s embryology accepts that mechanical forces help close the neural tube.'),"
+    "src/shell/text.js:141  tr('Today’s embryology accepts that mechanical forces help close the neural tube.'),"
    ]
   },
   "It explains much else by signals between cells, has not tested some of their readings, and contradicts a few, such as Blechschmidt’s denial that the human embryo goes through gastrulation.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:139  tr('It explains much else by signals between cells, has not tested some of their readings, and contradicts a few, such as Blechschmidt’s denial that the human embryo goes through gastrulation.'),"
+    "src/shell/text.js:142  tr('It explains much else by signals between cells, has not tested some of their readings, and contradicts a few, such as Blechschmidt’s denial that the human embryo goes through gastrulation.'),"
    ]
   },
   "The names and the arrows are the authors’; each card says whether the author drew the arrow for this stage and view, only described it in words, or whether we placed it from a neighboring stage. Where exactly an arrow sits on our drawing is our placing.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:140  tr('The names and the arrows are the authors’; each card says whether the author drew the arrow for this stage and view, only described it in words, or whether we placed it from a neighboring stage. W"
+    "src/shell/text.js:143  tr('The names and the arrows are the authors’; each card says whether the author drew the arrow for this stage and view, only described it in words, or whether we placed it from a neighboring stage. W"
    ]
   },
   "A line without a head marks a force the author names but gives no direction. A thin line marks a part that this drawing does not show, placed roughly where it lies.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:141  tr('A line without a head marks a force the author names but gives no direction. A thin line marks a part that this drawing does not show, placed roughly where it lies.'),"
+    "src/shell/text.js:144  tr('A line without a head marks a force the author names but gives no direction. A thin line marks a part that this drawing does not show, placed roughly where it lies.'),"
    ]
   },
   "Turn the arrows off": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:143  offButton: tr('Turn the arrows off'),"
+    "src/shell/text.js:146  offButton: tr('Turn the arrows off'),"
    ]
   },
   "The signs": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:144  legendTitle: tr('The signs'),"
+    "src/shell/text.js:147  legendTitle: tr('The signs'),"
    ]
   },
   "matter moving": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:146  FLOW: tr('matter moving'),"
+    "src/shell/text.js:149  FLOW: tr('matter moving'),"
    ]
   },
   "fluid pressure": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:147  FP: tr('fluid pressure'),"
+    "src/shell/text.js:150  FP: tr('fluid pressure'),"
    ]
   },
   "growth, pressing outward": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:148  GP: tr('growth, pressing outward'),"
+    "src/shell/text.js:151  GP: tr('growth, pressing outward'),"
    ]
   },
   "growth pull": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:149  PULL: tr('growth pull'),"
+    "src/shell/text.js:152  PULL: tr('growth pull'),"
    ]
   },
   "slower growth, a restraint": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:150  RES: tr('slower growth, a restraint'),"
+    "src/shell/text.js:153  RES: tr('slower growth, a restraint'),"
    ]
   },
   "a bend that results": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:151  BEND: tr('a bend that results'),"
+    "src/shell/text.js:154  BEND: tr('a bend that results'),"
    ]
   },
   "a force named without a direction": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:152  NODIR: tr('a force named without a direction'),"
+    "src/shell/text.js:155  NODIR: tr('a force named without a direction'),"
    ]
   },
   "thin: a part not drawn here, placed roughly": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:153  THIN: tr('thin: a part not drawn here, placed roughly'),"
+    "src/shell/text.js:156  THIN: tr('thin: a part not drawn here, placed roughly'),"
    ]
   },
   "He names this force here but gives it no direction, so it is drawn as a line.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:155  noDirection: tr('He names this force here but gives it no direction, so it is drawn as a line.'),"
+    "src/shell/text.js:158  noDirection: tr('He names this force here but gives it no direction, so it is drawn as a line.'),"
    ]
   },
   "The part this concerns is not drawn here; the thin line marks roughly where it lies.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:156  notDrawn: tr('The part this concerns is not drawn here; the thin line marks roughly where it lies.'),"
+    "src/shell/text.js:159  notDrawn: tr('The part this concerns is not drawn here; the thin line marks roughly where it lies.'),"
    ]
   },
   "Drawn in the crayon line: one author’s reading": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:157  cardStanding: tr('Drawn in the crayon line: one author’s reading'),"
+    "src/shell/text.js:160  cardStanding: tr('Drawn in the crayon line: one author’s reading'),"
    ]
   },
   "Erich Blechschmidt’s reading of series of sections through preserved embryos; the forces are inferred from shapes, not measured in living embryos": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:158  setting: tr('Erich Blechschmidt’s reading of series of sections through preserved embryos; the forces are inferred from shapes, not measured in living embryos'),"
+    "src/shell/text.js:161  setting: tr('Erich Blechschmidt’s reading of series of sections through preserved embryos; the forces are inferred from shapes, not measured in living embryos'),"
    ]
   },
   "He shows this arrow in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the arrow on the parts those words name.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:160  figure: tr('He shows this arrow in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the arrow on the parts those words name.'),"
+    "src/shell/text.js:163  figure: tr('He shows this arrow in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the arrow on the parts those words name.'),"
    ]
   },
   "He describes this in words for this stage. He draws no arrow for it in a figure of this stage and view.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:161  words: tr('He describes this in words for this stage. He draws no arrow for it in a figure of this stage and view.'),"
+    "src/shell/text.js:164  words: tr('He describes this in words for this stage. He draws no arrow for it in a figure of this stage and view.'),"
    ]
   },
   "We placed this arrow from a neighboring stage or view; he does not show it here.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:162  transferred: tr('We placed this arrow from a neighboring stage or view; he does not show it here.'),",
-    "src/shell/text.js:173  transferred: tr('We placed this arrow from a neighboring stage or view; he does not show it here.'),"
+    "src/shell/text.js:165  transferred: tr('We placed this arrow from a neighboring stage or view; he does not show it here.'),",
+    "src/shell/text.js:176  transferred: tr('We placed this arrow from a neighboring stage or view; he does not show it here.'),"
    ]
   },
   "He shows this in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the line on the parts those words name.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:164  attestedLineFigure: tr('He shows this in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the line on the parts those words name.'),"
+    "src/shell/text.js:167  attestedLineFigure: tr('He shows this in a figure of his for this stage and view. We read the words under his figure, not the figure itself, and set the line on the parts those words name.'),"
    ]
   },
   "Höppner": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:168  lead: tr('Höppner'),"
+    "src/shell/text.js:171  lead: tr('Höppner'),"
    ]
   },
   "Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; the forces are inferred from shapes. His figures are schematics he drew himself.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:169  setting: tr('Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; "
+    "src/shell/text.js:172  setting: tr('Jean-Paul Höppner’s reading, in Blechschmidt’s line, of preserved embryos and of Blechschmidt’s reconstructions of them. It is not a measurement, and he did not see it in living embryos; "
    ]
   },
   "He shows this in a figure of his own for this stage and view, drawn as a schematic. We read the words under his figure, not the figure itself, and set the arrow on the parts those words name.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:171  figure: tr('He shows this in a figure of his own for this stage and view, drawn as a schematic. We read the words under his figure, not the figure itself, and set the arrow on the parts those words na"
+    "src/shell/text.js:174  figure: tr('He shows this in a figure of his own for this stage and view, drawn as a schematic. We read the words under his figure, not the figure itself, and set the arrow on the parts those words na"
    ]
   },
   "He describes this in words for this stage. His figures show the shapes but carry no arrow for it.": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:172  words: tr('He describes this in words for this stage. His figures show the shapes but carry no arrow for it.'),"
+    "src/shell/text.js:175  words: tr('He describes this in words for this stage. His figures show the shapes but carry no arrow for it.'),"
    ]
   },
   "His words": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:177  hisWords: tr('His words'),"
+    "src/shell/text.js:180  hisWords: tr('His words'),"
    ]
   },
   "Where present-day embryology stands": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:178  today: tr('Where present-day embryology stands'),"
+    "src/shell/text.js:181  today: tr('Where present-day embryology stands'),"
    ]
   },
   "An arrow, one author’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:179  wordsLead: tr('An arrow, one author’s reading: '),"
+    "src/shell/text.js:182  wordsLead: tr('An arrow, one author’s reading: '),"
    ]
   },
   "A line without a head, one author’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:180  wordsLeadLine: tr('A line without a head, one author’s reading: '),"
+    "src/shell/text.js:183  wordsLeadLine: tr('A line without a head, one author’s reading: '),"
    ]
   },
   "A thin line for a part not drawn here, one author’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:181  wordsLeadThin: tr('A thin line for a part not drawn here, one author’s reading: '),"
+    "src/shell/text.js:184  wordsLeadThin: tr('A thin line for a part not drawn here, one author’s reading: '),"
    ]
   },
   "An arrow, {who}’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:184  leadByWords: (who) => tr('An arrow, {who}’s reading: ', { who }),"
+    "src/shell/text.js:187  leadByWords: (who) => tr('An arrow, {who}’s reading: ', { who }),"
    ]
   },
   "A line without a head, {who}’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:185  leadByLine: (who) => tr('A line without a head, {who}’s reading: ', { who }),"
+    "src/shell/text.js:188  leadByLine: (who) => tr('A line without a head, {who}’s reading: ', { who }),"
    ]
   },
   "A thin line for a part not drawn here, {who}’s reading: ": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:186  leadByThin: (who) => tr('A thin line for a part not drawn here, {who}’s reading: ', { who }),"
+    "src/shell/text.js:189  leadByThin: (who) => tr('A thin line for a part not drawn here, {who}’s reading: ', { who }),"
    ]
   },
   "Reflection": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:191  chip: tr('Reflection'),",
-    "src/shell/text.js:193  title: tr('Reflection'),",
-    "src/shell/text.js:195  regionLabel: tr('Reflection'),",
+    "src/shell/text.js:194  chip: tr('Reflection'),",
+    "src/shell/text.js:196  title: tr('Reflection'),",
+    "src/shell/text.js:198  regionLabel: tr('Reflection'),",
     "reflection.title title"
    ]
   },
   "Reflection, after the last chapter, without a number": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:192  chipLabel: tr('Reflection, after the last chapter, without a number'),"
+    "src/shell/text.js:195  chipLabel: tr('Reflection, after the last chapter, without a number'),"
    ]
   },
   "Reflection — A Beginning: Journey to Here": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:194  documentTitle: tr('Reflection — A Beginning: Journey to Here'),"
+    "src/shell/text.js:197  documentTitle: tr('Reflection — A Beginning: Journey to Here'),"
    ]
   },
   "Contents": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:196  contents: tr('Contents'),"
+    "src/shell/text.js:199  contents: tr('Contents'),"
    ]
   },
   "Contents of Reflection": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:197  contentsLabel: tr('Contents of Reflection'),"
+    "src/shell/text.js:200  contentsLabel: tr('Contents of Reflection'),"
    ]
   },
   "How to read this": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:198  howToReadTitle: tr('How to read this'),"
+    "src/shell/text.js:201  howToReadTitle: tr('How to read this'),"
    ]
   },
   "step {n}": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:200  stepEyebrow: (n) => tr('step {n}', { n }),"
+    "src/shell/text.js:203  stepEyebrow: (n) => tr('step {n}', { n }),"
    ]
   },
   "to chapter {n}": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:201  toChapter: (n) => tr('to chapter {n}', { n }),"
+    "src/shell/text.js:204  toChapter: (n) => tr('to chapter {n}', { n }),"
    ]
   },
   "to chapter {n}, {title}": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:202  toChapterLabel: (n, title) => tr('to chapter {n}, {title}', { n, title }),"
+    "src/shell/text.js:205  toChapterLabel: (n, title) => tr('to chapter {n}, {title}', { n, title }),"
    ]
   },
   "Where it went well, or was met later": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:203  resourceLabel: tr('Where it went well, or was met later'),"
+    "src/shell/text.js:206  resourceLabel: tr('Where it went well, or was met later'),"
    ]
   },
   "What a beginning needs": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:204  needsTitle: tr('What a beginning needs'),"
+    "src/shell/text.js:207  needsTitle: tr('What a beginning needs'),"
    ]
   },
   "What this time needs from those around it": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:205  needsLabel: tr('What this time needs from those around it'),"
+    "src/shell/text.js:208  needsLabel: tr('What this time needs from those around it'),"
    ]
   },
   "what it needs": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:206  needKind: tr('what it needs'),"
+    "src/shell/text.js:209  needKind: tr('what it needs'),"
    ]
   },
   "What research shows and does not": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:207  researchLabel: tr('What research shows and does not'),"
+    "src/shell/text.js:210  researchLabel: tr('What research shows and does not'),"
    ]
   },
   "how people relate": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:209  relating: tr('how people relate'),"
+    "src/shell/text.js:212  relating: tr('how people relate'),"
    ]
   },
   "how people behave": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:210  behaviour: tr('how people behave'),"
+    "src/shell/text.js:213  behaviour: tr('how people behave'),"
    ]
   },
   "the body": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:211  body: tr('the body'),",
+    "src/shell/text.js:214  body: tr('the body'),",
     "src/scenes/c8.js:778  sit('emb', s < 8.5 ? tr('the disc') : tr('the body'), P(G.cl[Math.round(G.cl.length * 0.5)]), 0.9, 'l');",
     "src/scenes/c8.js:818  lb(s < 8.5 ? tr('the disc') : tr('the body'), lx, YY(0.02), 'emb', 0.85, 'left');",
     "src/scenes/c10.js:1142  innerName: tr('the body'),"
@@ -1526,19 +1538,19 @@
   "a struggle": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:212  struggle: tr('a struggle'),"
+    "src/shell/text.js:215  struggle: tr('a struggle'),"
    ]
   },
   "a sentence people say": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:213  sentence: tr('a sentence people say'),"
+    "src/shell/text.js:216  sentence: tr('a sentence people say'),"
    ]
   },
   "The works behind these lines": {
    "kind": "text",
    "where": [
-    "src/shell/text.js:215  sourcesTitle: tr('The works behind these lines'),"
+    "src/shell/text.js:218  sourcesTitle: tr('The works behind these lines'),"
    ]
   },
   "Setting": {
@@ -25677,7 +25689,7 @@
     "meditation paragraphs"
    ]
   },
-  "Let your attention go back and forth between the two places, slowly. Bottom. Top. Bottom. Top. Take as long over each as you like. Slower is fine.": {
+  "Let your attention go back and forth between the two places, slowly, passing through the middle of your body on the way. Bottom. Top. Bottom. Top. Take as long over each as you like. Slower is fine.": {
    "kind": "text",
    "where": [
     "meditation paragraphs"
@@ -25720,6 +25732,12 @@
    ]
   },
   "Now say the whole line to yourself, one place at a time: bottom, top, below, above, back, front, right, left, inside, outside. Go through it again as often as you wish. The only thing that moves is your attention.": {
+   "kind": "text",
+   "where": [
+    "meditation paragraphs"
+   ]
+  },
+  "Last, let your attention find a place inside your body that feels quieter than the rest, for now. It may be in your belly, your chest, your head, or somewhere else, and it may change. Any place will do, and you do not have to make it feel any particular way. Stay there as long as you like.": {
    "kind": "text",
    "where": [
     "meditation paragraphs"
