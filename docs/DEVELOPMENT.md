@@ -38,8 +38,8 @@ it does not start inside a sandbox.
 Chromium; install them once with `PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install webkit firefox`. The page's
 language is `en-US` unless `--locale` says otherwise: WebKit would otherwise take the machine's, and the acts expect English.
 In WebKit the restored pictures of the permalink act can differ from the live ones by one step of a colour channel
-(antialiasing), so its pixel-exact check (h) fails there while every other step passes; `PERMALINK_DUMP=<dir>` writes both
-pictures of a scene that differs.
+(antialiasing), so outside Chromium its check (h) accepts a reduced picture within 2 of 255 instead of an identical one;
+`PERMALINK_DUMP=<dir>` writes both pictures of a scene that differs.
 
 Before a refactor make a golden baseline (`--out BASE`); after it, `--compare BASE` must list no changed picture. Golden
 pictures are frozen (`still=1`), and a frozen picture draws its labels directly, so `npm run golden:memo` checks the label

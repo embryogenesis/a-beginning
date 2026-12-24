@@ -328,7 +328,13 @@ export default async (page, shot) => {
     const b = await snapshot();
     ['id', 'clock', 'rung', 'strip', 'words'].forEach((k) => assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), `(h) ${k} differs: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`));
     if (md5(a.full) !== md5(b.full) && process.env.PERMALINK_DUMP) for (const [k, v] of [['live', a], ['restored', b]]) writeFileSync(`${process.env.PERMALINK_DUMP}/c8-forces${want ? '' : '-off'}-${k}.png`, Buffer.from(v.full.split(',')[1], 'base64'));
-    assert(md5(a.full) === md5(b.full), '(h) the restored picture is identical to the pixel');
+    // Chromium restores c8 to the pixel; WebKit and Firefox may antialias an edge one step differently, so there the reduced
+    // picture may differ by at most 2 of 255 anywhere (a missing or moved arrow differs by far more)
+    const exactH = md5(a.full) === md5(b.full);
+    let mxH = 0;
+    for (let i = 0; i < a.lum.length; i++) mxH = Math.max(mxH, Math.abs(a.lum[i] - b.lum[i]));
+    const chromium = !process.env.BROWSER || process.env.BROWSER === 'chromium';
+    assert(exactH || (!chromium && mxH <= 2), `(h) the restored picture is ${chromium ? 'identical to the pixel' : 'within 2 of 255'} (max ${mxH})`);
     await shot('permalink-forces-c8' + (want ? '' : '-off') + (phone ? '-phone' : ''));
     await tool(page, '#t-forces');
     await settle(300);

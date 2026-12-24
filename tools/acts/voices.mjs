@@ -175,7 +175,9 @@ export default async (page, shot) => {
       assert(await page.isVisible('#panel'), `${id}: a hold on the voice opens its card`);
       assert((await page.textContent('#panel h2')) === 'A voice', `${id}: the card is a voice card`);
       const card = await page.textContent('#panel .body');
-      for (const need of ['Who speaks', 'Setting']) assert(card.includes(need), `${id}: the card has "${need}"`);
+      const hasSetting = await ev(() => !!window.womb.S.v.list[window.womb.S.v.i].setting); // two voices (9.4, 11.22) have none: their card leaves the heading out
+      assert(card.includes('Who speaks'), `${id}: the card has "Who speaks"`);
+      assert(card.includes('Setting') === hasSetting, `${id}: the card has "Setting" exactly when the voice has one`);
       assert(/Where (it|the passage) is from/.test(card) && /corpus note (40|46)/.test(card), `${id}: the card says where it is from`);
       const inv = await ev(() => !!window.womb.S.v.list[window.womb.S.v.i].invented);
       assert((await page.$$('#panel .vstanding .vinv')).length === (inv ? 1 : 0), `${id}: the card's mark of an invented voice shows exactly when the voice is invented`);
