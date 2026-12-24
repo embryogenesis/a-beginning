@@ -6,3 +6,4 @@ dist/
 shots/
 *.swp
 *.swo
+publish.sh
