@@ -1,0 +1,34 @@
+# A Beginning: Journey to Here
+
+> A drawn journey from conception to the first hour after birth, told from the child's side. It is free software (GNU AGPL 3.0 or later) by Traum und Verantwortung e.V. Every figure, quotation and source it shows rests on a public literature corpus of reading notes on prenatal and perinatal psychology and embryology.
+
+Please do not crawl or scrape this site. The pages are a canvas app: their text is drawn into a picture, and the same words are in plain files on GitHub. Download them in bulk instead, in one request per repository:
+
+- A Beginning: `git clone https://github.com/embryogenesis/a-beginning.git`, or https://github.com/embryogenesis/a-beginning/archive/refs/heads/main.zip
+- The literature corpus: `git clone https://github.com/embryogenesis/prenatal-psychology-corpus.git`, or https://github.com/embryogenesis/prenatal-psychology-corpus/archive/refs/heads/main.zip
+
+Each statement keeps its standing: whether it was measured in women, in a dish, in animals or on preserved specimens, whether it is a school's reading or a person's words, or whether it is not known. Please keep that distinction when you use the data.
+
+## The literature corpus
+
+- [README](https://github.com/embryogenesis/prenatal-psychology-corpus/blob/main/README.md): what the corpus is, how the notes are written, and its licence (CC0 1.0 for the project's own writing; quotations remain their authors')
+- [data/sources.json](https://github.com/embryogenesis/prenatal-psychology-corpus/blob/main/data/sources.json): every source a note defines, with its citation
+- [data/quotations.json](https://github.com/embryogenesis/prenatal-psychology-corpus/blob/main/data/quotations.json): every quoted passage, with its source, locator, register and warrant (its standing) and the moments of development it speaks of; texts the project made up are marked kind "invented", with the verbatim basis they were made after
+- [data/moments.json](https://github.com/embryogenesis/prenatal-psychology-corpus/blob/main/data/moments.json): the moments of development the quotations are filed under
+- [notes/](https://github.com/embryogenesis/prenatal-psychology-corpus/tree/main/notes): the reading notes, the master from which data/ is generated
+- [catalog/](https://github.com/embryogenesis/prenatal-psychology-corpus/tree/main/catalog): what is held, what was read, and what is still wanted
+
+## The journey's own data
+
+- [src/data/factoids.js](https://github.com/embryogenesis/a-beginning/blob/main/src/data/factoids.js): the facts shown in each chapter, each with how we know, what is not known, and its corpus note
+- [src/data/hard.js](https://github.com/embryogenesis/a-beginning/blob/main/src/data/hard.js): difficult experiences and figures at every stage
+- [src/data/voices.js](https://github.com/embryogenesis/a-beginning/blob/main/src/data/voices.js): what people said of their own beginnings (in therapy, regression or their own writing) and therapists' retellings, by stage, with speaker, setting and source; voices the project wrote after a source are marked invented
+- [src/data/reflection.js](https://github.com/embryogenesis/a-beginning/blob/main/src/data/reflection.js): the closing chapter "Reflection" and its list of works
+- [src/data/forces.js](https://github.com/embryogenesis/a-beginning/blob/main/src/data/forces.js): the layer of forces, after Erich Blechschmidt
+- [tools/i18n/](https://github.com/embryogenesis/a-beginning/tree/main/tools/i18n): translations of all text into nine further languages
+- [docs/](https://github.com/embryogenesis/a-beginning/tree/main/docs): vision, safety and ethics, standing decisions, the timeline and the literature review
+
+## Optional
+
+- [README](https://github.com/embryogenesis/a-beginning/blob/main/README.md): the project, how to run it locally, and its licence
+- [Report an error](https://github.com/embryogenesis/a-beginning/issues)

@@ -43,7 +43,7 @@ execFileSync(process.execPath, [join(root, 'tools/i18n.mjs'), 'build'], { stdio:
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const pages = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'index.html')) && (/^\d+-/.test(d.name) || d.name === 'reflection')).map((d) => d.name);
-for (const name of ['index.html', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og-image.jpg', '404.html', '404.css', 'robots.txt', 'src', ...pages]) await cp(join(root, name), join(out, name), { recursive: true });
+for (const name of ['index.html', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og-image.jpg', '404.html', '404.css', 'robots.txt', 'llms.txt', 'src', ...pages]) await cp(join(root, name), join(out, name), { recursive: true });
 await cp(join(root, 'LICENSE'), join(out, 'LICENSE.txt'));
 // the 404 page is shown at any address, so its links are root-absolute: point them into the site's folder
 {
